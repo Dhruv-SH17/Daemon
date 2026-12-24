@@ -1,0 +1,60 @@
+[
+ {
+  "id": "overfitting-and-validation-1",
+  "question": "You test 10 useless, independent signals at the 5% level. What's the chance that at least one looks significant?",
+  "answer": 0.4013,
+  "tolerance": 0.005,
+  "explanation": "The chance that none does is `0.95^10 = 0.599`, so the answer is 40%. Adding up `10 × 5% = 50%` gives an upper limit, not the chance."
+ },
+ {
+  "id": "overfitting-and-validation-2",
+  "question": "A team tries 100 independent strategies on 4 years of data. None has any edge. The best of 100 standard normal values averages 2.5. Roughly what Sharpe ratio do you expect the best strategy to show?",
+  "answer": 1.25,
+  "tolerance": 0.03,
+  "explanation": "The standard error of a yearly Sharpe ratio over 4 years is about `1 / sqrt(4) = 0.5`. The best of 100 is 2.5 standard errors up, so `2.5 × 0.5 = 1.25`."
+ },
+ {
+  "id": "overfitting-and-validation-3",
+  "question": "1,000 signals are tested at the 5% level, and 100 of them are real. A real signal is detected 80% of the time. What share of the signals that pass are false?",
+  "answer": 0.36,
+  "tolerance": 0.005,
+  "explanation": "80 real signals pass. Of the 900 useless ones, 5% pass, which is 45. So `45 / 125 = 36%` of the signals that pass are false. The 5% is the share of useless signals that pass, which is a different question."
+ },
+ {
+  "id": "overfitting-and-validation-4",
+  "question": "Row `i` has a label that covers day `i` to day `i + 10`. You run 5-fold cross-validation on 1,000 rows, with unbroken blocks. For the middle block, rows 400 to 599, you purge overlapping labels on both sides, then drop 5 more rows after it as an embargo. Labels that only share an end point don't overlap. How many training rows are left?",
+  "answer": 777,
+  "unit": "rows",
+  "explanation": "There are 800 rows outside the block. Before it, keep the rows with `i + 10 <= 400`, which drops 391 to 399, or 9 rows. After it, the last test label ends at day 609, so 600 to 608 go, another 9. The embargo takes 5 more. `800 - 9 - 9 - 5 = 777`."
+ },
+ {
+  "id": "overfitting-and-validation-5",
+  "question": "Ten p-values, sorted: 0.001, 0.008, 0.012, 0.045, 0.049, 0.21, 0.33, 0.5, 0.7, 0.9. How many does the Benjamini-Hochberg procedure keep at a false discovery rate of 10%? It finds the largest rank `k` whose p-value is at most `0.10 × k / 10`, and keeps the first `k`.",
+  "answer": 5,
+  "explanation": "The limits are 0.01, 0.02, 0.03, 0.04, 0.05, 0.06 and so on. The fourth value misses its limit, as 0.045 is above 0.04. But the fifth, 0.049, is below 0.05, so the first five are kept, including the fourth. Bonferroni would use 0.01 for all of them, and keep two."
+ },
+ {
+  "id": "overfitting-and-validation-6",
+  "question": "Labels are 20-day returns, with one row a day. A model has a good score in shuffled 5-fold cross-validation, and none in walk-forward. What's the most likely reason?",
+  "options": [
+   {
+    "text": "Walk-forward trains on less data, so its score is too low",
+    "why": "It can cost a little. It wouldn't usually take a good score to nothing."
+   },
+   {
+    "text": "In the shuffled folds, training rows share most of their label days with the test rows",
+    "correct": true,
+    "why": "A neighbour's label covers 19 of the same 20 days, so the model can copy the answer."
+   },
+   {
+    "text": "Shuffling changes the average of the labels in each fold",
+    "why": "Shuffling makes the folds more alike, not less. The problem is that they're too alike."
+   },
+   {
+    "text": "The market changed, so only the shuffled score is reliable",
+    "why": "If the market changes, walk-forward is the one that shows what you'd have earned."
+   }
+  ],
+  "explanation": "Shuffling puts near copies of each test row into the training set. Use unbroken blocks, and purge the training rows whose labels overlap the test."
+ }
+]

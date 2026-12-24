@@ -1,0 +1,12 @@
+{
+  "title": "Which Signals Are Real?",
+  "difficulty": "easy",
+  "topics": ["python", "numerics"],
+  "summary": "Use the Benjamini-Hochberg procedure to pick signals from many tests, while limiting the share that are false.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Sort the p-values. The one ranked `k` out of `m` is compared with `q * k / m`.",
+    "Look for the last one that passes, not the first one that fails. Then everything up to it counts.",
+    "Once you know the largest p-value that passes, you don't need the sorted order to build the result."
+  ]
+}

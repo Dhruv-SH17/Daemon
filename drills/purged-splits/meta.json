@@ -1,0 +1,12 @@
+{
+  "title": "Splits That Don't Leak",
+  "difficulty": "medium",
+  "topics": ["python", "data", "trading"],
+  "summary": "Split a time series for walk-forward and for k-fold testing, leaving out the rows whose labels overlap the test.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "Draw one label as a bar from row `i` to row `i + horizon`. Two labels overlap if their bars share more than an end point.",
+    "Before the test block, the condition is about the training row's label. After it, it's about the last test row's label.",
+    "For walk-forward, work out the last training row from the first test row, then count back `train_size` rows."
+  ]
+}

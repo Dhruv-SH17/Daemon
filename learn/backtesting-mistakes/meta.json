@@ -1,0 +1,8 @@
+{
+  "title": "Backtesting mistakes",
+  "summary": "The usual ways that a backtest earns money that nobody could have made, and how to find them in someone else's.",
+  "minutes": 15,
+  "drills": ["passive-fills", "fix-the-look-ahead"],
+  "problems": ["session-bars", "adjust-prices", "vectorised-backtest"],
+  "questions": []
+}

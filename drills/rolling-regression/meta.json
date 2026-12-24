@@ -1,0 +1,16 @@
+{
+  "title": "A Rolling Hedge Ratio in Constant Time",
+  "difficulty": "medium",
+  "topics": [
+    "python",
+    "numerics",
+    "trading"
+  ],
+  "summary": "Keep the regression line of the latest points up to date, with constant work for each new one.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "The slope is `Sxy / Sxx`, the sums of products of distances from the two means. Which numbers do you need to keep to update them?",
+    "Prices near 50,000 have squares of 2.5 billion, and you want a difference of about 1. Keep the means and the centred sums themselves, not sums of raw squares.",
+    "Adding a point with n already there: `dx = x - mean_x`, then `Sxx += dx * dx * n / (n + 1)` and `mean_x += dx / (n + 1)`. Removing a point is the same step backwards."
+  ]
+}

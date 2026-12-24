@@ -1,0 +1,8 @@
+{
+  "title": "Time series basics",
+  "summary": "Returns, autocorrelation, mean reversion and volatility, and why two unrelated prices look connected.",
+  "minutes": 14,
+  "drills": ["autocorrelation-band", "mean-reversion-half-life"],
+  "problems": ["rolling-window-statistics", "irregular-volatility", "asynchronous-correlation"],
+  "questions": []
+}

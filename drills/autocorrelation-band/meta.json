@@ -1,0 +1,11 @@
+{
+  "title": "Autocorrelation and Its Noise Band",
+  "difficulty": "easy",
+  "topics": ["python", "numerics"],
+  "summary": "Measure how a series relates to its own past, and list the lags that stand out from noise.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Subtract the mean of the whole series once, before you do anything else.",
+    "The top is a dot product of two slices, one starting `k` places later. The bottom is the same for every lag."
+  ]
+}

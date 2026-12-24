@@ -1,0 +1,12 @@
+{
+  "title": "Fix the Look-Ahead",
+  "difficulty": "medium",
+  "topics": ["python", "data", "trading"],
+  "summary": "A colleague's mean reversion backtest looks too good. Find every place where it uses the future.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "For each line, ask: on day `t`, at the moment of the trade, which rows of the table did this value need?",
+    "Change the last few bars and run it again. Any earlier signal that moves has looked ahead.",
+    "There are three problems: one in how prices are filled in, one in the z-score, and one in the timing of the trade. The `shift(-1)` isn't one of them."
+  ]
+}

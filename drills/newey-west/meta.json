@@ -1,0 +1,16 @@
+{
+  "title": "Newey-West Standard Errors",
+  "difficulty": "medium",
+  "topics": [
+    "python",
+    "numerics",
+    "data"
+  ],
+  "summary": "Compute regression standard errors that allow for changing volatility and for errors that are linked over time.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "Multiply each row of `X` by its residual. The meat of the sandwich is built from those rows alone.",
+    "With `u` as those rows, `u.T @ u` handles each time with itself. What product pairs each time with the one `l` steps before?",
+    "Each pair of times appears twice in the double sum, once in each order, so add the lagged matrix **and** its transpose, times the weight."
+  ]
+}

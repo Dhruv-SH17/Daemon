@@ -1,0 +1,8 @@
+{
+  "title": "Overfitting and validation",
+  "summary": "Why the best of many strategies looks good by luck, and how to test on data that hasn't leaked.",
+  "minutes": 14,
+  "drills": ["false-discoveries", "purged-splits"],
+  "problems": [],
+  "questions": []
+}

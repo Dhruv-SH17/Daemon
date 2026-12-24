@@ -1,0 +1,74 @@
+[
+ {
+  "id": "estimation-and-testing-1",
+  "question": "A strategy makes 0.3 ticks per trade on average over 400 independent trades, with a standard deviation of 4 ticks. What is the t-statistic?",
+  "answer": 1.5,
+  "tolerance": 0.01,
+  "explanation": "The standard error is `4 / sqrt(400) = 0.2` ticks, and `0.3 / 0.2 = 1.5`. That's short of 1.96, so it isn't significant at 5%.\n\nWith the same averages, you'd need about `(1.96 / 1.5)² = 1.7` times as many trades."
+ },
+ {
+  "id": "estimation-and-testing-2",
+  "question": "A strategy has a true yearly Sharpe ratio of 0.8. How many years of independent daily returns do you need for the **expected** t-statistic to be 2?",
+  "answer": 6.25,
+  "tolerance": 0.03,
+  "unit": "years",
+  "explanation": "`t = Sharpe × sqrt(years)`, so `years = (2 / 0.8)² = 6.25`.\n\nAnd even then, about half of all 6.25-year samples would give a t-statistic below 2."
+ },
+ {
+  "id": "estimation-and-testing-3",
+  "question": "A test of a new signal gives a p-value of 0.03. Which statement is right?",
+  "options": [
+   {
+    "text": "There's a 3% chance that the signal is useless",
+    "why": "This turns the condition round. The p-value assumes that the signal is useless. It can't also be the chance of that."
+   },
+   {
+    "text": "If the signal were useless, a result at least this extreme would appear 3% of the time",
+    "correct": true,
+    "why": "The p-value is computed in a world where the null hypothesis holds."
+   },
+   {
+    "text": "The signal will work 97% of the time",
+    "why": "The p-value says nothing about how often the signal is right, or how much it earns."
+   },
+   {
+    "text": "If you repeat the test, there's a 97% chance of another significant result",
+    "why": "That depends on the power. If the true effect is as large as the one measured, it's only a little above a half."
+   }
+  ],
+  "explanation": "To get the chance that the signal is real, you'd also need to know how many of the ideas you test are real, and the power of the test. That's Bayes' rule."
+ },
+ {
+  "id": "estimation-and-testing-4",
+  "question": "You have 1,500 daily returns. Each keeps a fraction 0.2 of the one before, an AR(1) with coefficient 0.2. For estimating the mean, how many **independent** days are they worth?",
+  "answer": 1000,
+  "explanation": "`1,500 × (1 - 0.2) / (1 + 0.2) = 1,500 × 0.8 / 1.2 = 1,000`.\n\nThe true standard error is `sqrt(1.5) = 1.22` times the simple one, so a t-statistic of 2.2 is really 1.8."
+ },
+ {
+  "id": "estimation-and-testing-5",
+  "question": "In your team, 1 idea in 10 is real. You test each at the 5% level, and the power of the test is 60%. What fraction of the ideas that pass are real?",
+  "answer": 0.5714286,
+  "tolerance": 0.005,
+  "explanation": "Take 1,000 ideas. Of the 100 real ones, 60 pass. Of the 900 useless ones, 45 pass. So the fraction is `60 / 105 = 0.57`.\n\nMore than 4 in 10 of your significant results are luck, although every test was done properly."
+ },
+ {
+  "id": "estimation-and-testing-6",
+  "question": "You have one year of daily returns, and the t-statistic of the mean is 1.2. A colleague suggests using one-minute returns from the same year, to get about 390 times as many samples. What happens to the t-statistic?",
+  "options": [
+   {
+    "text": "It grows about 20 times, as `sqrt(390)` is about 20",
+    "why": "That would be right if the mean and SD of a sample stayed the same. But a one-minute return is far smaller than a daily one."
+   },
+   {
+    "text": "It stays about the same",
+    "correct": true,
+    "why": "The mean falls 390 times and the SD about 20 times. Then `sqrt(n)` grows about 20 times, and it all cancels."
+   },
+   {
+    "text": "It falls, because one-minute returns are noisier",
+    "why": "Each is noisier compared with its mean, but there are more of them. The two effects cancel."
+   }
+  ],
+  "explanation": "The total return over the year is the same whichever way you cut it, and so is the total variance if returns are independent. Only more years, or more independent bets in each year, help you to estimate the mean. Finer data does help you to estimate volatility."
+ }
+]

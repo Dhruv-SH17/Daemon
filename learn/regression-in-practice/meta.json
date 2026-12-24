@@ -1,0 +1,16 @@
+{
+  "title": "Regression in practice",
+  "summary": "What goes wrong when you regress real market data, how to notice, and what to do about it.",
+  "minutes": 16,
+  "drills": [
+    "rolling-regression",
+    "newey-west"
+  ],
+  "problems": [
+    "rolling-window-statistics",
+    "asynchronous-correlation"
+  ],
+  "questions": [
+    "trading-quant-04"
+  ]
+}

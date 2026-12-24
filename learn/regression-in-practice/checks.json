@@ -1,0 +1,78 @@
+[
+ {
+  "id": "regression-in-practice-1",
+  "question": "A regression on 5,000 rows gives a slope with a t-statistic of 3. By mistake, every row was included **twice**. What would the t-statistic have been without the copies, to two decimal places?",
+  "answer": 2.12,
+  "tolerance": 0.02,
+  "explanation": "The slope is the same. The standard error shrinks with `sqrt(n)`, so the copies raised the t-statistic by `sqrt(2)`. The right figure is `3 / 1.414 = 2.12`.\n\nThe copies carry no new information, but the formula assumes that every row is independent."
+ },
+ {
+  "id": "regression-in-practice-2",
+  "question": "You add an exact copy of a column to a regression, and fit it with `np.linalg.lstsq`. What happens to the predictions?",
+  "options": [
+   {
+    "text": "They stay the same",
+    "correct": true,
+    "why": "Any split of the original coefficient between the two copies gives the same predictions. `lstsq` returns the split with the smallest squares, which is half each."
+   },
+   {
+    "text": "They change, because the variable now counts twice",
+    "why": "Least squares halves each coefficient, or splits it in some other way. The sum doesn't change."
+   },
+   {
+    "text": "There are none, because the problem has no solution",
+    "why": "It has infinitely many solutions. Inverting `X'X` fails, but `lstsq` handles it."
+   },
+   {
+    "text": "They get noisier, because the coefficients are now uncertain",
+    "why": "The split is uncertain, but the predictions only depend on the sum, which isn't."
+   }
+  ],
+  "explanation": "The coefficients aren't unique, so their t-statistics mean nothing, but the best fit is the same. Ridge would share the coefficient equally. Lasso with the same penalty has no preference between the splits."
+ },
+ {
+  "id": "regression-in-practice-3",
+  "question": "The truth is `y = 2 × x1 + 3 × x2 + noise`. The slope of `x2` on `x1` is -0.4. You regress `y` on `x1` alone, with plenty of data. What slope do you get?",
+  "answer": 0.8,
+  "tolerance": 0.005,
+  "explanation": "`2 + 3 × (-0.4) = 0.8`. When `x1` rises by 1, `x2` tends to fall by 0.4, and `y` loses 1.2.\n\nWith a slightly stronger link, `x1` would seem to have no effect, or a negative one."
+ },
+ {
+  "id": "regression-in-practice-4",
+  "question": "Two signals have a correlation of 0.8 and are in the same regression. By what factor is the standard error of each coefficient larger than if they were uncorrelated, with everything else the same?",
+  "answer": 1.6666667,
+  "tolerance": 0.01,
+  "explanation": "With two variables, the R² of one on the other is `0.8² = 0.64`. The factor is `1 / sqrt(1 - 0.64) = 1 / 0.6 = 1.67`.\n\nTo get back to the same precision, you'd need `1 / 0.36 = 2.8` times as much data."
+ },
+ {
+  "id": "regression-in-practice-5",
+  "question": "With one centred variable, `Sxy = 100` and `Sxx = 50`. What slope does ridge regression give with `lambda = 30`?",
+  "answer": 1.25,
+  "tolerance": 0.01,
+  "explanation": "`Sxy / (Sxx + lambda) = 100 / 80 = 1.25`. Least squares gives `100 / 50 = 2`.\n\nIf you doubled the amount of data, both sums would double and the slope would be `200 / 130 = 1.54`. The same penalty matters less when there's more evidence."
+ },
+ {
+  "id": "regression-in-practice-6",
+  "question": "You regress 10-day returns, sampled **every day**, on a slow-moving signal. The t-statistic is 4.5 with ordinary standard errors. What should you say first?",
+  "options": [
+   {
+    "text": "The coefficient is biased, because the returns overlap",
+    "why": "Overlap makes neighbouring errors related. That doesn't by itself bias the coefficient."
+   },
+   {
+    "text": "The standard error is too small, because neighbouring rows share 9 of their 10 days",
+    "correct": true,
+    "why": "The rows aren't independent. Use Newey-West with at least 9 lags, or keep only every tenth row."
+   },
+   {
+    "text": "The result is reliable, because daily sampling gives ten times as much data",
+    "why": "It gives ten times as many rows, but hardly any more information."
+   },
+   {
+    "text": "White's robust errors will fix it",
+    "why": "White's errors allow for changing variance. They still assume that different rows are unrelated."
+   }
+  ],
+  "explanation": "Overlapping returns are almost like duplicated rows. If the 10-day periods were all that counted, the t-statistic would be too large by up to about `sqrt(10) = 3.2`, and 4.5 would be only 1.4."
+ }
+]

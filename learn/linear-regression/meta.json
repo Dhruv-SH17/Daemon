@@ -1,0 +1,12 @@
+{
+  "title": "Linear regression",
+  "summary": "Fit a line by least squares, compute it safely, and say how far to trust each coefficient.",
+  "minutes": 15,
+  "drills": [
+    "least-squares"
+  ],
+  "problems": [
+    "running-stats"
+  ],
+  "questions": []
+}

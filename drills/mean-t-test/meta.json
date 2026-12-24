@@ -1,0 +1,16 @@
+{
+  "title": "Is the Average Really Above Zero?",
+  "difficulty": "easy",
+  "topics": [
+    "python",
+    "numerics",
+    "trading"
+  ],
+  "summary": "Compute the mean of some daily profits, its standard error, t-statistic and p-value.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "Drop the missing values first, so that `n` is the number of days you really have.",
+    "The standard error is the standard deviation of the average, not of one day. Which `ddof` makes `np.std` divide by n - 1?",
+    "For a standard normal Z, `math.erfc(z / math.sqrt(2))` is the chance that Z is further than z from 0, in either direction."
+  ]
+}

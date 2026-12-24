@@ -1,0 +1,14 @@
+{
+  "title": "Estimation and testing",
+  "summary": "How far an average can be trusted, and how much data it takes to tell an edge from luck.",
+  "minutes": 15,
+  "drills": [
+    "mean-t-test",
+    "block-bootstrap"
+  ],
+  "problems": [
+    "running-stats",
+    "monte-carlo"
+  ],
+  "questions": []
+}

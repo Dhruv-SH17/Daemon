@@ -1,0 +1,73 @@
+[
+ {
+  "id": "linear-regression-1",
+  "question": "A stock's daily returns have an SD of 2%, and the index's have an SD of 1%. Their correlation is 0.6. What is the stock's beta to the index?",
+  "answer": 1.2,
+  "explanation": "`beta = correlation × SD(stock) / SD(index) = 0.6 × 2 / 1 = 1.2`.\n\nThe beta is above 1 because the stock is volatile, not because the link is strong. The index explains only `0.6² = 36%` of its variance."
+ },
+ {
+  "id": "linear-regression-2",
+  "question": "You regress A on B and get a slope of 0.5. You regress B on A with the same data and get 0.72. Both slopes include an intercept. What is the correlation of A and B?",
+  "answer": 0.6,
+  "tolerance": 0.003,
+  "explanation": "The slopes are `Cov / Var(B)` and `Cov / Var(A)`. Their product is `Cov² / (Var(A) × Var(B))`, the correlation squared. So it's `sqrt(0.5 × 0.72) = sqrt(0.36) = 0.6`. It's positive, because the slopes are."
+ },
+ {
+  "id": "linear-regression-3",
+  "question": "You regress returns on a signal, using 400 rows. The signal has an SD of 1, the residuals have an SD of 2, and the slope is 0.25. What is the t-statistic of the slope, to one decimal place?",
+  "answer": 2.5,
+  "tolerance": 0.03,
+  "explanation": "The standard error is `2 / (1 × sqrt(400)) = 0.1`, so `t = 0.25 / 0.1 = 2.5`.\n\nR² is only about 1.5%, yet the slope is significant."
+ },
+ {
+  "id": "linear-regression-4",
+  "question": "The true slope of `y` on `x` is 2, and `x` has a variance of 4. But you can only measure `x` with independent noise of variance 1. What slope does the regression give, with plenty of data?",
+  "answer": 1.6,
+  "tolerance": 0.01,
+  "explanation": "The covariance is still `2 × 4 = 8`, as the noise is unrelated to `y`. The variance of the measured `x` is `4 + 1 = 5`. So the slope is `8 / 5 = 1.6`.\n\nMore data doesn't help. This is called attenuation, and it makes hedge ratios from noisy prices too small."
+ },
+ {
+  "id": "linear-regression-5",
+  "question": "You add a column of random numbers to a regression with an intercept. What happens to the in-sample R²?",
+  "options": [
+   {
+    "text": "It falls, because the column is useless",
+    "why": "Least squares could always give the new column a coefficient of 0, so the fit can't get worse."
+   },
+   {
+    "text": "It stays the same, because the column is unrelated to `y`",
+    "why": "In a finite sample, a random column has some correlation with the residuals by luck, and least squares uses it."
+   },
+   {
+    "text": "It rises a little, or at worst stays the same",
+    "correct": true,
+    "why": "The old fit is still available, with a coefficient of 0. Least squares picks something at least as good."
+   }
+  ],
+  "explanation": "That's why in-sample R² can't choose between models of different sizes. Adjusted R² allows for the number of columns, but testing on data that the fit hasn't seen is better."
+ },
+ {
+  "id": "linear-regression-6",
+  "question": "Why is `np.linalg.lstsq(X, y)` better than `np.linalg.inv(X.T @ X) @ X.T @ y`?",
+  "options": [
+   {
+    "text": "It minimises a different error, which suits noisy data",
+    "why": "Both compute the same least squares answer on paper."
+   },
+   {
+    "text": "It has a lower complexity, O(nk) instead of O(nk²)",
+    "why": "Both are O(nk²) for `n` rows and `k` columns."
+   },
+   {
+    "text": "It avoids forming `X'X`, which squares the condition number",
+    "correct": true,
+    "why": "If columns are nearly dependent, `X'X` has already lost the digits you need, before you invert anything."
+   },
+   {
+    "text": "It picks out the columns that matter",
+    "why": "It uses every column. Choosing among them is what lasso does."
+   }
+  ],
+  "explanation": "With a condition number of 10⁷, `X'X` has one of about 10¹⁴, and doubles have about 16 digits. `lstsq` uses a singular value decomposition of `X` itself."
+ }
+]

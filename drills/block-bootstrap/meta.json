@@ -1,0 +1,16 @@
+{
+  "title": "A Block Bootstrap for the Sharpe Ratio",
+  "difficulty": "medium",
+  "topics": [
+    "python",
+    "numerics",
+    "trading"
+  ],
+  "summary": "Find a confidence interval for a Sharpe ratio by resampling whole blocks of days.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Build the positions of the days first, and look up the returns once at the end. The remainder operator handles the wrap from the last day to the first.",
+    "`starts[:, :, None] + np.arange(block)` has shape (resamples, blocks, block). Reshape it to one row for each resample.",
+    "Cut each row to the length of `returns`, take the Sharpe ratio along `axis=1`, then use `np.quantile`."
+  ]
+}

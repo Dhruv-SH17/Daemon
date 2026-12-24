@@ -1,0 +1,81 @@
+[
+ {
+  "id": "backtesting-mistakes-1",
+  "question": "A strategy earns 0.05% a day on average before costs, with a daily standard deviation of 0.5%. It trades its whole book once a day, at a cost of 2 basis points. What's its yearly Sharpe ratio after costs? Use 252 days.",
+  "answer": 0.952,
+  "tolerance": 0.01,
+  "explanation": "2 basis points is 0.02%, so the average is 0.03% a day after costs. The daily Sharpe is `0.03 / 0.5 = 0.06`, and `0.06 × 15.87 = 0.95`. Before costs, it was 1.59."
+ },
+ {
+  "id": "backtesting-mistakes-2",
+  "question": "You bid half a tick below the mid. The mid then moves one tick up or down, equally often. If it falls, you're always filled. If it rises, you're filled 25% of the time. What's your average profit per fill, in ticks, at the new mid?",
+  "answer": -0.1,
+  "tolerance": 0.002,
+  "unit": "ticks",
+  "explanation": "After a fall you've lost 0.5, and after a rise you've made 1.5. Weight them by how often you're filled: `(1 × -0.5 + 0.25 × 1.5) / 1.25 = -0.10`. A backtest that assumes every order fills would show +0.50."
+ },
+ {
+  "id": "backtesting-mistakes-3",
+  "question": "Your database holds the 180 stocks that still trade. They returned 12% on average. 20 more were delisted during the period, and lost 60% on average. What did an equal investment in all 200 return, in percent?",
+  "answer": 4.8,
+  "tolerance": 0.01,
+  "unit": "%",
+  "explanation": "`0.9 × 12 - 0.1 × 60 = 10.8 - 6 = 4.8`. A tenth of the stocks took away more than half of the return."
+ },
+ {
+  "id": "backtesting-mistakes-4",
+  "question": "A stock's daily volatility is 1.5%, and £40 million of it trades each day. Your edge is 15 basis points per trade. If `impact = volatility × sqrt(size / daily volume)`, what size of trade, in millions of pounds, uses up the whole edge?",
+  "answer": 0.4,
+  "tolerance": 0.004,
+  "unit": "£ million",
+  "explanation": "Set `0.15% = 1.5% × sqrt(share)`. So `sqrt(share) = 0.1`, and the share is 1% of the volume, or £0.4 million. Impact grows with the square root, so a trade a quarter of that size still pays half of the edge."
+ },
+ {
+  "id": "backtesting-mistakes-5",
+  "question": "A daily strategy has a Sharpe ratio of 8. When every trade is delayed by one day, it falls to 0.1. What should you suspect first?",
+  "options": [
+   {
+    "text": "The signal is real, but it fades within hours, so it needs faster execution",
+    "why": "It's possible, but rare at a Sharpe of 8 on daily bars. Rule out the bug first."
+   },
+   {
+    "text": "The signal uses the price that it trades at, or a later one",
+    "correct": true,
+    "why": "Look-ahead is worth a great deal on the bar that it sees, and nothing one bar later."
+   },
+   {
+    "text": "The costs are too low",
+    "why": "The delay doesn't change the number of trades, so costs can't explain the fall."
+   },
+   {
+    "text": "The strategy has too many parameters",
+    "why": "An overfitted strategy looks good in-sample with or without a small delay. It fails on new data."
+   }
+  ],
+  "explanation": "A real daily signal usually loses a little when it's one day late. Losing everything means that the profit came from the bar on which the signal was computed. Check when each input was known."
+ },
+ {
+  "id": "backtesting-mistakes-6",
+  "question": "`close` and `open_` are daily prices for one stock, with one row per day. Which of these lines uses the future to make a **decision**?",
+  "options": [
+   {
+    "text": "`earned = position * (open_.shift(-1) / open_ - 1)`",
+    "why": "This uses the next open to measure the result of a position that you already hold. That's allowed."
+   },
+   {
+    "text": "`signal = (close > close.rolling(50).mean()).shift(1)`",
+    "why": "The average ends at each day's own close, and the shift moves the signal to the next day."
+   },
+   {
+    "text": "`signal = (close > close.quantile(0.9)).shift(1)`",
+    "correct": true,
+    "why": "The quantile is taken over the whole history, so an early signal depends on prices from years later. The shift doesn't help."
+   },
+   {
+    "text": "`signal = (close > close.expanding().max().shift(1)).shift(1)`",
+    "why": "This compares the close with the highest one before it, then trades a day later. Everything was known."
+   }
+  ],
+  "explanation": "A shift by one day only fixes the timing of the trade. Any figure computed over the full sample still carries the future into every row. Use a rolling or expanding window."
+ }
+]

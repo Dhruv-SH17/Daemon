@@ -1,0 +1,16 @@
+{
+  "title": "Least Squares From Scratch",
+  "difficulty": "medium",
+  "topics": [
+    "python",
+    "numerics",
+    "data"
+  ],
+  "summary": "Fit a linear regression with an intercept, and report standard errors, t-statistics and R-squared.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "Put a column of ones in front of `X`. The intercept is then just another coefficient.",
+    "The variances of the coefficients are the diagonal of `s² (X'X)⁻¹`, where `s²` is the sum of squared residuals over `n - k - 1`.",
+    "If `X = QR`, then `X'X = R'R`, so `(X'X)⁻¹ = R⁻¹ R⁻¹'`. Its diagonal is the sum of squares along each row of `R⁻¹`. You never need to form `X'X`."
+  ]
+}

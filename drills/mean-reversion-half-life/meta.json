@@ -1,0 +1,12 @@
+{
+  "title": "The Half-Life of a Spread",
+  "difficulty": "medium",
+  "topics": ["python", "numerics", "trading"],
+  "summary": "Fit an AR(1) to a spread, and turn the slope into its mean and the time it takes to get halfway back.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "It's a regression of each value on the one before it: `y = x[1:]` against `x[:-1]`, with an intercept.",
+    "Subtract each slice's own mean. The slope is then one dot product divided by another.",
+    "After `h` steps, a distance from the mean has been multiplied by `phi ** h`. Set that to a half, and solve for `h`."
+  ]
+}

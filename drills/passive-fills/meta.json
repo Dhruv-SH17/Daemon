@@ -1,0 +1,12 @@
+{
+  "title": "Would the Limit Order Have Filled?",
+  "difficulty": "easy",
+  "topics": ["python", "trading"],
+  "summary": "Replay trades against a resting order, with a queue in front of it, instead of assuming a fill at the first touch.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Only trades at exactly your price move you up the queue. A running total of their sizes says how far you've got.",
+    "Your total fill so far is the running total minus the queue, kept between 0 and your quantity.",
+    "Find the first trade below your price. From there on, the total fill is your whole quantity. Then turn the totals into differences."
+  ]
+}
