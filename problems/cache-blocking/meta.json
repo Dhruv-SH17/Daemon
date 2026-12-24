@@ -1,0 +1,18 @@
+{
+  "title": "Cache-Friendly Matrix Multiply",
+  "difficulty": "medium",
+  "order": 23,
+  "topics": ["cache", "cpu", "numerics"],
+  "summary": "Make a matrix product several times faster by changing the order in which it reads memory.",
+  "estimatedMinutes": 30,
+  "hints": [
+    "In the i-j-k order, the inner loop reads `b[k * n + j]`. How far apart in memory are two reads in a row?",
+    "Try all the loop orders on paper. In which ones does the inner loop move through every matrix by rows?",
+    "With the order i-k-j, `a[i][k]` is constant in the inner loop, which adds a multiple of a row of `b` to a row of `c`. Remember to clear `c` first.",
+    "To go further, loop over tiles of `b` that fit in the L2 cache, and use `std::min` for the last, partial tile."
+  ],
+  "related": [
+    { "title": "Wikipedia: Loop nest optimization", "url": "https://en.wikipedia.org/wiki/Loop_nest_optimization" },
+    { "title": "Wikipedia: Matrix multiplication algorithm", "url": "https://en.wikipedia.org/wiki/Matrix_multiplication_algorithm" }
+  ]
+}

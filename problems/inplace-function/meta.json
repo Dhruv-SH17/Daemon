@@ -1,0 +1,22 @@
+{
+  "title": "Move-Only Function Without Allocation",
+  "difficulty": "hard",
+  "order": 36,
+  "topics": ["templates", "language", "memory-management"],
+  "summary": "Type-erase any callable into a fixed buffer, with a hand-written vtable and compile-time size checks.",
+  "estimatedMinutes": 60,
+  "forbidden": [
+    { "pattern": "\\bstd\\s*::\\s*(function|move_only_function|copyable_function|any|unique_ptr|shared_ptr)\\b", "message": "Don't use std::function or another standard wrapper: write the type erasure yourself." },
+    { "pattern": "\\bvirtual\\b", "message": "No virtual functions: write the table of function pointers yourself." }
+  ],
+  "hints": [
+    "Once the callable's type is erased, you can only do three things with the bytes: call it, move it somewhere else, and destroy it. Each is a function pointer that takes `void*`.",
+    "A `static constexpr` table per callable type, `template <class F> static constexpr VTable kVTable = {...};`, keeps the object to the buffer plus one pointer.",
+    "`std::is_constructible_v` only sees the constructor's declaration. A `static_assert` in the body doesn't make it false, but a `requires` clause does.",
+    "Your constructor template accepts anything, including an `InplaceFunction`. Exclude that type first, or it will compete with the move constructor."
+  ],
+  "related": [
+    { "title": "cppreference: std::move_only_function (C++23)", "url": "https://en.cppreference.com/w/cpp/utility/functional/move_only_function" },
+    { "title": "cppreference: std::is_invocable", "url": "https://en.cppreference.com/w/cpp/types/is_invocable" }
+  ]
+}

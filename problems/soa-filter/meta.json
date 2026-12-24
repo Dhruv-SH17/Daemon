@@ -1,0 +1,18 @@
+{
+  "title": "Struct of Arrays and a Branchless Filter",
+  "difficulty": "medium",
+  "order": 24,
+  "topics": ["cache", "cpu", "trading"],
+  "summary": "Split trades into columns, then filter and total them without a branch per trade.",
+  "estimatedMinutes": 30,
+  "hints": [
+    "A `Trade` fills a whole 64-byte cache line. How many of those bytes does the query use?",
+    "A comparison gives `true` or `false`, which convert to 1 or 0. You can add that to a counter without an `if`.",
+    "`&&` may be compiled to a branch, because it doesn't evaluate the right side if the left is false. `&` on two values always evaluates both.",
+    "If `keep` is 1 or 0, then `-keep` has either all bits set or none. Use `qty & -keep`, so a rejected trade has quantity 0 before you multiply by the price."
+  ],
+  "related": [
+    { "title": "Wikipedia: AoS and SoA", "url": "https://en.wikipedia.org/wiki/AoS_and_SoA" },
+    { "title": "Stack Overflow: Why is processing a sorted array faster than processing an unsorted array?", "url": "https://stackoverflow.com/questions/11227809/why-is-processing-a-sorted-array-faster-than-processing-an-unsorted-array" }
+  ]
+}

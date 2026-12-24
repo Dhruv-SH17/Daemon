@@ -1,0 +1,18 @@
+{
+  "title": "LRU Cache for Reference Data",
+  "difficulty": "medium",
+  "order": 11,
+  "topics": ["data-structures", "memory-management", "trading"],
+  "summary": "Cache instrument reference data with O(1) lookup, refresh and eviction.",
+  "estimatedMinutes": 30,
+  "hints": [
+    "You need fast lookup by key, and fast removal from the middle of an ordering. No single standard container gives you both.",
+    "Combine a hash map with a doubly linked list. What should the map store so that it can reach a list node directly?",
+    "`std::list::splice` moves a node within the same list without allocating or invalidating iterators."
+  ],
+  "related": [
+    { "title": "LeetCode 146: LRU Cache", "url": "https://leetcode.com/problems/lru-cache/" },
+    { "title": "LeetCode 460: LFU Cache", "url": "https://leetcode.com/problems/lfu-cache/" },
+    { "title": "cppreference: std::list::splice", "url": "https://en.cppreference.com/w/cpp/container/list/splice" }
+  ]
+}

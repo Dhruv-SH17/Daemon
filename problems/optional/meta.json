@@ -1,0 +1,21 @@
+{
+  "title": "Implement Optional",
+  "difficulty": "medium",
+  "order": 27,
+  "topics": ["templates", "language", "memory-management"],
+  "summary": "Hold a value or nothing, without the heap, and stay trivially destructible when the value type is.",
+  "estimatedMinutes": 45,
+  "forbidden": [
+    { "pattern": "\\bstd\\s*::\\s*(optional|make_optional|variant|any|expected|vector|unique_ptr|shared_ptr)\\b", "message": "Don't use std::optional or another standard wrapper: manage the storage yourself. std::bad_optional_access is fine." }
+  ],
+  "hints": [
+    "A plain `T` member would always hold an object. An anonymous `union` with a `T` member gives you the space, and leaves its lifetime to you.",
+    "Assignment has four cases: each side is either empty or holding a value. Which of them construct, which assign, and which destroy?",
+    "Set the engaged flag only after the constructor has succeeded, and clear it when you destroy the old value. Then a throwing constructor can't leave the flag wrong.",
+    "C++20 lets a class declare two destructors: `~Optional() requires std::is_trivially_destructible_v<T> = default;` and an unconstrained one. The more constrained one is chosen when its condition holds."
+  ],
+  "related": [
+    { "title": "cppreference: std::optional", "url": "https://en.cppreference.com/w/cpp/utility/optional" },
+    { "title": "cppreference: Destructors", "url": "https://en.cppreference.com/w/cpp/language/destructor" }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Bump Arena and Allocator",
+  "difficulty": "medium",
+  "order": 13,
+  "topics": ["memory-management", "templates", "language"],
+  "summary": "Allocate by moving an offset through one block, then plug that into the standard containers.",
+  "estimatedMinutes": 45,
+  "hints": [
+    "`(0 - address) & (align - 1)` is the number of bytes to the next multiple of `align`, when `align` is a power of two. Apply it to the address, not to the offset.",
+    "Write the capacity check as a subtraction that can't underflow. `used + bytes > capacity` wraps around when `bytes` is huge.",
+    "`std::list<int>` never allocates an `int`. It rebinds your allocator to its node type, using the converting constructor. Two allocators are equal when either can free what the other allocated.",
+    "The traits are member types such as `using propagate_on_container_swap = std::true_type;`. They default to `false_type`."
+  ],
+  "related": [
+    { "title": "LeetCode 2502: Design Memory Allocator", "url": "https://leetcode.com/problems/design-memory-allocator/" },
+    { "title": "cppreference: Allocator requirements", "url": "https://en.cppreference.com/w/cpp/named_req/Allocator" },
+    { "title": "cppreference: std::pmr::monotonic_buffer_resource", "url": "https://en.cppreference.com/w/cpp/memory/monotonic_buffer_resource" }
+  ]
+}

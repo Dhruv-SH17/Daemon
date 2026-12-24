@@ -1,0 +1,22 @@
+{
+  "title": "Vector with the Strong Exception Guarantee",
+  "difficulty": "medium",
+  "order": 9,
+  "topics": ["memory-management", "language", "templates"],
+  "summary": "Build a growable array on raw storage that survives a throwing copy in the middle of a reallocation.",
+  "estimatedMinutes": 50,
+  "forbidden": [
+    { "pattern": "\\bstd\\s*::\\s*(vector|deque|list|forward_list|basic_string|string)\\b", "message": "Don't use a standard container: manage the raw storage yourself." }
+  ],
+  "hints": [
+    "Allocating memory and constructing objects are separate steps. `std::allocator<T>` gives you memory with no objects in it, and `std::construct_at` creates one object in it.",
+    "To give the strong guarantee, do everything that can throw on the new buffer, and only then touch the old one. What must you clean up if a copy fails halfway?",
+    "`std::move_if_noexcept(x)` gives an rvalue if moving can't throw (or if `T` can't be copied), and a const lvalue otherwise.",
+    "In `v.push_back(v[0])`, the argument lives in the old buffer. Construct the new element in the new buffer before you relocate the others."
+  ],
+  "related": [
+    { "title": "cppreference: std::vector::push_back", "url": "https://en.cppreference.com/w/cpp/container/vector/push_back" },
+    { "title": "cppreference: std::move_if_noexcept", "url": "https://en.cppreference.com/w/cpp/utility/move_if_noexcept" },
+    { "title": "LeetCode 1381: Design a Stack With Increment Operation", "url": "https://leetcode.com/problems/design-a-stack-with-increment-operation/" }
+  ]
+}

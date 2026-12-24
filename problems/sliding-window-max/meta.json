@@ -1,0 +1,18 @@
+{
+  "title": "Rolling High and Low",
+  "difficulty": "medium",
+  "order": 18,
+  "topics": ["algorithms", "data-structures", "trading"],
+  "summary": "Track the highest and lowest price over a time window in amortised O(1).",
+  "estimatedMinutes": 30,
+  "hints": [
+    "Suppose a new trade is higher than an older one that's still in the window. Can the older one ever be the high again?",
+    "Keep only the trades that could still become the high. What order are their prices in?",
+    "Use one deque for the high and one for the low. Pop beaten trades from the back and expired trades from the front.",
+    "Compare ages with `now - ts`, not `ts + window`, which can overflow."
+  ],
+  "related": [
+    { "title": "LeetCode 239: Sliding Window Maximum", "url": "https://leetcode.com/problems/sliding-window-maximum/" },
+    { "title": "LeetCode 1438: Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit", "url": "https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/" }
+  ]
+}

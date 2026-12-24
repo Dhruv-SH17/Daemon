@@ -1,0 +1,20 @@
+{
+  "title": "String with a Small-Buffer Optimisation",
+  "difficulty": "medium",
+  "order": 10,
+  "topics": ["memory-management", "language", "cache"],
+  "summary": "Store short strings inside the object itself, so that they never touch the heap.",
+  "estimatedMinutes": 45,
+  "forbidden": [
+    { "pattern": "\\bstd\\s*::\\s*(pmr\\s*::\\s*)?(string|basic_string|vector|deque|list)\\b", "message": "Don't use std::string or another container: manage the characters yourself. std::string_view is fine." }
+  ],
+  "hints": [
+    "You never need the inline characters and the heap capacity at the same time, so they can share space in a `union`.",
+    "If you keep a pointer to the characters, it points into the object itself for short strings. What does a member-by-member move do to that pointer?",
+    "In `append`, copy the new characters before you free or overwrite anything: `s` may point into the string you're growing."
+  ],
+  "related": [
+    { "title": "cppreference: std::basic_string", "url": "https://en.cppreference.com/w/cpp/string/basic_string" },
+    { "title": "LeetCode 443: String Compression", "url": "https://leetcode.com/problems/string-compression/" }
+  ]
+}

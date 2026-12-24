@@ -1,0 +1,23 @@
+{
+  "title": "SharedPtr and WeakPtr",
+  "difficulty": "hard",
+  "order": 31,
+  "topics": ["memory-management", "concurrency", "memory-ordering", "templates"],
+  "summary": "Build reference-counted pointers with atomic counts, a type-erased deleter and a race-free weak lock.",
+  "estimatedMinutes": 75,
+  "forbidden": [
+    { "pattern": "\\b(shared_ptr|weak_ptr|make_shared|allocate_shared|enable_shared_from_this)\\b", "message": "Don't use the standard shared pointers: that's what you're implementing." },
+    { "pattern": "\\b(mutex|shared_mutex|condition_variable|binary_semaphore|counting_semaphore)\\b", "message": "No locks or semaphores: use std::atomic for the counts." }
+  ],
+  "hints": [
+    "Put the counts in a control block with a virtual function that destroys the object. One derived block stores a pointer and a deleter. Another, for `MakeShared`, stores the object itself.",
+    "The object dies when the last strong reference goes, but the control block must outlive every `WeakPtr`. It helps to let all the strong references together hold one weak reference.",
+    "`lock()` must never raise the strong count from 0 to 1. Checking first and then incrementing leaves a gap, so do both in one `compare_exchange_weak` loop.",
+    "Incrementing can be relaxed. The decrement that destroys the object must see every write the other owners made before they let go. Which order does that need?"
+  ],
+  "related": [
+    { "title": "cppreference: std::shared_ptr", "url": "https://en.cppreference.com/w/cpp/memory/shared_ptr" },
+    { "title": "cppreference: std::weak_ptr::lock", "url": "https://en.cppreference.com/w/cpp/memory/weak_ptr/lock" },
+    { "title": "LeetCode 146: LRU Cache", "url": "https://leetcode.com/problems/lru-cache/" }
+  ]
+}

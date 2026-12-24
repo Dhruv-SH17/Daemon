@@ -1,0 +1,18 @@
+{
+  "title": "Flat Hash Map for Order Ids",
+  "difficulty": "medium",
+  "order": 22,
+  "topics": ["data-structures", "cache", "trading"],
+  "summary": "Build an open-addressing map with linear probing and backward-shift deletion.",
+  "estimatedMinutes": 45,
+  "hints": [
+    "With a power-of-two capacity, `hash & (capacity - 1)` gives the home slot. Every id is valid, so how will you mark a slot as empty?",
+    "If you simply mark an erased slot as empty, which later entries become impossible to find?",
+    "After erasing, walk forward through the run. An entry may move back into the hole only if the hole isn't before its home slot.",
+    "Compare distances modulo the capacity: `(j - home) & mask` against `(j - hole) & mask`. That stays right when a run wraps past the last slot."
+  ],
+  "related": [
+    { "title": "LeetCode 706: Design HashMap", "url": "https://leetcode.com/problems/design-hashmap/" },
+    { "title": "Wikipedia: Linear probing", "url": "https://en.wikipedia.org/wiki/Linear_probing" }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "title": "SIMD FIX Field Indexer",
+  "difficulty": "hard",
+  "order": 40,
+  "topics": ["cpu", "networking", "trading"],
+  "summary": "Use AVX2 to find the delimiters in a FIX message and index its fields.",
+  "estimatedMinutes": 60,
+  "flags": ["-mavx2"],
+  "hints": [
+    "`_mm256_cmpeq_epi8` compares 32 bytes at once, and `_mm256_movemask_epi8` turns the result into a 32-bit mask with one bit per byte. Make one mask for SOH and one for `=`.",
+    "`std::countr_zero(mask)` gives the position of the next match, and `mask &= mask - 1` removes it. That gives you one loop iteration per field, not per byte.",
+    "A field can start in one block and end in another. Which two facts about the current field must survive from one block to the next?",
+    "For the last partial block, copy what's left into a zeroed local buffer of full size, and load from that."
+  ],
+  "related": [
+    { "title": "Intel Intrinsics Guide", "url": "https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html" },
+    { "title": "Langdale and Lemire: Parsing Gigabytes of JSON per Second", "url": "https://arxiv.org/abs/1902.08318" }
+  ]
+}

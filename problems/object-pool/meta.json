@@ -1,0 +1,19 @@
+{
+  "title": "Fixed-Capacity Object Pool",
+  "difficulty": "medium",
+  "order": 12,
+  "topics": ["memory-management", "cache", "trading"],
+  "summary": "Hand out and take back objects in constant time, with a free list threaded through the unused slots.",
+  "estimatedMinutes": 35,
+  "hints": [
+    "A free slot holds no object, so its bytes are yours to use. What do you need to store in it to find the next free slot?",
+    "A `union` of a next pointer and `alignas(T) std::byte[sizeof(T)]` gives a slot of the right size and alignment for both uses.",
+    "If `T`'s constructor throws, it may already have written over the slot. Is the next pointer you stored there still valid?",
+    "Take the slot off the list before you run `T`'s constructor, and put it back only after `T`'s destructor has finished. That makes nested calls safe."
+  ],
+  "related": [
+    { "title": "LeetCode 379: Design Phone Directory", "url": "https://leetcode.com/problems/design-phone-directory/" },
+    { "title": "LeetCode 1845: Seat Reservation Manager", "url": "https://leetcode.com/problems/seat-reservation-manager/" },
+    { "title": "cppreference: new expression (including placement new)", "url": "https://en.cppreference.com/w/cpp/language/new" }
+  ]
+}

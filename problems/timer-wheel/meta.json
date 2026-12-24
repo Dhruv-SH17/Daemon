@@ -1,0 +1,21 @@
+{
+  "title": "Hierarchical Timer Wheel",
+  "difficulty": "hard",
+  "order": 39,
+  "topics": ["data-structures", "algorithms", "os"],
+  "summary": "Schedule, cancel and fire many timers in O(1) each, with a defined firing order.",
+  "estimatedMinutes": 75,
+  "forbidden": [
+    { "pattern": "\\bstd\\s*::\\s*(multi)?(map|set)\\b|<\\s*(map|set)\\s*>|\\bpriority_queue\\b|\\b(make|push|pop)_heap\\b", "message": "No ordered containers or heaps: schedule and cancel must be O(1)." }
+  ],
+  "hints": [
+    "Read the time as a number in base 64. A timer whose deadline differs from `now` only in the last digit goes on level 0, in the slot given by that digit. Where should a timer go if a higher digit differs?",
+    "If you choose the level by the highest digit that differs, and not by the size of the delay, nothing can enter a level 0 slot before the older timers for it have cascaded down. Why does that settle the firing order?",
+    "Keep a 64-bit mask per level that shows which slots are occupied. `std::countr_zero` then finds the next slot that matters, so you can jump over idle time.",
+    "Take one timer at a time off the slot, and remove it completely before you call its callback. For cancel, use a doubly linked list, and ids that combine an index with a generation counter."
+  ],
+  "related": [
+    { "title": "LWN: Reinventing the timer wheel", "url": "https://lwn.net/Articles/646950/" },
+    { "title": "LeetCode 1797: Design Authentication Manager", "url": "https://leetcode.com/problems/design-authentication-manager/" }
+  ]
+}
