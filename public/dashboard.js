@@ -25,14 +25,15 @@ function topicStats(questions) {
 const progressRow = (label, done, total, href) => h('li', {},
   h('a', { href }, label), bar(done, total), h('span', { class: 'num' }, `${done} of ${total}`));
 
-function nextUp(problems, questions, lessons, review) {
+function nextUp(problems, questions, lessons, review, stages) {
   const lesson = lessons.find((l) => l.status !== 'done');
   const active = problems.filter((p) => p.status === 'attempted').sort((a, b) => b.lastAt - a.lastAt)[0];
   const problem = active ?? problems.find((p) => p.status === 'new');
   const unanswered = questions.filter((q) => !q.attempts.length).length;
   const started = unanswered < questions.length;
+  const stage = stages.some((s) => s.status !== 'new') && stages.find((s) => s.status !== 'solved'); // only once it's begun
   const due = review.quickDue + review.drillsDue;
-  if (!lesson && !problem && !unanswered && !due) {
+  if (!lesson && !problem && !unanswered && !due && !stage) {
     return h('p', {}, problems.length || questions.length
       ? "You've finished everything. Practise the weak topics below, or go back over your wrong answers."
       : 'There are no problems or questions yet.');
@@ -50,6 +51,10 @@ function nextUp(problems, questions, lessons, review) {
       h('p', { class: 'label' }, active ? 'Continue' : 'Next problem'),
       h('a', { class: 'big-link', href: `/problems/${problem.slug}` }, problem.title),
       h('p', { class: 'muted' }, problem.summary)),
+    stage && h('div', {},
+      h('p', { class: 'label' }, 'Project'),
+      h('a', { class: 'big-link', href: `/project/${stage.slug}` }, stage.title),
+      h('p', { class: 'muted' }, stage.summary)),
     unanswered > 0 && h('div', {},
       h('p', { class: 'label' }, started ? 'Continue' : 'Start'),
       h('a', { class: 'big-link', href: '/questions/practise?only=unanswered' }, 'Multiple choice'),
@@ -57,7 +62,7 @@ function nextUp(problems, questions, lessons, review) {
 }
 
 export async function dashboard({ navigate }) {
-  const [{ problems, issues: pi }, { questions, issues: qi }, { tracks, issues: li }, review] = await Promise.all([api('GET', '/api/problems'), api('GET', '/api/mcq'), api('GET', '/api/learn'), api('GET', '/api/review')]);
+  const [{ problems, issues: pi }, { questions, issues: qi }, { tracks, issues: li }, review, { stages, issues: si }] = await Promise.all([api('GET', '/api/problems'), api('GET', '/api/mcq'), api('GET', '/api/learn'), api('GET', '/api/review'), api('GET', '/api/project')]);
   const lessons = tracks.flatMap((t) => t.lessons);
   const solved = problems.filter((p) => p.status === 'solved');
   const answered = questions.filter((q) => q.attempts.length);
@@ -85,10 +90,13 @@ export async function dashboard({ navigate }) {
 
   const el = h('div', { class: 'page' },
     h('h1', { class: 'visually-hidden' }, 'Dashboard'),
-    nextUp(problems, questions, lessons, review),
+    nextUp(problems, questions, lessons, review, stages),
     lessons.length > 0 && h('section', {},
       h('h2', {}, 'Lessons'),
       h('ul', { class: 'progress-list' }, tracks.map((t) => progressRow(t.title, t.lessons.filter((l) => l.status === 'done').length, t.lessons.length, `/learn#${t.id}`)))),
+    stages.length > 0 && h('section', {},
+      h('h2', {}, 'Project'),
+      h('ul', { class: 'progress-list' }, progressRow('Trading system', stages.filter((s) => s.status === 'solved').length, stages.length, '/project'))),
     h('div', { class: 'columns' },
       h('section', {},
         h('h2', {}, 'Problems'),
@@ -129,6 +137,6 @@ export async function dashboard({ navigate }) {
         }))))),
     h('footer', { class: 'page-end' },
       h('button', { type: 'button', class: 'quiet', onclick: reset }, 'Reset progress'),
-      issueList([...li, ...pi, ...qi])));
+      issueList([...li, ...pi, ...si, ...qi])));
   return { title: 'Dashboard', el };
 }

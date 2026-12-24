@@ -107,7 +107,7 @@ function stopwatch(id, signal) {
   return h('div', { class: 'stopwatch', role: 'group', 'aria-label': 'Timer' }, time, toggle, clear);
 }
 
-// Also shows drills, which use the same format.
+// Also shows drills and the project's stages, which use the same format.
 export async function problemPage({ params: [slug], query, signal, navigate, kind = 'problems' }) {
   const base = `/api/${kind}/${slug}`;
   const id = kind === 'problems' ? slug : `${kind}/${slug}`; // names this page's entries in localStorage
@@ -121,6 +121,7 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
   const backToMock = () => navigate(`/mock/${mock.id}`);
   let editorialShown = problem.status === 'solved' && !review;
   let editorial = null;
+  const REFERENCE = 'project:reference'; // whether to build a stage on the reference code only
   let judging = false;
 
   // ---------- Left: tabs ----------
@@ -216,14 +217,28 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
     return box;
   }
 
+  // The code that a stage of the project is compiled with.
+  function filesTab() {
+    const own = problem.files.some((f) => f.from === 'yours');
+    return h('div', {}, h('h2', {}, 'Files'),
+      h('p', {}, 'These files are beside your code when it\'s compiled. You can include any of them. Earlier stages use your latest accepted code, or the reference code if there\'s none.'),
+      own && h('label', { class: 'tick' }, h('input', { type: 'checkbox', checked: Boolean(load(REFERENCE)), onchange: (e) => save(REFERENCE, e.target.checked) }),
+        'Use the reference code for every earlier stage, to find out whether a problem is in this stage or before it'),
+      problem.files.map((f) => h('details', {},
+        h('summary', {}, h('code', {}, f.name), ` ${{ given: 'given to you', yours: 'your code', reference: 'reference code' }[f.from]}`),
+        f.slug && h('p', {}, 'From ', h('a', { href: `/project/${f.slug}` }, f.title), f.code === null && ". It's hidden, because you haven't solved that stage yet."),
+        f.code !== null && codeBlock(f.code, { firstLine: 1 }))));
+  }
+
   const submissionsLabel = () => (problem.submissions.length ? `Submissions (${problem.submissions.length})` : 'Submissions');
   const left = tabs([
     { id: 'description', label: 'Description', render: descriptionTab },
+    ...(problem.files ? [{ id: 'files', label: 'Files', render: filesTab }] : []),
     ...(mock ? [] : [{ id: 'hints', label: 'Hints', render: hintsTab },
     ...(problem.related.length || kind === 'problems' ? [{ id: 'practice', label: 'Practice', render: practiceTab }] : []),
     { id: 'submissions', label: submissionsLabel(), render: submissionsTab },
     { id: 'editorial', label: kind === 'drills' ? 'Solution' : 'Editorial', render: editorialTab }]),
-  ], kind === 'drills' ? 'Drill' : 'Problem');
+  ], { drills: 'Drill', project: 'Stage' }[kind] ?? 'Problem');
 
   // ---------- Right: editor and results ----------
 
@@ -254,7 +269,7 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
     drafts.flush();
     let view;
     try {
-      const r = await api('POST', `${base}/judge`, { code: editor.text(), mode, ...(mock && { mock: mock.id }) });
+      const r = await api('POST', `${base}/judge`, { code: editor.text(), mode, ...(mock && { mock: mock.id }), ...(problem.files && load(REFERENCE) && { reference: true }) });
       if (r.submission) {
         problem.submissions.unshift(r.submission);
         if (!mock) left.setLabel('submissions', submissionsLabel());
@@ -270,7 +285,8 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
       if (mock && r.counted === false) view.prepend(h('p', { class: 'bad' }, 'Time ran out before this was sent, so it doesn\'t count.'));
       if (mode === 'submit' && r.status === 'accepted' && !mock) {
         view.querySelector('h2').after(h('p', {}, h('button', { type: 'button', class: 'link', onclick: () => left.open('editorial') }, kind === 'drills' ? 'Compare with the solution' : 'Compare with the editorial'),
-          kind === 'drills' && problem.lessons.map((l) => [' or ', h('a', { href: `/learn/${l.slug}` }, 'go back to the lesson')])));
+          kind === 'drills' && problem.lessons.map((l) => [' or ', h('a', { href: `/learn/${l.slug}` }, 'go back to the lesson')]),
+          kind === 'project' && [' or ', h('a', { href: '/project' }, 'go back to the project')]));
       }
     } catch (e) {
       view = h('p', { class: 'message' }, e.message);

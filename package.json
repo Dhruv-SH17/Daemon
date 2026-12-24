@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "validate": "node scripts/validate.js",
+    "export-project": "node scripts/export-project.js",
     "test": "node --test lib/"
   },
   "dependencies": {

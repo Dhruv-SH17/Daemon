@@ -9,5 +9,10 @@
   ],
   "summary": "Rebuild the book of every instrument from the feed, and know when it can no longer be trusted.",
   "estimatedMinutes": 45,
-  "hints": []
+  "hints": [
+    "Most messages carry only an id. What do you need to look up from it, and which container finds it fastest?",
+    "You don't need the orders at each price, only their total quantity. A sorted map for each side, with the best price first, gives you the `Bbo` straight away.",
+    "`Execute`, `Reduce` and `Delete` all take some quantity off an order and off its level. Write that once, and compare the `Bbo` before and after to get the return value.",
+    "One flag for each book can't tell \"invalid\" from \"invalid, with a complete refresh so far\". What should `invalidate` do to a refresh that's under way?"
+  ]
 }

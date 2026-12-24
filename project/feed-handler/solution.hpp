@@ -10,7 +10,7 @@
 struct FeedStats {
     std::uint64_t delivered = 0;   // packets passed on
     std::uint64_t duplicates = 0;  // packets already delivered, given up on or held
-    std::uint64_t too_far = 0;     // packets too far ahead to hold
+    std::uint64_t too_far = 0;     // packets so far ahead that we skipped to them
     std::uint64_t malformed = 0;
     std::uint64_t lost = 0;        // sequence numbers given up on
 };
@@ -26,7 +26,7 @@ public:
         if (!well_formed(packet)) return void(++stats_.malformed);
         const std::uint64_t seq = read<std::uint64_t>(packet, 0);
         if (seq < next_) return void(++stats_.duplicates);
-        if (seq - next_ >= kWindow) return void(++stats_.too_far);
+        if (seq - next_ >= kWindow) skip_to(seq);
         if (seq > next_) {
             Held& h = held_[seq % kWindow];
             if (h.size > 0) return void(++stats_.duplicates);
@@ -115,6 +115,15 @@ private:
             case 'X': return handler_.on(Reduce{instrument, time, id, read<Qty>(b, 19)});
             default: return handler_.on(Delete{instrument, time, id});
         }
+    }
+
+    // The packet is too far ahead to hold, so there's no hope for the missing ones. What's held goes first, in order.
+    void skip_to(std::uint64_t seq) {
+        ++stats_.too_far;
+        while (waiting_ > 0) give_up();
+        if (next_ == seq) return;
+        stats_.lost += seq - next_, next_ = seq;
+        handler_.on_gap();
     }
 
     void release() {

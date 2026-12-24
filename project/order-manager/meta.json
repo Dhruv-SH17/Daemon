@@ -9,5 +9,10 @@
   ],
   "summary": "Move your live orders towards what the strategy wants, through races with the exchange and hard risk limits.",
   "estimatedMinutes": 75,
-  "hints": []
+  "hints": [
+    "Keep a small struct for each side of each instrument: the live order's id, price and open quantity, whether a cancel has been sent, and the target. How many of the requirements are about moving the first towards the last?",
+    "Write one private function that looks at a slot and does the next thing, if any. `set_target` and `Cancelled` both end by calling it. A complete fill and a rejection clear the slot instead.",
+    "If the slot's index can be worked out from the order id, a reply finds its slot without a search. Store the whole id as well, so that late replies about older orders don't match.",
+    "For the rate limit, keep the times of the last `max_per_second` orders in a ring. Only the oldest matters. For the notional limit, divide instead of multiplying."
+  ]
 }

@@ -89,7 +89,7 @@ export function check(c, number, { retry: canRetry = true, send: post = (answer)
   return el;
 }
 
-const itemList = (kind, items) => h('ol', { class: 'problem-list items' }, items.map((p) => h('li', {},
+export const itemList = (kind, items) => h('ol', { class: 'problem-list items' }, items.map((p) => h('li', {},
   h('span', { class: `state state-${p.status}` }, capital(p.status)),
   h('div', { class: 'what' }, h('a', { href: `/${kind}/${p.slug}` }, p.title), h('p', {}, p.summary)),
   h('span', {}, capital(p.difficulty)),

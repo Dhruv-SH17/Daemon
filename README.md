@@ -4,17 +4,18 @@
 
 ![A coding problem in Daemon, with the description on the left and the editor on the right](docs/images/problem.png)
 
-Daemon is a local website with five sections:
+Daemon is a local website with six sections:
 
 - **79 lessons** in 11 tracks, from object lifetime to system design. Each has a short explanation, quick checks and links to drills. There are 462 checks and 220 drills, which are small coding exercises marked by the same judge.
 - **58 coding problems**, from smart pointers to lock-free queues and a matching engine. Each has starter code, clear requirements, hints, related practice links, and an editorial with a full solution. The judge checks for wrong answers, memory errors, leaks, undefined behaviour, data races and slow code.
+- **A project** in six stages: a trading system that reads market data, keeps order books, quotes, controls its risk and measures its own latency. Each stage builds on your code from the ones before.
 - **100 multiple choice questions** on C++, concurrency, CPUs, Linux, networking and trading. Every option has an explanation, and the ones you get wrong go on a list to retry.
 - **Review**, which brings back what you've answered or solved after a few days, then weeks and months. Mistakes come back the next day.
 - **Mock interviews** of four kinds, against the clock. Hints and solutions are hidden, and your answers are marked at the end.
 
 Your code, submissions and answers are saved on your computer. After installation, it works offline. It's built for one person, not for hosting publicly.
 
-**Contents:** [Quick start](#quick-start) · [Using it](#using-it) · [Lessons](#lessons) · [Review](#review) · [Mock interviews](#mock-interviews) · [Problems](#problems) · [Multiple choice](#multiple-choice) · [How the judge works](#how-the-judge-works) · [Progress](#progress) · [Settings](#settings) · [Project layout](#project-layout) · [Adding content](#adding-content) · [Troubleshooting](#troubleshooting)
+**Contents:** [Quick start](#quick-start) · [Using it](#using-it) · [Lessons](#lessons) · [Review](#review) · [Mock interviews](#mock-interviews) · [Problems](#problems) · [The project](#the-project) · [Multiple choice](#multiple-choice) · [How the judge works](#how-the-judge-works) · [Progress](#progress) · [Settings](#settings) · [Project layout](#project-layout) · [Adding content](#adding-content) · [Troubleshooting](#troubleshooting)
 
 ## Quick start
 
@@ -156,6 +157,27 @@ The clock keeps running once you start. New material is chosen first, and the re
 | 60 | [Reliable UDP Receiver with NAKs](problems/nak-receiver/description.md) | Hard | Turn lossy datagrams into an ordered stream by asking for what's missing, on a schedule, and giving up when you must. |
 | 61 | [Crash-Safe Key-Value Store](problems/wal-kv-store/description.md) | Hard | Build a store with a write-ahead log, atomic batches and checkpoints that survives a crash at any moment. |
 
+## The project
+
+| # | Stage | What you build |
+|---|---|---|
+| 1 | [Feed Handler](project/feed-handler/description.md) | One ordered stream of messages from two lossy lines of packets |
+| 2 | [Order Books](project/order-books/description.md) | The book of every instrument, and when it can't be trusted |
+| 3 | [Quoting Strategy](project/quoting-strategy/description.md) | Where to bid and offer, given the book and your position |
+| 4 | [Order Manager and Risk](project/order-manager/description.md) | Live orders that follow the strategy, within hard limits |
+| 5 | [The Whole System](project/trading-system/description.md) | All four connected, trading against a simulated exchange |
+| 6 | [Threads and Latency](project/threads-and-latency/description.md) | A thread of its own behind a lock-free queue, and latency percentiles |
+
+Each stage is compiled with your latest accepted code for the stages before it, or the reference code for any you haven't solved, so you can do them in any order. The **Files** tab shows what's included, and can switch to the reference code to find out which stage a problem is in.
+
+To take the finished system with you:
+
+```
+npm run export-project -- ../trading-system
+```
+
+This writes a new folder with CMake, the tests for every stage, and a program that trades and then measures latency. Its README says which parts are your code and which are reference code.
+
 ## Multiple choice
 
 | Topic | Questions |
@@ -214,9 +236,12 @@ Set these as environment variables before `npm start`. In PowerShell, for exampl
 | `judge/` | `judge.py` compiles and runs answers, and `harness.hpp` is the test framework |
 | `learn/` | One folder per lesson, and `tracks.json`, which orders them |
 | `drills/` | One folder per drill |
+| `project/` | One folder per stage of the trading system, and the headers that they share |
+| `templates/` | The CMake files and replay program that the exported project starts from |
 | `problems/` | One folder per coding problem |
 | `mcq/` | Multiple choice questions, one JSON file per topic |
-| `scripts/validate.js` | Checks every lesson, drill, problem and question |
+| `scripts/validate.js` | Checks every lesson, drill, problem, project stage and question |
+| `scripts/export-project.js` | Writes the finished trading system to a folder of its own |
 | `docs/` | Research notes and the authoring guide |
 
 ## Adding content
@@ -225,14 +250,14 @@ Lessons, drills and problems are folders in `learn/`, `drills/` and `problems/`,
 
 ```
 npm run validate                    # everything
-npm run validate -- spsc-queue      # one problem or drill
+npm run validate -- spsc-queue      # one problem, drill or project stage
 npm run validate -- smart-pointers  # one lesson, with its drills
 npm run validate -- cpp             # one track
-npm test                            # the review schedule
+npm test                            # the review schedule and project files
 npm run validate -- cpu.json        # one question file
 ```
 
-For each problem and drill, this checks that the reference solution passes, and that the starter code and several deliberately wrong solutions fail.
+For each problem, drill and stage, this checks that the reference solution passes, and that the starter code and several deliberately wrong solutions fail.
 
 Anything unfinished is left out, and listed at the bottom of the dashboard.
 

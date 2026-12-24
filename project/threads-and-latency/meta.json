@@ -10,5 +10,16 @@
   ],
   "summary": "Give the system its own thread behind a lock-free queue, and measure every packet from arrival to decision.",
   "estimatedMinutes": 75,
-  "hints": []
+  "hints": [
+    "Start from your answer to Lock-Free SPSC Queue. Each slot holds a fixed array of `kMaxPacket` bytes, a size and the time of arrival. When may the publisher write to a slot again?",
+    "In the loop, there are two things to load: whether to stop, and the queue's tail. Think about what happens if a packet is published, and `stop` called, between the two loads. Which must come first?",
+    "For the histogram, values below 16 get a bucket each. For the rest, use the position of the top bit (`std::bit_width`) and the 4 bits after it. How wide is each bucket, compared with the values in it?",
+    "To find a percentile, add up the buckets until you reach the position, then return the highest value that the bucket can hold, but no more than the maximum."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\b(mutex|timed_mutex|recursive_mutex|shared_mutex|condition_variable|condition_variable_any|binary_semaphore|counting_semaphore)\\b",
+      "message": "No mutexes, condition variables or semaphores: use std::atomic."
+    }
+  ]
 }

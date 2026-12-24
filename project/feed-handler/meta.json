@@ -9,5 +9,10 @@
   ],
   "summary": "Turn two lossy lines of binary packets into one ordered stream of messages, without reading out of bounds.",
   "estimatedMinutes": 60,
-  "hints": []
+  "hints": [
+    "Split the work into three parts: check that a packet is well formed, decide whether to deliver, hold or drop it, and decode its messages. Only the first needs to worry about bounds.",
+    "Compare a message's length with the bytes that are left, before you read any of its fields. If the check covers the whole packet first, the handler can't see part of a bad one.",
+    "You only ever hold sequence numbers from `next_seq() + 1` to `next_seq() + 255`. An array of 256 slots, indexed by the sequence number modulo 256, never has two of them in the same slot.",
+    "After delivering a packet, look at the slot for the new `next_seq()`, and repeat until it's empty. `give_up` can use the same loop once it has moved to the first slot that isn't empty."
+  ]
 }

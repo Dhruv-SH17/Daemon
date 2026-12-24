@@ -8,11 +8,13 @@ import { fileURLToPath } from 'node:url';
 import { runJudge } from './judge/index.js';
 import { createContent } from './lib/content.js';
 import { createMocks } from './lib/mocks.js';
+import { asMap, stageFiles } from './lib/project.js';
 import { drillSchedule, plan, quickSchedule } from './lib/review.js';
 import { createStore } from './lib/store.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
+const PROJECT = path.join(ROOT, 'project');
 const PORT = Number(process.env.PORT || 4173);
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const MAX_BODY = 512 * 1024;
@@ -99,7 +101,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
-const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/];
+const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/];
 
 function publicFiles() {
   return new Map(fs.readdirSync(PUBLIC, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
@@ -172,7 +174,8 @@ function checkCode(code) {
 
 // Progress files from before lessons existed have no `drills` or `checks`.
 const own = (obj, key) => (obj && Object.hasOwn(obj, key) ? obj[key] : undefined);
-// `kind` is "problems" or "drills". Both are stored and judged in the same way.
+// `kind` is "problems", "drills" or "project" (one of its stages). All are stored and judged in the same way.
+const KINDS = ['problems', 'drills', 'project'];
 function problemEntry(data, kind, slug) {
   const all = data[kind] ??= {};
   return own(all, slug) ?? (all[slug] = { submissions: [] });
@@ -186,6 +189,9 @@ function problemProgress(p) {
     submissionCount: subs.length,
   };
 }
+
+// The user's latest accepted code for a stage of the project, or null.
+const acceptedCode = (data) => (slug) => own(data.project, slug)?.submissions.findLast((s) => s.status === 'accepted')?.code ?? null;
 
 const submissionSummary = ({ id, at, status, passed, total }) => ({ id, at, status, passed, total });
 
@@ -230,7 +236,7 @@ function attachSources(result, testsSrc) {
 }
 
 async function handleJudge(req, res, kind, problem) {
-  const { code, mode, mock } = await readJson(req, res);
+  const { code, mode, mock, reference } = await readJson(req, res);
   const sentAt = Date.now();
   checkCode(code);
   if (mode !== 'run' && mode !== 'submit') throw new HttpError(400, 'mode must be "run" or "submit"');
@@ -243,7 +249,9 @@ async function handleJudge(req, res, kind, problem) {
   const heartbeat = setInterval(() => res.write(' '), 15_000);
   let result;
   try {
-    result = await enqueue(() => withDeadline(runJudge({ problemDir: problem.dir, code, mode })), () => res.destroyed);
+    // `reference` builds a stage on the reference code for earlier stages, even where the user has their own.
+    const files = kind === 'project' ? asMap(stageFiles(PROJECT, slug, reference === true ? undefined : acceptedCode(store.read()))) : {};
+    result = await enqueue(() => withDeadline(runJudge({ problemDir: problem.dir, code, mode, files })), () => res.destroyed);
     if (!result) return;
     attachSources(result, await problem.tests());
   } catch (e) {
@@ -287,7 +295,7 @@ const answerView = (q) => ({
 });
 
 async function findProblem(kind, slug) {
-  const p = await (kind === 'drills' ? content.drill(slug) : content.problem(slug));
+  const p = await { problems: content.problem, drills: content.drill, project: content.stage }[kind](slug);
   if (!p) throw new HttpError(404, 'No such problem, or its files are incomplete');
   return p;
 }
@@ -311,7 +319,7 @@ const allLessons = ({ tracks }) => tracks.flatMap((t) => t.lessons);
 
 // Lessons whose `field` (drills, problems or questions) includes `id`.
 async function lessonsFor(field, id) {
-  return allLessons(await content.lessons()).filter((l) => l[field].includes(id)).map(({ slug, title }) => ({ slug, title }));
+  return allLessons(await content.lessons()).filter((l) => l[field]?.includes(id)).map(({ slug, title }) => ({ slug, title }));
 }
 
 // A lesson is done when every check was last answered correctly and every drill is solved.
@@ -408,10 +416,18 @@ const routes = {
     });
     return { last, result: checkAnswer(c), review: quickSchedule(attempts) };
   },
+  'GET /api/project': async () => {
+    const { list, issues } = await content.stages();
+    const data = store.read();
+    return { stages: list.map(({ hints, related, ...m }) => ({ ...m, ...problemProgress(own(data.project, m.slug)) })), issues };
+  },
   'GET /api/:kind/:slug': async ({ kind, slug }) => {
     const problem = await findProblem(kind, slug);
-    const p = own(store.read()[kind], slug);
+    const data = store.read();
+    const p = own(data[kind], slug);
     return {
+      // Reference code is only named, since showing it would give away an earlier stage.
+      ...(kind === 'project' && { files: stageFiles(PROJECT, slug, acceptedCode(data)).map((f) => (f.from === 'reference' ? { ...f, code: null } : f)) }),
       lessons: await lessonsFor(kind, slug),
       ...problem.meta, ...problemProgress(p),
       description: await problem.description(), starter: await problem.starter(),
@@ -506,7 +522,7 @@ function matchRoute(parts, url) {
   if (segs.length !== parts.length) return null;
   const params = {};
   for (let i = 0; i < parts.length; i++) {
-    if (parts[i] === ':kind' && segs[i] !== 'problems' && segs[i] !== 'drills') return null;
+    if (parts[i] === ':kind' && !KINDS.includes(segs[i])) return null;
     if (parts[i].startsWith(':')) params[parts[i].slice(1)] = segs[i];
     else if (parts[i] !== segs[i]) return null;
   }

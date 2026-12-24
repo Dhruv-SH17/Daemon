@@ -9,5 +9,10 @@
   ],
   "summary": "Decide where to bid and offer from the book and the position you hold, without moving orders needlessly.",
   "estimatedMinutes": 45,
-  "hints": []
+  "hints": [
+    "Write the seven steps as seven short pieces of code, in the same order. For each instrument you need its position, its cash and the last quotes that you returned.",
+    "`static_cast<Price>` rounds towards zero. Which functions in `<cmath>` round towards minus and plus infinity?",
+    "Every path out of `quote` returns something, including the one with no quotes. Each of them should also update what you remember.",
+    "The limit in step 6 is applied to whatever price step 5 chose, and what you remember is the price after step 6."
+  ]
 }

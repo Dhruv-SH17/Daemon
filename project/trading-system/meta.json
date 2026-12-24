@@ -9,5 +9,9 @@
   ],
   "summary": "Connect the four parts, then trade against a simulated exchange and agree with it to the last lot.",
   "estimatedMinutes": 60,
-  "hints": []
+  "hints": [
+    "The feed handler needs an object with an `on` for each type of message, and `on_gap`. Let that object own the books. What should it do when a book changes, if it isn't allowed to quote yet?",
+    "Keep a list of the instruments that are due, with a flag for each so that none is listed twice. All three public functions can end with the same private function, which quotes the list and clears it.",
+    "For the gap clock, store the sequence number you're waiting for and when you started. After each packet, compare it with `next_seq()`: only a different number restarts the clock."
+  ]
 }

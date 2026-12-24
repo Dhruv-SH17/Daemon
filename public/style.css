@@ -74,6 +74,7 @@ button:disabled, button[aria-disabled="true"] { opacity: .55; cursor: default; }
 .field.grow { flex: 1 1 14rem; }
 .row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
 .row.end { justify-content: flex-end; }
+.tick { display: flex; gap: .6rem; align-items: baseline; margin-bottom: 1rem; }
 summary { cursor: pointer; }
 summary:hover { color: var(--accent); }
 

@@ -78,7 +78,15 @@ Topics: `language`, `memory-management`, `templates`, `concurrency`, `memory-ord
 - Every link must be to a page you are confident exists. LeetCode problem numbers and slugs must match. Prefer LeetCode for practice, and cppreference for background. If you can't find 2 real ones, use fewer.
 - Don't claim that a particular firm asks a question.
 
-Check with `node scripts/validate.js <slug>`. It takes problems, drills, lessons (with their drills) and track ids, and must print "All good".
+Check with `node scripts/validate.js <slug>`. It takes problems, drills, project stages, lessons (with their drills) and track ids, and must print "All good".
+
+## Project stages
+
+The trading system in `project/` is built in stages, `project/<slug>/`, in the same format as a problem, with these differences:
+
+- `meta.json` needs `order` and `file` (the name that later stages include it by, such as `feed_handler.hpp`), and `related` is optional.
+- `types.hpp`, `exchange.hpp` and every earlier stage's file are beside `tests.cpp`. When validating, earlier stages are the reference solutions. On the site, they're the user's own accepted code.
+- So the description must settle every behaviour that a later stage relies on, and the tests must check it. Otherwise a user's accepted code could fail a later stage.
 
 ## Multiple choice questions
 

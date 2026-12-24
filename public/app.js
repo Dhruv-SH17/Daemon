@@ -4,6 +4,7 @@ import { dashboard } from './dashboard.js';
 import { mockHome, mockPage } from './mock.js';
 import { problemList } from './problems.js';
 import { problemPage } from './problem.js';
+import { projectHome } from './project.js';
 import { reviewPage } from './review.js';
 import { practise, questionHome, wrongAnswers } from './questions.js';
 
@@ -14,6 +15,8 @@ const PAGES = [
   [/^\/drills\/([^/]+)$/, (page) => problemPage({ ...page, kind: 'drills' })],
   [/^\/problems$/, problemList],
   [/^\/problems\/([^/]+)$/, problemPage],
+  [/^\/project$/, projectHome],
+  [/^\/project\/([^/]+)$/, (page) => problemPage({ ...page, kind: 'project' })],
   [/^\/questions$/, questionHome],
   [/^\/questions\/practise$/, practise],
   [/^\/wrong$/, wrongAnswers],
