@@ -1,0 +1,14 @@
+{
+  "title": "Seconds Since the Open",
+  "difficulty": "easy",
+  "topics": [
+    "python",
+    "data"
+  ],
+  "summary": "Turn UTC timestamps of any unit into seconds since 09:30 in New York, on days when the clocks change too.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Convert to New York time, and work out 09:30 on the same local date.",
+    "Subtracting two times gives a `Timedelta`, which knows its own unit. Which method turns that into seconds, whatever the unit?"
+  ]
+}

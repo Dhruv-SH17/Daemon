@@ -1,0 +1,15 @@
+{
+  "title": "Time-Weighted Spread",
+  "difficulty": "medium",
+  "topics": [
+    "python",
+    "data",
+    "trading"
+  ],
+  "summary": "Average each symbol's spread by how long it lasted, not by how many quotes there were.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "A quote lasts until the next quote of the same symbol. The last one lasts until `end`.",
+    "The answer is a ratio of two sums for each symbol: spread times duration, over duration. Neither needs `apply`."
+  ]
+}

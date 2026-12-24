@@ -1,0 +1,15 @@
+{
+  "title": "Worst Drawdown Without a Loop",
+  "difficulty": "easy",
+  "topics": [
+    "python",
+    "numerics",
+    "trading"
+  ],
+  "summary": "Find the largest fall from a peak, and where it began and ended.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "For each day, you need the highest value so far. NumPy has a running maximum.",
+    "Once you know the day of the worst fall, the peak must be somewhere before it. Look only at that part of the array."
+  ]
+}

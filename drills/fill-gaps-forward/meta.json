@@ -1,0 +1,14 @@
+{
+  "title": "Fill Gaps Forward in NumPy",
+  "difficulty": "medium",
+  "topics": [
+    "python",
+    "numerics"
+  ],
+  "summary": "Replace each missing price with the last known one, up to a limit, without a loop.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Solve it for positions rather than values. For each position, where is the latest value that isn't missing?",
+    "Write each present value's own index, and 0 for the missing ones. `np.maximum.accumulate` then does the rest. What does it give before the first value?"
+  ]
+}

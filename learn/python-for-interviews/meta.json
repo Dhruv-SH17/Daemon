@@ -1,9 +1,13 @@
 {
   "title": "Python for coding interviews",
   "summary": "The standard library tools and habits that let you write a correct Python solution quickly.",
-  "drills": [],
+  "drills": [
+    "volume-by-price"
+  ],
   "problems": [
-    "lru-cache"
+    "lru-cache",
+    "vwap-and-participation",
+    "reconcile-fills"
   ],
   "questions": [
     "data-structures-05"

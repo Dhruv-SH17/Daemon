@@ -1,0 +1,17 @@
+{
+  "title": "Reconcile Fills With the Broker",
+  "difficulty": "easy",
+  "order": 69,
+  "topics": ["python", "data", "trading"],
+  "summary": "Compare your record of the day's fills with the broker's, and list everything that doesn't agree.",
+  "estimatedMinutes": 30,
+  "hints": [
+    "A merge on `exec_id` alone goes wrong when an id is repeated: two rows on each side become four. What second key would pair the first with the first, and the second with the second?",
+    "`groupby(\"exec_id\").cumcount()` numbers the rows for each id. An outer merge with `indicator=True` then tells you which side each row came from.",
+    "Build `fields` one column at a time, adding `name + \",\"` where that column differs, and take off the last comma at the end."
+  ],
+  "related": [
+    { "title": "pandas: merge, join and concatenate", "url": "https://pandas.pydata.org/docs/user_guide/merging.html" },
+    { "title": "LeetCode 1965: Employees With Missing Information", "url": "https://leetcode.com/problems/employees-with-missing-information/" }
+  ]
+}

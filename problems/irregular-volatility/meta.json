@@ -1,0 +1,17 @@
+{
+  "title": "Volatility From Irregular Prices",
+  "difficulty": "hard",
+  "order": 68,
+  "topics": ["python", "data", "numerics", "trading"],
+  "summary": "Estimate a volatility that forgets old data by time rather than by count, from prices that arrive whenever they like.",
+  "estimatedMinutes": 45,
+  "hints": [
+    "First reduce the prices to a list of moves, each with a squared return and a length in seconds. Missing prices and long gaps are dealt with here, and don't come up again.",
+    "The estimate is one weighted sum divided by another, with the same weights. What happens to it when time passes, and nothing new arrives?",
+    "Each weighted sum is a running value: decay it by the time since the last move, then add the new one. pandas can do this with `ewm(halflife=..., times=...)`. It gives a weighted mean, not a sum, but does that matter in a ratio?"
+  ],
+  "related": [
+    { "title": "pandas: DataFrame.ewm", "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.ewm.html" },
+    { "title": "pandas: windowing operations", "url": "https://pandas.pydata.org/docs/user_guide/window.html" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "title": "Correlations From Uneven Ticks",
+  "difficulty": "hard",
+  "order": 70,
+  "topics": ["python", "data", "numerics", "trading"],
+  "summary": "Sample many symbols on one clock, then correlate each pair over the times when both have a fresh price.",
+  "estimatedMinutes": 50,
+  "hints": [
+    "Split it in two: a table of sampled prices, with a row for each grid time and a column for each symbol, and then the correlations.",
+    "For the prices, make a table of every grid time with every symbol, and use `merge_asof` with `by` and `tolerance`.",
+    "For the correlations, let `M` be 1 where a return exists and 0 elsewhere, and `X` the returns with 0 for the missing ones. What's in `M.T @ M`? And in `X.T @ M`?"
+  ],
+  "related": [
+    { "title": "pandas: merge_asof", "url": "https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html" },
+    { "title": "pandas: DataFrame.corr", "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corr.html" }
+  ]
+}

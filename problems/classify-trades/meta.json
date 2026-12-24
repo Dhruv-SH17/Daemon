@@ -1,0 +1,17 @@
+{
+  "title": "Classify Trades as Buys or Sells",
+  "difficulty": "medium",
+  "order": 64,
+  "topics": ["python", "data", "trading"],
+  "summary": "Join each trade to the quote in force just before it, then work out which side started the trade.",
+  "estimatedMinutes": 35,
+  "hints": [
+    "`pd.merge_asof` finds the latest quote for each trade. Look up its `by` and `allow_exact_matches` options. Both tables must be sorted by time first, so how will you get back to the original order?",
+    "For trades at the midpoint, you need the direction of the last price *change*. Take the difference from the previous trade of the symbol, and treat a difference of 0 as unknown.",
+    "`ffill` carries the last known value forward within a group. With zeros replaced by NaN, that's the last change."
+  ],
+  "related": [
+    { "title": "pandas: merge_asof", "url": "https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html" },
+    { "title": "LeetCode 981: Time Based Key-Value Store", "url": "https://leetcode.com/problems/time-based-key-value-store/" }
+  ]
+}

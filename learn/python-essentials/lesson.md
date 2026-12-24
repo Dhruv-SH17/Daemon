@@ -1,6 +1,6 @@
 Trading firms use Python for research, tooling and tests, even when the trading system is in C++. Many interviews let you choose it. The syntax is easy. What catches C++ programmers is the model underneath.
 
-There are no drills here, because this site only judges C++. Work through the checks by predicting each answer **before** you run the code yourself.
+Work through the checks by predicting each answer **before** you run the code yourself. The drill uses NumPy, which has [its own lesson](/learn/numpy-for-market-data) later.
 
 ## Names, not boxes
 
@@ -106,10 +106,10 @@ total = (values * 2).sum()   # tens of times faster for a large array
 Replacing the loop with whole-array operations is called **vectorising**. Three things differ from lists:
 
 - **Slices are views.** Changing `a[1:4]` changes `a`. Use `.copy()` if you don't want that.
-- **Integers have a fixed size** and wrap round silently in array arithmetic.
+- **Integers have a fixed size**, and wrap round silently when arrays overflow.
 - **Filter with a mask:** `prices[qty > 100]`. That gives a copy.
 
-pandas builds tables on top. `df.groupby("symbol")["qty"].sum()` adds up by group, and `pd.merge_asof(trades, quotes, on="time")` finds the latest quote for each trade. Both inputs to `merge_asof` must be sorted by time.
+pandas builds tables on top. `df.groupby("symbol")["qty"].sum()` adds up by group, and `pd.merge_asof(trades, quotes, on="time")` finds the latest quote for each trade. Both inputs to `merge_asof` must be sorted by time, and their time columns must have the same unit. [pandas for market data](/learn/pandas-for-market-data) goes further.
 
 ## The GIL
 

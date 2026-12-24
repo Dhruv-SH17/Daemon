@@ -1,0 +1,23 @@
+{
+  "title": "pandas for market data",
+  "summary": "Join, group and resample trades and quotes in pandas 3, with the right times, units and rows.",
+  "minutes": 11,
+  "drills": [
+    "returns-by-symbol",
+    "seconds-since-the-open",
+    "time-weighted-spread"
+  ],
+  "problems": [
+    "vwap-and-participation",
+    "reconcile-fills",
+    "clean-tick-file",
+    "classify-trades",
+    "session-bars",
+    "vectorised-backtest",
+    "irregular-volatility",
+    "adjust-prices"
+  ],
+  "questions": [
+    "trading-quant-03"
+  ]
+}

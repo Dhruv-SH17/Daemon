@@ -1,6 +1,6 @@
 Python is a good choice for an algorithm round: there's less to type and the containers are built in. You need to know them well enough to write without looking anything up, and know what each call costs.
 
-Read [Python essentials](/learn/python-essentials) first. As there, this lesson has checks and no drills. For practice, solve [LeetCode](https://leetcode.com/problemset/) problems in Python with a timer running.
+Read [Python essentials](/learn/python-essentials) first. To practise the algorithms, solve [LeetCode](https://leetcode.com/problemset/) problems in Python with a timer running. The problems linked to this lesson practise the small data tasks near the end. They use pandas, so read [pandas for market data](/learn/pandas-for-market-data) before you try them.
 
 ## Counting and grouping
 

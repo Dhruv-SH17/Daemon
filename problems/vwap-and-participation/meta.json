@@ -1,0 +1,18 @@
+{
+  "title": "VWAP and Participation by Day",
+  "difficulty": "easy",
+  "order": 66,
+  "topics": ["python", "data", "trading"],
+  "summary": "Summarise the market and your own fills by symbol and trading day, and compare the two.",
+  "estimatedMinutes": 25,
+  "hints": [
+    "Write one helper that takes a table of trades and returns the volume and VWAP for each group. Use it for both tables.",
+    "Add a column for price times size first. Then the whole summary is sums by group, with no `apply`.",
+    "Days that appear in only one of the tables need an outer join. Look at what it does to the integer columns."
+  ],
+  "related": [
+    { "title": "LeetCode 1251: Average Selling Price", "url": "https://leetcode.com/problems/average-selling-price/" },
+    { "title": "pandas: group by", "url": "https://pandas.pydata.org/docs/user_guide/groupby.html" },
+    { "title": "pandas: merge, join and concatenate", "url": "https://pandas.pydata.org/docs/user_guide/merging.html" }
+  ]
+}

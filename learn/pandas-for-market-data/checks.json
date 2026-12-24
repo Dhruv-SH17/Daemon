@@ -1,0 +1,98 @@
+[
+  {
+    "id": "pandas-for-market-data-1",
+    "question": "What does this print in pandas 3?\n\n```python\ndf = pd.DataFrame({\"x\": [3, 1, 2]})\ndf = df.sort_values(\"x\")\ndf[\"y\"] = pd.Series([10, 20, 30])\nprint(df[\"y\"].tolist())\n```",
+    "options": [
+      {
+        "text": "`[10, 20, 30]`",
+        "why": "That would be matching by position. A Series is matched by label."
+      },
+      {
+        "text": "`[20, 30, 10]`",
+        "correct": true,
+        "why": "After sorting, the labels are 1, 2, 0. Each row takes the value with its own label."
+      },
+      {
+        "text": "`[30, 10, 20]`",
+        "why": "Go through the labels again: the first row after sorting has the label 1."
+      },
+      {
+        "text": "It raises an error, as the indexes are in a different order",
+        "why": "The same labels are all there, so pandas lines them up."
+      }
+    ],
+    "explanation": "Assigning a Series lines it up by index. To assign by position, use `.to_numpy()` on the right, or `reset_index(drop=True)` after sorting."
+  },
+  {
+    "id": "pandas-for-market-data-2",
+    "question": "`ours` has 3 rows with the key `E7`, and `broker` has 2. How many rows with that key does `ours.merge(broker, on=\"key\")` give?",
+    "answer": 6,
+    "explanation": "A merge pairs every matching row on the left with every one on the right: 3 * 2 = 6. Pass `validate=\"one_to_one\"` to get an error instead."
+  },
+  {
+    "id": "pandas-for-market-data-3",
+    "question": "In pandas 3, `t = pd.to_datetime([\"2026-01-05 09:30:00\", \"2026-01-05 09:30:02\"])`, and then `n = t.astype(\"int64\")`. What is `n[1] - n[0]`?",
+    "options": [
+      {
+        "text": "2",
+        "why": "Seconds are used only if you ask for them."
+      },
+      {
+        "text": "2,000,000",
+        "correct": true,
+        "why": "Text like this is read as `datetime64[us]`, so the integers are microseconds."
+      },
+      {
+        "text": "2,000,000,000",
+        "why": "It was nanoseconds in older versions, and a lot of code still assumes so."
+      }
+    ],
+    "explanation": "Don't rely on the unit. Use `(t[1] - t[0]).total_seconds()`, or convert with `.as_unit(\"ns\")` first."
+  },
+  {
+    "id": "pandas-for-market-data-4",
+    "question": "You make 5-minute bars with `resample(\"5min\")`, and compute a signal from the close of the bar labelled 10:00. When is the earliest that you could have traded on it?",
+    "options": [
+      {
+        "text": "10:00",
+        "why": "That's when the bar starts. Its close isn't known yet."
+      },
+      {
+        "text": "10:05",
+        "correct": true,
+        "why": "The bar has the trades from 10:00 up to 10:05, and is labelled with its start."
+      },
+      {
+        "text": "10:10",
+        "why": "The bar is complete before then."
+      }
+    ],
+    "explanation": "By default, the label is the left edge. Joining this signal to prices at 10:00 gives the backtest five minutes of the future."
+  },
+  {
+    "id": "pandas-for-market-data-5",
+    "question": "A table has trades for 500 symbols, sorted by symbol and then time. A colleague adds `df[\"ret\"] = df[\"price\"].pct_change()`. How many rows have a wrong value? Assume that no prices are missing, and that every symbol's return should start with NaN.",
+    "answer": 499,
+    "explanation": "The first row of each symbol is compared with the last row of the symbol above it, except for the very first row, which is NaN as it should be. Use `df.groupby(\"symbol\")[\"price\"].pct_change()`."
+  },
+  {
+    "id": "pandas-for-market-data-6",
+    "question": "In pandas 3, what does `df[df[\"size\"] > 100][\"flag\"] = 1` do to `df`?",
+    "options": [
+      {
+        "text": "It sets `flag` to 1 on the large trades",
+        "why": "It looks that way, but the change goes to a temporary table."
+      },
+      {
+        "text": "Nothing, and pandas gives a warning",
+        "correct": true,
+        "why": "`df[...]` makes a new table, which is changed and thrown away."
+      },
+      {
+        "text": "Sometimes one and sometimes the other, depending on memory layout",
+        "why": "That was the case before copy-on-write. Now the result is always the same."
+      }
+    ],
+    "explanation": "Write `df.loc[df[\"size\"] > 100, \"flag\"] = 1`, which is a single step on `df` itself."
+  }
+]

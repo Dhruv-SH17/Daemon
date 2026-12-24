@@ -1,0 +1,18 @@
+{
+  "title": "Rolling Statistics Without a Loop",
+  "difficulty": "medium",
+  "order": 62,
+  "topics": ["python", "numerics"],
+  "summary": "Compute a rolling mean and variance in NumPy, with missing values, in time that doesn't depend on the window.",
+  "estimatedMinutes": 35,
+  "hints": [
+    "If you know the running total up to every position, what's the total of any slice? Two subtractions replace the whole window.",
+    "Missing values need two running totals: one of the values with each gap counted as 0, and one of how many values are really there.",
+    "The variance needs the sum of squares minus the square of the sum over the count. With values near 1,000,000, both are around 1e12, and you want a difference near 1. The variance doesn't change if you subtract the same number from every value first."
+  ],
+  "related": [
+    { "title": "LeetCode 346: Moving Average from Data Stream", "url": "https://leetcode.com/problems/moving-average-from-data-stream/" },
+    { "title": "LeetCode 303: Range Sum Query - Immutable", "url": "https://leetcode.com/problems/range-sum-query-immutable/" },
+    { "title": "NumPy: cumsum", "url": "https://numpy.org/doc/stable/reference/generated/numpy.cumsum.html" }
+  ]
+}

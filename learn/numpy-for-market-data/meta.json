@@ -1,0 +1,17 @@
+{
+  "title": "NumPy for market data",
+  "summary": "Work on whole arrays of prices without loops, and avoid the mistakes that NumPy doesn't tell you about.",
+  "minutes": 10,
+  "drills": [
+    "fill-gaps-forward",
+    "worst-drawdown",
+    "volume-by-price"
+  ],
+  "problems": [
+    "rolling-window-statistics",
+    "asynchronous-correlation"
+  ],
+  "questions": [
+    "trading-quant-04"
+  ]
+}

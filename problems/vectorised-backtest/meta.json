@@ -1,0 +1,17 @@
+{
+  "title": "Vectorised Backtest With Costs",
+  "difficulty": "medium",
+  "order": 67,
+  "topics": ["python", "data", "trading"],
+  "summary": "Turn daily target weights into returns after costs, without using a price before it was known.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "Line up the two tables first. Then write down, for one day, what you held when the day started and when you decided on it.",
+    "`shift(1)` moves yesterday's weights onto today's row. Only one of the two tables needs shifting, and only once.",
+    "Prices move your weights during the day, even if you don't trade. After the day's returns, a weight `w` has become `w * (1 + r) / (1 + gross)`. You trade from there to the new target."
+  ],
+  "related": [
+    { "title": "pandas: DataFrame.shift", "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.shift.html" },
+    { "title": "LeetCode 122: Best Time to Buy and Sell Stock II", "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/" }
+  ]
+}

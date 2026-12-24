@@ -1,0 +1,18 @@
+{
+  "title": "Clean a Raw Tick File",
+  "difficulty": "medium",
+  "order": 63,
+  "topics": ["python", "data"],
+  "summary": "Turn a messy file of trades into one you can trust, with an exact rule for every kind of mess.",
+  "estimatedMinutes": 45,
+  "hints": [
+    "Write one short step for each rule, in the order given, and look at the row count after each. Several rules depend on what the earlier ones removed.",
+    "For the time units, compute how many nanoseconds one unit is for each row (`np.select` does it), then multiply. Do it in integers.",
+    "`groupby(...)[col].transform(\"median\")` gives every row the median of its group. For the last rule, you need a rolling median that ends at the row before."
+  ],
+  "related": [
+    { "title": "LeetCode 2882: Drop Duplicate Rows", "url": "https://leetcode.com/problems/drop-duplicate-rows/" },
+    { "title": "LeetCode 2887: Fill Missing Data", "url": "https://leetcode.com/problems/fill-missing-data/" },
+    { "title": "pandas: windowing operations", "url": "https://pandas.pydata.org/docs/user_guide/window.html" }
+  ]
+}

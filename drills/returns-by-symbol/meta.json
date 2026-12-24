@@ -1,0 +1,14 @@
+{
+  "title": "Returns by Symbol",
+  "difficulty": "easy",
+  "topics": [
+    "python",
+    "data"
+  ],
+  "summary": "Add each row's return since the symbol's previous price, in a table that isn't sorted.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Sort a copy by time first. `groupby(\"symbol\")` then lets you look one row back without crossing into another symbol.",
+    "pandas lines up rows by index when you assign a Series to a column. Is this table's index safe to rely on?"
+  ]
+}

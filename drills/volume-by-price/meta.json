@@ -1,0 +1,15 @@
+{
+  "title": "Volume at Each Price",
+  "difficulty": "easy",
+  "topics": [
+    "python",
+    "numerics",
+    "trading"
+  ],
+  "summary": "Add up sizes by price with NumPy, where the obvious one-liner silently loses trades.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "`np.unique` can also tell you, for each trade, the position of its price in the sorted list.",
+    "`total[k] += size` with repeated positions in `k` doesn't do what it seems to. NumPy has an `add` that works one item at a time."
+  ]
+}

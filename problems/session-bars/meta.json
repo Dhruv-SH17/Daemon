@@ -1,0 +1,17 @@
+{
+  "title": "Session Bars From Trades",
+  "difficulty": "medium",
+  "order": 65,
+  "topics": ["python", "data", "trading"],
+  "summary": "Build open, high, low, close and volume bars for each trading session, including the bars where nothing traded.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "Convert to New York time first. Then the date and the time of day are easy to get, and the clock changes take care of themselves.",
+    "Each trade belongs to a bar number: the time since the open, divided by the bar's length. What should happen to a trade exactly at the close?",
+    "Group by date and bar number, then `reindex` to every bar of every session. The empty ones appear as NaN. Fill `close` forward within each date, then use it for the other three prices."
+  ],
+  "related": [
+    { "title": "pandas: time series and dates", "url": "https://pandas.pydata.org/docs/user_guide/timeseries.html" },
+    { "title": "pandas: named aggregation in groupby", "url": "https://pandas.pydata.org/docs/user_guide/groupby.html" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "title": "Adjust Prices for Splits and Dividends",
+  "difficulty": "hard",
+  "order": 71,
+  "topics": ["python", "data", "trading"],
+  "summary": "Turn raw closing prices into a series whose returns are what a holder of the stock really earned.",
+  "estimatedMinutes": 50,
+  "hints": [
+    "Each day with actions gives one factor for all the earlier prices of that symbol. A row's total factor is the product of the factors of every later day with actions.",
+    "Use `merge_asof` twice: backwards to find the close before each ex-date, and forwards to find the first row on or after it. What does it mean if there's no such row?",
+    "Put each day's factor on that first row, with 1 everywhere else. A cumulative product from the last row to the first then does most of the work. Does the row itself get the factor?"
+  ],
+  "related": [
+    { "title": "pandas: merge_asof", "url": "https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html" },
+    { "title": "LeetCode 238: Product of Array Except Self", "url": "https://leetcode.com/problems/product-of-array-except-self/" }
+  ]
+}
