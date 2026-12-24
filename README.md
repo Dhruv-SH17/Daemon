@@ -4,18 +4,19 @@
 
 ![A coding problem in Daemon, with the description on the left and the editor on the right](docs/images/problem.png)
 
-Daemon is a local website with six sections:
+Daemon is a local website with seven sections:
 
-- **79 lessons** in 11 tracks, from object lifetime to system design. Each has a short explanation, quick checks and links to drills. There are 462 checks and 220 drills, which are small coding exercises marked by the same judge.
-- **58 coding problems**, from smart pointers to lock-free queues and a matching engine. Each has starter code, clear requirements, hints, related practice links, and an editorial with a full solution. The judge checks for wrong answers, memory errors, leaks, undefined behaviour, data races and slow code.
+- **81 lessons** in 11 tracks, from object lifetime to system design. Each has a short explanation, quick checks and links to drills. There are 474 checks and 226 drills, which are small coding exercises marked by the same judge.
+- **68 coding problems**: 58 in C++, from smart pointers to lock-free queues and a matching engine, and 10 in Python, on cleaning and analysing market data with NumPy and pandas. Each has starter code, clear requirements, hints, related practice links, and an editorial with a full solution. The judge checks for wrong answers, memory errors, leaks, undefined behaviour, data races and slow code.
 - **A project** in six stages: a trading system that reads market data, keeps order books, quotes, controls its risk and measures its own latency. Each stage builds on your code from the ones before.
+- **Six debugging exercises**, each with 300 to 500 lines of somebody else's code. You review it, compare your notes with what's really wrong, then fix it.
 - **100 multiple choice questions** on C++, concurrency, CPUs, Linux, networking and trading. Every option has an explanation, and the ones you get wrong go on a list to retry.
 - **Review**, which brings back what you've answered or solved after a few days, then weeks and months. Mistakes come back the next day.
 - **Mock interviews** of four kinds, against the clock. Hints and solutions are hidden, and your answers are marked at the end.
 
 Your code, submissions and answers are saved on your computer. After installation, it works offline. It's built for one person, not for hosting publicly.
 
-**Contents:** [Quick start](#quick-start) · [Using it](#using-it) · [Lessons](#lessons) · [Review](#review) · [Mock interviews](#mock-interviews) · [Problems](#problems) · [The project](#the-project) · [Multiple choice](#multiple-choice) · [How the judge works](#how-the-judge-works) · [Progress](#progress) · [Settings](#settings) · [Project layout](#project-layout) · [Adding content](#adding-content) · [Troubleshooting](#troubleshooting)
+**Contents:** [Quick start](#quick-start) · [Using it](#using-it) · [Lessons](#lessons) · [Review](#review) · [Mock interviews](#mock-interviews) · [Problems](#problems) · [The project](#the-project) · [Debugging](#debugging) · [Multiple choice](#multiple-choice) · [How the judge works](#how-the-judge-works) · [Progress](#progress) · [Settings](#settings) · [Project layout](#project-layout) · [Adding content](#adding-content) · [Troubleshooting](#troubleshooting)
 
 ## Quick start
 
@@ -32,6 +33,12 @@ npm start
 ```
 
 Then open http://localhost:4173. Press Ctrl+C in the terminal to stop.
+
+The Python problems, and the drills and debugging exercise in Python, also need NumPy and pandas. This installs them in WSL, in a folder of their own (`~/.local/share/daemon-python`, about 150 MB), and leaves the system's Python alone:
+
+```
+npm run setup-python
+```
 
 It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linux it runs the judge directly, but that hasn't been tested. macOS isn't supported.
 
@@ -66,10 +73,10 @@ A lesson is done when its checks are right and its drills are solved.
 | Markets and options | 4 | 30 | 13 | The trading knowledge a developer is expected to have. |
 | Operating systems and Linux | 9 | 54 | 24 | What the kernel does for you, what it costs, and how to keep it out of the way. |
 | Networking | 7 | 41 | 22 | From an Ethernet frame to a strategy, and every delay on the way. |
-| Python and tools | 6 | 34 | 10 | Measuring, debugging, building and scripting. |
+| Python and tools | 8 | 46 | 16 | Measuring, debugging, building and scripting. |
 | System design and the interview | 5 | 24 | 13 | Designing whole systems, and showing your thinking while you do it. |
 
-A few drills belong to two lessons, so the drills add up to slightly more than 220.
+A few drills belong to two lessons, so the drills add up to slightly more than 226.
 
 ## Review
 
@@ -90,11 +97,11 @@ A session has up to 20 questions and 2 drills, with past mistakes first. Answeri
 | Probability | Ten probability and expected value questions with typed answers |
 | Full interview | Five probability questions, eight on C++ and systems, a short exercise and a full problem |
 
-The clock keeps running once you start. New material is chosen first, and the results list the lessons to go over.
+All of it is in C++. The clock keeps running once you start. New material is chosen first, and the results list the lessons to go over.
 
 ## Problems
 
-8 easy, 27 medium and 23 hard. The numbers set the order on the site, and a few are unused. [docs/research.md](docs/research.md) explains how the topics were chosen.
+10 easy, 32 medium and 26 hard. Numbers 62 to 71 are in Python, and the rest are in C++. The numbers set the order on the site, and a few are unused. [docs/research.md](docs/research.md) explains how the topics were chosen.
 
 | # | Problem | Difficulty | Task |
 |---|---|---|---|
@@ -156,6 +163,16 @@ The clock keeps running once you start. New material is chosen first, and the re
 | 59 | [Fastest Route Within a Budget](problems/route-within-budget/description.md) | Hard | Find the lowest-latency route whose total fee stays within a budget. |
 | 60 | [Reliable UDP Receiver with NAKs](problems/nak-receiver/description.md) | Hard | Turn lossy datagrams into an ordered stream by asking for what's missing, on a schedule, and giving up when you must. |
 | 61 | [Crash-Safe Key-Value Store](problems/wal-kv-store/description.md) | Hard | Build a store with a write-ahead log, atomic batches and checkpoints that survives a crash at any moment. |
+| 62 | [Rolling Statistics Without a Loop](problems/rolling-window-statistics/description.md) | Medium | Compute a rolling mean and variance in NumPy, with missing values, in time that doesn't depend on the window. |
+| 63 | [Clean a Raw Tick File](problems/clean-tick-file/description.md) | Medium | Turn a messy file of trades into one you can trust, with an exact rule for every kind of mess. |
+| 64 | [Classify Trades as Buys or Sells](problems/classify-trades/description.md) | Medium | Join each trade to the quote in force just before it, then work out which side started the trade. |
+| 65 | [Session Bars From Trades](problems/session-bars/description.md) | Medium | Build open, high, low, close and volume bars for each trading session, including the bars where nothing traded. |
+| 66 | [VWAP and Participation by Day](problems/vwap-and-participation/description.md) | Easy | Summarise the market and your own fills by symbol and trading day, and compare the two. |
+| 67 | [Vectorised Backtest With Costs](problems/vectorised-backtest/description.md) | Medium | Turn daily target weights into returns after costs, without using a price before it was known. |
+| 68 | [Volatility From Irregular Prices](problems/irregular-volatility/description.md) | Hard | Estimate a volatility that forgets old data by time rather than by count, from prices that arrive whenever they like. |
+| 69 | [Reconcile Fills With the Broker](problems/reconcile-fills/description.md) | Easy | Compare your record of the day's fills with the broker's, and list everything that doesn't agree. |
+| 70 | [Correlations From Uneven Ticks](problems/asynchronous-correlation/description.md) | Hard | Sample many symbols on one clock, then correlate each pair over the times when both have a fresh price. |
+| 71 | [Adjust Prices for Splits and Dividends](problems/adjust-prices/description.md) | Hard | Turn raw closing prices into a series whose returns are what a holder of the stock really earned. |
 
 ## The project
 
@@ -177,6 +194,25 @@ npm run export-project -- ../trading-system
 ```
 
 This writes a new folder with CMake, the tests for every stage, and a program that trades and then measures latency. Its README says which parts are your code and which are reference code.
+
+## Debugging
+
+Reading unfamiliar code is part of the job, and of many interviews. In each exercise, a report says what's going wrong. The code compiles, and most of it is right.
+
+| # | Exercise | Difficulty | Language | Task |
+|---|---|---|---|---|
+| 1 | [The Position Keeper That Slows Down](debugging/slow-position-keeper/description.md) | Easy | C++ | A position keeper is quick at the open and hopeless by the afternoon. Find what grows with the day. |
+| 2 | [The Risk Gate That Goes Over Its Limit](debugging/racy-risk-gate/description.md) | Medium | C++ | Every access looks locked, but the account still goes over its limit, and shutting down sometimes hangs. |
+| 3 | [The Feed Client That Forgets Names](debugging/dangling-feed-client/description.md) | Hard | C++ | Names turn into parts of other messages, and alerts go missing. Follow who owns what, and for how long. |
+| 4 | [The Gateway with a Slow 1%](debugging/gateway-tail-latency/description.md) | Medium | C++ | The average is fine and the load test looks good, but some orders take milliseconds. Fix the gateway, and the test that missed it. |
+| 5 | [The Blotter That Disagrees with Itself](debugging/blotter-that-disagrees/description.md) | Medium | C++ | The positions don't match the trades that they're made of. Fix the bugs, and the design that lets them happen. |
+| 6 | [The Backtest That's Too Good](debugging/backtest-too-good/description.md) | Hard | Python | A momentum strategy has a Sharpe ratio of 33, on random prices. Find where it sees the future, and make it fast. |
+
+1. Read the code, and put a note on each line that you think is wrong, with what kind of problem it is and why.
+2. Compare your notes with the findings. The comparison only looks at line numbers, so check your reasoning against the explanation too.
+3. Fix the code and submit it. The judge tests the behaviour, and the speed where it matters.
+
+The findings, editorials and solutions are in the same folders as the descriptions, so open the exercises on the site if you don't want to see them.
 
 ## Multiple choice
 
@@ -206,6 +242,8 @@ The server passes your code to `judge/judge.py`, which compiles it in WSL as C++
 
 Thread and speed tests are skipped until the functional tests pass. Submissions run one at a time.
 
+Python answers run in the same way with `tests.py`: one process per test, on Python 3.14 or whichever version WSL has, with NumPy and pandas from `npm run setup-python`. Memory and thread checks don't apply to them.
+
 The judge is not a sandbox: your code runs with your own permissions. The server only listens on this computer and refuses requests from other websites. Don't expose it to a network.
 
 ## Progress
@@ -216,6 +254,14 @@ Everything is in `data/progress.json`: your code, submissions, answers and mock 
 - If the file is ever damaged, it's kept as `data/progress.damaged-<time>.json`, and the site tells you.
 
 Hints shown, the timer, the theme and the layout are kept in the browser.
+
+### Planning your time
+
+```
+npm run overview
+```
+
+This writes `overview.md`: every lesson, drill, problem, debugging exercise and project stage with its time and status, the hours left in each part, weak topics, and reviews due. It has no code or answers. Give it to Claude, or whoever helps you plan, and run it again when you've made progress.
 
 ## Settings
 
@@ -233,37 +279,41 @@ Set these as environment variables before `npm start`. In PowerShell, for exampl
 |---|---|
 | `server.js`, `lib/` | Web server, content loading and saved progress |
 | `public/` | The site: plain JavaScript modules and CSS, with no build step |
-| `judge/` | `judge.py` compiles and runs answers, and `harness.hpp` is the test framework |
+| `judge/` | `judge.py` compiles and runs answers. `harness.hpp` and `harness.py` are the test frameworks |
 | `learn/` | One folder per lesson, and `tracks.json`, which orders them |
 | `drills/` | One folder per drill |
 | `project/` | One folder per stage of the trading system, and the headers that they share |
 | `templates/` | The CMake files and replay program that the exported project starts from |
 | `problems/` | One folder per coding problem |
+| `debugging/` | One folder per debugging exercise |
 | `mcq/` | Multiple choice questions, one JSON file per topic |
-| `scripts/validate.js` | Checks every lesson, drill, problem, project stage and question |
+| `scripts/validate.js` | Checks every lesson, drill, problem, debugging exercise, project stage and question |
 | `scripts/export-project.js` | Writes the finished trading system to a folder of its own |
+| `scripts/overview.js` | Writes `overview.md`, a summary of the site and your progress |
+| `scripts/setup-python.js` | Installs NumPy and pandas for the judge |
 | `docs/` | Research notes and the authoring guide |
 
 ## Adding content
 
-Lessons, drills and problems are folders in `learn/`, `drills/` and `problems/`, and multiple choice questions are JSON files in `mcq/`. `docs/authoring.md` describes them all. Reload the page to see changes. Check them with:
+Lessons, drills, problems and debugging exercises are folders in `learn/`, `drills/`, `problems/` and `debugging/`, and multiple choice questions are JSON files in `mcq/`. `docs/authoring.md` describes them all. Reload the page to see changes. Check them with:
 
 ```
 npm run validate                    # everything
-npm run validate -- spsc-queue      # one problem, drill or project stage
+npm run validate -- spsc-queue      # one problem, drill, debugging exercise or project stage
 npm run validate -- smart-pointers  # one lesson, with its drills
 npm run validate -- cpp             # one track
-npm test                            # the review schedule and project files
+npm test                            # the review schedule, project files, overview and notes
 npm run validate -- cpu.json        # one question file
 ```
 
-For each problem, drill and stage, this checks that the reference solution passes, and that the starter code and several deliberately wrong solutions fail.
+For each problem, drill, exercise and stage, this checks that the reference solution passes, and that the starter code and several deliberately wrong solutions fail.
 
 Anything unfinished is left out, and listed at the bottom of the dashboard.
 
 ## Troubleshooting
 
 - **The judge couldn't run.** Check that `wsl -d Ubuntu -- g++ --version` and `wsl -d Ubuntu -- python3 --version` both work. If the distribution has another name (see `wsl -l`), set `WSL_DISTRO`. If WSL has stopped responding, run `wsl --shutdown` and try again.
+- **"NumPy and pandas aren't set up yet."** Run `npm run setup-python`.
 - **The first run is slow.** WSL is starting. Later runs are quicker.
 - **Port already in use.** The site may already be running in another terminal. Otherwise set `PORT`, for example `$env:PORT=5000; npm start` in PowerShell.
 - **"Unknown host".** Use `localhost` or `127.0.0.1` in the address, not the computer's name.

@@ -1,2 +1,6 @@
 node_modules/
 data/
+learning_plan.md
+validation.txt
+overview.md
+__pycache__/
