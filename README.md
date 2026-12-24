@@ -1,34 +1,115 @@
-# Daemon
+<p align="center"><img src="public/icon.svg" width="112" alt="Daemon logo"></p>
+<h1 align="center">Daemon</h1>
+<p align="center">Practice for C++ systems and quant developer interviews, with a judge that runs on your own computer.</p>
 
-A local website for practising C++ systems and quant developer interviews: coding problems with a judge, and multiple choice questions with explanations. It's for one person on one computer, and works offline.
+![A coding problem in Daemon, with the description on the left and the editor on the right](docs/images/problem.png)
 
-## Requirements
+Daemon is a local website with two sections:
 
-- Node 24 or later
-- On Windows, WSL with an Ubuntu distribution that has g++ 13 or later and python3: `sudo apt install g++ python3`
+- **40 coding problems**, from smart pointers to lock-free queues and a matching engine. Each has starter code, clear requirements, hints, related practice links, and an editorial with a full solution. The judge checks for wrong answers, memory errors, leaks, undefined behaviour, data races and slow code.
+- **100 multiple choice questions** on C++, concurrency, CPUs, Linux, networking and trading. Every option has an explanation, and the ones you get wrong go on a list to retry.
 
-## Start
+Your code, submissions and answers are saved on your computer. After installation, it works offline. It's built for one person, not for hosting publicly.
+
+**Contents:** [Quick start](#quick-start) · [Using it](#using-it) · [Problems](#problems) · [Multiple choice](#multiple-choice) · [How the judge works](#how-the-judge-works) · [Progress](#progress) · [Settings](#settings) · [Project layout](#project-layout) · [Adding content](#adding-content) · [Troubleshooting](#troubleshooting)
+
+## Quick start
+
+You need:
+
+- [Node](https://nodejs.org) 24 or later
+- g++ 13 or later, and python3. On Windows these go in WSL: run `wsl --install -d Ubuntu` if you don't have it, then `sudo apt install g++ python3` inside Ubuntu.
 
 ```
-npm install    # first time only
+git clone https://github.com/Dhruv-SH17/Daemon.git
+cd Daemon
+npm install
 npm start
 ```
 
 Then open http://localhost:4173. Press Ctrl+C in the terminal to stop.
 
-| Setting (environment variable) | Default |
-|---|---|
-| `PORT` | `4173` |
-| `DATA_DIR`, where progress is kept | `data` |
-| `WSL_DISTRO` | `Ubuntu` |
+It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linux it runs the judge directly, but that hasn't been tested. macOS isn't supported.
 
-## Shortcuts
+## Using it
+
+1. Pick a problem and write your answer in the editor. It saves as you type.
+2. **Run** checks the sample tests. **Submit** checks everything.
+3. If you're stuck, reveal the hints one at a time. The editorial asks you to confirm before it opens, until you've solved the problem.
+4. Use the multiple choice questions to find weak topics, which the dashboard lists.
 
 | Where | Keys |
 |---|---|
 | Problem page | Ctrl+Enter to run, Ctrl+Shift+Enter to submit, Escape then Tab to leave the editor |
 | Questions | 1 to 4 to answer, Enter for the next question |
 | Problem list | / to search |
+
+## Problems
+
+8 easy, 20 medium and 12 hard. [docs/research.md](docs/research.md) explains how the topics were chosen.
+
+13 of the 40 are in the repository so far, and are linked below. The rest are being tested.
+
+| # | Problem | Difficulty | Task |
+|---|---|---|---|
+| 1 | [RAII File Descriptor](problems/raii-fd/description.md) | Easy | Write a move-only owner for a POSIX file descriptor that closes it exactly once. |
+| 2 | [Implement UniquePtr](problems/unique-ptr/description.md) | Easy | Build a smart pointer with a custom deleter, converting moves and no space overhead. |
+| 3 | [Fit an Order in Half a Cache Line](problems/struct-layout/description.md) | Easy | Shrink an order struct from 56 to 32 bytes without losing range, and compute struct layouts at compile time. |
+| 4 | [Fixed-Point Price Parser](problems/price-parser/description.md) | Easy | Turn decimal price text into integer ticks with strict validation and no floating point. |
+| 5 | [Big-Endian Field Reader](problems/endian-reader/description.md) | Easy | Read binary market data fields safely: bounds-checked, correctly swapped and free of undefined behaviour. |
+| 6 | [Bit Toolkit and Price Level Bitmap](problems/bit-toolkit/description.md) | Easy | Write the bit tricks behind allocators and order books, then use them to find the next price level. |
+| 7 | [Ring Buffer with Raw Storage](problems/ring-buffer/description.md) | Easy | Build a fixed-capacity queue that holds move-only types and can overwrite its oldest item. |
+| 8 | [Option Payoff Hierarchy](problems/payoff-hierarchy/description.md) | Easy | Build a polymorphic payoff hierarchy with clone(), and a value type that copies it without slicing. |
+| 9 | Vector with the Strong Exception Guarantee | Medium | Build a growable array on raw storage that survives a throwing copy in the middle of a reallocation. |
+| 10 | String with a Small-Buffer Optimisation | Medium | Store short strings inside the object itself, so that they never touch the heap. |
+| 11 | LRU Cache for Reference Data | Medium | Cache instrument reference data with O(1) lookup, refresh and eviction. |
+| 12 | Fixed-Capacity Object Pool | Medium | Hand out and take back objects in constant time, with a free list threaded through the unused slots. |
+| 13 | Bump Arena and Allocator | Medium | Allocate by moving an offset through one block, then plug that into the standard containers. |
+| 14 | Test-and-Test-and-Set Spinlock | Medium | Build a small spinlock that waits without flooding the cache, with the weakest correct memory orders. |
+| 15 | Bounded Blocking Queue | Medium | Connect many producers and consumers with a mutex and condition variables, and shut down without losing items. |
+| 16 | [Lock-Free SPSC Queue](problems/spsc-queue/description.md) | Medium | Pass messages between two threads with two atomic indices and no locks. |
+| 17 | Static Dispatch for a Feed Handler | Medium | Replace a virtual message handler with a concept, requires expressions and if constexpr. |
+| 18 | Rolling High and Low | Medium | Track the highest and lowest price over a time window in amortised O(1). |
+| 19 | [Running Statistics](problems/running-stats/description.md) | Medium | Compute a stable streaming mean and variance, merge partial results, and average ticks that arrive at irregular times. |
+| 20 | Binary Market Data Parser | Medium | Parse length-prefixed, big-endian messages from a byte buffer without ever reading out of bounds. |
+| 21 | A/B Feed Arbitration | Medium | Merge two redundant feeds into one ordered stream, with bounded buffering and gap handling. |
+| 22 | Flat Hash Map for Order Ids | Medium | Build an open-addressing map with linear probing and backward-shift deletion. |
+| 23 | Cache-Friendly Matrix Multiply | Medium | Make a matrix product several times faster by changing the order in which it reads memory. |
+| 24 | Struct of Arrays and a Branchless Filter | Medium | Split trades into columns, then filter and total them without a branch per trade. |
+| 25 | [Implied Volatility Solver](problems/implied-vol/description.md) | Medium | Invert Black-Scholes with Newton's method, safeguarded by bisection so that it can't diverge. |
+| 26 | [Monte Carlo Option Pricer](problems/monte-carlo/description.md) | Medium | Price a European option by simulation, with antithetic variates and an honest standard error. |
+| 27 | Implement Optional | Medium | Hold a value or nothing, without the heap, and stay trivially destructible when the value type is. |
+| 28 | [Type Lists and a Compile-Time Dispatch Table](problems/type-list/description.md) | Medium | Search and edit lists at compile time, then use one to generate a lookup table that dispatches binary messages. |
+| 29 | Limit Order Book | Hard | Maintain price levels and time priority with O(1) cancels, however deep the queue is. |
+| 30 | Price-Time Priority Matching Engine | Hard | Match limit, market, IOC and FOK orders, and emit an exact sequence of events. |
+| 31 | SharedPtr and WeakPtr | Hard | Build reference-counted pointers with atomic counts, a type-erased deleter and a race-free weak lock. |
+| 32 | Bounded MPMC Queue | Hard | Let many producers and consumers share one ring buffer, using a sequence number in each slot. |
+| 33 | Seqlock for Market Quotes | Hard | Publish the latest quote to many readers without ever making the writer wait, and without a data race. |
+| 34 | Lock-Free Stack Without ABA | Hard | Build a Treiber stack over a fixed node pool, with a version tag packed beside the index to defeat ABA. |
+| 35 | Thread Pool with Futures | Hard | Run move-only tasks on worker threads, pass results and exceptions through futures, and shut down cleanly. |
+| 36 | Move-Only Function Without Allocation | Hard | Type-erase any callable into a fixed buffer, with a hand-written vtable and compile-time size checks. |
+| 37 | Edge-Triggered Epoll Frame Reader | Hard | Reassemble length-prefixed frames from many non-blocking descriptors with edge-triggered epoll. |
+| 38 | Low-Latency Async Logger | Hard | Log raw values from the critical path in a few nanoseconds, and leave the formatting to a background thread. |
+| 39 | Hierarchical Timer Wheel | Hard | Schedule, cancel and fire many timers in O(1) each, with a defined firing order. |
+| 40 | SIMD FIX Field Indexer | Hard | Use AVX2 to find the delimiters in a FIX message and index its fields. |
+
+## Multiple choice
+
+| Topic | Questions |
+|---|---|
+| C++ language | 14 |
+| Concurrency and the memory model | 13 |
+| CPU and caches | 12 |
+| Memory management | 10 |
+| C++ object model | 10 |
+| Operating systems and Linux | 9 |
+| Templates and concepts | 8 |
+| Undefined behaviour | 8 |
+| Data structures | 6 |
+| Networking | 6 |
+| Trading and numerics | 4 |
+
+20 are easy, 50 medium and 30 hard.
 
 ## How the judge works
 
@@ -51,6 +132,28 @@ Everything is in `data/progress.json`: your code, submissions and answers. Copy 
 
 Hints shown, the timer, the theme and the layout are kept in the browser.
 
+## Settings
+
+Set these as environment variables before `npm start`. In PowerShell, for example: `$env:PORT=5000; npm start`.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `4173` | Port the site runs on |
+| `DATA_DIR` | `data` | Folder where progress is kept |
+| `WSL_DISTRO` | `Ubuntu` | WSL distribution that runs the judge |
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `server.js`, `lib/` | Web server, content loading and saved progress |
+| `public/` | The site: plain JavaScript modules and CSS, with no build step |
+| `judge/` | `judge.py` compiles and runs answers, and `harness.hpp` is the test framework |
+| `problems/` | One folder per coding problem |
+| `mcq/` | Multiple choice questions, one JSON file per topic |
+| `scripts/validate.js` | Checks every problem and question |
+| `docs/` | Research notes and the authoring guide |
+
 ## Adding content
 
 Problems are folders in `problems/`, and questions are JSON files in `mcq/`. `docs/authoring.md` describes both. Reload the page to see changes. Check them with:
@@ -60,6 +163,8 @@ npm run validate                    # everything
 npm run validate -- spsc-queue      # one problem
 npm run validate -- cpu.json        # one question file
 ```
+
+For each problem, this checks that the reference solution passes, and that the starter code and several deliberately wrong solutions fail.
 
 Anything unfinished is left out, and listed at the bottom of the dashboard.
 
