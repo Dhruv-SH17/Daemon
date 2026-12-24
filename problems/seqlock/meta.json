@@ -1,0 +1,24 @@
+{
+  "title": "Seqlock for Market Quotes",
+  "difficulty": "hard",
+  "order": 33,
+  "topics": ["concurrency", "memory-ordering", "trading", "cache"],
+  "summary": "Publish the latest quote to many readers without ever making the writer wait, and without a data race.",
+  "estimatedMinutes": 50,
+  "forbidden": [
+    { "pattern": "\\batomic_(thread|signal)_fence\\b|__(sync_synchronize|atomic_thread_fence)\\b", "message": "Don't use fences: ThreadSanitizer doesn't support them, and there is a correct answer without them." },
+    { "pattern": "\\b(\\w+_)?mutex\\b|\\bvolatile\\b", "message": "No mutexes or volatile: use std::atomic." }
+  ],
+  "hints": [
+    "The payload is read while it may be changing, so every part of it must be atomic. `std::bit_cast` can turn a `Quote` into an array of 64-bit words.",
+    "A reader that picks up even one word of a newer quote must be certain to notice that the sequence number has changed. Which operation could give it that certainty?",
+    "Release and acquire can go on the words themselves, as well as on the sequence number.",
+    "If the writer stores each word with release, after setting the odd number, then a reader that loads the word with acquire can't miss the odd number in its second check."
+  ],
+  "related": [
+    { "title": "cppreference: std::memory_order", "url": "https://en.cppreference.com/w/cpp/atomic/memory_order" },
+    { "title": "cppreference: std::bit_cast", "url": "https://en.cppreference.com/w/cpp/numeric/bit_cast" },
+    { "title": "Seqlock (Erik Rigtorp)", "url": "https://github.com/rigtorp/Seqlock" },
+    { "title": "P1478: Byte-wise atomic memcpy (Hans Boehm)", "url": "https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p1478r8.html" }
+  ]
+}

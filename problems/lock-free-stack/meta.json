@@ -1,0 +1,25 @@
+{
+  "title": "Lock-Free Stack Without ABA",
+  "difficulty": "hard",
+  "order": 34,
+  "topics": ["concurrency", "memory-ordering", "data-structures", "memory-management"],
+  "summary": "Build a Treiber stack over a fixed node pool, with a version tag packed beside the index to defeat ABA.",
+  "estimatedMinutes": 60,
+  "forbidden": [
+    { "pattern": "\\b(\\w+_)?mutex\\b|\\bcondition_variable\\w*|\\b(counting|binary)_semaphore\\b|\\bpthread_\\w+", "message": "No mutexes, condition variables or semaphores: use std::atomic only." },
+    { "pattern": "\\batomic_(thread|signal)_fence\\b", "message": "Don't use fences: ThreadSanitizer doesn't support them, so the judge can't check your code." },
+    { "pattern": "\\b__u?int128(_t)?\\b", "message": "Use 64-bit atomics: pack a 32-bit index with a 32-bit tag." }
+  ],
+  "hints": [
+    "You need somewhere to keep the unused nodes. What structure hands out any free node and takes one back, from any thread?",
+    "Use the same Treiber stack twice over one array of nodes: once for the items, and once for the free nodes.",
+    "Give every successful CAS on a head a new tag: `((old >> 32) + 1) << 32 | index`.",
+    "A slow pop may read `next` from a node that has already been reused. The CAS will reject the result, but the read must still not be a data race. What type must `next` have?"
+  ],
+  "related": [
+    { "title": "LeetCode 1381: Design a Stack With Increment Operation", "url": "https://leetcode.com/problems/design-a-stack-with-increment-operation/" },
+    { "title": "LeetCode 379: Design Phone Directory", "url": "https://leetcode.com/problems/design-phone-directory/" },
+    { "title": "cppreference: compare_exchange", "url": "https://en.cppreference.com/w/cpp/atomic/atomic/compare_exchange" },
+    { "title": "ABA problem (Wikipedia)", "url": "https://en.wikipedia.org/wiki/ABA_problem" }
+  ]
+}

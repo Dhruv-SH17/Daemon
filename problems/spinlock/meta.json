@@ -1,0 +1,23 @@
+{
+  "title": "Test-and-Test-and-Set Spinlock",
+  "difficulty": "medium",
+  "order": 14,
+  "topics": ["concurrency", "memory-ordering", "cache"],
+  "summary": "Build a small spinlock that waits without flooding the cache, with the weakest correct memory orders.",
+  "estimatedMinutes": 25,
+  "forbidden": [
+    { "pattern": "\\bstd\\s*::\\s*(\\w+_)?mutex\\b|\\bpthread_\\w+|\\b(counting|binary)_semaphore\\b|(\\.|->)\\s*wait\\s*\\(|\\batomic_(flag_)?wait\\b", "message": "Build the lock from std::atomic: no mutexes, semaphores, pthread locks or atomic wait." }
+  ],
+  "hints": [
+    "`exchange(true)` sets the flag and tells you whether it was already set, in one atomic step.",
+    "An `exchange` takes the cache line exclusively even when it fails. What cheaper operation can tell a waiter that it's worth trying again?",
+    "Use two nested loops: the outer one attempts the exchange, and the inner one does relaxed loads and pauses until the flag looks clear.",
+    "Acquiring needs `memory_order_acquire`, and releasing needs `memory_order_release`. The load in the waiting loop decides nothing by itself, so it can be relaxed."
+  ],
+  "related": [
+    { "title": "LeetCode 1114: Print in Order", "url": "https://leetcode.com/problems/print-in-order/" },
+    { "title": "LeetCode 1115: Print FooBar Alternately", "url": "https://leetcode.com/problems/print-foobar-alternately/" },
+    { "title": "cppreference: std::atomic_flag", "url": "https://en.cppreference.com/w/cpp/atomic/atomic_flag" },
+    { "title": "Correctly implementing a spinlock in C++ (Erik Rigtorp)", "url": "https://rigtorp.se/spinlock/" }
+  ]
+}

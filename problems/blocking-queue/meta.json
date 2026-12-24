@@ -1,0 +1,20 @@
+{
+  "title": "Bounded Blocking Queue",
+  "difficulty": "medium",
+  "order": 15,
+  "topics": ["concurrency", "data-structures"],
+  "summary": "Connect many producers and consumers with a mutex and condition variables, and shut down without losing items.",
+  "estimatedMinutes": 35,
+  "hints": [
+    "Producers and consumers wait for different conditions. How many condition variables does that suggest?",
+    "Use the form of `wait` that takes a predicate. A thread that has been woken must check the state again, because another thread may have acted first.",
+    "Both predicates need to become true when the queue is closed. After waiting, `push` should ask whether the queue is closed, but `pop` should ask whether it's empty.",
+    "`close()` affects every waiting thread, so `notify_one` isn't enough there."
+  ],
+  "related": [
+    { "title": "LeetCode 1188: Design Bounded Blocking Queue", "url": "https://leetcode.com/problems/design-bounded-blocking-queue/" },
+    { "title": "LeetCode 1116: Print Zero Even Odd", "url": "https://leetcode.com/problems/print-zero-even-odd/" },
+    { "title": "LeetCode 1117: Building H2O", "url": "https://leetcode.com/problems/building-h2o/" },
+    { "title": "cppreference: std::condition_variable", "url": "https://en.cppreference.com/w/cpp/thread/condition_variable" }
+  ]
+}

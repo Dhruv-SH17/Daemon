@@ -1,0 +1,24 @@
+{
+  "title": "Bounded MPMC Queue",
+  "difficulty": "hard",
+  "order": 32,
+  "topics": ["concurrency", "memory-ordering", "data-structures", "cache"],
+  "summary": "Let many producers and consumers share one ring buffer, using a sequence number in each slot.",
+  "estimatedMinutes": 60,
+  "forbidden": [
+    { "pattern": "\\b(\\w+_)?mutex\\b|\\bcondition_variable\\w*|\\b(counting|binary)_semaphore\\b|\\bpthread_\\w+", "message": "No mutexes, condition variables or semaphores: use std::atomic only." },
+    { "pattern": "\\batomic_(thread|signal)_fence\\b", "message": "Don't use fences: ThreadSanitizer doesn't support them, so the judge can't check your code." }
+  ],
+  "hints": [
+    "Moving the tail claims a slot, but the value isn't written yet. A consumer needs a separate signal, stored in the slot itself, that says the value is ready.",
+    "Start slot `i` with sequence number `i`. A producer at position `p` may use the slot only when its sequence number is `p`.",
+    "After writing, a producer stores `p + 1`. After reading, a consumer stores `p + Capacity`, which is what the producer one lap later will look for.",
+    "Compare the sequence number with the expected value using a signed difference. Zero means try the CAS, negative means full (or empty), and positive means that your position is out of date."
+  ],
+  "related": [
+    { "title": "LeetCode 622: Design Circular Queue", "url": "https://leetcode.com/problems/design-circular-queue/" },
+    { "title": "LeetCode 1188: Design Bounded Blocking Queue", "url": "https://leetcode.com/problems/design-bounded-blocking-queue/" },
+    { "title": "Bounded MPMC queue (Dmitry Vyukov)", "url": "https://www.1024cores.net/home/lock-free-algorithms/queues/bounded-mpmc-queue" },
+    { "title": "cppreference: compare_exchange", "url": "https://en.cppreference.com/w/cpp/atomic/atomic/compare_exchange" }
+  ]
+}

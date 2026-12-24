@@ -1,0 +1,23 @@
+{
+  "title": "Thread Pool with Futures",
+  "difficulty": "hard",
+  "order": 35,
+  "topics": ["concurrency", "templates", "language"],
+  "summary": "Run move-only tasks on worker threads, pass results and exceptions through futures, and shut down cleanly.",
+  "estimatedMinutes": 55,
+  "forbidden": [
+    { "pattern": "\\bstd\\s*::\\s*async\\b", "message": "Don't use std::async: run the tasks on the pool's own threads." }
+  ],
+  "hints": [
+    "`std::packaged_task<R()>` turns a callable into something that delivers its result, or its exception, to a future.",
+    "Tasks have different types and can't be copied, so `std::function` won't hold them. A small base class with a virtual `run()`, and a derived template, will.",
+    "A worker should exit only when the pool is stopping and the queue is empty. Checking the stop flag alone loses tasks.",
+    "In `submit`, check the stop flag and push the task under the same lock. For concurrent calls to `shutdown`, look at `std::call_once`."
+  ],
+  "related": [
+    { "title": "LeetCode 1242: Web Crawler Multithreaded", "url": "https://leetcode.com/problems/web-crawler-multithreaded/" },
+    { "title": "LeetCode 1188: Design Bounded Blocking Queue", "url": "https://leetcode.com/problems/design-bounded-blocking-queue/" },
+    { "title": "cppreference: std::packaged_task", "url": "https://en.cppreference.com/w/cpp/thread/packaged_task" },
+    { "title": "cppreference: std::future", "url": "https://en.cppreference.com/w/cpp/thread/future" }
+  ]
+}

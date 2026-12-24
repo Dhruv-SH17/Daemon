@@ -1,0 +1,23 @@
+{
+  "title": "Low-Latency Async Logger",
+  "difficulty": "hard",
+  "order": 38,
+  "topics": ["concurrency", "memory-ordering", "trading", "cache"],
+  "summary": "Log raw values from the critical path in a few nanoseconds, and leave the formatting to a background thread.",
+  "estimatedMinutes": 75,
+  "forbidden": [
+    { "pattern": "\\batomic_(thread|signal)_fence\\b", "message": "Don't use fences: ThreadSanitizer doesn't support them, so the judge can't check your code." }
+  ],
+  "hints": [
+    "Separate the two halves. What is the least a logging thread must copy so that another thread can produce the text later?",
+    "Turn each argument into 64 raw bits and a small type tag. `std::bit_cast` handles the doubles.",
+    "Give each slot a sequence number, as in a bounded MPMC queue. Free the slot only after the sink has returned, and a full ring becomes easy to detect.",
+    "For `flush`, note how many records have been claimed at the time of the call, and wait until the background thread's count of finished records reaches that number."
+  ],
+  "related": [
+    { "title": "LeetCode 359: Logger Rate Limiter", "url": "https://leetcode.com/problems/logger-rate-limiter/" },
+    { "title": "LeetCode 622: Design Circular Queue", "url": "https://leetcode.com/problems/design-circular-queue/" },
+    { "title": "NanoLog: a nanosecond-scale logger for C++", "url": "https://github.com/PlatformLab/NanoLog" },
+    { "title": "cppreference: std::to_chars", "url": "https://en.cppreference.com/w/cpp/utility/to_chars" }
+  ]
+}
