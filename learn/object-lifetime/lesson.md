@@ -10,7 +10,7 @@ Order* o = new (raw) Order(5);                 // "placement new": construct her
 o->~Order();                                   // destroy, without freeing
 ```
 
-Using the memory as an `Order` before or after that is undefined behaviour. That includes assigning to it, because `operator=` needs a living object. Since C++20 there's one exception: `int`, and plain structs of such types, come alive by themselves in memory from `malloc`. A struct holding a `std::string` doesn't.
+Using the memory as an `Order` before or after that is undefined behaviour. That includes assigning to it, because `operator=` needs a living object. Since C++20 there's one exception: `int`, and plain structs of such types, come alive by themselves in memory from `malloc`. A `std::string` doesn't, even as a member of such a struct.
 
 ## Order
 
@@ -52,7 +52,7 @@ A **temporary** dies at the end of the full expression, usually the semicolon. B
 
 ```cpp
 const std::string& a = make_name();              // fine: extended
-const std::string& b = std::max(x, make_name()); // dangles: a function returned a reference
+const std::string& b = std::max(x, make_name()); // dangles if the temporary is the larger one
 std::string_view   c = make_name();              // dangles: a view isn't a reference
 ```
 

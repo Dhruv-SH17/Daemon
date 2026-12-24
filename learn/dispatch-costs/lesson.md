@@ -47,7 +47,7 @@ struct Handler {
 struct Vwap : Handler<Vwap> { void on_trade(const Msg& m); };
 ```
 
-The danger is a misspelt hook: the default silently runs. If the casting function has the same name as the hook, it calls itself for ever. In C++20, concepts often do the job more clearly.
+The danger is a misspelt hook: the default silently runs. If the casting function has the same name as the hook, and the derived class doesn't define it, it calls itself for ever. In C++20, concepts often do the job more clearly.
 
 **`std::variant`** suits a closed set of types in one container. The values are stored inline, and `std::visit` picks the function from the index. It avoids the pointer chase, but the branch can still be mispredicted.
 

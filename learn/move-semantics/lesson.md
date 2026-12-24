@@ -12,7 +12,7 @@ Buffer(Buffer&& other) noexcept
       size_(std::exchange(other.size_, 0)) {}
 ```
 
-The source's destructor will still run, so leave it in a state where that's harmless. After moving from a standard object, only destroy it or assign to it, unless its type promises more.
+The source's destructor will still run, so leave it in a state where that's harmless. A moved-from standard library object is **valid but unspecified**: you can destroy it, assign to it or call `clear()`, but don't rely on its value unless its type promises one.
 
 ## `std::move` is a cast
 

@@ -35,7 +35,7 @@ A subtle one is `for (int px : snapshot().levels())`, where `levels()` returns a
 
 ## Strict aliasing
 
-The compiler may assume that pointers to different types don't refer to the same object:
+The compiler may assume that pointers to unrelated types don't refer to the same object:
 
 ```cpp
 int f(int* i, float* g) { *i = 1; *g = 2.0f; return *i; }   // GCC -O2 returns 1
@@ -44,7 +44,7 @@ int f(int* i, float* g) { *i = 1; *g = 2.0f; return *i; }   // GCC -O2 returns 1
 So reading a `float` through an `int*` is undefined, whatever `reinterpret_cast` lets you write. You may read any object's bytes through `char`, `unsigned char` or `std::byte`. To reinterpret a value, use one of these:
 
 ```cpp
-auto bits = std::bit_cast<std::uint32_t>(price);   // C++20
+auto bits = std::bit_cast<std::uint32_t>(price);   // C++20, price is a float
 std::memcpy(&header, packet, sizeof header);       // from a byte buffer, any alignment
 ```
 

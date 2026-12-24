@@ -46,7 +46,7 @@ A **flat** hash map stores elements in one array and probes neighbouring slots. 
 
 ## `string`
 
-libstdc++'s `std::string` is 32 bytes and stores up to 15 characters inside itself. This is the **small string optimisation**. Moving a short string copies its characters, so a `string_view` into it dangles after the move.
+libstdc++'s `std::string` is 32 bytes and stores up to 15 characters inside itself. This is the **small string optimisation**. Moving a short string copies its characters, so a `string_view` of the old string doesn't follow the text to the new one.
 
 ## `deque`
 
@@ -54,7 +54,7 @@ A deque is an array of pointers to fixed-size blocks. It grows at both ends with
 
 ## Common mistakes
 
-- **Keeping a reference across `push_back`.** This includes a function argument that refers into the vector.
+- **Keeping a reference across `push_back`.** This includes a `const T&` parameter of your own function, if the caller passed an element of the vector it pushes to. `v.push_back(v[0])` itself is safe.
 - **`operator[]` on a map to test for a key.** It inserts one. Use `find` or `contains`.
 - **Choosing `list` for fast inserts** when finding the position is what costs.
 

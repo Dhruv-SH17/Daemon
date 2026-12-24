@@ -45,11 +45,11 @@ template <class T> struct remove_reference<T&&> { using type = T; };
 
 Function templates can't be partially specialised. Overload them instead. Avoid full specialisations of them too. They don't take part in overload resolution, so another overload may be chosen before yours is considered.
 
-Inside a template, write `typename X<T>::type` when a name that depends on `T` is a type. Without it, the compiler assumes it's a value.
+Inside a template, write `typename X<T>::type` when a name that depends on `T` is a type. Without it, the compiler assumes it's a value. C++20 lets you leave it out where only a type could appear, such as a member's declaration.
 
 ## `if constexpr`
 
-An ordinary `if` compiles both branches, so both must be valid for `T`. `if constexpr` discards the branch not taken:
+An ordinary `if` compiles both branches, so both must be valid for `T`. Inside a template, `if constexpr` discards the branch not taken when the condition depends on `T`:
 
 ```cpp
 if constexpr (std::is_pointer_v<T>) use(*v);   // not compiled for int
