@@ -76,6 +76,11 @@ template <class A, class B> bool equal(const A& a, const B& b) {
     } else return a == b;
 }
 
+// A function, so that temporaries inside the arguments live until the check is done.
+template <class A, class B> void check_eq(int line, const char* expr, const A& actual, const B& expected) {
+    if (!equal(actual, expected)) fail(line, std::string(expr) + " | expected " + show(expected) + ", got " + show(actual));
+}
+
 template <class T> inline void do_not_optimize(T const& v) { asm volatile("" : : "r,m"(v) : "memory"); }
 inline void clobber() { asm volatile("" : : : "memory"); }
 
@@ -155,13 +160,7 @@ void operator delete[](void* p, std::align_val_t, const std::nothrow_t&) noexcep
     do { if (!(__VA_ARGS__)) ::jh::fail(__LINE__, "expected true: " #__VA_ARGS__); } while (0)
 #define CHECK_MSG(cond, msg) \
     do { if (!(cond)) ::jh::fail(__LINE__, std::string(msg)); } while (0)
-#define CHECK_EQ(actual, expected)                                                            \
-    do {                                                                                      \
-        const auto& jh_a = (actual); const auto& jh_e = (expected);                           \
-        if (!::jh::equal(jh_a, jh_e))                                                         \
-            ::jh::fail(__LINE__, std::string(#actual) + " | expected " + ::jh::show(jh_e) +   \
-                                     ", got " + ::jh::show(jh_a));                            \
-    } while (0)
+#define CHECK_EQ(actual, expected) ::jh::check_eq(__LINE__, #actual, (actual), (expected))
 #define CHECK_NEAR(actual, expected, tol)                                                     \
     do {                                                                                      \
         const double jh_a = (actual), jh_e = (expected), jh_t = (tol);                        \
