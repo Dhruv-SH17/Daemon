@@ -20,7 +20,7 @@
    },
    {
     "text": "Nothing",
-    "why": "It would always recurse with the item already used, so results differ."
+    "why": "The item just used stays available, so the results differ."
    }
   ],
   "explanation": "Passing `i` keeps the current item available to the next level."

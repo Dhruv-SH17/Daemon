@@ -25,7 +25,7 @@ Small changes give the other common versions:
 | Each item used at most once | Recurse with `i + 1` |
 | Items can be reused | Recurse with `i` |
 | Every ordering | Start from 0 each time, and skip items already used |
-| No repeats when the input has equal items | Sort, then skip `items[i] == items[i - 1]` when `i > first` |
+| No repeated subsets when the input has equal items | Sort, then skip `items[i] == items[i - 1]` when `i > first` |
 
 There are 2^n subsets and n! orderings: about a million subsets for n = 20, but 3.6 million orderings already at n = 10.
 
@@ -43,7 +43,7 @@ There are 2^n subsets and n! orderings: about a million subsets for n = 20, but 
 | `std::popcount(x)` | Number of set bits |
 | `std::countr_zero(x)` | Position of the lowest set bit |
 
-The last two are in `<bit>`. A power of two has one set bit, so `x != 0 && (x & (x - 1)) == 0`, or `std::has_single_bit(x)`.
+The last two are in `<bit>`, and accept only unsigned types. A power of two has one set bit, so `x != 0 && (x & (x - 1)) == 0`, or `std::has_single_bit(x)`.
 
 **Exclusive or** (XOR, `^`) cancels pairs: `x ^ x` is 0, and order doesn't matter. If every ID appears twice except one, XOR them all and that one is left.
 
@@ -72,7 +72,7 @@ A subset can also be the state of a [dynamic programme](/learn/dynamic-programmi
 - **Copying the partial answer at each step.** Pass one vector by reference.
 - **`1 << 40`.** The 1 is a 32-bit `int`, so this is undefined behaviour. Write `std::uint64_t{1} << 40`.
 - **Precedence.** `x & 1 == 0` means `x & (1 == 0)`. Add brackets.
-- **`std::countr_zero(0)`** returns the width of the type, so check for 0 before using it as an index.
+- **`std::countr_zero(0u)`** returns the width of the type, so check for 0 before using it as an index.
 
 ## In an interview
 

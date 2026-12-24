@@ -38,7 +38,7 @@ push 3            waiting: 5 3
 
 Each index is pushed once and popped at most once, so it's O(n). For the next **smaller** item, turn the comparison round.
 
-When a stack of increasing values pops an item, the new item is the first smaller one on its right, and the one now below is the nearest smaller on its left. Knowing both sides solves the largest rectangle under a chart.
+When a stack of increasing values pops an item, the new item is the first smaller one on its right, and the one now below is the nearest smaller on its left. Knowing both sides solves the largest rectangle under a chart. (With equal values, one side can stop early at an equal bar, but another of the equal bars still gets the full width.)
 
 ## The monotonic queue
 

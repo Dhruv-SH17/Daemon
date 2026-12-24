@@ -60,7 +60,7 @@ For real numbers, halve the range a fixed number of times, such as 100, instead 
 ## Common mistakes
 
 - **Mixing templates.** `lo <= hi` goes with `hi = mid - 1`. `lo < hi` goes with `hi = mid`.
-- **`lo = mid`.** With two items left, `mid` equals `lo` and nothing changes, so it loops for ever.
+- **`lo = mid`.** When `hi` is `lo + 1`, `mid` equals `lo` and nothing changes, so it loops for ever.
 - **Starting `hi` at `size - 1`** when "none" is a possible answer.
 - **Returning any match** when there are repeats and you need the first.
 - **`(lo + hi) / 2`**, which can overflow, and totals in the check that can too.
