@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Daemon</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
+  <!--importmap-->
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <nav aria-label="Main">
+      <a class="name" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="chevron" d="M4 5l7 7-7 7"/><path d="M13 19h7"/></svg>Daemon</a>
+      <a href="/problems" data-section="/problems">Problems</a>
+      <a href="/questions" data-section="/questions">Questions</a>
+      <a href="/wrong" data-section="/wrong">Wrong answers</a>
+    </nav>
+    <button id="theme" class="quiet" type="button"></button>
+  </header>
+  <div id="notice" role="status"></div>
+  <main id="main" tabindex="-1"></main>
+  <div id="toast" role="status"></div>
+  <noscript>This site needs JavaScript.</noscript>
+</body>
+</html>

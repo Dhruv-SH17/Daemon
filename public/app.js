@@ -1,0 +1,96 @@
+import { api, h } from './util.js';
+import { dashboard } from './dashboard.js';
+import { problemList } from './problems.js';
+import { problemPage } from './problem.js';
+import { practise, questionHome, wrongAnswers } from './questions.js';
+
+const PAGES = [
+  [/^\/$/, dashboard],
+  [/^\/problems$/, problemList],
+  [/^\/problems\/([^/]+)$/, problemPage],
+  [/^\/questions$/, questionHome],
+  [/^\/questions\/practise$/, practise],
+  [/^\/wrong$/, wrongAnswers],
+];
+const main = document.getElementById('main');
+let current = new AbortController();
+
+// Each page is an async function that gets { params, query, signal, navigate } and returns { title, el, wide }.
+// The signal aborts when the user leaves the page. Pages use it to remove listeners and save work.
+async function show({ scroll = 0, focus = true } = {}) {
+  current.abort();
+  const { signal } = current = new AbortController();
+  const path = location.pathname;
+  for (const a of document.querySelectorAll('[data-section]')) {
+    if (path === a.dataset.section || path.startsWith(`${a.dataset.section}/`)) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  const slow = setTimeout(() => { if (!signal.aborted) main.replaceChildren(h('p', { class: 'page muted' }, 'Loading…')); }, 200);
+  let page;
+  try {
+    const [pattern, render] = PAGES.find(([p]) => p.test(path)) ?? [];
+    if (!render) throw new Error("There's no page at this address.");
+    page = await render({ params: path.match(pattern).slice(1), query: new URLSearchParams(location.search), signal, navigate });
+  } catch (e) {
+    if (!signal.aborted) console.error(e);
+    page = {
+      title: 'Error',
+      el: h('div', { class: 'page' }, h('h1', {}, "This page couldn't be loaded"), h('p', {}, e.message),
+        h('button', { type: 'button', onclick: () => show() }, 'Try again')),
+    };
+  }
+  clearTimeout(slow);
+  if (signal.aborted) return;
+  document.title = path === '/' ? 'Daemon' : `${page.title} · Daemon`;
+  document.body.classList.toggle('wide', Boolean(page.wide));
+  main.replaceChildren(page.el);
+  scrollTo(0, scroll);
+  if (focus) main.focus({ preventScroll: true });
+  showNotice();
+}
+
+function navigate(url) {
+  history.replaceState({ scroll: scrollY }, '');
+  history.pushState({}, '', url);
+  show();
+}
+
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href]');
+  if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target) return;
+  if (a.getAttribute('href').startsWith('#') || a.origin !== location.origin) return;
+  e.preventDefault();
+  navigate(a.href);
+});
+document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus(); });
+addEventListener('popstate', (e) => show({ scroll: e.state?.scroll ?? 0 }));
+
+async function showNotice() {
+  const box = document.getElementById('notice');
+  const { notice } = await api('GET', '/api/progress').catch(() => ({}));
+  box.replaceChildren(...(notice ? [h('p', {}, notice), h('button', {
+    type: 'button',
+    onclick: async () => { await api('POST', '/api/progress/dismiss-notice', {}).catch(() => {}); box.replaceChildren(); },
+  }, 'Dismiss')] : []));
+}
+
+// Theme: follows the system until the user picks one.
+const THEMES = ['auto', 'light', 'dark'];
+const themeButton = document.getElementById('theme');
+const theme = () => document.documentElement.dataset.theme ?? 'auto';
+const labelTheme = () => { themeButton.textContent = `Theme: ${theme()}`; };
+themeButton.addEventListener('click', () => {
+  const next = THEMES[(THEMES.indexOf(theme()) + 1) % THEMES.length];
+  if (next === 'auto') {
+    delete document.documentElement.dataset.theme;
+    localStorage.removeItem('theme');
+  } else {
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('theme', next);
+  }
+  labelTheme();
+});
+labelTheme();
+
+history.scrollRestoration = 'manual';
+show({ focus: false });
