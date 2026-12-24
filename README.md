@@ -4,14 +4,16 @@
 
 ![A coding problem in Daemon, with the description on the left and the editor on the right](docs/images/problem.png)
 
-Daemon is a local website with two sections:
+Daemon is a local website with four sections:
 
-- **40 coding problems**, from smart pointers to lock-free queues and a matching engine. Each has starter code, clear requirements, hints, related practice links, and an editorial with a full solution. The judge checks for wrong answers, memory errors, leaks, undefined behaviour, data races and slow code.
+- **79 lessons** in 11 tracks, from object lifetime to system design. Each has a short explanation, quick checks and links to drills. There are 462 checks and 220 drills, which are small coding exercises marked by the same judge.
+- **58 coding problems**, from smart pointers to lock-free queues and a matching engine. Each has starter code, clear requirements, hints, related practice links, and an editorial with a full solution. The judge checks for wrong answers, memory errors, leaks, undefined behaviour, data races and slow code.
 - **100 multiple choice questions** on C++, concurrency, CPUs, Linux, networking and trading. Every option has an explanation, and the ones you get wrong go on a list to retry.
+- **Mock interviews** of four kinds, against the clock. Hints and solutions are hidden, and your answers are marked at the end.
 
 Your code, submissions and answers are saved on your computer. After installation, it works offline. It's built for one person, not for hosting publicly.
 
-**Contents:** [Quick start](#quick-start) · [Using it](#using-it) · [Problems](#problems) · [Multiple choice](#multiple-choice) · [How the judge works](#how-the-judge-works) · [Progress](#progress) · [Settings](#settings) · [Project layout](#project-layout) · [Adding content](#adding-content) · [Troubleshooting](#troubleshooting)
+**Contents:** [Quick start](#quick-start) · [Using it](#using-it) · [Lessons](#lessons) · [Mock interviews](#mock-interviews) · [Problems](#problems) · [Multiple choice](#multiple-choice) · [How the judge works](#how-the-judge-works) · [Progress](#progress) · [Settings](#settings) · [Project layout](#project-layout) · [Adding content](#adding-content) · [Troubleshooting](#troubleshooting)
 
 ## Quick start
 
@@ -33,20 +35,53 @@ It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linu
 
 ## Using it
 
-1. Pick a problem and write your answer in the editor. It saves as you type.
-2. **Run** checks the sample tests. **Submit** checks everything.
-3. If you're stuck, reveal the hints one at a time. The editorial asks you to confirm before it opens, until you've solved the problem.
-4. Use the multiple choice questions to find weak topics, which the dashboard lists.
+1. Read a lesson, answer its checks and do its drills. Or go straight to a problem.
+2. For a drill or problem, write your answer in the editor. It saves as you type.
+3. **Run** checks the sample tests. **Submit** checks everything.
+4. If you're stuck, reveal the hints one at a time. The editorial asks you to confirm before it opens, until you've solved the problem.
+5. Use the multiple choice questions to find weak topics, which the dashboard lists.
+6. Take a mock interview when you want practice under time pressure.
 
 | Where | Keys |
 |---|---|
-| Problem page | Ctrl+Enter to run, Ctrl+Shift+Enter to submit, Escape then Tab to leave the editor |
+| Problem or drill page | Ctrl+Enter to run, Ctrl+Shift+Enter to submit, Escape then Tab to leave the editor |
 | Questions | 1 to 4 to answer, Enter for the next question |
 | Problem list | / to search |
 
+## Lessons
+
+A lesson is done when its checks are right and its drills are solved.
+
+| Track | Lessons | Checks | Drills | About |
+|---|---|---|---|---|
+| C++ | 10 | 37 | 30 | Object lifetime, ownership, templates and what the compiler does with your code. |
+| CPU and memory | 10 | 60 | 26 | Why the same algorithm can run ten times slower, and how to write code that the hardware likes. |
+| Concurrency | 7 | 34 | 25 | From a first data race to lock-free structures you can defend line by line. |
+| Algorithms and LeetCode patterns | 9 | 27 | 34 | The patterns behind most coding screens, and how to recognise them quickly. |
+| Probability and expected value | 7 | 96 | 8 | Counting, conditioning, expectation and betting games, done quickly and out loud. |
+| Data structures and trading systems | 5 | 25 | 17 | Containers built from nothing, then the parts of a trading system that use them. |
+| Markets and options | 4 | 30 | 13 | The trading knowledge a developer is expected to have. |
+| Operating systems and Linux | 9 | 54 | 24 | What the kernel does for you, what it costs, and how to keep it out of the way. |
+| Networking | 7 | 41 | 22 | From an Ethernet frame to a strategy, and every delay on the way. |
+| Python and tools | 6 | 34 | 10 | Measuring, debugging, building and scripting. |
+| System design and the interview | 5 | 24 | 13 | Designing whole systems, and showing your thinking while you do it. |
+
+A few drills belong to two lessons, so the drills add up to slightly more than 220.
+
+## Mock interviews
+
+| Interview | What you get |
+|---|---|
+| Coding screen | Two short exercises and one full problem on algorithms and data structures |
+| C++ and systems | Ten questions, then two exercises on C++, hardware, concurrency, Linux or networking |
+| Probability | Ten probability and expected value questions with typed answers |
+| Full interview | Five probability questions, eight on C++ and systems, a short exercise and a full problem |
+
+The clock keeps running once you start. New material is chosen first, and the results list the lessons to go over.
+
 ## Problems
 
-8 easy, 20 medium and 12 hard. [docs/research.md](docs/research.md) explains how the topics were chosen.
+8 easy, 27 medium and 23 hard. The numbers set the order on the site, and a few are unused. [docs/research.md](docs/research.md) explains how the topics were chosen.
 
 | # | Problem | Difficulty | Task |
 |---|---|---|---|
@@ -90,6 +125,24 @@ It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linu
 | 38 | [Low-Latency Async Logger](problems/async-logger/description.md) | Hard | Log raw values from the critical path in a few nanoseconds, and leave the formatting to a background thread. |
 | 39 | [Hierarchical Timer Wheel](problems/timer-wheel/description.md) | Hard | Schedule, cancel and fire many timers in O(1) each, with a defined firing order. |
 | 40 | [SIMD FIX Field Indexer](problems/simd-fix-parser/description.md) | Hard | Use AVX2 to find the delimiters in a FIX message and index its fields. |
+| 41 | [Variant and Visit](problems/variant/description.md) | Hard | Store one of several types in the same bytes, and dispatch on whichever is there. |
+| 42 | [Vector with Inline Storage](problems/small-vector/description.md) | Medium | Keep the first few elements inside the object, and only move to the heap when they no longer fit. |
+| 43 | [Intrusive Doubly Linked List](problems/intrusive-list/description.md) | Medium | Link objects through hooks inside them, so that they can join, leave and move between lists without allocating. |
+| 44 | [Writer-Priority Reader-Writer Lock](problems/writer-priority-lock/description.md) | Medium | Build a shared lock that never starves writers, with a timed lock and an atomic downgrade. |
+| 45 | [Epoch-Based Reclamation](problems/epoch-reclamation/description.md) | Hard | Delete objects from a lock-free structure only when no reader can still hold a pointer to them. |
+| 49 | [Shell Pipeline Runner](problems/pipeline-runner/description.md) | Hard | Run programs connected by pipes, feed the first and drain the last without deadlock, and collect every exit status. |
+| 50 | [Currency Arbitrage Loop](problems/currency-arbitrage/description.md) | Hard | Find a loop of currency trades that ends with more than it started with. |
+| 51 | [Schedule the Strategy Windows](problems/strategy-windows/description.md) | Medium | Choose non-overlapping trading windows with the highest total profit, and say which ones. |
+| 52 | [Rolling Median Price](problems/rolling-median/description.md) | Hard | Keep the median of the last k prices, in logarithmic time per price. |
+| 53 | [Split an Order for the Fastest Fill](problems/parallel-fill/description.md) | Medium | Divide a huge order between venues so that the last fill comes as early as possible. |
+| 54 | [Symbol Search by Volume](problems/symbol-search/description.md) | Medium | Suggest the three most traded symbols for a prefix, while volumes keep changing. |
+| 55 | [Critical Path of a Start-Up](problems/critical-path/description.md) | Medium | Find how soon a trading system can be ready, and which chain of stages decides it. |
+| 56 | [Spread Network](problems/spread-network/description.md) | Hard | Infer price differences between contracts from quoted spreads, and reject contradictions. |
+| 57 | [Compile a Trading Formula](problems/formula-evaluator/description.md) | Hard | Parse an arithmetic formula once, then evaluate it many times with new market data. |
+| 58 | [Cheapest Execution Schedule](problems/execution-schedule/description.md) | Hard | Sell a position over several time slots, balancing market impact, fees and risk. |
+| 59 | [Fastest Route Within a Budget](problems/route-within-budget/description.md) | Hard | Find the lowest-latency route whose total fee stays within a budget. |
+| 60 | [Reliable UDP Receiver with NAKs](problems/nak-receiver/description.md) | Hard | Turn lossy datagrams into an ordered stream by asking for what's missing, on a schedule, and giving up when you must. |
+| 61 | [Crash-Safe Key-Value Store](problems/wal-kv-store/description.md) | Hard | Build a store with a write-ahead log, atomic batches and checkpoints that survives a crash at any moment. |
 
 ## Multiple choice
 
@@ -111,7 +164,7 @@ It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linu
 
 ## How the judge works
 
-The server passes your code to `judge/judge.py`, which compiles it in WSL as C++20 along with the problem's `tests.cpp`, and starts one process per test. **Run** uses the sample tests. **Submit** uses them all.
+The server passes your code to `judge/judge.py`, which compiles it in WSL as C++20 along with the `tests.cpp` of the problem or drill, and starts one process per test. **Run** uses the sample tests. **Submit** uses them all.
 
 - Functional tests run with AddressSanitizer, UndefinedBehaviorSanitizer and leak detection.
 - Thread tests run with ThreadSanitizer.
@@ -123,7 +176,7 @@ The judge is not a sandbox: your code runs with your own permissions. The server
 
 ## Progress
 
-Everything is in `data/progress.json`: your code, submissions and answers. Copy that file to back it up.
+Everything is in `data/progress.json`: your code, submissions, answers and mock interviews. Copy that file to back it up.
 
 - **Reset progress**, at the bottom of the dashboard, keeps a copy as `data/progress.backup-<time>.json`. To go back to it, stop the server and rename it to `progress.json`.
 - If the file is ever damaged, it's kept as `data/progress.damaged-<time>.json`, and the site tells you.
@@ -147,22 +200,26 @@ Set these as environment variables before `npm start`. In PowerShell, for exampl
 | `server.js`, `lib/` | Web server, content loading and saved progress |
 | `public/` | The site: plain JavaScript modules and CSS, with no build step |
 | `judge/` | `judge.py` compiles and runs answers, and `harness.hpp` is the test framework |
+| `learn/` | One folder per lesson, and `tracks.json`, which orders them |
+| `drills/` | One folder per drill |
 | `problems/` | One folder per coding problem |
 | `mcq/` | Multiple choice questions, one JSON file per topic |
-| `scripts/validate.js` | Checks every problem and question |
+| `scripts/validate.js` | Checks every lesson, drill, problem and question |
 | `docs/` | Research notes and the authoring guide |
 
 ## Adding content
 
-Problems are folders in `problems/`, and questions are JSON files in `mcq/`. `docs/authoring.md` describes both. Reload the page to see changes. Check them with:
+Lessons, drills and problems are folders in `learn/`, `drills/` and `problems/`, and multiple choice questions are JSON files in `mcq/`. `docs/authoring.md` describes them all. Reload the page to see changes. Check them with:
 
 ```
 npm run validate                    # everything
-npm run validate -- spsc-queue      # one problem
+npm run validate -- spsc-queue      # one problem or drill
+npm run validate -- smart-pointers  # one lesson, with its drills
+npm run validate -- cpp             # one track
 npm run validate -- cpu.json        # one question file
 ```
 
-For each problem, this checks that the reference solution passes, and that the starter code and several deliberately wrong solutions fail.
+For each problem and drill, this checks that the reference solution passes, and that the starter code and several deliberately wrong solutions fail.
 
 Anything unfinished is left out, and listed at the bottom of the dashboard.
 
