@@ -3,9 +3,10 @@
 
 Request: {"problemDir": path, "code": str, "mode": "run" | "submit", "skipPerf": bool (optional),
           "files": {name: text} (optional, headers to put beside the solution)}
-Runs inside WSL (or native Linux). Needs only g++ 13+ and python3.
+A problem with a tests.py is in Python, and any other is in C++.
+Runs inside WSL (or native Linux). C++ needs only g++ 13+ and python3. Python needs `npm run setup-python` too.
 """
-import json, os, re, resource, shutil, signal, subprocess, sys, tempfile, time
+import ast, io, json, os, re, resource, shutil, signal, subprocess, sys, tempfile, time, tokenize
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -19,11 +20,15 @@ BUILDS = {
 KIND_BUILD = {"sample": "asan", "test": "asan", "thread": "tsan", "perf": "perf"}
 KIND_MACRO = {"thread": "THREAD_TEST", "perf": "PERF_TEST"}
 TIMEOUT = {"asan": 5, "tsan": 15, "perf": 15}
+PYTHON = Path.home() / ".local/share/daemon-python/bin/python"  # made by scripts/setup-python.sh
+PYTHON_TIMEOUT = {"sample": 10, "test": 10, "perf": 30}
 OUT_LIMIT = 8000
 ENV = {
     "PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": "/tmp", "LANG": "C.UTF-8",
     "ASAN_OPTIONS": "exitcode=99:detect_leaks=1:detect_stack_use_after_return=1",
     "TSAN_OPTIONS": "exitcode=66:halt_on_error=1",
+    # One thread, so that timings don't depend on what else is running.
+    "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1", "PYTHONHASHSEED": "0",
 }
 
 
@@ -69,12 +74,28 @@ def strip_code(src):
     return rx.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), src)
 
 
-def explain(rc, err, timed_out, timeout):
+def strip_python(src):
+    """The same for Python."""
+    lines = [list(line) for line in src.splitlines()]
+    for t in tokenize.generate_tokens(io.StringIO(src).readline):
+        if t.type not in (tokenize.COMMENT, tokenize.STRING, tokenize.FSTRING_MIDDLE):
+            continue
+        for row in range(t.start[0] - 1, t.end[0]):
+            first = t.start[1] if row == t.start[0] - 1 else 0
+            last = t.end[1] if row == t.end[0] - 1 else len(lines[row])
+            lines[row][first:last] = " " * (last - first)
+    return "\n".join("".join(line) for line in lines)
+
+
+def explain(rc, err, timed_out, timeout, tests="tests.cpp"):
     if timed_out:
         return "timeout", f"Timed out after {timeout}s (infinite loop, deadlock, or too slow)"
     m = re.search(r"^@@FAIL (\d+) (.*)$", err, re.M)
     if m:
-        return "wrong", m.group(2) + (f"  (tests.cpp:{m.group(1)})" if m.group(1) != "0" else "")
+        return "wrong", m.group(2) + (f"  ({tests}:{m.group(1)})" if m.group(1) != "0" else "")
+    m = re.search(r"^@@RAISED (.*)$", err, re.M)
+    if m:
+        return "exception", m.group(1)
     m = re.search(r"WARNING: ThreadSanitizer: (.+?) \(pid", err)
     if m:
         return "race", "ThreadSanitizer: " + m.group(1)
@@ -100,9 +121,77 @@ def explain(rc, err, timed_out, timeout):
     return "pass", ""
 
 
+def test_result(kind, name, run, limit, tests):
+    rc, out, err, ms, timed_out = run
+    status, msg = explain(rc, err, timed_out, limit, tests)
+    metrics = [{"name": m.group(3), "value": float(m.group(1)), "unit": m.group(2)}
+               for m in re.finditer(r"^@@METRIC (\S+)\t([^\t]*)\t(.*)$", err, re.M)]
+    detail = "\n".join(l for l in err.splitlines() if not l.startswith("@@"))
+    return {"name": name, "kind": kind, "status": status, "message": msg, "ms": round(ms, 1),
+            "stdout": out[:OUT_LIMIT], "stderr": detail[:OUT_LIMIT], "metrics": metrics}
+
+
+def run_all(tests, run_one, alone, warnings=""):
+    """Functional tests run in parallel. Threaded and timed tests run alone so they don't disturb each other."""
+    par = [t for t in tests if not alone(t[1])]
+    seq = [t for t in tests if alone(t[1])]
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        results = list(ex.map(run_one, par))
+    # They only run once the functional tests pass, since broken code tends to hang in them.
+    if all(r["status"] == "pass" for r in results):
+        results += [run_one(t) for t in seq]
+    else:
+        results += [{"name": name, "kind": kind, "status": "skipped", "ms": 0, "stdout": "", "stderr": "", "metrics": [],
+                     "message": "Not run: fix the failing tests first"} for _, kind, name in seq]
+    ok = bool(results) and all(r["status"] == "pass" for r in results)
+    return {"status": "accepted" if ok else "failed", "warnings": warnings, "tests": results}
+
+
+def judge_python(req, pdir, meta):
+    if not PYTHON.exists():
+        sys.exit("NumPy and pandas aren't set up yet. Run: npm run setup-python")
+    code, submit, skip_perf = req["code"], req["mode"] == "submit", req.get("skipPerf", False)
+    try:
+        ast.parse(code)
+        clean = strip_python(code)
+    except (SyntaxError, ValueError) as e:  # ValueError: a null byte
+        line, column = getattr(e, "lineno", None) or 1, getattr(e, "offset", None) or 1
+        return {"status": "compile_error", "tests": [], "compiler": f"solution.py:{line}:{column}: error: {getattr(e, 'msg', e)}\n{getattr(e, 'text', '') or ''}"}
+    broken = [f["message"] for f in meta.get("forbidden", []) if re.search(f["pattern"], clean)]
+    if broken:
+        return {"status": "rejected", "messages": broken, "tests": []}
+
+    work = Path(tempfile.mkdtemp(prefix="judge-"))
+    try:
+        (work / "solution.py").write_text(code, encoding="utf-8")
+        shutil.copy(pdir / "tests.py", work)
+        shutil.copy(HERE / "harness.py", work)
+
+        def start(args, limit):
+            return execute([str(PYTHON), "-c", "import sys, harness; harness.main(sys.argv[1:])", *args], work, limit)
+        rc, listing, err, _, timed_out = start(["--list"], 30)
+        if rc != 0:
+            detail = "\n".join(l for l in err.splitlines() if not l.startswith("@@"))
+            why = "solution.py took too long to import." if timed_out else "The tests couldn't be started, because importing them failed:"
+            return {"status": "compile_error", "tests": [], "compiler": f"{why}\n{detail[:OUT_LIMIT]}"}
+        # Only lines from the harness, in case the solution prints something when it's imported.
+        tests = [line.split("\t") for line in listing.splitlines() if re.match(r"\d+\t(sample|test|perf)\t", line)]
+        tests = [t for t in tests if (submit or t[1] == "sample") and not (skip_perf and t[1] == "perf")]
+
+        def run_one(t):
+            idx, kind, name = t
+            limit = meta.get("timeoutSec", PYTHON_TIMEOUT[kind])
+            return test_result(kind, name, start(["--run", idx], limit), limit, "tests.py")
+        return run_all(tests, run_one, lambda kind: kind == "perf")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def judge(req):
     pdir = Path(req["problemDir"])
     meta = json.loads((pdir / "meta.json").read_text(encoding="utf-8"))
+    if (pdir / "tests.py").exists():
+        return {**judge_python(req, pdir, meta), "language": "python"}
     tests_src = (pdir / "tests.cpp").read_text(encoding="utf-8")
     submit = req["mode"] == "submit"
 
@@ -149,27 +238,8 @@ def judge(req):
             idx, kind, name = t
             b = KIND_BUILD[kind]
             limit = meta.get("timeoutSec", TIMEOUT[b])
-            rc, out, err, ms, timed_out = execute(["./" + b, "--run", idx], work, limit)
-            status, msg = explain(rc, err, timed_out, limit)
-            metrics = [{"name": m.group(3), "value": float(m.group(1)), "unit": m.group(2)}
-                       for m in re.finditer(r"^@@METRIC (\S+)\t([^\t]*)\t(.*)$", err, re.M)]
-            detail = "\n".join(l for l in err.splitlines() if not l.startswith("@@"))
-            return {"name": name, "kind": kind, "status": status, "message": msg, "ms": round(ms, 1),
-                    "stdout": out[:OUT_LIMIT], "stderr": detail[:OUT_LIMIT], "metrics": metrics}
-
-        # Functional tests run in parallel. Threaded and timed tests run alone so they don't disturb each other.
-        par = [t for t in tests if KIND_BUILD[t[1]] == "asan"]
-        seq = [t for t in tests if KIND_BUILD[t[1]] != "asan"]
-        with ThreadPoolExecutor(max_workers=6) as ex:
-            results = list(ex.map(run_one, par))
-        # They only run once the functional tests pass, since broken code tends to hang in them.
-        if all(r["status"] == "pass" for r in results):
-            results += [run_one(t) for t in seq]
-        else:
-            results += [{"name": name, "kind": kind, "status": "skipped", "ms": 0, "stdout": "", "stderr": "", "metrics": [],
-                         "message": "Not run: fix the failing tests first"} for _, kind, name in seq]
-        ok = bool(results) and all(r["status"] == "pass" for r in results)
-        return {"status": "accepted" if ok else "failed", "warnings": warnings, "tests": results}
+            return test_result(kind, name, execute(["./" + b, "--run", idx], work, limit), limit, "tests.cpp")
+        return run_all(tests, run_one, lambda kind: KIND_BUILD[kind] != "asan", warnings)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

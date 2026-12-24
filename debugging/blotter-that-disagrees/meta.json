@@ -1,0 +1,14 @@
+{
+  "title": "The Blotter That Disagrees with Itself",
+  "order": 5,
+  "difficulty": "medium",
+  "topics": ["language", "data-structures", "trading"],
+  "summary": "The positions don't match the trades that they're made of. Fix the bugs, and the design that lets them happen.",
+  "estimatedMinutes": 50,
+  "hints": [
+    "What's the rule that connects the trades with the positions? For each handler, check that it's still true on every path out, including the early returns.",
+    "Which trades should count towards a position? Find every place that decides this.",
+    "Look at the order of the arguments in every call to `within_limits`.",
+    "Fixing each handler works until someone writes the next one. Could a class offer a single way to change a trade, which keeps the positions right by itself?"
+  ]
+}

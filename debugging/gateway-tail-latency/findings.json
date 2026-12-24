@@ -1,0 +1,38 @@
+[
+  {
+    "title": "Every 64th order writes the log to the file",
+    "kind": "slow",
+    "lines": [[72, 72]],
+    "why": "Batching makes the average better and the tail worse. 63 orders only add a line, and the 64th joins all of them and waits for the file. That's more than 1% of orders, so it's the p99. If the disk is busy, the wait can be milliseconds.\n\n`on_idle` is there for this. Make the buffer large enough to last until a quiet moment, and only write from `add` if it's full."
+  },
+  {
+    "title": "Each order formats text and allocates many times",
+    "kind": "slow",
+    "lines": [[181, 186], [190, 191], [200, 200], [201, 201]],
+    "why": "The message and the log line are built from temporary strings, and most of them need memory from the heap. An allocation is usually quick, but now and then it takes a lock or asks the kernel for pages, and that's what the tail is made of. The log line is only needed later, so formatting it here is wasted time too.\n\nReuse one string for the message, with its memory reserved, and write numbers with `std::to_chars`. For the log, store the plain values and format them in `flush`. Copy the symbol: the caller's memory may have been used again by then."
+  },
+  {
+    "title": "The load test starts its stopwatch too late",
+    "kind": "bug",
+    "lines": [[311, 311], [313, 313]],
+    "why": "If one order takes 20 ms, the orders that were due in that time are sent late. Each is then timed from when it was sent, so 2,000 orders that waited up to 20 ms count as fast, and the stall is a single sample. This is called coordinated omission: the test stops asking while the system is slow.\n\nMeasure from when the order was due: `clock.now() - (start + order.due)`."
+  },
+  {
+    "title": "The load test throws away its slowest samples",
+    "kind": "bug",
+    "lines": [[306, 306], [316, 316]],
+    "why": "The comment assumes that anything over a millisecond is the kernel's fault. Slow writes of the log look the same, and those are what the test should find. Even if it was the kernel, a real order would have waited too.\n\nKeep every sample. If interruptions are a problem, prevent them by isolating the core, or count them separately, but still report them."
+  },
+  {
+    "title": "The throttle's deque allocates now and then",
+    "kind": "slow",
+    "lines": [[108, 108]],
+    "why": "A deque stores its elements in blocks. As times are added at the back and removed at the front, it allocates and frees a block every 64 messages in libstdc++, so this hardly shows in an average.\n\nThe number of times is known: a ring with room for `limit` of them never allocates. A message is allowed if the one `limit` messages ago is at least a second old."
+  },
+  {
+    "title": "Looking up a long symbol makes a string of it",
+    "kind": "slow",
+    "lines": [[220, 220]],
+    "why": "`ESZ6` fits inside a `std::string`, but an option's symbol such as `SPXW  261218C05000000` doesn't, so each order for one allocates. A test that only uses short symbols won't show it.\n\nGive the map a hash with `is_transparent` and `std::equal_to<>`, and `find` takes the `std::string_view` directly."
+  }
+]

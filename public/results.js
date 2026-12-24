@@ -2,9 +2,10 @@ import { codeBlock, h, plural } from './util.js';
 
 const TEST_STATUS = {
   pass: 'Passed', wrong: 'Wrong answer', race: 'Data race', leak: 'Memory leak', memory: 'Memory error',
-  ub: 'Undefined behaviour', timeout: 'Timed out', crash: 'Crashed', skipped: 'Skipped',
+  ub: 'Undefined behaviour', timeout: 'Timed out', exception: 'Exception', crash: 'Crashed', skipped: 'Skipped',
 };
 const TEST_KIND = { sample: 'Sample', test: 'Hidden', thread: 'Threads', perf: 'Speed' };
+const isSolution = (file) => file === 'solution.hpp' || file === 'solution.py';
 export const RESULT_STATUS = { accepted: 'Accepted', failed: 'Failed', rejected: 'Rejected', compile_error: 'Compile error' };
 
 const pre = (text) => h('pre', { class: 'output', tabindex: 0 }, text);
@@ -17,15 +18,15 @@ function diagnostics(text, kind, jump) {
   const found = [...new Map(all.map((m) => [`${m[1]}:${m[2]}:${m[4]}`, m])).values()]; // g++ often repeats itself
   if (!found.length) return null;
   return h('ul', { class: 'diagnostics' }, found.map(([, file, line, col, message]) => h('li', {},
-    file === 'solution.hpp' && jump
+    isSolution(file) && jump
       ? h('button', { type: 'button', class: 'link', onclick: () => jump(Number(line), Number(col)) }, `Line ${line}`)
-      : h('span', {}, file === 'solution.hpp' ? `Line ${line}` : `${file}, line ${line}`),
+      : h('span', {}, isSolution(file) ? `Line ${line}` : `${file}, line ${line}`),
     ' ', h('code', {}, message))));
 }
 
 function testItem(t) {
   const failed = t.status !== 'pass' && t.status !== 'skipped';
-  const failedLine = Number(t.message.match(/\(tests\.cpp:(\d+)\)$/)?.[1]);
+  const failedLine = Number(t.message.match(/\(tests\.(?:cpp|py):(\d+)\)$/)?.[1]);
   const metrics = t.metrics.map((m) => `${m.name}: ${formatValue(m.value)} ${m.unit}`).join(', ');
   const sanitizer = ['race', 'leak', 'memory', 'ub'].includes(t.status);
   return h('li', { class: `test ${failed ? 'fail' : t.status}` },
@@ -36,7 +37,7 @@ function testItem(t) {
     metrics && h('p', { class: 'metrics' }, metrics),
     t.message && h('p', { class: failed ? 'message' : 'muted' }, t.message),
     t.stdout && h('details', { open: failed }, h('summary', {}, 'Your output'), pre(t.stdout)),
-    t.source && h('details', {}, h('summary', {}, 'Test code'), codeBlock(t.source.code, { firstLine: t.source.line, markLine: failedLine })),
+    t.source && h('details', {}, h('summary', {}, 'Test code'), codeBlock(t.source.code, { language: t.source.code.startsWith('@') ? 'python' : 'cpp', firstLine: t.source.line, markLine: failedLine })),
     t.stderr.trim() && h('details', {}, h('summary', {}, sanitizer ? 'Sanitizer report' : 'Error output'), pre(t.stderr)));
 }
 
@@ -55,8 +56,8 @@ export function resultView(r, { mode = 'submit', jump } = {}) {
       pre('wsl -d Ubuntu -- g++ --version\nwsl -d Ubuntu -- python3 --version'),
       h('p', { class: 'muted' }, 'README.md has more under Troubleshooting.'));
   } else if (r.status === 'compile_error') {
-    parts.push(heading('Compile error'), diagnostics(r.compiler, 'error', jump),
-      h('details', { open: true }, h('summary', {}, 'Full compiler output'), pre(r.compiler)));
+    parts.push(heading(r.language === 'python' ? "Your code couldn't start" : 'Compile error'), diagnostics(r.compiler, 'error', jump),
+      h('details', { open: true }, h('summary', {}, r.language === 'python' ? 'Full output' : 'Full compiler output'), pre(r.compiler)));
   } else if (r.status === 'rejected') {
     parts.push(heading('Rejected'),
       h('p', {}, "Your code wasn't run, because it uses something this problem doesn't allow:"),

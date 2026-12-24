@@ -7,7 +7,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runJudge } from './judge/index.js';
 import { createContent } from './lib/content.js';
+import { markNotes } from './lib/findings.js';
 import { createMocks } from './lib/mocks.js';
+import { lessonProgress, own, problemProgress } from './lib/progress.js';
 import { asMap, stageFiles } from './lib/project.js';
 import { drillSchedule, plan, quickSchedule } from './lib/review.js';
 import { createStore } from './lib/store.js';
@@ -55,6 +57,7 @@ const MODULES = {
   '@codemirror/autocomplete': 'dist/index.js',
   '@codemirror/commands': 'dist/index.js',
   '@codemirror/lang-cpp': 'dist/index.js',
+  '@codemirror/lang-python': 'dist/index.js',
   '@codemirror/language': 'dist/index.js',
   '@codemirror/search': 'dist/index.js',
   '@codemirror/state': 'dist/index.js',
@@ -64,6 +67,7 @@ const MODULES = {
   '@lezer/cpp': 'dist/index.js',
   '@lezer/highlight': 'dist/index.js',
   '@lezer/lr': 'dist/index.js',
+  '@lezer/python': 'dist/index.js',
   '@marijn/find-cluster-break': 'src/index.js',
   crelt: 'index.js',
   dompurify: 'dist/purify.es.mjs',
@@ -101,7 +105,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
-const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/];
+const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/debugging$/, /^\/debugging\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/];
 
 function publicFiles() {
   return new Map(fs.readdirSync(PUBLIC, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
@@ -172,22 +176,11 @@ function checkCode(code) {
 
 // ---------- Progress helpers ----------
 
-// Progress files from before lessons existed have no `drills` or `checks`.
-const own = (obj, key) => (obj && Object.hasOwn(obj, key) ? obj[key] : undefined);
-// `kind` is "problems", "drills" or "project" (one of its stages). All are stored and judged in the same way.
-const KINDS = ['problems', 'drills', 'project'];
+// `kind` is "problems", "drills", "debugging" or "project" (one of its stages). All are stored and judged in the same way.
+const KINDS = ['problems', 'drills', 'debugging', 'project'];
 function problemEntry(data, kind, slug) {
   const all = data[kind] ??= {};
   return own(all, slug) ?? (all[slug] = { submissions: [] });
-}
-
-function problemProgress(p) {
-  const subs = p?.submissions ?? [];
-  return {
-    status: subs.some((s) => s.status === 'accepted') ? 'solved' : p ? 'attempted' : 'new',
-    lastAt: p?.lastAt ?? null,
-    submissionCount: subs.length,
-  };
 }
 
 // The user's latest accepted code for a stage of the project, or null.
@@ -223,15 +216,20 @@ function withDeadline(promise) {
   return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
 }
 
-// Adds the source of each failing test, so "tests.cpp:42" means something on the page.
+// Adds the source of each failing test, so "tests.cpp:42" or "tests.py:42" means something on the page.
 function attachSources(result, testsSrc) {
   const lines = testsSrc.split('\n');
   for (const t of result.tests) {
     if (t.status === 'pass' || t.status === 'skipped') continue;
-    const start = lines.findIndex((l) => /^\s*(SAMPLE|TEST|THREAD_TEST|PERF_TEST)\(/.test(l) && l.includes(`("${t.name}")`));
+    const start = lines.findIndex((l) => /^\s*(SAMPLE|TEST|THREAD_TEST|PERF_TEST|@sample|@test|@perf)\(/.test(l) && l.includes(`("${t.name}")`));
     if (start < 0) continue;
-    const length = lines.slice(start).findIndex((l) => l.startsWith('}'));
-    if (length > 0) t.source = { line: start + 1, code: lines.slice(start, start + length + 1).join('\n') };
+    let length;
+    if (lines[start].startsWith('@')) { // Python: up to the next line that isn't indented, after the "def"
+      const next = lines.slice(start + 2).findIndex((l) => /^\S/.test(l));
+      length = next < 0 ? lines.length - start : next + 2;
+      while (!lines[start + length - 1].trim()) length--;
+    } else length = lines.slice(start).findIndex((l) => l.startsWith('}')) + 1;
+    if (length > 0) t.source = { line: start + 1, code: lines.slice(start, start + length).join('\n') };
   }
 }
 
@@ -295,9 +293,14 @@ const answerView = (q) => ({
 });
 
 async function findProblem(kind, slug) {
-  const p = await { problems: content.problem, drills: content.drill, project: content.stage }[kind](slug);
+  const p = await { problems: content.problem, drills: content.drill, debugging: content.exercise, project: content.stage }[kind](slug);
   if (!p) throw new HttpError(404, 'No such problem, or its files are incomplete');
   return p;
+}
+async function notesView(problem, saved = { list: [], compared: false }) {
+  if (!saved.compared) return { list: saved.list, findings: null };
+  const { notes, findings } = markNotes(await problem.findings(), saved.list);
+  return { list: notes, findings };
 }
 async function findQuestion(id) {
   const q = (await content.questions()).list.find((x) => x.id === id);
@@ -322,18 +325,6 @@ async function lessonsFor(field, id) {
   return allLessons(await content.lessons()).filter((l) => l[field]?.includes(id)).map(({ slug, title }) => ({ slug, title }));
 }
 
-// A lesson is done when every check was last answered correctly and every drill is solved.
-function lessonProgress(lesson, data) {
-  const tried = lesson.checks.map((c) => own(data.checks, c.id)?.attempts.at(-1)).filter(Boolean);
-  const right = tried.filter((a) => a.correct).length;
-  const drills = lesson.drills.map((d) => problemProgress(own(data.drills, d)).status);
-  const solved = drills.filter((s) => s === 'solved').length;
-  const done = right === lesson.checks.length && solved === drills.length;
-  return {
-    status: done ? 'done' : tried.length || drills.some((s) => s !== 'new') ? 'started' : 'new',
-    checksRight: right, checkCount: lesson.checks.length, drillsSolved: solved, drillCount: drills.length,
-  };
-}
 const lessonSummary = (l, data) => ({ slug: l.slug, title: l.title, summary: l.summary, minutes: l.minutes, ...lessonProgress(l, data) });
 
 const checkAnswer = (c) => ({
@@ -366,10 +357,7 @@ function parseAnswer(c, answer) {
 }
 const isCorrect = (c, value) => (c.options ? c.options[value]?.correct === true : closeEnough(c, value));
 
-const mocks = createMocks({
-  content, store, views: { answer: checkAnswer, parseAnswer, isCorrect },
-  fail: (status, message) => { throw new HttpError(status, message); },
-});
+const mocks = createMocks({ content, store, views: { answer: checkAnswer, parseAnswer, isCorrect }, fail: (status, message) => { throw new HttpError(status, message); } });
 
 // Keys are "METHOD /path", where ":x" matches one path segment.
 const routes = {
@@ -421,11 +409,32 @@ const routes = {
     const data = store.read();
     return { stages: list.map(({ hints, related, ...m }) => ({ ...m, ...problemProgress(own(data.project, m.slug)) })), issues };
   },
+  'GET /api/debugging': async () => {
+    const { list, issues } = await content.exercises();
+    const data = store.read();
+    return { exercises: list.map(({ hints, related, ...m }) => ({ ...m, ...problemProgress(own(data.debugging, m.slug)) })), issues };
+  },
+  // Saves the notes on an exercise. With `compare`, they're marked, and the findings are shown from then on.
+  'PUT /api/debugging/:slug/notes': async ({ slug }, { notes, compare = false }) => {
+    const problem = await findProblem('debugging', slug);
+    const length = (await problem.starter()).split('\n').length;
+    if (!Array.isArray(notes) || notes.length > 100 || !notes.every((n) => Number.isInteger(n?.line) && n.line >= 1 && n.line <= length && typeof n.text === 'string' && n.text.length <= 2000)) {
+      throw new HttpError(400, 'notes must be a list of { line, text }');
+    }
+    const saved = store.update((data) => {
+      const p = problemEntry(data, 'debugging', slug);
+      p.lastAt = Date.now();
+      p.notes = { list: notes.map(({ line, text }) => ({ line, text })), compared: compare === true };
+      return p.notes;
+    });
+    return notesView(problem, saved);
+  },
   'GET /api/:kind/:slug': async ({ kind, slug }) => {
     const problem = await findProblem(kind, slug);
     const data = store.read();
     const p = own(data[kind], slug);
     return {
+      ...(kind === 'debugging' && { notes: await notesView(problem, p?.notes) }),
       // Reference code is only named, since showing it would give away an earlier stage.
       ...(kind === 'project' && { files: stageFiles(PROJECT, slug, acceptedCode(data)).map((f) => (f.from === 'reference' ? { ...f, code: null } : f)) }),
       lessons: await lessonsFor(kind, slug),

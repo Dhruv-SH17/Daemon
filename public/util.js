@@ -1,4 +1,5 @@
 import { cppLanguage } from '@codemirror/lang-cpp';
+import { pythonLanguage } from '@codemirror/lang-python';
 import { classHighlighter, highlightCode } from '@lezer/highlight';
 import DOMPurify from 'dompurify';
 import { Marked } from 'marked';
@@ -40,20 +41,21 @@ export async function api(method, url, body, options = {}) {
 
 // ---------- Markdown and code ----------
 
-const CPP = new Set(['cpp', 'c++', 'c', 'cc', 'hpp', 'h', 'cxx']);
+const PARSERS = { cpp: cppLanguage.parser, python: pythonLanguage.parser };
+const LANGUAGES = { ...Object.fromEntries(['cpp', 'c++', 'c', 'cc', 'hpp', 'h', 'cxx'].map((l) => [l, 'cpp'])), py: 'python', python: 'python' };
 
-// Returns one <span class="line"> per line of highlighted C++.
-function highlightLines(code, cpp) {
+// Returns one <span class="line"> per line of code. It's only highlighted if `language` is a key of PARSERS.
+function highlightLines(code, language) {
   const lines = [h('span', { class: 'line' })];
   const put = (text, cls) => lines.at(-1).append(cls ? h('span', { class: cls }, text) : text);
   const lineBreak = () => { lines.at(-1).append('\n'); lines.push(h('span', { class: 'line' })); };
-  if (cpp) highlightCode(code, cppLanguage.parser.parse(code), classHighlighter, put, lineBreak);
+  if (Object.hasOwn(PARSERS, language ?? '')) highlightCode(code, PARSERS[language].parse(code), classHighlighter, put, lineBreak);
   else code.split('\n').forEach((l, i) => { if (i) lineBreak(); put(l); });
   return lines;
 }
 
-export function codeBlock(code, { cpp = true, firstLine, markLine } = {}) {
-  const lines = highlightLines(code.replace(/\n+$/, ''), cpp);
+export function codeBlock(code, { language = 'cpp', firstLine, markLine } = {}) {
+  const lines = highlightLines(code.replace(/\n+$/, ''), language);
   if (firstLine) {
     lines.forEach((l, i) => {
       l.dataset.n = firstLine + i;
@@ -69,7 +71,7 @@ const marked = new Marked({
     // Content is Markdown only. Anything that looks like a tag is more likely to be vector<int>.
     html: ({ text }) => (/^<(br|\/?su[bp])\s*\/?>$/i.test(text.trim()) ? text : escapeHtml(text)),
     code({ text, lang }) {
-      return codeBlock(text, { cpp: CPP.has((lang || '').toLowerCase().split(/\s/)[0]) }).outerHTML;
+      return codeBlock(text, { language: LANGUAGES[(lang || '').toLowerCase().split(/\s/)[0]] ?? null }).outerHTML;
     },
   },
 });

@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Every fill copies the whole audit log",
+    "kind": "slow",
+    "lines": [[279, 279]],
+    "why": "`audit_ + line` builds a new string with everything written so far, then moves it into `audit_`. After 100,000 fills, each new line copies about 5 MB. The total work grows with the square of the number of fills.\n\nAppend instead: `audit_ += line`. The string then grows by doubling, so each byte is copied a constant number of times on average."
+  },
+  {
+    "title": "Every fill searches all the earlier ids",
+    "kind": "slow",
+    "lines": [[257, 257], [294, 294]],
+    "why": "`seen_` is a vector, and a new id isn't in it, so `std::find` compares it with every id of the day. That's the normal case, not the rare one.\n\nUse an `std::unordered_set`, and insert and check in one step: `if (!seen_.insert(id).second)`."
+  },
+  {
+    "title": "Every fill adds up the exposure of every position",
+    "kind": "slow",
+    "lines": [[189, 189], [284, 284]],
+    "why": "`check_exposure` runs for each fill, and `gross_exposure` visits every position, although only one has changed. With thousands of positions, this is most of the work.\n\nKeep a running total. Take the position's old exposure off before the fill, and add the new one after it. Every place that changes a position has to do this, including `load_position`."
+  },
+  {
+    "title": "positions() returns a copy of the map",
+    "kind": "slow",
+    "lines": [[178, 178]],
+    "why": "The loop in `gross_exposure` looks harmless, but `positions()` returns by value. So each fill also allocates and frees a node, with two strings, for every position.\n\nReturn a `const` reference. On its own, this makes the loop cheaper, but it's still a loop over every position."
+  },
+  {
+    "title": "Removing the oldest fill moves all the others",
+    "kind": "slow",
+    "lines": [[261, 261]],
+    "why": "Erasing the front of a vector moves the other 255 fills, with three strings each. The cost is bounded, so it doesn't explain a keeper that gets slower all day, but it's paid on every fill. Use a `std::deque` or a ring buffer."
+  }
+]

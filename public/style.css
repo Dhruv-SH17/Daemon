@@ -57,7 +57,7 @@ main:focus { outline: none; }
 .skip:focus { top: .5rem; }
 
 /* Controls */
-button, .button, select, input[type="search"] {
+button, .button, select, input[type="search"], .row input[type="number"] {
   font: inherit; font-size: .97rem; line-height: 1.4; color: var(--text); background: var(--surface);
   border: 1px solid var(--control); border-radius: 5px; padding: .35rem .8rem; min-height: 2.25rem;
 }
@@ -73,7 +73,17 @@ button:disabled, button[aria-disabled="true"] { opacity: .55; cursor: default; }
 .field { display: grid; gap: .2rem; font-size: .92rem; color: var(--muted); }
 .field.grow { flex: 1 1 14rem; }
 .row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.row input[type="number"] { width: 5.5rem; }
 .row.end { justify-content: flex-end; }
+/* Notes on a debugging exercise */
+.notes { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .6rem; }
+.notes li { display: grid; grid-template-columns: 5rem 1fr auto; gap: .6rem; align-items: start; }
+.notes p { margin: 0; overflow-wrap: anywhere; }
+.notes textarea { font: inherit; font-size: .97rem; color: var(--text); background: var(--surface); border: 1px solid var(--control); border-radius: 5px; padding: .35rem .6rem; resize: vertical; min-height: 2.25rem; }
+.pick-lines .line { cursor: pointer; }
+.pick-lines .line:hover { background: var(--sunken); }
+.findings { padding-left: 1.4rem; }
+.findings h3 { margin-top: 0; }
 .tick { display: flex; gap: .6rem; align-items: baseline; margin-bottom: 1rem; }
 summary { cursor: pointer; }
 summary:hover { color: var(--accent); }

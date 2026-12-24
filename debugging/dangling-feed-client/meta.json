@@ -1,0 +1,14 @@
+{
+  "title": "The Feed Client That Forgets Names",
+  "order": 3,
+  "difficulty": "hard",
+  "topics": ["memory-management", "language", "trading"],
+  "summary": "Names turn into parts of other messages, and alerts go missing. Follow who owns what, and for how long.",
+  "estimatedMinutes": 60,
+  "hints": [
+    "For each `std::string_view` that's stored, find the characters that it points to. Who owns them, and when are they overwritten or freed?",
+    "AddressSanitizer only knows whether memory is allocated. A buffer that's reused is still allocated, so wrong bytes can come with no report.",
+    "Go through `publish` by hand with two handlers, where the first cancels itself. Then with one that subscribes another.",
+    "What's in a `Subscription` after it's been moved from? What does its destructor then do?"
+  ]
+}

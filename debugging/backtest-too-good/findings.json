@@ -1,0 +1,38 @@
+[
+  {
+    "title": "Each day's position is chosen with that day's own close",
+    "kind": "bug",
+    "lines": [[168, 168], [156, 156]],
+    "why": "A score uses the day's close, and so does the day's return, from the close before it. A stock that jumps today gets a high score today, and the backtest then pays it today's jump. That's why even random prices make money.\n\nA weight worked out at one close can earn from the next day at the earliest. Shift the weights by one day before working out the returns: `targets.shift(1, fill_value=0.0)`."
+  },
+  {
+    "title": "Scores use the mean and standard deviation of the whole sample",
+    "kind": "bug",
+    "lines": [[105, 106]],
+    "why": "A score in January depends on how the stock moved in December. Nobody knew that in January, and the score changes each time that newer data is added. `Config.stats_window` says that it should be the last 60 days, but nothing reads it.\n\nUse `signal.rolling(config.stats_window)` for both."
+  },
+  {
+    "title": "The universe is chosen with the month that it's used in",
+    "kind": "bug",
+    "lines": [[123, 123]],
+    "why": "The most traded stocks of a month are only known when it's over. Stocks trade more when something has happened to them, so this favours stocks that are about to have big moves.\n\nChoose from the month before. The first month then has no universe."
+  },
+  {
+    "title": "Loops over days and stocks",
+    "kind": "slow",
+    "lines": [[87, 97], [135, 142], [155, 160]],
+    "why": "`momentum` slices a Series and works out a mean for every stock on every day, each with the full cost of a pandas call. For 200 stocks over 3 years, that's 150,000 windows. The other two loops do several pandas operations for each day.\n\nEach has a version for the whole table: `closes.rolling(lookback).mean()`, `sub` and `div` with `axis=0`, and `diff` with a sum over `axis=1`. The loop over months in `choose_universe` is fine, because there are few of them."
+  },
+  {
+    "title": "Prices are filled backwards",
+    "kind": "bug",
+    "lines": [[75, 75]],
+    "why": "Filling forwards is right for a halt: the last price is still the best known. `bfill` then gives a stock its first price on every day before it was listed. So on its first day it seems to have a full history, of a price that never moved, and it's given a score made of invented data.\n\nLeave those days as NaN. The rolling windows then wait until there are enough real prices."
+  },
+  {
+    "title": "The Sharpe ratio leaves out days with no return",
+    "kind": "bug",
+    "lines": [[186, 187], [189, 189]],
+    "why": "Days without a position are part of the result, because the money was set aside. Leaving them out and still multiplying by the square root of 252 treats a strategy that traded for a tenth of the year as if it had done so all year. `summarise` says that every figure covers every day. Use all the returns."
+  }
+]

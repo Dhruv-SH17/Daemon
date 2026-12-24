@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Names point into the receive buffer",
+    "kind": "bug",
+    "lines": [[112, 112], [124, 124]],
+    "why": "The name in a `D` line is a view of `buffer_`, and `Instrument` keeps that view. When `on_bytes` returns, the line has been erased, and the next call writes other bytes in the same place. So names turn into parts of later messages, and `by_name_`, whose keys are the same views, can't find anything.\n\nAddressSanitizer usually says nothing, because the buffer's memory is still allocated. It only complains if the buffer has grown and moved.\n\nMake `Instrument::name` a `std::string`. The keys of `by_name_` then point to the instrument's own copy, as the comment in `define` says. That's safe, because nodes of an `unordered_map` don't move."
+  },
+  {
+    "title": "Handlers can change the list that publish() is walking through",
+    "kind": "bug",
+    "lines": [[89, 89], [93, 93], [84, 84]],
+    "why": "`SpreadAlert` cancels its subscription from inside its own handler. Erasing an entry moves the later ones down, so the next handler is skipped, and the loop's stored end is now past the last entry. It also destroys the `std::function` that's still running, with everything it captured. Subscribing inside a handler is just as bad: the vector can grow, and the loop is left with the old memory.\n\nWhile publishing, only mark an entry as cancelled, and put new ones in a separate list. Tidy up when the loop has finished."
+  },
+  {
+    "title": "A moved subscription still cancels",
+    "kind": "bug",
+    "lines": [[53, 54]],
+    "why": "The default move copies the pointer, and leaves it in the source. When the source is destroyed, it cancels the subscription that the new owner thinks it has. `s = hub.subscribe(...)` and `subscriptions.push_back(hub.subscribe(...))` both do this, so the handler is never called. The default assignment also forgets the subscription that the target held, which then can't be cancelled.\n\nSet the source's pointer to null with `std::exchange`, and cancel the old subscription before assigning."
+  },
+  {
+    "title": "SpreadAlert can be moved, but its handler has its old address",
+    "kind": "design",
+    "lines": [[282, 282], [290, 290]],
+    "why": "The handler captures `this`. `SpreadAlert` gets a move constructor from the compiler, so a `std::vector<SpreadAlert>` compiles, and when it grows, the handlers use objects that no longer exist. Once moving a subscription works, nothing else prevents this.\n\nDelete the copy operations, as `VolumeCounter` does. That also stops the compiler from providing the moves."
+  }
+]

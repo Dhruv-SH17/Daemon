@@ -1,13 +1,14 @@
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { cpp } from '@codemirror/lang-cpp';
+import { python } from '@codemirror/lang-python';
 import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
 import { EditorState } from '@codemirror/state';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { classHighlighter } from '@lezer/highlight';
 
-export function createEditor({ parent, text, onChange }) {
+export function createEditor({ parent, text, onChange, language = 'cpp' }) {
   const view = new EditorView({
     parent,
     state: EditorState.create({
@@ -16,9 +17,9 @@ export function createEditor({ parent, text, onChange }) {
         lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), history(), drawSelection(),
         indentUnit.of('    '), EditorState.tabSize.of(4), indentOnInput(), bracketMatching(), closeBrackets(),
         search({ top: true }), highlightSelectionMatches(),
-        cpp(), syntaxHighlighting(classHighlighter),
+        language === 'python' ? python() : cpp(), syntaxHighlighting(classHighlighter),
         keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, indentWithTab]),
-        EditorView.contentAttributes.of({ 'aria-label': 'C++ code. Press Escape, then Tab, to leave the editor.', spellcheck: 'false' }),
+        EditorView.contentAttributes.of({ 'aria-label': `${language === 'python' ? 'Python' : 'C++'} code. Press Escape, then Tab, to leave the editor.`, spellcheck: 'false' }),
         EditorView.updateListener.of((u) => { if (u.docChanged) onChange(); }),
       ],
     }),

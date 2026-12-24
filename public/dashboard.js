@@ -1,26 +1,5 @@
+import { RECENT, topicStats, WEAK_BELOW } from './topics.js';
 import { api, bar, byName, capital, confirmDialog, DIFFICULTIES, h, issueList, plural, toast, topicName } from './util.js';
-
-const RECENT = 12; // latest answers per topic used to judge whether it's weak
-const WEAK_BELOW = 0.75;
-const MIN_ANSWERS = 3;
-
-// Accuracy over the latest answers in each topic, so old mistakes fade as the user improves.
-function topicStats(questions) {
-  const topics = new Map();
-  for (const q of questions) {
-    if (!topics.has(q.topic)) topics.set(q.topic, { total: 0, answered: 0, attempts: [] });
-    const t = topics.get(q.topic);
-    t.total++;
-    if (q.attempts.length) t.answered++;
-    t.attempts.push(...q.attempts);
-  }
-  for (const t of topics.values()) {
-    const recent = t.attempts.sort((a, b) => b.at - a.at).slice(0, RECENT);
-    t.accuracy = recent.length ? recent.filter((a) => a.correct).length / recent.length : null;
-    t.weak = recent.length >= MIN_ANSWERS && t.accuracy < WEAK_BELOW;
-  }
-  return topics;
-}
 
 const progressRow = (label, done, total, href) => h('li', {},
   h('a', { href }, label), bar(done, total), h('span', { class: 'num' }, `${done} of ${total}`));
@@ -62,7 +41,7 @@ function nextUp(problems, questions, lessons, review, stages) {
 }
 
 export async function dashboard({ navigate }) {
-  const [{ problems, issues: pi }, { questions, issues: qi }, { tracks, issues: li }, review, { stages, issues: si }] = await Promise.all([api('GET', '/api/problems'), api('GET', '/api/mcq'), api('GET', '/api/learn'), api('GET', '/api/review'), api('GET', '/api/project')]);
+  const [{ problems, issues: pi }, { questions, issues: qi }, { tracks, issues: li }, review, { stages, issues: si }, { exercises, issues: di }] = await Promise.all([api('GET', '/api/problems'), api('GET', '/api/mcq'), api('GET', '/api/learn'), api('GET', '/api/review'), api('GET', '/api/project'), api('GET', '/api/debugging')]);
   const lessons = tracks.flatMap((t) => t.lessons);
   const solved = problems.filter((p) => p.status === 'solved');
   const answered = questions.filter((q) => q.attempts.length);
@@ -94,9 +73,11 @@ export async function dashboard({ navigate }) {
     lessons.length > 0 && h('section', {},
       h('h2', {}, 'Lessons'),
       h('ul', { class: 'progress-list' }, tracks.map((t) => progressRow(t.title, t.lessons.filter((l) => l.status === 'done').length, t.lessons.length, `/learn#${t.id}`)))),
-    stages.length > 0 && h('section', {},
-      h('h2', {}, 'Project'),
-      h('ul', { class: 'progress-list' }, progressRow('Trading system', stages.filter((s) => s.status === 'solved').length, stages.length, '/project'))),
+    stages.length + exercises.length > 0 && h('section', {},
+      h('h2', {}, 'Larger code'),
+      h('ul', { class: 'progress-list' },
+        exercises.length > 0 && progressRow('Debugging', exercises.filter((x) => x.status === 'solved').length, exercises.length, '/debugging'),
+        stages.length > 0 && progressRow('Trading system', stages.filter((s) => s.status === 'solved').length, stages.length, '/project'))),
     h('div', { class: 'columns' },
       h('section', {},
         h('h2', {}, 'Problems'),
@@ -137,6 +118,6 @@ export async function dashboard({ navigate }) {
         }))))),
     h('footer', { class: 'page-end' },
       h('button', { type: 'button', class: 'quiet', onclick: reset }, 'Reset progress'),
-      issueList([...li, ...pi, ...si, ...qi])));
+      issueList([...li, ...pi, ...si, ...di, ...qi])));
   return { title: 'Dashboard', el };
 }

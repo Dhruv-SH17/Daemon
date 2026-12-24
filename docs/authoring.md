@@ -54,7 +54,7 @@ Each problem is a folder, `problems/<slug>/`. `problems/spsc-queue` is the model
 | `tests.cpp` | Includes `solution.hpp` first, then `harness.hpp` |
 | `wrong/*.hpp` | At least 2 plausible wrong solutions that the tests must catch |
 
-Topics: `language`, `memory-management`, `templates`, `concurrency`, `memory-ordering`, `cache`, `cpu`, `data-structures`, `algorithms`, `networking`, `os`, `trading`, `numerics`.
+Topics: `language`, `memory-management`, `templates`, `concurrency`, `memory-ordering`, `cache`, `cpu`, `data-structures`, `algorithms`, `networking`, `os`, `trading`, `numerics`, `python`, `data`.
 
 ### The judge
 
@@ -78,7 +78,49 @@ Topics: `language`, `memory-management`, `templates`, `concurrency`, `memory-ord
 - Every link must be to a page you are confident exists. LeetCode problem numbers and slugs must match. Prefer LeetCode for practice, and cppreference for background. If you can't find 2 real ones, use fewer.
 - Don't claim that a particular firm asks a question.
 
-Check with `node scripts/validate.js <slug>`. It takes problems, drills, project stages, lessons (with their drills) and track ids, and must print "All good".
+Check with `node scripts/validate.js <slug>`. It takes problems, drills, debugging exercises, project stages, lessons (with their drills) and track ids, and must print "All good".
+
+## Python problems and drills
+
+A problem or drill is in Python if it has a `tests.py`. The files are the same, but end in `.py`: `starter.py`, `solution.py`, `tests.py` and `wrong/*.py`. The starter's functions raise `NotImplementedError`, and have type hints and a docstring. Give Python problems the topic `python`, and `data` if they're about cleaning or joining data.
+
+- Python 3.14, NumPy 2.5 and pandas 3.1, from `npm run setup-python`. Nothing else is installed. Each test is its own process, and imports take about 0.4 seconds.
+- pandas 3 always copies on write, stores text as the `str` dtype, and doesn't default to nanosecond timestamps. State the dtypes and time units that go in and come out.
+- `tests.py` imports what it needs from `harness` and `solution`:
+
+```python
+import pandas as pd
+from harness import check_frame, metric, best_ms, perf, sample, test
+from solution import clean
+
+
+@sample("the example")
+def _():
+    check_frame(clean(pd.DataFrame({"price": [1.0]})), pd.DataFrame({"price": [1.0]}))
+```
+
+- `@sample`, `@test` and `@perf` mean the same as `SAMPLE`, `TEST` and `PERF_TEST`. The limits are 10, 10 and 30 seconds.
+- Checks: `check(condition, message)`, `check_eq` (plain values), `check_close` (two numbers), `check_array`, `check_frame` (DataFrame or Series, with the index, dtypes and column order), `check_raises(kind, fn, *args)`. Also `metric(name, value, unit)` and `best_ms(fn, repeats=3)`.
+- Say whether the input may be changed, and test it. Test empty input, missing values, duplicate timestamps and unsorted rows, wherever the description allows them.
+- Where vectorising is the point, compare with a plain loop in a `@perf` test, with a wide margin. Don't ban loops with `forbidden`.
+
+## Debugging exercises
+
+Each is a folder, `debugging/<slug>/`, in the same format as a problem, in C++ or Python. The reader reviews the code first, and notes problems on its lines. Then they compare their notes with the findings, fix the code and submit it.
+
+- `starter` is the code to debug: 300 to 500 lines, complete, compiling without warnings, and believable as a colleague's work. Its comments must not hint at the problems, but a comment may be wrong, as in real life.
+- `solution` is the same code with the smallest good fix, not a rewrite.
+- `findings.json` lists what's wrong in the starter. `kind` is `bug`, `race`, `slow` or `design`. `lines` are ranges in the starter, as narrow as possible, since a note counts if it's within one line of them:
+
+```json
+[{ "title": "The lock is dropped before the update", "kind": "race", "lines": [[120, 124]], "why": "Markdown: what goes wrong, when, and how to fix it" }]
+```
+
+- Put the most serious finding first. Include 1 to 3 main problems that the tests catch, and some smaller ones that a good reviewer would raise. Don't list matters of taste. Everything else in the code must be right.
+- `description.md` says what the code is for, what's been observed ("the gateway stalls for 40 ms at the open"), and what the fixed code must do. It has the interface that the tests rely on, but doesn't say where the problem is.
+- `wrong/` has partial fixes, such as one that treats the symptom.
+- `editorial.md` explains how to find the problem: what to read first, what tool shows it, and with what output. Then the fix, how to prevent it, and follow-up questions.
+- `meta.json` needs `order`, and `related` is optional.
 
 ## Project stages
 

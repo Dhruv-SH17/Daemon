@@ -1,0 +1,32 @@
+[
+  {
+    "title": "The room is checked under one lock and taken under another",
+    "kind": "race",
+    "lines": [[122, 130]],
+    "why": "`check` locks the account, decides, and unlocks. Until `try_reserve` locks it again, other threads can do the same check and get the same answer. Then all of them take the room, and the account goes over its limit. The same gap lets one order id in twice: the second `emplace` does nothing, but `used` still grows, and that amount is never given back.\n\nThreadSanitizer says nothing, because each access is locked. Decide and take the room under one lock, and write to the journal after it. Moving only the journal makes the gap shorter, but doesn't close it."
+  },
+  {
+    "title": "An order can be accepted after halt() has returned",
+    "kind": "race",
+    "lines": [[117, 117]],
+    "why": "A thread can pass this check, then be delayed while another one calls `halt()` and `drain()`. `drain` sees no open orders and returns, and then the first thread reserves its room and sends its order. Making the flag atomic doesn't help, because the check and the reservation are still separate steps.\n\nCheck the flag again while holding the account's lock, in the same critical section that takes the room. `drain` sets the flag before it locks each account, so any reservation that comes later sees it."
+  },
+  {
+    "title": "The counters are written under different locks, and read under none",
+    "kind": "race",
+    "lines": [[131, 132], [246, 246], [296, 296], [288, 289]],
+    "why": "There's one `stats_` for the whole gate. Accepted and closed orders are counted under the lock of their own account, so two threads that use different accounts hold different locks and lose each other's updates. `stats()` takes no lock at all. ThreadSanitizer reports both.\n\nGive the counters a mutex of their own, and use it for every read and write."
+  },
+  {
+    "title": "Only one of the waiting threads is woken",
+    "kind": "race",
+    "lines": [[297, 297]],
+    "why": "Several threads can wait for the same account: `drain` in one, and `wait_until_flat` in others. `notify_one` wakes one of them, and nothing wakes the others, although their condition is now true. They sleep until the account next becomes flat, which may be never after a halt.\n\nUse `notify_all`. `notify_one` is only right when any one waiter can deal with the event, and it uses the event up."
+  },
+  {
+    "title": "headroom() mixes two moments",
+    "kind": "race",
+    "lines": [[219, 219]],
+    "why": "Each call takes the lock separately. If the limit is lowered and orders are released between them, the result is the old limit less the new amount in use: more room than there ever was. Read both under one lock."
+  }
+]

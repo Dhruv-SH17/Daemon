@@ -1,0 +1,14 @@
+{
+  "title": "The Position Keeper That Slows Down",
+  "order": 1,
+  "difficulty": "easy",
+  "topics": ["data-structures", "trading"],
+  "summary": "A position keeper is quick at the open and hopeless by the afternoon. Find what grows with the day.",
+  "estimatedMinutes": 35,
+  "hints": [
+    "Follow one call to `process` from top to bottom. For each line, ask how much work it does if there have already been 100,000 fills.",
+    "There are three separate costs that grow: with the number of fills, with the length of a string, and with the number of positions. Each one hides the others, so measure again after every fix.",
+    "Look at what `positions()` returns, and at what `a = a + b` does for strings.",
+    "Only one position changes with each fill, so the total exposure can be kept up to date instead of worked out again. What else changes a position?"
+  ]
+}

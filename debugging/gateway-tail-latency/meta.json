@@ -1,0 +1,14 @@
+{
+  "title": "The Gateway with a Slow 1%",
+  "order": 4,
+  "difficulty": "medium",
+  "topics": ["memory-management", "cpu", "trading"],
+  "summary": "The average is fine and the load test looks good, but some orders take milliseconds. Fix the gateway, and the test that missed it.",
+  "estimatedMinutes": 60,
+  "hints": [
+    "List everything that `send` does that might wait for something else: the heap, a file, a lock. Which of them happen on every order, and which only on some?",
+    "In the load test, suppose that one order takes 20 ms. What does it report for the orders that were due during those 20 ms?",
+    "The log line isn't needed until later. What must be stored so that it can be written then, and how long does each part live?",
+    "If one order in 64 still allocates, look at the containers. How does `std::deque` get its memory?"
+  ]
+}

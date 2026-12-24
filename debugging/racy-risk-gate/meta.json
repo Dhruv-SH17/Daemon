@@ -1,0 +1,14 @@
+{
+  "title": "The Risk Gate That Goes Over Its Limit",
+  "order": 2,
+  "difficulty": "medium",
+  "topics": ["concurrency", "trading"],
+  "summary": "Every access looks locked, but the account still goes over its limit, and shutting down sometimes hangs.",
+  "estimatedMinutes": 50,
+  "hints": [
+    "ThreadSanitizer finds one of the problems. For the others, every access is locked, so ask what can change between one lock and the next.",
+    "For each function, write down what it checks and what it then does because of that. Are both under the same lock, held all the way through?",
+    "Which mutex protects `stats_`? Answer separately for each line that uses it.",
+    "Suppose three threads are waiting for an account when its last order closes. Follow each of them."
+  ]
+}

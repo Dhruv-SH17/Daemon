@@ -1,0 +1,14 @@
+{
+  "title": "The Backtest That's Too Good",
+  "order": 6,
+  "difficulty": "hard",
+  "topics": ["python", "data", "trading"],
+  "summary": "A momentum strategy has a Sharpe ratio of 33, on random prices. Find where it sees the future, and make it fast.",
+  "estimatedMinutes": 70,
+  "hints": [
+    "For each value in each table, ask on which day it was first known. Then ask on which day it's used.",
+    "Cut the last month off the bars and run it again. Which of the earlier weights change? Do the same for each step to find out where it starts.",
+    "Three steps use an average. For each one, which days are in it? Compare that with what `Config` says.",
+    "For speed, start with the loop that runs once for each stock and day. pandas can work out a rolling mean for the whole table in one call."
+  ]
+}

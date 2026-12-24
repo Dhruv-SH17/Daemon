@@ -1,0 +1,38 @@
+[
+  {
+    "title": "Every change relies on the caller to keep two tables in step",
+    "kind": "design",
+    "lines": [[97, 101], [116, 117]],
+    "why": "The trades are the truth, and the positions repeat it as sums. `edit` hands out a trade that anyone can change, and a comment asks them to take it out of the positions first and put it back afterwards. Nothing checks that they do so, in that order, on every path. The next three findings are three ways of getting it wrong.\n\nKeep both tables in one class, and let `replace(trade)` be the only way to change a trade. It takes the old one out of the totals and puts the new one in, so a handler can't forget a step."
+  },
+  {
+    "title": "Moving a trade changes its book before taking it out",
+    "kind": "bug",
+    "lines": [[257, 259]],
+    "why": "`remove` looks at the trade's book, which is already the new one. So the new book loses the trade and gets it back, and the old book keeps it. If the trade is busted later, it's taken out of the new book, which never had it.\n\nTake the trade out before changing it."
+  },
+  {
+    "title": "A rejected correction has already changed the position",
+    "kind": "bug",
+    "lines": [[243, 244]],
+    "why": "The trade is taken out of the positions, then the limits are checked, and the early return never puts it back. The trade is still there and still live, but no longer counts.\n\nCheck everything first, and change things only when nothing can fail."
+  },
+  {
+    "title": "Correcting or moving a busted trade changes the positions",
+    "kind": "bug",
+    "lines": [[243, 247], [258, 259]],
+    "why": "A busted trade isn't in the positions, so there's nothing to take out or put back. `on_correct` takes the old quantity out and puts the new one in, so the position is wrong by the difference. In `on_move`, the two steps cancel out for now, but once they're in the right order, both books will be wrong.\n\nWhether a trade counts should be decided in one place, where it's added to the totals or taken out."
+  },
+  {
+    "title": "Quantity and price are swapped, and nothing notices",
+    "kind": "design",
+    "lines": [[290, 290], [244, 244]],
+    "why": "`within_limits` takes two integers in a row, and `on_correct` passes them the wrong way round. It compiles, and small trades in cheap symbols pass anyway. But a correction to a quantity above `max_qty` is accepted, and one with a price above it is rejected.\n\nPass the whole `Trade`, or give quantities and prices types of their own."
+  },
+  {
+    "title": "The number of live trades is kept by hand",
+    "kind": "design",
+    "lines": [[233, 233], [269, 269], [279, 279]],
+    "why": "This is a third copy of the same facts, and every handler has to update it. `on_move` doesn't, so the old book's count stays too high and the new one's too low. Busting the moved trade then takes the new book's count below zero, which is a huge number in a `std::size_t`.\n\nUpdate it where the positions are updated, or count the trades when somebody asks."
+  }
+]

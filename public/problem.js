@@ -1,3 +1,4 @@
+import { notesTab } from './debugging.js';
 import { createEditor } from './editor.js';
 import { countdown } from './mock.js';
 import { RESULT_STATUS, resultView } from './results.js';
@@ -107,7 +108,7 @@ function stopwatch(id, signal) {
   return h('div', { class: 'stopwatch', role: 'group', 'aria-label': 'Timer' }, time, toggle, clear);
 }
 
-// Also shows drills and the project's stages, which use the same format.
+// Also shows drills, debugging exercises and the project's stages, which use the same format.
 export async function problemPage({ params: [slug], query, signal, navigate, kind = 'problems' }) {
   const base = `/api/${kind}/${slug}`;
   const id = kind === 'problems' ? slug : `${kind}/${slug}`; // names this page's entries in localStorage
@@ -187,7 +188,7 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
             toast('Loaded into the editor. Press Ctrl+Z to undo.');
           } }, 'Load into editor')),
           h('h2', {}, `Submission ${s.id}, ${formatDate(s.at)}`),
-          codeBlock(s.code, { firstLine: 1 }), resultView(s.result));
+          codeBlock(s.code, { language: problem.language, firstLine: 1 }), resultView(s.result));
         back.focus();
       } catch (e) {
         toast(e.message);
@@ -203,7 +204,7 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
       try {
         editorial ??= await api('GET', `${base}/editorial`);
         editorialShown = true;
-        box.replaceChildren(...[h('h1', {}, kind === 'drills' ? 'Solution' : 'Editorial'), editorial.editorial && markdown(editorial.editorial), h('h2', {}, 'Reference solution'), codeBlock(editorial.solution)].filter(Boolean));
+        box.replaceChildren(...[h('h1', {}, kind === 'drills' ? 'Solution' : 'Editorial'), editorial.editorial && markdown(editorial.editorial), h('h2', {}, 'Reference solution'), codeBlock(editorial.solution, { language: problem.language })].filter(Boolean));
       } catch (e) {
         box.replaceChildren(h('p', {}, e.message));
       }
@@ -233,12 +234,13 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
   const submissionsLabel = () => (problem.submissions.length ? `Submissions (${problem.submissions.length})` : 'Submissions');
   const left = tabs([
     { id: 'description', label: 'Description', render: descriptionTab },
+    ...(problem.notes ? [{ id: 'notes', label: 'Code review', render: () => notesTab(problem, base) }] : []),
     ...(problem.files ? [{ id: 'files', label: 'Files', render: filesTab }] : []),
     ...(mock ? [] : [{ id: 'hints', label: 'Hints', render: hintsTab },
     ...(problem.related.length || kind === 'problems' ? [{ id: 'practice', label: 'Practice', render: practiceTab }] : []),
     { id: 'submissions', label: submissionsLabel(), render: submissionsTab },
     { id: 'editorial', label: kind === 'drills' ? 'Solution' : 'Editorial', render: editorialTab }]),
-  ], { drills: 'Drill', project: 'Stage' }[kind] ?? 'Problem');
+  ], { drills: 'Drill', debugging: 'Exercise', project: 'Stage' }[kind] ?? 'Problem');
 
   // ---------- Right: editor and results ----------
 
@@ -249,7 +251,7 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
     h('p', { class: 'muted' }, 'Run checks the sample tests (Ctrl+Enter). Submit checks them all (Ctrl+Shift+Enter).'));
   let drafts;
   const ownKey = mock ? `mock:${mock.id}:${id}` : review && `review:${id}`; // code kept only in this browser
-  const editor = createEditor({ parent: host, text: (ownKey ? load(ownKey) : problem.draft?.code) ?? problem.starter, onChange: () => drafts.changed(editor.text()) });
+  const editor = createEditor({ parent: host, language: problem.language, text: (ownKey ? load(ownKey) : problem.draft?.code) ?? problem.starter, onChange: () => drafts.changed(editor.text()) });
   drafts = ownKey ? { flush() {}, changed: (code) => save(ownKey, code), restored: null } : autosave({ id, base, problem, editor, label: saveLabel, banner, signal });
   if (drafts.restored !== null) editor.setText(drafts.restored);
   signal.addEventListener('abort', () => editor.destroy());
