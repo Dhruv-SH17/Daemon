@@ -130,6 +130,28 @@ The trading system in `project/` is built in stages, `project/<slug>/`, in the s
 - `types.hpp`, `exchange.hpp` and every earlier stage's file are beside `tests.cpp`. When validating, earlier stages are the reference solutions. On the site, they're the user's own accepted code.
 - So the description must settle every behaviour that a later stage relies on, and the tests must check it. Otherwise a user's accepted code could fail a later stage.
 
+## Interviews that change
+
+Each is a folder in `interviews/`, with a `meta.json` and one numbered folder for each part: `1/`, `2/` and so on.
+
+The interview's `meta.json` has `title`, `order`, `topics` and `summary`. Each part has:
+
+| File | Contents |
+|---|---|
+| `meta.json` | `title`, `minutes` to aim for, `ask` (the question to answer in words), `points` (what a good answer covers), `hints` and `lessons` |
+| `prompt.md` | What the interviewer asks for now, with every rule that the tests check |
+| `starter.hpp` | In part 1 only |
+| `tests.cpp` | Tests for this part, and for what earlier parts asked for if it still holds |
+| `solution.hpp` | The reference solution, which is also the starting code of the next part for anyone who didn't solve this one |
+| `editorial.md` | How to solve it, and what the interviewer wants to hear |
+| `wrong/` | At least one wrong solution, each with a mistake that people really make |
+
+- **Make each part a real change.** The solution of the part before must fail or not compile against the new tests, and the validator checks this.
+- **Keep the interface close to the one before**, so that the user's own code is worth carrying on from.
+- **Test speed against a baseline** measured in the same test, such as a scan, and leave a wide margin.
+
+`npm run validate -- price-alerts` checks one interview, and `npm run validate -- price-alerts/2` one part.
+
 ## Multiple choice questions
 
 Each file in `mcq/` is a JSON array of:

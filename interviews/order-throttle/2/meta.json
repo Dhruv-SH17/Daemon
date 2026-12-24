@@ -1,0 +1,21 @@
+{
+  "title": "Cancels go first",
+  "minutes": 13,
+  "ask": "Why do cancels matter more than new orders? And what should happen to a cancel for an order that is still waiting here?",
+  "points": [
+    "A live order that you want to cancel is a risk that grows while the message waits. A new order that waits is only a missed chance.",
+    "If the order is still waiting, the exchange has never heard of it. Drop it and send nothing. That saves a message, when messages are what you're short of.",
+    "Two queues, with cancels served first. Each keeps its own order.",
+    "Finding a waiting order needs a hash map from its id to its place in the queue. With a `std::list`, the iterator stays valid and removal is O(1).",
+    "The other way is to mark it as dropped and skip it later. That keeps a `deque`, but the count, and an id that is pushed again, both need care.",
+    "You mention starvation: enough cancels could hold up new orders for ever. Here that is what we want."
+  ],
+  "hints": [
+    "If a new order hasn't left yet, does the exchange need to hear about its cancel?",
+    "You need to take an order out of the middle of the queue. Which container does that in O(1), if you know where it is?"
+  ],
+  "lessons": [
+    "linked-lists-and-trees",
+    "market-making-and-risk"
+  ]
+}

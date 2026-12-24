@@ -191,6 +191,13 @@ thead th { color: var(--muted); font-weight: 500; }
 .lesson-nav { display: flex; justify-content: space-between; gap: 1.5rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .lesson-nav :last-child { text-align: right; margin-left: auto; }
 
+/* Interviews that change */
+.answer-box { display: block; }
+.answer-box textarea { display: block; width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--control); border-radius: 5px; padding: .5rem .7rem; resize: vertical; }
+.answer { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.part { margin-top: 2.5rem; padding-top: .5rem; border-top: 1px solid var(--line); }
+.part > details { margin-bottom: .75rem; }
+
 /* Problem page */
 body.wide { height: 100dvh; display: flex; flex-direction: column; }
 body.wide .top { flex: none; }

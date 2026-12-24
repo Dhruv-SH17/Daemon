@@ -1,0 +1,22 @@
+{
+  "title": "The highest and lowest price",
+  "minutes": 13,
+  "ask": "Why can't you handle the highest price the way you handled the sums? What can you throw away early?",
+  "points": [
+    "A sum can be undone by subtracting, but a maximum can't. When the highest price expires, you need the next highest, which means having kept something more.",
+    "A trade can never be the highest again once a later trade has the same price or more: the later one outlives it. So it can be dropped at once.",
+    "What remains is a queue whose prices go down from front to back. The front is the highest. This is a monotonic queue.",
+    "Each trade enters and leaves each queue at most once, so the cost is still amortised O(1).",
+    "The lowest price is the same with the comparison turned round. You write it once, with the comparison as a parameter.",
+    "You can name the alternatives: a `multiset` is O(log n) and simpler to get right, and a heap with lazy deletion also works."
+  ],
+  "hints": [
+    "Two trades are in the window. The later one has a higher price. Can the earlier one ever be the answer again?",
+    "Before you add a trade to the queue, remove from the back every trade that it makes useless.",
+    "The front of that queue is the answer, once expired trades have been taken off it."
+  ],
+  "lessons": [
+    "stacks-and-monotonic-structures",
+    "two-pointers-and-windows"
+  ]
+}

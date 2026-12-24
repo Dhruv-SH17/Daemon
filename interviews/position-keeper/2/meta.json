@@ -1,0 +1,14 @@
+{
+  "title": "Repeated, cancelled and corrected fills",
+  "minutes": 12,
+  "ask": "What do you need to remember now that you didn't before, and for how long?",
+  "points": [
+    "Every fill has to be kept by id, because undoing one needs its symbol, side, quantity and price, and none of those come with the bust.",
+    "To correct a fill, take out the old one and put in the new one. The sums from the first part make both easy.",
+    "A busted id must stay remembered as busted. If you erase it, a repeat of the original fill is counted as new.",
+    "Memory now grows with every fill. You'd ask when it can be cleared: usually at the end of the day, when the exchange can no longer change anything.",
+    "You ask what happens if a bust arrives before its fill, since a real feed can do that, and you say how you'd handle it."
+  ],
+  "hints": ["A bust only has an id. What do you need to look up to undo the fill?", "What should happen if the exchange busts a fill, and then sends the original fill again?"],
+  "lessons": ["market-data-pipelines", "distributed-systems"]
+}

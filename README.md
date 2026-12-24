@@ -6,13 +6,14 @@
 
 Daemon is a local website with seven sections:
 
-- **81 lessons** in 11 tracks, from object lifetime to system design. Each has a short explanation, quick checks and links to drills. There are 474 checks and 226 drills, which are small coding exercises marked by the same judge.
+- **87 lessons** in 12 tracks, from object lifetime to system design. Each has a short explanation, quick checks and links to drills. There are 510 checks and 237 drills, which are small coding exercises marked by the same judge.
 - **68 coding problems**: 58 in C++, from smart pointers to lock-free queues and a matching engine, and 10 in Python, on cleaning and analysing market data with NumPy and pandas. Each has starter code, clear requirements, hints, related practice links, and an editorial with a full solution. The judge checks for wrong answers, memory errors, leaks, undefined behaviour, data races and slow code.
 - **A project** in six stages: a trading system that reads market data, keeps order books, quotes, controls its risk and measures its own latency. Each stage builds on your code from the ones before.
 - **Six debugging exercises**, each with 300 to 500 lines of somebody else's code. You review it, compare your notes with what's really wrong, then fix it.
 - **100 multiple choice questions** on C++, concurrency, CPUs, Linux, networking and trading. Every option has an explanation, and the ones you get wrong go on a list to retry.
 - **Review**, which brings back what you've answered or solved after a few days, then weeks and months. Mistakes come back the next day.
-- **Mock interviews** of four kinds, against the clock. Hints and solutions are hidden, and your answers are marked at the end.
+- **Mock interviews** of five kinds, against the clock. Hints and solutions are hidden, and your answers are marked at the end.
+- **4 interviews that change as you go**: you solve a problem, then the interviewer asks for more, such as thread safety or 10 times the volume.
 
 Your code, submissions and answers are saved on your computer. After installation, it works offline. It's built for one person, not for hosting publicly.
 
@@ -71,12 +72,13 @@ A lesson is done when its checks are right and its drills are solved.
 | Probability and expected value | 7 | 96 | 8 | Counting, conditioning, expectation and betting games, done quickly and out loud. |
 | Data structures and trading systems | 5 | 25 | 17 | Containers built from nothing, then the parts of a trading system that use them. |
 | Markets and options | 4 | 30 | 13 | The trading knowledge a developer is expected to have. |
+| Statistics and research | 6 | 36 | 11 | Regression, time series and backtests, and the ways that each can fool you. |
 | Operating systems and Linux | 9 | 54 | 24 | What the kernel does for you, what it costs, and how to keep it out of the way. |
 | Networking | 7 | 41 | 22 | From an Ethernet frame to a strategy, and every delay on the way. |
 | Python and tools | 8 | 46 | 16 | Measuring, debugging, building and scripting. |
 | System design and the interview | 5 | 24 | 13 | Designing whole systems, and showing your thinking while you do it. |
 
-A few drills belong to two lessons, so the drills add up to slightly more than 226.
+A few drills belong to two lessons, so the drills add up to slightly more than 237.
 
 ## Review
 
@@ -95,9 +97,23 @@ A session has up to 20 questions and 2 drills, with past mistakes first. Answeri
 | Coding screen | Two short exercises and one full problem on algorithms and data structures |
 | C++ and systems | Ten questions, then two exercises on C++, hardware, concurrency, Linux or networking |
 | Probability | Ten probability and expected value questions with typed answers |
+| Statistics and research | Ten questions on regression, overfitting, backtests and time series |
 | Full interview | Five probability questions, eight on C++ and systems, a short exercise and a full problem |
 
-All of it is in C++. The clock keeps running once you start. New material is chosen first, and the results list the lessons to go over.
+All the code is in C++. The clock keeps running once you start. New material is chosen first, and the results list the lessons to go over.
+
+### Interviews that change as you go
+
+These are on the same page. Each starts with a small problem. When your code passes, or you move on, the interviewer changes what it has to do, and you carry on from your own code. If you hadn't solved a part, you get a working version to continue from.
+
+| Interview | How it changes | Parts | Minutes |
+|---|---|---|---|
+| Price alerts | A simple scan, then many more alerts, callbacks from several threads, and 10 times the trades | 4 | 57 |
+| Positions and P&L | Sums, then repeated and corrected fills, past positions, and consistent reports across threads | 4 | 50 |
+| Recent trades | An average price, then the high and low, then a fixed amount of memory | 3 | 38 |
+| Order throttle | A rate limit, then cancels first, then merged price changes | 3 | 38 |
+
+Each part also has a question to answer in words. The report at the end shows your answers next to the points that a good one covers. Later tests include what the earlier parts asked for.
 
 ## Problems
 
@@ -286,6 +302,7 @@ Set these as environment variables before `npm start`. In PowerShell, for exampl
 | `templates/` | The CMake files and replay program that the exported project starts from |
 | `problems/` | One folder per coding problem |
 | `debugging/` | One folder per debugging exercise |
+| `interviews/` | One folder per interview that changes as you go, with a folder for each part |
 | `mcq/` | Multiple choice questions, one JSON file per topic |
 | `scripts/validate.js` | Checks every lesson, drill, problem, debugging exercise, project stage and question |
 | `scripts/export-project.js` | Writes the finished trading system to a folder of its own |
@@ -304,6 +321,7 @@ npm run validate -- smart-pointers  # one lesson, with its drills
 npm run validate -- cpp             # one track
 npm test                            # the review schedule, project files, overview and notes
 npm run validate -- cpu.json        # one question file
+npm run validate -- price-alerts    # one interview, or one part of it with price-alerts/2
 ```
 
 For each problem, drill, exercise and stage, this checks that the reference solution passes, and that the starter code and several deliberately wrong solutions fail.

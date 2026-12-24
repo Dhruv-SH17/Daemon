@@ -1,0 +1,14 @@
+{
+  "title": "Add up the fills",
+  "minutes": 10,
+  "ask": "What's the least you need to keep for each symbol to answer both questions?",
+  "points": [
+    "Two integers for each symbol: the signed position and the cash. Buying adds to the position and spends cash, and selling does the opposite.",
+    "Total P&L is `cash + position * mark`. There's no need to match buys with sells, or to track an average price, unless somebody asks for realised and unrealised P&L separately.",
+    "Both are plain sums, so the order of the fills doesn't matter, and a fill can be undone by subtracting it.",
+    "Integers in ticks, not `double`, so the sums are exact.",
+    "A hash map from symbol to those two numbers. You mention that a symbol with no fills must not be added by a query."
+  ],
+  "hints": ["If you buy 100 at 50, how much money has left the account, and what do you hold?", "P&L is what you'd have if you closed the position at the mark: the cash so far, plus what the position is worth."],
+  "lessons": ["markets-and-orders", "complexity-and-hashing"]
+}

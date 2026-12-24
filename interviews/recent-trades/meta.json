@@ -1,0 +1,10 @@
+{
+  "title": "Recent trades",
+  "order": 3,
+  "topics": [
+    "algorithms",
+    "data-structures",
+    "trading"
+  ],
+  "summary": "A strategy wants to know the average price over the last minute, weighted by size, after every trade."
+}

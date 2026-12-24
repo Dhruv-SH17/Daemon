@@ -37,8 +37,8 @@ In the order they should be built:
 2. [x] **One large project:** connect a feed handler, order book, strategy, risk checks and order gateway, then replay market data through it and measure the latency. Six stages under Project, for practice.
 3. [x] **Debugging and code review:** unfamiliar code of 300 to 500 lines with a slow path, a race or a bad design to find. Six exercises under Debugging.
 4. [x] **Python and data work:** a Python judge, then problems on pandas, NumPy and cleaning tick data. Ten problems, six drills and two lessons.
-5. [ ] **Statistics and research basics:** lessons on regression, overfitting, backtesting mistakes and time series.
-6. [ ] **Interviews that change as I go:** follow-ups such as "now make it thread-safe" or "now it has to handle 10 times the volume".
+5. [x] **Statistics and research basics:** lessons on regression, overfitting, backtesting mistakes and time series. Six lessons and 11 Python drills.
+6. [x] **Interviews that change as I go:** follow-ups such as "now make it thread-safe" or "now it has to handle 10 times the volume". Four interviews under Mock interviews.
 
 Things to do outside the site:
 

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { runJudge } from './judge/index.js';
 import { createContent } from './lib/content.js';
 import { markNotes } from './lib/findings.js';
+import { createInterviews } from './lib/interviews.js';
 import { createMocks } from './lib/mocks.js';
 import { lessonProgress, own, problemProgress } from './lib/progress.js';
 import { asMap, stageFiles } from './lib/project.js';
@@ -105,7 +106,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
-const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/debugging$/, /^\/debugging\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/];
+const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/debugging$/, /^\/debugging\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/, /^\/mock\/changing\/\d+$/];
 
 function publicFiles() {
   return new Map(fs.readdirSync(PUBLIC, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
@@ -233,34 +234,21 @@ function attachSources(result, testsSrc) {
   }
 }
 
+async function readSubmission(req, res) {
+  const body = await readJson(req, res);
+  checkCode(body.code);
+  if (body.mode !== 'run' && body.mode !== 'submit') throw new HttpError(400, 'mode must be "run" or "submit"');
+  return { ...body, sentAt: Date.now() };
+}
+
 async function handleJudge(req, res, kind, problem) {
-  const { code, mode, mock, reference } = await readJson(req, res);
-  const sentAt = Date.now();
-  checkCode(code);
-  if (mode !== 'run' && mode !== 'submit') throw new HttpError(400, 'mode must be "run" or "submit"');
+  const { code, mode, mock, reference, sentAt } = await readSubmission(req, res);
   const slug = problem.meta.slug;
-
-  // Browsers give up on a silent connection after 5 minutes, so send spaces (valid before JSON) while waiting.
-  // This fixes the HTTP status at 200, so a judge failure is reported as status "judge_error".
-  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-  res.write(' ');
-  const heartbeat = setInterval(() => res.write(' '), 15_000);
-  let result;
-  try {
+  await judgeAndReply(res, {
     // `reference` builds a stage on the reference code for earlier stages, even where the user has their own.
-    const files = kind === 'project' ? asMap(stageFiles(PROJECT, slug, reference === true ? undefined : acceptedCode(store.read()))) : {};
-    result = await enqueue(() => withDeadline(runJudge({ problemDir: problem.dir, code, mode, files })), () => res.destroyed);
-    if (!result) return;
-    attachSources(result, await problem.tests());
-  } catch (e) {
-    console.error(e.message);
-    return void res.end(JSON.stringify({ status: 'judge_error', message: e.message, tests: [] }));
-  } finally {
-    clearInterval(heartbeat);
-  }
-
-  try {
-    store.update((data) => {
+    job: () => ({ problemDir: problem.dir, code, mode, files: kind === 'project' ? asMap(stageFiles(PROJECT, slug, reference === true ? undefined : acceptedCode(store.read()))) : {} }),
+    tests: problem.tests,
+    save: (result) => store.update((data) => {
       const p = problemEntry(data, kind, slug);
       p.lastAt = Date.now();
       if (mode !== 'submit') return;
@@ -272,7 +260,47 @@ async function handleJudge(req, res, kind, problem) {
       p.submissions.push(s);
       result.submission = submissionSummary(s);
       if (mock !== undefined) result.counted = mocks.record(data, mock, { type: kind.slice(0, -1), slug, at: sentAt, status: s.status, passed: s.passed, total: s.total });
-    });
+    }),
+  });
+}
+
+// The same for the current round of an interview with follow-ups.
+async function handleInterviewJudge(req, res, id) {
+  const { code, mode, sentAt } = await readSubmission(req, res);
+  const { round, problemDir, tests } = await interviews.judging(id);
+  await judgeAndReply(res, {
+    job: () => ({ problemDir, code, mode }),
+    tests,
+    save: (result) => {
+      if (mode !== 'submit') return;
+      const passed = result.tests.filter((t) => t.status === 'pass').length;
+      result.counted = store.update((data) => interviews.record(data, id, round, { at: sentAt, code, status: result.status, passed, total: result.tests.length }));
+    },
+  });
+}
+
+// Runs `job` when the judge is free, passes the result to `save`, which may add to it, and sends it.
+async function judgeAndReply(res, { job, tests, save }) {
+  // Browsers give up on a silent connection after 5 minutes, so send spaces (valid before JSON) while waiting.
+  // This fixes the HTTP status at 200, so a judge failure is reported as status "judge_error".
+  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.write(' ');
+  const heartbeat = setInterval(() => res.write(' '), 15_000);
+  let result;
+  try {
+    const request = job();
+    result = await enqueue(() => withDeadline(runJudge(request)), () => res.destroyed);
+    if (!result) return;
+    attachSources(result, await tests());
+  } catch (e) {
+    console.error(e.message);
+    return void res.end(JSON.stringify({ status: 'judge_error', message: e.message, tests: [] }));
+  } finally {
+    clearInterval(heartbeat);
+  }
+
+  try {
+    save(result);
   } catch (e) {
     console.error(e);
     result.saveError = `This result couldn't be saved: ${e.message}`;
@@ -357,7 +385,9 @@ function parseAnswer(c, answer) {
 }
 const isCorrect = (c, value) => (c.options ? c.options[value]?.correct === true : closeEnough(c, value));
 
-const mocks = createMocks({ content, store, views: { answer: checkAnswer, parseAnswer, isCorrect }, fail: (status, message) => { throw new HttpError(status, message); } });
+const fail = (status, message) => { throw new HttpError(status, message); };
+const mocks = createMocks({ content, store, views: { answer: checkAnswer, parseAnswer, isCorrect }, fail });
+const interviews = createInterviews({ dir: path.join(ROOT, 'interviews'), store, fail });
 
 // Keys are "METHOD /path", where ":x" matches one path segment.
 const routes = {
@@ -473,6 +503,18 @@ const routes = {
   'GET /api/mocks/:id': ({ id }) => mocks.get(id),
   'POST /api/mocks/:id/answer': ({ id }, body) => mocks.answer(id, body),
   'POST /api/mocks/:id/finish': ({ id }) => mocks.finish(id),
+  'GET /api/interviews': () => interviews.list(),
+  'POST /api/interviews': (_, { slug }) => interviews.start(slug),
+  'GET /api/interviews/:id': async ({ id }) => {
+    const [view, { tracks }] = await Promise.all([interviews.get(id), content.lessons()]);
+    const titles = new Map(allLessons({ tracks }).map((l) => [l.slug, l.title]));
+    for (const r of view.rounds) if (r.lessons) r.lessons = r.lessons.filter((slug) => titles.has(slug)).map((slug) => ({ slug, title: titles.get(slug) }));
+    return view;
+  },
+  'POST /api/interviews/:id/answer': ({ id }, body) => interviews.answer(id, body),
+  'POST /api/interviews/:id/hint': ({ id }) => interviews.hint(id),
+  'POST /api/interviews/:id/next': ({ id }, body) => interviews.next(id, body),
+  'POST /api/interviews/:id/finish': ({ id }) => interviews.finish(id),
   'GET /api/mcq': async () => {
     const { list, issues } = await content.questions();
     const data = store.read();
@@ -548,9 +590,12 @@ async function handle(req, res) {
   const judge = matchRoute(['', 'api', ':kind', ':slug', 'judge'], url);
   if (judge && req.method === 'POST') return handleJudge(req, res, judge.kind, await findProblem(judge.kind, judge.slug));
 
+  const interview = matchRoute(['', 'api', 'interviews', ':id', 'judge'], url);
+  if (interview && req.method === 'POST') return handleInterviewJudge(req, res, interview.id);
+
   const matches = compiled.map((r) => ({ ...r, params: matchRoute(r.parts, url) })).filter((r) => r.params);
   const route = matches.find((r) => r.method === req.method);
-  if (!route) throw new HttpError(matches.length || judge ? 405 : 404, matches.length || judge ? 'Method not allowed' : 'Not found');
+  if (!route) throw new HttpError(matches.length || judge || interview ? 405 : 404, matches.length || judge || interview ? 'Method not allowed' : 'Not found');
   const body = req.method === 'GET' ? {} : await readJson(req, res);
   sendJson(res, 200, await route.handler(route.params, body));
 }

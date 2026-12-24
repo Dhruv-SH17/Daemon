@@ -1,4 +1,4 @@
-// Checks content. Usage: node scripts/validate.js [problem, drill, debugging exercise, project stage or lesson slug | track id | mcq-file.json]...
+// Checks content. Usage: node scripts/validate.js [problem, drill, debugging exercise, project stage, interview or lesson slug | track id | mcq-file.json]...
 // A lesson slug also checks its drills, and a track id checks all its lessons. With no arguments, checks everything.
 // For each problem: the reference solution must be accepted without warnings, the starter must compile
 // but not pass, and every file in wrong/ must compile (or be rejected) and not pass.
@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runJudge } from '../judge/index.js';
 import { findingsIssue } from '../lib/findings.js';
+import { loadInterview } from '../lib/interviews.js';
 import { asMap, stageFiles } from '../lib/project.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -15,6 +16,7 @@ const PROBLEMS = path.join(ROOT, 'problems');
 const DRILLS = path.join(ROOT, 'drills');
 const DEBUGGING = path.join(ROOT, 'debugging');
 const PROJECT = path.join(ROOT, 'project');
+const INTERVIEWS = path.join(ROOT, 'interviews');
 const LEARN = path.join(ROOT, 'learn');
 const MCQ = path.join(ROOT, 'mcq');
 const args = process.argv.slice(2);
@@ -28,7 +30,9 @@ const drillSlugs = args.length ? [...new Set([...names.filter((a) => folders(DRI
 const slugs = args.length ? names.filter((a) => folders(PROBLEMS).includes(a)) : folders(PROBLEMS);
 const stageSlugs = args.length ? names.filter((a) => folders(PROJECT).includes(a)) : folders(PROJECT);
 const exerciseSlugs = args.length ? names.filter((a) => folders(DEBUGGING).includes(a)) : folders(DEBUGGING);
-const unknown = names.filter((a) => ![LEARN, DRILLS, PROBLEMS, DEBUGGING, PROJECT].some((d) => folders(d).includes(a)));
+// One round of an interview can be checked by itself, as slug/2.
+const interviewNames = args.length ? names.filter((a) => folders(INTERVIEWS).includes(a.replace(/\/\d+$/, ''))) : folders(INTERVIEWS);
+const unknown = names.filter((a) => ![LEARN, DRILLS, PROBLEMS, DEBUGGING, PROJECT].some((d) => folders(d).includes(a)) && !interviewNames.includes(a));
 const mcqFiles = args.length
   ? args.filter((a) => a.endsWith('.json')).map((a) => path.basename(a))
   : fs.readdirSync(MCQ).filter((f) => f.endsWith('.json'));
@@ -98,7 +102,7 @@ const report = (ok, what, detail) => reportLine(ok, what, detail);
 const failures = (r) => r.compiler || r.messages?.join('\n')
   || r.tests.filter((t) => !['pass', 'skipped'].includes(t.status)).map((t) => `[${t.kind}] ${t.name}: ${t.status} ${t.message}`).join('\n');
 
-for (const a of unknown) report(false, `${a}: no such lesson, drill, problem, debugging exercise or project stage`);
+for (const a of unknown) report(false, `${a}: no such lesson, drill, problem, debugging exercise, project stage or interview`);
 
 // Speed tests are left until the rest pass, since only they need the computer to themselves.
 function judgeCode(request, timed) {
@@ -160,6 +164,41 @@ async function checkFolder({ slug, drill = false, stage = false, debugging = fal
 }
 await Promise.all([...drillSlugs.map((slug) => ({ slug, drill: true })), ...slugs.map((slug) => ({ slug })), ...stageSlugs.map((slug) => ({ slug, stage: true })), ...exerciseSlugs.map((slug) => ({ slug, debugging: true }))].map(checkFolder));
 
+// Each round starts from the code before it: the starter, then the last round's solution. That must not pass already,
+// but from round 2 it may fail to compile, since a new requirement can add to the interface.
+async function checkInterview(name) {
+  const [slug, only] = name.split('/');
+  try {
+    const { rounds } = await loadInterview(path.join(INTERVIEWS, slug));
+    const allLessons = tracks.flatMap((t) => t.lessons);
+    if (only && !rounds[only - 1]) throw new Error(`has no round ${only}`);
+    await Promise.all(rounds.map(async (round, i) => {
+      if (only && Number(only) !== i + 1) return;
+      const lines = [];
+      const report = (ok, what, detail) => reportLine(ok, what, detail, (l) => lines.push(l));
+      const at = `${slug}/${i + 1}`;
+      const file = (f) => fs.readFileSync(path.join(round.dir, f), 'utf8');
+      const timed = /^\s*PERF_TEST\(/m.test(file('tests.cpp'));
+      const judge = (code) => judgeCode({ problemDir: round.dir, code }, timed);
+      const wrongDir = path.join(round.dir, 'wrong');
+      const wrong = fs.existsSync(wrongDir) ? fs.readdirSync(wrongDir) : [];
+      const before = i ? fs.readFileSync(path.join(rounds[i - 1].dir, 'solution.hpp'), 'utf8') : file('starter.hpp');
+      const [sol, start, ...rest] = await Promise.all([file('solution.hpp'), before, ...wrong.map((w) => file(`wrong/${w}`))].map(judge));
+      const metrics = sol.tests.flatMap((t) => t.metrics).map((m) => `${m.name}: ${m.value} ${m.unit}`).join('\n');
+      report(sol.status === 'accepted' && !sol.warnings, `${at} solution: ${sol.status}, ${sol.tests.length} tests`, sol.status === 'accepted' ? sol.warnings + metrics : failures(sol));
+      const allowed = i ? ['failed', 'compile_error'] : ['failed'];
+      report(allowed.includes(start.status), `${at} ${i ? 'code from the round before' : 'starter'}: ${start.status} (want ${allowed.join(' or ')})`, start.status === 'failed' && i ? failures(start) : '');
+      report(wrong.length >= 1, `${at} has ${wrong.length} wrong solutions (want 1 or more)`);
+      wrong.forEach((w, n) => report(['failed', 'rejected'].includes(rest[n].status), `${at} wrong/${w}: ${rest[n].status} (want failed or rejected)`, failures(rest[n])));
+      const unknownLessons = round.lessons.filter((l) => !allLessons.includes(l));
+      report(!unknownLessons.length && !`${round.prompt}${round.ask}${round.points}${file('editorial.md')}`.includes('—'), `${at} text`, unknownLessons.length ? `unknown lessons: ${unknownLessons.join(', ')}` : '');
+      console.log(lines.join('\n'));
+    }));
+  } catch (e) {
+    report(false, `interviews/${slug}`, e.message);
+  }
+}
+await Promise.all(interviewNames.map(checkInterview));
 
 const mcqIds = new Set(fs.readdirSync(MCQ).filter((f) => f.endsWith('.json')).flatMap((f) => json(MCQ, f).map((q) => q.id)));
 const checkIds = new Set();

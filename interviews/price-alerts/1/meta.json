@@ -1,0 +1,13 @@
+{
+  "title": "Fire the alerts",
+  "minutes": 12,
+  "ask": "What will you store, and what does each operation cost? Is that good enough for now?",
+  "points": [
+    "The simplest thing that works: a `vector` of alerts in the order they were added, scanned on every trade.",
+    "`on_price` is O(n), and so is the check for a duplicate id. That's fine for a few hundred alerts, and you say when it stops being fine.",
+    "You ask about the unclear cases before coding: does an alert at exactly the price fire, does it fire once or every time, and can an id be used again?",
+    "You don't build an index yet, but you say what you'd reach for if the number of alerts grew."
+  ],
+  "hints": ["An alert is an id, a direction and a price. What order do the fired ids have to be in, and which container already keeps that order?", "`std::erase_if` can record the ids that it removes, and keeps the rest in order."],
+  "lessons": ["complexity-and-hashing", "interview-technique"]
+}

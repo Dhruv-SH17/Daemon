@@ -1,0 +1,15 @@
+{
+  "title": "Several threads, and callbacks",
+  "minutes": 15,
+  "ask": "What does the lock protect, and what are you holding when you call the client's function? What could go wrong?",
+  "points": [
+    "One mutex over all the state is right to begin with. Both maps and the index have to change together, so a lock for each would only add ways to go wrong.",
+    "You never call a client's code while holding the lock. It could call back into this object and deadlock, wait for a thread that needs the lock, or just be slow.",
+    "So: under the lock, take out everything that fires. Release the lock, then make the calls.",
+    "A recursive mutex isn't a fix. It allows re-entry from the same thread, but the client can still wait for another thread, and everyone else waits for the client.",
+    "The price of this is that a call can arrive after the state has moved on. You say what is still guaranteed: each alert ends in exactly one way, fired or cancelled.",
+    "`size` needs the lock too. Reading it while another thread writes is a data race."
+  ],
+  "hints": ["What happens in your code if the client's function calls `add`?", "Split `on_price` in two: decide what fires under the lock, then call the function after releasing it."],
+  "lessons": ["mutexes-and-condition-variables", "concurrency-hazards", "threads-and-races"]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Ten times the trades",
+  "minutes": 15,
+  "ask": "Nearly every trade fires nothing. What's the least it has to do to find that out, and how do you know it's still correct?",
+  "points": [
+    "A trade only needs two numbers to know that nothing fires: the lowest `AtOrAbove` price and the highest `AtOrBelow` price.",
+    "Keep both in atomics. They're written with the lock held whenever an alert is added, cancelled or fired, and read without it. If the price is between them, return.",
+    "Why it's correct: an alert that was added before the trade began is already counted in those numbers. If a trade reads an old value, then it overlapped with the change, and either order is allowed.",
+    "The two numbers can be read separately, because each side only has to be right about its own alerts.",
+    "A reader-writer lock doesn't help. Each reader still writes to the lock, so its cache line bounces between the cores just as a mutex's does.",
+    "The atomics need a cache line away from the mutex, or every `add` slows the trades through false sharing.",
+    "They have to move back when an alert fires or is cancelled. If not, the result is still right, but trades take the slow path for good."
+  ],
+  "hints": ["Don't make the lock faster. Make most trades not need it.", "What two prices would tell you that nothing fires?", "Put them in atomics that are updated with the lock held. Update them when alerts leave as well as when they arrive."],
+  "lessons": ["atomics-and-ordering", "cache-coherency", "lock-free-and-wait-free"]
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Price changes, and ten times as many",
+  "minutes": 15,
+  "ask": "An order changes price 20 times while its message waits. What should reach the exchange?",
+  "points": [
+    "Only the last price. Nobody needs the 19 in between, and sending them delays everything else. This is conflation.",
+    "If the new order is still waiting, change its price where it is: one message, already right. If a replace is waiting, change that one.",
+    "Keep the place in the queue. Moving to the back on each change would mean that a busy order never gets sent.",
+    "The queue can then never hold more than one message for each order, plus its cancel. Its length is limited by the number of live orders, not by the rate of changes.",
+    "A cancel removes a waiting replace, but still has to be sent, because the exchange has the order. Whether to send it depends on which kind was waiting.",
+    "The same map from the second part does all of it. You extend the entries instead of adding another structure."
+  ],
+  "hints": [
+    "How many messages for one order are ever worth having in the queue?",
+    "Keep one list of `Message`s for new orders and replaces, and one map from order to its place. A replace first looks in the map.",
+    "When you cancel, look at the kind of the message that was waiting. Does the exchange know about the order?"
+  ],
+  "lessons": [
+    "market-data-pipelines",
+    "market-making-and-risk"
+  ]
+}

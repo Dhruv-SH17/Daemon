@@ -1,0 +1,15 @@
+{
+  "title": "Reports while fills arrive",
+  "minutes": 13,
+  "ask": "What has to happen as one step, seen from another thread? Is it enough to put a lock in every function that you have?",
+  "points": [
+    "A lock in each function makes each call safe, but two safe calls in a row aren't one safe step. Both legs of a spread need to go in under one lock.",
+    "So `apply_all` takes the lock once, and calls a private function that expects the lock to be held. Calling the public `apply` from it would lock the same mutex twice, which is undefined behaviour.",
+    "`snapshot` copies under the lock, and does everything else, such as sorting, after releasing it.",
+    "It returns copies. A reference or a `string_view` into the map would be read after the lock was gone.",
+    "Checking for a repeat and adding the fill have to be under the same lock, or the same fill from two connections could count twice.",
+    "If the copy held up the fills for too long, you could publish an immutable snapshot through an atomic `shared_ptr`, or have one thread own the state and answer requests between fills."
+  ],
+  "hints": ["Which sets of changes must another thread never see half of?", "Separate locking from doing: public functions lock, then call private ones that assume the lock is held."],
+  "lessons": ["mutexes-and-condition-variables", "concurrency-hazards"]
+}

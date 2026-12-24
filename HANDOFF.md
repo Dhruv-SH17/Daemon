@@ -4,12 +4,14 @@ Written on 25 December 2026. Delete this file once the list under "Next" is done
 
 ## Done
 
-Items 1 to 4 of the to-do list in `project_plan.md`:
+Items 1 to 6 of the to-do list in `project_plan.md`:
 
 - **Spaced review** of checks, questions and drills.
 - **Trading system project:** six stages under Project, and `npm run export-project`.
 - **Debugging and code review:** six exercises in `debugging/`, with notes that are compared with `findings.json`.
 - **Python and data work:** the judge runs Python (`judge/harness.py`, `npm run setup-python`), with ten problems (62 to 71), six drills and two lessons.
+- **Statistics and research:** six lessons, 11 Python drills and a mock interview.
+- **Interviews that change:** four interviews in `interviews/`, with 14 parts, under Mock interviews.
 
 Also `npm run overview`, which writes a summary of the site and your progress for planning.
 
@@ -20,6 +22,7 @@ No full `npm run validate` has finished since these sections were added. It was 
 | Part | Checked |
 |---|---|
 | Debugging exercises, Python problems, their drills and lessons | Each passed `validate.js` |
+| Statistics lessons and their drills, and all 14 interview parts | Each passed `validate.js` |
 | Trading system stages | Each passed `validate.js`, but before `judge/judge.py` was changed to run Python too |
 | Older C++ problems and drills | Only a few since `judge/judge.py` was changed. No failures so far |
 | Unit tests | `npm test` passes |
@@ -30,7 +33,6 @@ No full `npm run validate` has finished since these sections were added. It was 
 
 1. Run `npm run validate` when the computer is free. It used to take hours, because every waiting job kept checking the lock files. That's fixed in `scripts/validate.js`, so it should be much quicker. If something fails, run it again by itself first: `npm run validate -- <slug>`.
 2. Look at the Debugging page in a browser. The box for line numbers was restyled in `public/style.css` after it was last looked at.
-3. Do items 5 (statistics and research) and 6 (interviews that change) of the to-do list. Another Claude session had written both in the same folder, and they weren't part of these commits. If `git status` still lists `interviews/` and `learn/linear-regression/`, they haven't been committed yet. Its parts of shared files such as `server.js` and `scripts/validate.js` need those new files, so commit them together.
 
 ## Worth knowing
 

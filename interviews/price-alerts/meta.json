@@ -1,0 +1,6 @@
+{
+  "title": "Price alerts",
+  "order": 1,
+  "topics": ["data-structures", "concurrency", "trading"],
+  "summary": "Traders ask to be told when a price reaches a level. Keep their alerts, and say which ones each trade sets off."
+}

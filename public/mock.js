@@ -1,3 +1,4 @@
+import { interviewList } from './interview.js';
 import { api, capital, confirmDialog, formatDate, h, markdown, plural, shuffled, toast } from './util.js';
 
 // Shows the time left, and calls `onEnd` once when it runs out.
@@ -21,7 +22,7 @@ const score = (m) => [m.questions && `${m.questionsRight} of ${plural(m.question
   m.exercises && `${m.exercisesSolved} of ${plural(m.exercises, 'exercise')} solved`].filter(Boolean).join(', ');
 
 export async function mockHome({ navigate }) {
-  const { kinds, mocks } = await api('GET', '/api/mocks');
+  const [{ kinds, mocks }, changing] = await Promise.all([api('GET', '/api/mocks'), interviewList({ navigate })]);
   const active = mocks.find((m) => !m.finishedAt);
   async function start(kind) {
     try {
@@ -39,6 +40,7 @@ export async function mockHome({ navigate }) {
     h('ul', { class: 'problem-list mocks' }, kinds.map((k) => h('li', {},
       h('div', { class: 'what' }, h('strong', {}, k.title), h('p', {}, k.summary)),
       h('button', { type: 'button', disabled: Boolean(active), onclick: () => start(k.id), 'aria-label': `Start: ${k.title}` }, 'Start')))),
+    changing,
     past.length > 0 && h('section', {}, h('h2', {}, 'Past interviews'),
       h('ul', { class: 'submissions' }, past.map((m) => h('li', {},
         h('a', { href: `/mock/${m.id}` }, m.title), h('span', {}, score(m)), h('span', { class: 'muted when' }, formatDate(m.startedAt)))))));

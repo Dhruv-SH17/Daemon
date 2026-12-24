@@ -1,0 +1,10 @@
+{
+  "title": "Order throttle",
+  "order": 4,
+  "topics": [
+    "data-structures",
+    "algorithms",
+    "trading"
+  ],
+  "summary": "The exchange limits how many messages you can send. Hold back the extra ones, and send them as soon as it allows."
+}

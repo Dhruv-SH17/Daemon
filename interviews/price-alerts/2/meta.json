@@ -1,0 +1,15 @@
+{
+  "title": "Far more alerts, and cancels",
+  "minutes": 15,
+  "ask": "Which operation hurts first, and what structure fixes it? What does each operation cost afterwards?",
+  "points": [
+    "Most trades set off nothing, so the cost of `on_price` should depend on what fires, not on what's waiting.",
+    "Keep each direction sorted by price. The alerts that fire are always at one end: the lowest `AtOrAbove` prices and the highest `AtOrBelow` prices.",
+    "Sorting by price loses the order of arrival, so each alert needs a sequence number, and what fires is sorted by it.",
+    "Cancelling needs a hash map from id to where the alert is. `std::map` and `std::set` iterators stay valid when other elements go, so they can be stored.",
+    "Costs: `add` and `cancel` O(log n), and `on_price` O(1) when nothing fires, or about O(k log k) when k alerts do. `cancel` through a stored iterator is amortised O(1) in the tree.",
+    "A heap would also find the next to fire, but can't cancel from the middle without extra work, such as lazy deletion."
+  ],
+  "hints": ["For a price of 104, which `AtOrAbove` alerts fire? If they were sorted by price, where would they be?", "Two sorted containers, one for each direction. You only ever look at one end of each.", "Give each alert a number when it's added. Collect what fires, sort by that number, then return the ids."],
+  "lessons": ["heaps-and-intervals", "stl-internals", "complexity-and-hashing"]
+}

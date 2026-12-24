@@ -1,0 +1,20 @@
+{
+  "title": "Hold back what goes over",
+  "minutes": 10,
+  "ask": "The limit applies to any stretch of time, wherever it starts. What do you have to remember to check that?",
+  "points": [
+    "The times of the last `limit` messages sent. A new one is allowed if fewer than `limit` of them are still inside the window.",
+    "Counting per calendar second isn't enough: a full batch at the end of one second and another at the start of the next is twice the limit.",
+    "Two queues: the messages waiting, and the times of those sent. Both only change at their ends, so everything is O(1) amortised.",
+    "A call that sends nothing mustn't use up any of the limit.",
+    "Time is passed in, not read from a clock, so the class can be tested."
+  ],
+  "hints": [
+    "When may the next message go, if you know when each of the last `limit` messages went?",
+    "Keep the times of what was sent in a queue, and drop the ones that no longer count."
+  ],
+  "lessons": [
+    "two-pointers-and-windows",
+    "market-making-and-risk"
+  ]
+}

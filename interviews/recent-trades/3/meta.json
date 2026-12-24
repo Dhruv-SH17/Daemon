@@ -1,0 +1,22 @@
+{
+  "title": "Ten times the trades, in fixed memory",
+  "minutes": 15,
+  "ask": "You can't keep every trade any more. What can you ask the strategy to give up, and what do you gain?",
+  "points": [
+    "Cut the window into equal buckets, each with its sums, high and low. The memory depends on the number of buckets, not on the trades.",
+    "You give up precision at the old end: trades leave a whole bucket at a time. You say how large the error is, and check that the strategy can accept it.",
+    "The buckets are a ring in one block, allocated in the constructor. Adding a trade changes one bucket, and nothing allocates.",
+    "Each slot is reused, so it must remember which bucket it holds. After a quiet spell, old slots have to be recognised as stale.",
+    "Queries go over the buckets: 60 of them is a few cache lines and tens of nanoseconds, and the same every time, unlike a queue that expires thousands of trades after a burst.",
+    "If that was too slow, you could keep running sums over the whole buckets and only redo the high and low when a bucket closes."
+  ],
+  "hints": [
+    "What would you need to know about one second of trades to answer all three questions, without the trades themselves?",
+    "If a slot is `bucket number % count`, how do you tell whether what is in it belongs to this window or to an old one?"
+  ],
+  "lessons": [
+    "cache-friendly-structures",
+    "market-data-pipelines",
+    "allocators"
+  ]
+}

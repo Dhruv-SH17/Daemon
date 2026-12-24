@@ -1,0 +1,19 @@
+{
+  "title": "The average price",
+  "minutes": 10,
+  "ask": "What happens to the average when a trade gets too old? How much work is that for each call?",
+  "points": [
+    "Keep the trades in the window in a queue, with two running sums: price times quantity, and quantity.",
+    "Before answering, take expired trades off the front and subtract them. Each trade is added once and removed once, so the cost is amortised O(1), however many are in the window.",
+    "The sums are integers, so subtracting is exact. Running sums of `double` would drift over a day.",
+    "You ask whether a trade exactly one window old counts, and what to return when there aren't any.",
+    "The worst single call is O(n), after a quiet spell. You mention it, because latency people care about the worst case."
+  ],
+  "hints": [
+    "You don't need to add everything up again. What changes between one call and the next?",
+    "Which container is quick to add to at one end and remove from at the other?"
+  ],
+  "lessons": [
+    "two-pointers-and-windows"
+  ]
+}

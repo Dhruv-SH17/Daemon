@@ -1,0 +1,14 @@
+{
+  "title": "What did we hold at 10:32?",
+  "minutes": 15,
+  "ask": "How will you answer a question about the past without adding up every fill? What do late fills cost you?",
+  "points": [
+    "For each symbol, keep the position after each fill in a list sorted by time. A query is a binary search, O(log n).",
+    "Fills arrive nearly in order, so adding one is nearly always at the end, and O(1).",
+    "A late fill, a bust or a correction changes every later entry. That's O(k) for the k entries after it, which is small because such changes are recent.",
+    "You say when that stops being true. If the past could change anywhere, a Fenwick tree or a balanced tree with subtree sums would make both operations O(log n), at a cost in memory and complexity.",
+    "You ask whether 'at 10:32' means when it traded or when you heard about it. Audits sometimes need the second, which means keeping both times."
+  ],
+  "hints": ["If the fills for a symbol were sorted by time, with a running total beside each, how would you find the answer?", "Start from the end when you look for where a late fill goes: it's rarely far away."],
+  "lessons": ["binary-search", "cache-friendly-structures"]
+}

@@ -1,0 +1,6 @@
+{
+  "title": "Positions and P&L",
+  "order": 2,
+  "topics": ["data-structures", "concurrency", "trading"],
+  "summary": "Each fill changes what the desk holds. Keep the position in every symbol, and say how much money has been made."
+}
