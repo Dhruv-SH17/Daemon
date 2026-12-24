@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1b1f25"/><g fill="none" stroke-width="3.5" stroke-linecap="square"><path d="M8 9l7 7-7 7" stroke="#cf7f7a"/><path d="M18 23h6" stroke="#dfe3e8"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Daemon">
+  <rect width="64" height="64" rx="14" fill="#15181d"/>
+  <g fill="none" stroke-width="6">
+    <path d="M15.5 14H29.5a18 18 0 0 1 0 36H15.5" stroke="#c4504b"/>
+    <path d="M15.5 24l8 8-8 8" stroke="#dfe3e8"/>
+  </g>
+</svg>
