@@ -1,0 +1,13 @@
+{
+  "title": "Feed Handler",
+  "file": "feed_handler.hpp",
+  "order": 1,
+  "difficulty": "medium",
+  "topics": [
+    "networking",
+    "trading"
+  ],
+  "summary": "Turn two lossy lines of binary packets into one ordered stream of messages, without reading out of bounds.",
+  "estimatedMinutes": 60,
+  "hints": []
+}

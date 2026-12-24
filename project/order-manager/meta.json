@@ -1,0 +1,13 @@
+{
+  "title": "Order Manager and Risk",
+  "file": "order_manager.hpp",
+  "order": 4,
+  "difficulty": "hard",
+  "topics": [
+    "trading",
+    "data-structures"
+  ],
+  "summary": "Move your live orders towards what the strategy wants, through races with the exchange and hard risk limits.",
+  "estimatedMinutes": 75,
+  "hints": []
+}

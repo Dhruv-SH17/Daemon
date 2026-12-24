@@ -1,0 +1,13 @@
+{
+  "title": "The Whole System",
+  "file": "trading_system.hpp",
+  "order": 5,
+  "difficulty": "hard",
+  "topics": [
+    "trading",
+    "networking"
+  ],
+  "summary": "Connect the four parts, then trade against a simulated exchange and agree with it to the last lot.",
+  "estimatedMinutes": 60,
+  "hints": []
+}

@@ -1,4 +1,4 @@
-// Checks content. Usage: node scripts/validate.js [problem, drill or lesson slug | track id | mcq-file.json]...
+// Checks content. Usage: node scripts/validate.js [problem, drill, project stage or lesson slug | track id | mcq-file.json]...
 // A lesson slug also checks its drills, and a track id checks all its lessons. With no arguments, checks everything.
 // For each problem: the reference solution must be accepted without warnings, the starter must compile
 // but not pass, and every file in wrong/ must compile (or be rejected) and not pass.
@@ -7,10 +7,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runJudge } from '../judge/index.js';
+import { asMap, stageFiles } from '../lib/project.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROBLEMS = path.join(ROOT, 'problems');
 const DRILLS = path.join(ROOT, 'drills');
+const PROJECT = path.join(ROOT, 'project');
 const LEARN = path.join(ROOT, 'learn');
 const MCQ = path.join(ROOT, 'mcq');
 const args = process.argv.slice(2);
@@ -22,7 +24,8 @@ const lessonSlugs = args.length ? names.filter((a) => folders(LEARN).includes(a)
 const lessonDrills = lessonSlugs.flatMap((s) => { try { return json(LEARN, s, 'meta.json').drills ?? []; } catch { return []; } });
 const drillSlugs = args.length ? [...new Set([...names.filter((a) => folders(DRILLS).includes(a)), ...lessonDrills])] : folders(DRILLS);
 const slugs = args.length ? names.filter((a) => folders(PROBLEMS).includes(a)) : folders(PROBLEMS);
-const unknown = names.filter((a) => ![LEARN, DRILLS, PROBLEMS].some((d) => folders(d).includes(a)));
+const stageSlugs = args.length ? names.filter((a) => folders(PROJECT).includes(a)) : folders(PROJECT);
+const unknown = names.filter((a) => ![LEARN, DRILLS, PROBLEMS, PROJECT].some((d) => folders(d).includes(a)));
 const mcqFiles = args.length
   ? args.filter((a) => a.endsWith('.json')).map((a) => path.basename(a))
   : fs.readdirSync(MCQ).filter((f) => f.endsWith('.json'));
@@ -81,14 +84,14 @@ const report = (ok, what, detail) => reportLine(ok, what, detail);
 const failures = (r) => r.compiler || r.messages?.join('\n')
   || r.tests.filter((t) => !['pass', 'skipped'].includes(t.status)).map((t) => `[${t.kind}] ${t.name}: ${t.status} ${t.message}`).join('\n');
 
-for (const a of unknown) report(false, `${a}: no such lesson, drill or problem`);
+for (const a of unknown) report(false, `${a}: no such lesson, drill, problem or project stage`);
 
 // Every file is judged as soon as a slot is free. The report for each folder is printed in one piece.
-async function checkFolder({ slug, drill }) {
+async function checkFolder({ slug, drill = false, stage = false }) {
   const lines = [];
   const report = (ok, what, detail) => reportLine(ok, what, detail, (l) => lines.push(l));
   const done = () => { if (lines.length) console.log(lines.join('\n')); };
-  const dir = path.join(drill ? DRILLS : PROBLEMS, slug);
+  const dir = path.join(drill ? DRILLS : stage ? PROJECT : PROBLEMS, slug);
   const read = (f) => fs.readFileSync(path.join(dir, f), 'utf8');
   let meta;
   try {
@@ -99,13 +102,14 @@ async function checkFolder({ slug, drill }) {
     report(false, slug, e.message);
     return done();
   }
-  const missing = ['title', 'difficulty', 'topics', 'summary', 'estimatedMinutes', 'hints', ...(drill ? [] : ['order', 'related'])]
+  const missing = ['title', 'difficulty', 'topics', 'summary', 'estimatedMinutes', 'hints', ...(drill ? [] : stage ? ['order', 'file'] : ['order', 'related'])]
     .filter((k) => meta[k] === undefined);
   report(!missing.length && ['easy', 'medium', 'hard'].includes(meta.difficulty), `${slug} meta.json`,
     missing.length ? `missing: ${missing.join(', ')}` : '');
 
   const timed = /^\s*PERF_TEST\(/m.test(read('tests.cpp'));
-  const run = (f, alone) => withSlot(alone, () => runJudge({ problemDir: dir, code: read(f), mode: 'submit', skipPerf: timed && !alone }));
+  const files = stage ? asMap(stageFiles(PROJECT, slug)) : {};
+  const run = (f, alone) => withSlot(alone, () => runJudge({ problemDir: dir, code: read(f), mode: 'submit', skipPerf: timed && !alone, files }));
   // Speed tests are left until the rest pass, since only they need the computer to themselves.
   const judge = (f) => run(f, false).then((r) => (timed && r.status === 'accepted' ? run(f, true) : r))
     .catch((e) => ({ status: 'judge_error', compiler: e.message, tests: [] }));
@@ -130,7 +134,7 @@ async function checkFolder({ slug, drill }) {
   }
   done();
 }
-await Promise.all([...drillSlugs.map((slug) => ({ slug, drill: true })), ...slugs.map((slug) => ({ slug, drill: false }))].map(checkFolder));
+await Promise.all([...drillSlugs.map((slug) => ({ slug, drill: true })), ...slugs.map((slug) => ({ slug })), ...stageSlugs.map((slug) => ({ slug, stage: true }))].map(checkFolder));
 
 const mcqIds = new Set(fs.readdirSync(MCQ).filter((f) => f.endsWith('.json')).flatMap((f) => json(MCQ, f).map((q) => q.id)));
 const checkIds = new Set();

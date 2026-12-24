@@ -14,7 +14,7 @@ function toLinuxPath(p) {
 }
 
 // Resolves to judge.py's result object. Rejects if the judge itself could not run.
-export function runJudge({ problemDir, code, mode, skipPerf = false }) {
+export function runJudge({ problemDir, code, mode, skipPerf = false, files = {} }) {
   const script = toLinuxPath(path.join(HERE, 'judge.py'));
   const [cmd, args] = process.platform === 'win32'
     ? ['wsl.exe', ['-d', DISTRO, '--exec', 'python3', script]]
@@ -40,6 +40,6 @@ export function runJudge({ problemDir, code, mode, skipPerf = false }) {
         reject(new Error(`The judge failed (exit ${rc}): ${why}`));
       }
     });
-    child.stdin.end(JSON.stringify({ problemDir: toLinuxPath(problemDir), code, mode, skipPerf }));
+    child.stdin.end(JSON.stringify({ problemDir: toLinuxPath(problemDir), code, mode, skipPerf, files }));
   });
 }

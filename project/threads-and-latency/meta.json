@@ -1,0 +1,14 @@
+{
+  "title": "Threads and Latency",
+  "file": "pipeline.hpp",
+  "order": 6,
+  "difficulty": "hard",
+  "topics": [
+    "concurrency",
+    "memory-ordering",
+    "cpu"
+  ],
+  "summary": "Give the system its own thread behind a lock-free queue, and measure every packet from arrival to decision.",
+  "estimatedMinutes": 75,
+  "hints": []
+}

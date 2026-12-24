@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Compiles and runs one submission. Reads a JSON request on stdin, writes a JSON result on stdout.
 
-Request: {"problemDir": path, "code": str, "mode": "run" | "submit", "skipPerf": bool (optional)}
+Request: {"problemDir": path, "code": str, "mode": "run" | "submit", "skipPerf": bool (optional),
+          "files": {name: text} (optional, headers to put beside the solution)}
 Runs inside WSL (or native Linux). Needs only g++ 13+ and python3.
 """
 import json, os, re, resource, shutil, signal, subprocess, sys, tempfile, time
@@ -119,6 +120,10 @@ def judge(req):
     try:
         (work / "solution.hpp").write_text(req["code"], encoding="utf-8")
         (work / "tests.cpp").write_text(tests_src, encoding="utf-8")
+        for name, text in req.get("files", {}).items():
+            if not re.fullmatch(r"[a-z_]+\.hpp", name) or name in ("solution.hpp", "harness.hpp"):
+                raise ValueError(f"bad file name: {name}")
+            (work / name).write_text(text, encoding="utf-8")
         shutil.copy(HERE / "harness.hpp", work)
 
         def compile_one(b):

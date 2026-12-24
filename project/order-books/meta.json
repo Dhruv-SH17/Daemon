@@ -1,0 +1,13 @@
+{
+  "title": "Order Books",
+  "file": "order_books.hpp",
+  "order": 2,
+  "difficulty": "medium",
+  "topics": [
+    "data-structures",
+    "trading"
+  ],
+  "summary": "Rebuild the book of every instrument from the feed, and know when it can no longer be trusted.",
+  "estimatedMinutes": 45,
+  "hints": []
+}

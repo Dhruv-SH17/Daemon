@@ -1,0 +1,13 @@
+{
+  "title": "Quoting Strategy",
+  "file": "strategy.hpp",
+  "order": 3,
+  "difficulty": "medium",
+  "topics": [
+    "trading",
+    "numerics"
+  ],
+  "summary": "Decide where to bid and offer from the book and the position you hold, without moving orders needlessly.",
+  "estimatedMinutes": 45,
+  "hints": []
+}
