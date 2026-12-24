@@ -1,0 +1,262 @@
+[
+  {
+    "id": "object-model-01",
+    "topic": "object-model",
+    "difficulty": "easy",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n\nstruct Handler {\n    Handler() { name(); }\n    virtual ~Handler() = default;\n    virtual void name() const { std::cout << \"Handler\"; }\n};\n\nstruct ItchHandler : Handler {\n    void name() const override { std::cout << \"ItchHandler\"; }\n};\n\nint main() { ItchHandler h; }\n```",
+    "options": [
+      {
+        "text": "`Handler`",
+        "correct": true,
+        "why": "While the base constructor runs, the object's dynamic type is `Handler`, so the base version is called."
+      },
+      {
+        "text": "`ItchHandler`",
+        "why": "The override isn't used yet, because the object isn't an `ItchHandler` until the base constructor has finished."
+      },
+      {
+        "text": "`HandlerItchHandler`",
+        "why": "The constructor makes one call, and one call runs one function."
+      },
+      {
+        "text": "Nothing you can rely on: it's undefined behaviour",
+        "why": "It would be undefined if `name` were pure virtual in `Handler`. With an ordinary virtual function, it's well defined."
+      }
+    ],
+    "explanation": "Bases are constructed before derived members exist, so calling the derived override would let it use uninitialised members. The language prevents this: during a constructor or destructor, a virtual call on that object goes no further down than the class whose constructor or destructor is running.\n\nIn the common Itanium ABI (used by GCC and Clang on Linux), each constructor sets the vptr, the hidden pointer to the class's function table, to its own class's vtable. Destructors do the same in reverse.\n\nIf you need derived behaviour at start-up, use a factory that constructs the object and then calls an `init()` function."
+  },
+  {
+    "id": "object-model-02",
+    "topic": "object-model",
+    "difficulty": "easy",
+    "question": "Which statement about this program is true?\n\n```cpp\n#include <memory>\n#include <vector>\n\nstruct Strategy {\n    virtual void on_tick() {}\n};\n\nstruct MeanRevert : Strategy {\n    std::vector<double> window = std::vector<double>(1000);\n    void on_tick() override {}\n};\n\nint main() {\n    std::unique_ptr<Strategy> s = std::make_unique<MeanRevert>();\n    s->on_tick();\n}\n```",
+    "options": [
+      {
+        "text": "Destroying `s` is undefined behaviour",
+        "correct": true,
+        "why": "`std::unique_ptr<Strategy>` deletes through a `Strategy*`, and `Strategy` has no virtual destructor."
+      },
+      {
+        "text": "It's correct, because `make_unique` remembers the real type",
+        "why": "That's true of `std::shared_ptr`, which stores a deleter. Here, the converted `unique_ptr` just calls `delete` on a `Strategy*`."
+      },
+      {
+        "text": "It's correct, because having any virtual function is enough",
+        "why": "One virtual function doesn't make the destructor virtual. That has to be declared separately."
+      },
+      {
+        "text": "It fails to compile, because the destructor isn't virtual",
+        "why": "It compiles. Compilers can warn about it, for example with `-Wnon-virtual-dtor`."
+      }
+    ],
+    "explanation": "Deleting a derived object through a base pointer is undefined behaviour unless the base has a virtual destructor. (C++20's destroying `operator delete` is a rare exception.) In practice you'd often see `~MeanRevert` skipped, which leaks `window`, and the wrong size passed to `operator delete`.\n\nFix it with `virtual ~Strategy() = default;`. If nobody should delete through the base, make the destructor protected and non-virtual instead, which turns the mistake into a compile error.\n\n`std::shared_ptr<Strategy>` made from `std::make_shared<MeanRevert>()` would be fine, because it remembers how to destroy the original type."
+  },
+  {
+    "id": "object-model-03",
+    "topic": "object-model",
+    "difficulty": "medium",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n\nstruct Order      { int qty; };\nstruct LimitOrder : Order { int px; };\n\nint main() {\n    LimitOrder a{{10}, 500};\n    LimitOrder b{{20}, 600};\n\n    Order& r = a;\n    r = b;\n\n    std::cout << a.qty << ' ' << a.px;\n}\n```",
+    "options": [
+      {
+        "text": "`20 500`",
+        "correct": true,
+        "why": "The assignment uses `Order::operator=`, so only the `Order` part of `a` is overwritten."
+      },
+      {
+        "text": "`20 600`",
+        "why": "This assumes that assignment picks the function from the real type. `operator=` isn't virtual here."
+      },
+      {
+        "text": "`10 500`",
+        "why": "`r = b` doesn't make `r` refer to `b`. A reference can't be rebound, so this assigns to `a`."
+      },
+      {
+        "text": "`10 600`",
+        "why": "The part that gets copied is the base, which holds `qty`. The derived member `px` is the one left alone."
+      }
+    ],
+    "explanation": "This is slicing through a reference. The static type of `r` is `Order`, so the compiler calls `Order::operator=(const Order&)`. It copies `qty` and knows nothing about `px`. The result is a mix of two orders, which is worse than a clean failure.\n\nSlicing is better known from passing by value, or from storing derived objects in a `std::vector<Order>`. To prevent it, delete copying in polymorphic base classes, or make their copy operations protected."
+  },
+  {
+    "id": "object-model-04",
+    "topic": "object-model",
+    "difficulty": "medium",
+    "question": "What does this print on x86-64 Linux with GCC?\n\n```cpp\n#include <iostream>\n\nstruct Reader { virtual ~Reader() = default; int fd = 0; };\nstruct Writer { virtual ~Writer() = default; int fd = 0; };\nstruct Socket : Reader, Writer {};\n\nint main() {\n    Socket s;\n    Socket* ps = &s;\n    Writer* pw = ps;\n\n    std::cout << (pw == ps) << ' '\n              << (static_cast<void*>(pw) == static_cast<void*>(ps));\n}\n```",
+    "options": [
+      {
+        "text": "`1 0`",
+        "correct": true,
+        "why": "Comparing `pw == ps` converts `ps` to `Writer*` first. The raw addresses differ, as `Writer` sits after `Reader`."
+      },
+      {
+        "text": "`1 1`",
+        "why": "This assumes both bases share the object's address. Here `Reader` takes offset 0, so `Writer` has to go after it."
+      },
+      {
+        "text": "`0 0`",
+        "why": "The addresses do differ, but the typed comparison adjusts `ps` before comparing, so it's true."
+      },
+      {
+        "text": "`0 1`",
+        "why": "This has it reversed. The typed comparison is the one that accounts for the offset."
+      }
+    ],
+    "explanation": "A `Socket` holds a `Reader` at offset 0 and a `Writer` at offset 16. Converting `Socket*` to `Writer*` adds 16 to the address, and typed comparisons apply the same adjustment.\n\nCasting to `void*` throws the type away and leaves the raw address. This is why passing an object through a `void*` callback is risky with multiple inheritance: if you store a `Socket*` as `void*` and cast it back to `Writer*`, no adjustment happens and the pointer is wrong. Always cast back to the exact type you started from.\n\nWhen `Socket` overrides one of `Writer`'s virtual functions, a call through `Writer*` needs the reverse adjustment. The compiler generates a small function called a thunk to do it."
+  },
+  {
+    "id": "object-model-05",
+    "topic": "object-model",
+    "difficulty": "medium",
+    "question": "What does this print with GCC on x86-64 Linux, where `int` is 4 bytes?\n\n```cpp\n#include <iostream>\n\nstruct Less {};\n\nstruct A { Less cmp; int root; };\nstruct B : Less { int root; };\nstruct C { [[no_unique_address]] Less cmp; int root; };\n\nint main() {\n    std::cout << sizeof(A) << ' ' << sizeof(B) << ' ' << sizeof(C);\n}\n```",
+    "options": [
+      {
+        "text": "`8 4 4`",
+        "correct": true,
+        "why": "An ordinary empty member takes a byte plus 3 of padding. An empty base or a `[[no_unique_address]]` member can take none."
+      },
+      {
+        "text": "`4 4 4`",
+        "why": "An empty class still has size 1. As an ordinary member, it needs its own byte."
+      },
+      {
+        "text": "`8 8 4`",
+        "why": "This misses the empty base optimisation, which lets the base share its address with `root`."
+      },
+      {
+        "text": "`5 4 4`",
+        "why": "The byte count is right, but `root` must be 4-byte aligned, so there are 3 bytes of padding after `cmp`."
+      }
+    ],
+    "explanation": "Two distinct objects of the same type must normally have different addresses, so an empty class has size 1. In `A`, that byte plus alignment costs 4 bytes.\n\nA base class subobject may have zero size, which is the empty base optimisation. Since C++20, `[[no_unique_address]]` offers the same for members, without inheritance. Libraries use these to store stateless allocators, comparators and deleters for free.\n\nTwo caveats: MSVC ignores the standard attribute and needs `[[msvc::no_unique_address]]`. Also, two empty subobjects of the *same* type still can't share an address."
+  },
+  {
+    "id": "object-model-06",
+    "topic": "object-model",
+    "difficulty": "medium",
+    "question": "Each function is compiled with optimisation, but with no link-time optimisation, profile data or knowledge of its callers. In which one can the compiler call `next` directly, with no vtable lookup and no run-time check?\n\n```cpp\nstruct Feed          { virtual int next(); };\nstruct Itch  : Feed  { int next() override; };\nstruct Pitch final : Feed { int next() override; };\n\nint f1(Feed& x)  { return x.next(); }\nint f2(Itch& x)  { return x.next(); }\nint f3(Pitch& x) { return x.next(); }\nint f4(Feed* x)  { return static_cast<Itch*>(x)->next(); }\n```",
+    "options": [
+      {
+        "text": "`f3`",
+        "correct": true,
+        "why": "`Pitch` is `final`, so nothing can override `next` any further. The target is known from the type alone."
+      },
+      {
+        "text": "`f1`",
+        "why": "Any derived class could be behind a `Feed&`, including one defined in another file."
+      },
+      {
+        "text": "`f2`",
+        "why": "`override` says that this function overrides another. It doesn't stop a class derived from `Itch` overriding it again."
+      },
+      {
+        "text": "`f4`",
+        "why": "The cast promises that the object is an `Itch` or something derived from it, so it's no better than `f2`."
+      }
+    ],
+    "explanation": "Replacing a virtual call with a direct one is called devirtualisation. The compiler must prove which function will run. `final` on a class or function gives that proof, and so does creating the object in the same scope.\n\nThe main gain is often not the saved load of the vptr. It's that a direct call can be inlined if the function's body is visible, which opens up further optimisation, and that there's no indirect branch to mispredict.\n\nCompilers can also guess the target and guard the guess with a comparison. That's a run-time check, which the question rules out."
+  },
+  {
+    "id": "object-model-07",
+    "topic": "object-model",
+    "difficulty": "medium",
+    "question": "A hot loop calls a tiny virtual function on objects from a `std::vector<Base*>`. The pointers refer to 8 derived types in random order, and all the data is in L1 cache. What is most likely to dominate the cost on a modern x86-64 core?",
+    "options": [
+      {
+        "text": "Mispredicted indirect branches",
+        "correct": true,
+        "why": "With a random mix of targets the predictor can't guess well, and each miss throws away roughly 10 to 20 cycles of work."
+      },
+      {
+        "text": "Loading the vptr and the vtable entry",
+        "why": "These are two loads that hit L1, at about 4 to 5 cycles each. With a correct prediction, the core doesn't even wait for them."
+      },
+      {
+        "text": "Searching the class hierarchy for the override",
+        "why": "No search happens at run time. The function's address sits in a fixed slot in the vtable."
+      },
+      {
+        "text": "Synchronising access to the shared vtable",
+        "why": "Vtables are read-only data, so reading them needs no lock or other synchronisation."
+      }
+    ],
+    "explanation": "A virtual call loads the vptr, loads the function's address from a fixed slot, and makes an indirect call. When the target is predictable, that's cheap. When it's random, the front end keeps fetching the wrong code and the pipeline has to restart.\n\nLosing the chance to inline a tiny function matters too, but that cost is there even when every call is predicted.\n\nA common fix is to group the objects by type, with one vector per derived type. The branch becomes predictable, the call can often be devirtualised, and the objects can be stored contiguously."
+  },
+  {
+    "id": "object-model-08",
+    "topic": "object-model",
+    "difficulty": "hard",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n\nstruct Component {\n    int id;\n    explicit Component(int i = 0) : id(i) {}\n};\n\nstruct Reader : virtual Component { Reader() : Component(1) {} };\nstruct Writer : virtual Component { Writer() : Component(2) {} };\n\nstruct Session : Reader, Writer {\n    Session() {}\n};\n\nint main() {\n    Session s;\n    std::cout << s.id;\n}\n```",
+    "options": [
+      {
+        "text": "`0`",
+        "correct": true,
+        "why": "The most derived class, `Session`, constructs the virtual base. It doesn't name `Component`, so the default argument is used."
+      },
+      {
+        "text": "`1`",
+        "why": "`Reader`'s initialiser for `Component` is ignored when `Reader` is only a base of a larger object."
+      },
+      {
+        "text": "`2`",
+        "why": "`Writer` doesn't overwrite the shared base either. Its initialiser is ignored too."
+      },
+      {
+        "text": "Nothing: `s.id` is ambiguous",
+        "why": "It would be ambiguous without `virtual`. With virtual inheritance there's only one `Component`."
+      }
+    ],
+    "explanation": "A virtual base is shared, so exactly one class must construct it. The language gives that job to the most derived class, and it happens before any other base is built. The initialisers `Component(1)` and `Component(2)` only take effect when you create a standalone `Reader` or `Writer`.\n\n`Session` doesn't mention `Component`, so it's default-constructed, giving 0. If `Component` had no default constructor, `Session` wouldn't compile until it initialised `Component` itself.\n\nThis is one reason why virtual bases are best kept free of data. They also cost an extra indirection, as the offset to the shared base usually has to be looked up at run time."
+  },
+  {
+    "id": "object-model-09",
+    "topic": "object-model",
+    "difficulty": "hard",
+    "question": "What does this print with GCC on x86-64 Linux, using the Itanium C++ ABI?\n\n```cpp\n#include <iostream>\n\nstruct A { int px; char side; };\nstruct B { int px; char side; B() {} };\n\nstruct DA : A { char flag; };\nstruct DB : B { char flag; };\n\nint main() {\n    std::cout << sizeof(A)  << ' ' << sizeof(B)  << ' '\n              << sizeof(DA) << ' ' << sizeof(DB);\n}\n```",
+    "options": [
+      {
+        "text": "`8 8 12 8`",
+        "correct": true,
+        "why": "The ABI lets a derived class reuse the tail padding of `B`, but not of `A`, which is a plain C-style struct."
+      },
+      {
+        "text": "`8 8 8 8`",
+        "why": "`DA` can't put `flag` in the padding of `A`. The ABI protects the padding of C-style structs."
+      },
+      {
+        "text": "`8 8 12 12`",
+        "why": "This assumes tail padding is never reused. The constructor makes `B` non-POD for layout, so its padding is available."
+      },
+      {
+        "text": "`8 8 9 9`",
+        "why": "A size must be a multiple of the alignment, which is 4 here because of `px`."
+      }
+    ],
+    "explanation": "Both structs hold 5 bytes of data and 3 bytes of tail padding. The Itanium ABI treats types that are \"POD for the purpose of layout\" (roughly, plain C-style structs) specially. C code often copies them with `memcpy(&a, &b, sizeof(A))`, which overwrites the padding, so nothing is placed there. `DA` puts `flag` at offset 8 and rounds up to 12.\n\n`B` has a user-provided constructor, so it isn't POD in that sense. `DB` puts `flag` at offset 5, inside the padding of `B`.\n\nThere are two lessons. Adding an empty constructor can change the layout of derived classes. Also, `memcpy` with `sizeof` into a base class subobject can overwrite a derived member. Other ABIs, such as Microsoft's, have different rules."
+  },
+  {
+    "id": "object-model-10",
+    "topic": "object-model",
+    "difficulty": "hard",
+    "question": "This program usually works, but it sometimes aborts at start-up with \"pure virtual method called\". Why?\n\n```cpp\n#include <chrono>\n#include <thread>\n\nstruct Worker {\n    std::jthread thread;\n    Worker() : thread([this] { run(); }) {}\n    virtual ~Worker() = default;\n    virtual void run() = 0;\n};\n\nstruct FeedWorker : Worker {\n    void run() override { /* poll the feed */ }\n};\n\nint main() {\n    FeedWorker w;\n    std::this_thread::sleep_for(std::chrono::seconds(1));\n}\n```",
+    "options": [
+      {
+        "text": "The thread can call `run` before `FeedWorker`'s constructor has set the vptr",
+        "correct": true,
+        "why": "Until then, the object is still a `Worker`, whose vtable slot for `run` is the pure virtual handler."
+      },
+      {
+        "text": "The lambda captures `this` by reference, so it dangles once the constructor returns",
+        "why": "`[this]` copies the pointer, and the object it points to is still alive in `main`."
+      },
+      {
+        "text": "`std::jthread` requests a stop when it's destroyed, which cancels the call to `run`",
+        "why": "A stop request is only a flag that the code has to check. It never interrupts a function."
+      },
+      {
+        "text": "`run` must be marked `final` before another thread can call it through `this`",
+        "why": "`final` only prevents further overriding. Any thread may make a virtual call on a fully constructed object."
+      }
+    ],
+    "explanation": "`Worker`'s constructor starts the thread while the vptr still points to `Worker`'s vtable. `FeedWorker`'s constructor updates it a moment later. If the new thread gets there first, it makes a pure virtual call, which is undefined behaviour and aborts with GCC. Even when the timing is lucky, the unsynchronised read and write of the vptr are a data race.\n\nThe other end has the same flaw. `FeedWorker`'s part is destroyed before `Worker`'s `jthread` member joins, so the thread could still be using derived members, or could call `run` after the vptr has been set back.\n\nFix: don't start threads in a base constructor. Add a `start()` function that's called once the object is complete, and stop and join before the derived part is destroyed. Or pass the work in as a callable, and avoid inheritance altogether."
+  }
+]

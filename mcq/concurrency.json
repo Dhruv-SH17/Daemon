@@ -1,0 +1,340 @@
+[
+  {
+    "id": "concurrency-01",
+    "topic": "concurrency",
+    "difficulty": "easy",
+    "question": "A market data thread hands a value to a strategy thread like this (C++20):\n\n```cpp\nint price = 0;\nvolatile bool ready = false;\n\n// Thread 1\nprice = 101;\nready = true;\n\n// Thread 2\nwhile (!ready) { }\nuse(price);\n```\n\nWhat is the correct verdict?",
+    "options": [
+      {
+        "text": "It is correct, because `volatile` forces `ready` to be read from memory each time",
+        "why": "Volatile does stop the compiler caching `ready` in a register. That isn't synchronisation, and it says nothing about `price`."
+      },
+      {
+        "text": "It is correct as long as `bool` is written in one instruction on the target",
+        "why": "The standard's data race rule doesn't depend on instruction width. Only atomic objects (or proper synchronisation) avoid the race."
+      },
+      {
+        "text": "It only needs `price` to be `volatile` as well, to keep the two writes in order",
+        "why": "The compiler would keep two volatile writes in order, but the CPU needn't, and both accesses would still be data races."
+      },
+      {
+        "text": "It has data races on both `ready` and `price`, so the behaviour is undefined",
+        "correct": true,
+        "why": "Right. `volatile` doesn't make an access atomic, and it doesn't order one thread's accesses as seen by another."
+      }
+    ],
+    "explanation": "Two threads access the same non-atomic object, at least one writes, and nothing orders the accesses. That's a data race, which is undefined behaviour in C++.\n\n`volatile` is for memory whose reads and writes have side effects, such as device registers. It tells the compiler to perform each access, but gives neither atomicity nor ordering between threads.\n\nThe fix is `std::atomic<bool>`, with `ready.store(true, std::memory_order_release)` in thread 1 and `ready.load(std::memory_order_acquire)` in thread 2. The acquire load that reads `true` synchronises with the release store, so the write to `price` happens before the read. ThreadSanitizer reports races on both variables in the original."
+  },
+  {
+    "id": "concurrency-02",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "Eight threads count messages. The total is only read after every thread has been joined.\n\n```cpp\nstd::atomic<long> count{0};\n\n// each thread, once per message\ncount.fetch_add(1, /* order */);\n\n// main, after joining all threads\nlong total = count.load(std::memory_order_relaxed);\n```\n\nWhat is the weakest order for `fetch_add` that guarantees an exact total?",
+    "options": [
+      {
+        "text": "`memory_order_release`",
+        "why": "Release publishes other writes made by the thread. There are none to publish here, and `join()` already synchronises with `main`."
+      },
+      {
+        "text": "`memory_order_acq_rel`",
+        "why": "A read-modify-write always reads the latest value in the object's modification order, whatever its memory order. It needs no acquire for that."
+      },
+      {
+        "text": "`memory_order_relaxed`",
+        "correct": true,
+        "why": "Right. Atomicity alone stops increments being lost, and `join()` provides the ordering that `main` needs."
+      },
+      {
+        "text": "`memory_order_seq_cst`",
+        "why": "This adds a single total order over all such operations. A plain count doesn't rely on one."
+      }
+    ],
+    "explanation": "Memory orders control how *other* memory is ordered around an atomic operation. They don't affect the atomicity of the operation itself. Every `fetch_add`, even a relaxed one, reads the value immediately before its own write in the modification order, so no increment is lost.\n\nA thread's completion synchronises with the return of `join()`. All the increments therefore happen before the final load, which must see the full total.\n\nOn x86-64 all four choices compile to the same `lock`-prefixed instruction, so relaxed wouldn't be faster there. It still allows more compiler reordering, and can be cheaper on ARM. The bigger cost here is eight cores fighting over one cache line: per-thread counters would be better."
+  },
+  {
+    "id": "concurrency-03",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "This hand-off has run for years on x86-64 servers. After a port to ARM (AArch64), the reader occasionally sees a half-filled `Quote`.\n\n```cpp\nQuote quote;                      // plain struct\nstd::atomic<bool> ready{false};\n\n// Writer, once\nquote = make_quote();\nready.store(true, std::memory_order_relaxed);\n\n// Reader\nwhile (!ready.load(std::memory_order_acquire)) { }\nuse(quote);\n```\n\nWhat is the best explanation?",
+    "options": [
+      {
+        "text": "ARM loads can return a torn `bool`, so the reader may leave the loop too early",
+        "why": "`std::atomic<bool>` can't tear on any platform. The flag is fine; the ordering around it isn't."
+      },
+      {
+        "text": "The relaxed store doesn't publish `quote`. The code was always wrong, and x86 hid it",
+        "correct": true,
+        "why": "Right. An acquire load only synchronises with a release operation. x86 happens to keep stores in order, but ARM doesn't."
+      },
+      {
+        "text": "The code is valid C++, but ARM needs `volatile` on `quote` for uncached access",
+        "why": "The code isn't valid: it has a data race on `quote`. ARM's caches are coherent, and `volatile` adds no ordering between threads."
+      },
+      {
+        "text": "The acquire load is too weak on ARM. The reader must use `memory_order_seq_cst`",
+        "why": "The fault is on the writer's side. A stronger load still has no release store to synchronise with."
+      }
+    ],
+    "explanation": "Acquire and release work as a pair. The reader's acquire load must read a value written by a *release* store (or its release sequence) for the writer's earlier writes to happen before the reader's later reads. With a relaxed store there's no such edge, so reading `quote` is a data race.\n\nx86 uses total store order (TSO): a core's stores become visible to others in program order, so an ordinary store acts like a release at the hardware level. ARM may make the `ready` store visible before the stores to `quote`. Even on x86, the compiler is allowed to reorder the two.\n\nThe fix is `ready.store(true, std::memory_order_release)`. On x86 it costs nothing extra, as it's still a plain `mov`. ThreadSanitizer reports the race on x86 too, which makes it a good way to find these bugs before a port."
+  },
+  {
+    "id": "concurrency-04",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "`x` and `y` are `std::atomic<int>`, both initially 0. Two threads run once on an x86-64 machine:\n\n```cpp\n// Thread 1\nx.store(1, std::memory_order_release);\nint r1 = y.load(std::memory_order_acquire);\n\n// Thread 2\ny.store(1, std::memory_order_release);\nint r2 = x.load(std::memory_order_acquire);\n```\n\nCan the result be `r1 == 0 && r2 == 0`?",
+    "options": [
+      {
+        "text": "Yes, in both the C++ model and x86 hardware. Making all four `seq_cst` prevents it",
+        "correct": true,
+        "why": "Right. Release and acquire don't stop a store being overtaken by a later load of a different variable, and x86 store buffers do exactly that."
+      },
+      {
+        "text": "No. The release stores synchronise with the acquire loads, so at least one thread must see a 1",
+        "why": "Synchronisation only happens if a load actually *reads* the released value. If both loads read 0, no synchronisation took place."
+      },
+      {
+        "text": "Only on ARM. x86 keeps every store in order with the loads that follow it",
+        "why": "Store followed by load is the one reordering of ordinary memory that x86 does allow, because stores wait in a store buffer."
+      },
+      {
+        "text": "Yes, but only through compiler reordering. A compiler barrier in each thread is enough",
+        "why": "The compiler may reorder them, but so does the CPU. A compiler barrier emits no instruction, so the store buffer still causes it."
+      }
+    ],
+    "explanation": "This is the store buffering test. Each core puts its store in a private store buffer, then runs its load before the store reaches the cache. Both loads can then see 0.\n\nIn the C++ model, release stops *earlier* operations moving after the store, and acquire stops *later* operations moving before the load. Neither covers a store followed by a load. With `seq_cst` on all four, there's a single total order that includes them, so whichever load comes last must see the other thread's store.\n\nOn x86-64, GCC compiles a `seq_cst` store to `xchg`, which drains the store buffer. In a test on a Zen 5 laptop, release/acquire gave both zeros a small number of times in 300,000 rounds, and `seq_cst` never did. A test like that can show the result is possible, but only the standard's rules show it's impossible.\n\nThis pattern is at the heart of Dekker-style locks and of \"set a sleeping flag, then check the queue\" wake-up code."
+  },
+  {
+    "id": "concurrency-05",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "You're tuning a hot path on x86-64 with GCC. Assume the cache line is already in the core's L1 cache and nobody else is using it. Which operation on a `std::atomic<int>` costs clearly more than a plain `mov`?",
+    "options": [
+      {
+        "text": "`load(memory_order_seq_cst)`",
+        "why": "On x86-64 this is a plain `mov`. The usual mapping puts the whole cost of sequential consistency on the stores."
+      },
+      {
+        "text": "`load(memory_order_acquire)`",
+        "why": "x86 already keeps loads in order, so this is a plain `mov`. It only restricts the compiler."
+      },
+      {
+        "text": "`store(v, memory_order_release)`",
+        "why": "x86 already keeps stores in order and doesn't move them before earlier loads, so this is a plain `mov`."
+      },
+      {
+        "text": "`store(v, memory_order_seq_cst)`",
+        "correct": true,
+        "why": "Right. GCC emits `xchg`, an implicitly locked instruction that must drain the store buffer."
+      }
+    ],
+    "explanation": "x86's strong memory model gives acquire and release for free at the instruction level. The only ordering it lacks for sequential consistency is store then load, so something must drain the store buffer. Compilers do that at the store: GCC 15 at `-O2` emits `xchg` for a `seq_cst` store, and a plain `mov` for the other three.\n\nA plain store costs about a cycle of throughput, while a locked instruction typically costs in the order of 10 to 20 cycles even when uncontended.\n\nThis matters because `seq_cst` is the default. Writing `head = h + 1;` or `head.store(h + 1)` in a queue pays for an ordering that a single-producer, single-consumer queue doesn't need. Read-modify-write operations such as `fetch_add` use a locked instruction whatever order you choose."
+  },
+  {
+    "id": "concurrency-06",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "An order can be cancelled only while it's still `Live`. A cancel thread runs this once per request:\n\n```cpp\nState expected = State::Live;\nif (state.compare_exchange_weak(expected, State::Cancelled))\n    send_cancel();\nelse\n    report_too_late();\n```\n\nOn x86-64 it works. On an ARM server, a few live orders are reported as too late. What is the cause?",
+    "options": [
+      {
+        "text": "The weak form uses relaxed ordering by default, so the thread sees a stale `state`",
+        "why": "Both forms default to `seq_cst`. \"Weak\" refers to spurious failure, not to memory ordering."
+      },
+      {
+        "text": "The weak form isn't atomic on ARM, so another thread can write in the middle of it",
+        "why": "It's fully atomic. If another thread interferes, the exchange fails; it never half succeeds."
+      },
+      {
+        "text": "The weak form may fail even when `state` equals `expected`, and this code doesn't retry",
+        "correct": true,
+        "why": "Right. That's a spurious failure. Use `compare_exchange_strong` for a one-off attempt."
+      },
+      {
+        "text": "`expected` must be `std::atomic` too, because the call can modify it on failure, as it does here",
+        "why": "`expected` is a local variable that only this thread uses. Being modified on failure is normal."
+      }
+    ],
+    "explanation": "`compare_exchange_weak` is allowed to fail and return `false` even though the values match. On ARM it can be built from a load-linked/store-conditional pair (`ldxr`/`stxr`), and the store can fail for unrelated reasons, such as an interrupt or losing the exclusive reservation. On x86, `lock cmpxchg` has no spurious failure, so testing there won't reveal the bug.\n\nUse the weak form inside a loop that would retry anyway, as it avoids a nested loop on LL/SC machines. Use the strong form when a failure means \"the value really was different\", as it does here.\n\nAfter a spurious failure `expected` still holds `Live`, which is a useful thing to log when hunting for this bug."
+  },
+  {
+    "id": "concurrency-07",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "A lock-free free list recycles order nodes. Nodes are never returned to the operating system.\n\n```cpp\nNode* pop() {\n    Node* old = head.load(std::memory_order_acquire);\n    while (old && !head.compare_exchange_weak(\n                      old, old->next.load(std::memory_order_relaxed),\n                      std::memory_order_acquire)) { }\n    return old;\n}\n```\n\nSeveral threads call `pop` and `push`. Under load, two threads sometimes own the same node. Which change fixes it?",
+    "options": [
+      {
+        "text": "Use `compare_exchange_strong`, so the exchange only succeeds if `head` hasn't been touched",
+        "why": "Strong only removes spurious failures. It still compares values, so it can't tell that `head` left A and came back."
+      },
+      {
+        "text": "Pair `head` with a counter that changes on every update, and compare-exchange both together",
+        "correct": true,
+        "why": "Right. The exchange then fails if `head` was changed and changed back, which is the ABA problem."
+      },
+      {
+        "text": "Use `memory_order_seq_cst` for every operation, so all threads agree on the order of updates",
+        "why": "The failure can happen in a fully sequential interleaving. No memory order makes a pointer comparison notice the history."
+      },
+      {
+        "text": "Read `old->next` into a local variable first, so it can't change during the exchange",
+        "why": "The argument is already evaluated before the exchange starts. The trouble is that this saved value goes stale, which a local doesn't fix."
+      }
+    ],
+    "explanation": "Suppose the list is A → B → C. Thread 1 reads `old = A` and `next = B`, then gets preempted. Thread 2 pops A, pops B, and pushes A back. The list is now A → C, and thread 2 still owns B. Thread 1 wakes up, sees that `head` is still A, and its exchange succeeds, setting `head` to B. B is now both in use and on the free list, so it will be handed out twice.\n\nA compare-exchange checks that the value is the *same*, not that it's *unchanged*. A version counter next to the pointer makes each state distinct. On x86-64 this can be a 16-byte exchange (`cmpxchg16b`), or a 32-bit index and a 32-bit counter packed into 64 bits, which suits a preallocated pool well.\n\nHazard pointers and epoch-based reclamation also work, because they stop a node being reused while another thread may still hold it. In a trading system, the best fix is often to avoid the problem: give each thread its own pool."
+  },
+  {
+    "id": "concurrency-08",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "Several threads record the largest latency seen:\n\n```cpp\nvoid update_max(std::atomic<int>& max, int v) {\n    int cur = max.load(std::memory_order_relaxed);\n    while (!max.compare_exchange_weak(cur, v, std::memory_order_relaxed)) { }\n}\n```\n\n`max` starts at 0. One thread calls `update_max(max, 50)` and then `update_max(max, 20)`, with no other threads running. What does `max` hold afterwards?",
+    "options": [
+      {
+        "text": "20",
+        "correct": true,
+        "why": "Right. Nothing checks whether `v` is larger, so every call ends up storing its value."
+      },
+      {
+        "text": "50",
+        "why": "That's the intent, but the loop never compares `cur` with `v`. It only retries until the store succeeds."
+      },
+      {
+        "text": "0",
+        "why": "The loop can't exit until an exchange has succeeded, so at least one value has been stored."
+      },
+      {
+        "text": "Nothing yet, as the second call never returns",
+        "why": "The exchange compares `max` with `cur`, which was just loaded as 50. They match, so it succeeds."
+      }
+    ],
+    "explanation": "`compare_exchange` stores `v` if `max` still equals `cur`. It has nothing to do with which is larger. When it fails, it writes the current value into `cur`, so the next attempt overwrites whatever is there.\n\nThe correct loop checks the condition every time, including after a failure has refreshed `cur`:\n\n```cpp\nwhile (cur < v && !max.compare_exchange_weak(cur, v, std::memory_order_relaxed)) { }\n```\n\nIf another thread has stored something bigger, `cur < v` becomes false and the loop ends without writing. C++26 adds `fetch_max` to do this directly.\n\nFor latency statistics, it's cheaper still to keep a maximum per thread and combine them when reporting."
+  },
+  {
+    "id": "concurrency-09",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "A logger thread sleeps until there's work. Very rarely, it stays asleep even though `ready` is true.\n\n```cpp\nstd::mutex m;\nstd::condition_variable cv;\nstd::atomic<bool> ready{false};\n\n// Producer, once\nready.store(true);\ncv.notify_one();\n\n// Logger\nstd::unique_lock lock(m);\ncv.wait(lock, [] { return ready.load(); });\n```\n\nWhat is wrong?",
+    "options": [
+      {
+        "text": "The producer must hold `m` while it calls `notify_one`, as the standard makes that a precondition of the call",
+        "why": "The standard allows notifying without the lock. What matters is that the *flag* is changed under the mutex."
+      },
+      {
+        "text": "A spurious wake-up uses up the notification, so the logger goes back to sleep for good",
+        "why": "After any wake-up the predicate is checked again. If `ready` is true, `wait` returns, so spurious wake-ups do no harm here."
+      },
+      {
+        "text": "The store to `ready` can be reordered after `notify_one`, as they're separate objects",
+        "why": "`ready.store(true)` is `seq_cst` here. More importantly, the bug remains even if the two happen in strict program order."
+      },
+      {
+        "text": "The producer can set the flag and notify after the logger checks the predicate but before it blocks",
+        "correct": true,
+        "why": "Right. The notification finds no one waiting and is lost. Setting `ready` while holding `m` closes the gap."
+      }
+    ],
+    "explanation": "`cv.wait(lock, pred)` is `while (!pred()) cv.wait(lock);`. The bad sequence is:\n\n1. The logger holds `m` and sees `ready == false`.\n2. The producer sets `ready` and calls `notify_one`. No one is waiting yet.\n3. The logger blocks. The only notification has already gone.\n\nMaking the flag atomic removes the data race, but not this lost wake-up. The fix is to change the flag under the same mutex:\n\n```cpp\n{ std::lock_guard g(m); ready = true; }\ncv.notify_one();\n```\n\n`wait` releases the mutex and starts waiting as one atomic step. The producer can therefore only change the flag before the logger's check, or once the logger is properly waiting. With the lock, a plain `bool` is enough.\n\nWidening the gap artificially, with a sleep inside the predicate, makes the lost wake-up easy to reproduce."
+  },
+  {
+    "id": "concurrency-10",
+    "topic": "concurrency",
+    "difficulty": "easy",
+    "question": "Two threads sometimes hang for ever in this code. One moves funds from A to B while the other moves funds from B to A.\n\n```cpp\nvoid transfer(Account& from, Account& to, long amount) {\n    std::lock_guard g1(from.mutex);\n    std::lock_guard g2(to.mutex);\n    from.balance -= amount;\n    to.balance += amount;\n}\n```\n\n`from` and `to` are always different accounts, and no thread may ever see a half-finished transfer. What is the best fix?",
+    "options": [
+      {
+        "text": "Change both mutexes to `std::recursive_mutex`, so they can be locked again",
+        "why": "A recursive mutex helps when *one* thread locks the same mutex twice. Here, two threads each wait for the other."
+      },
+      {
+        "text": "Release `from.mutex` after the debit, before locking `to.mutex` for the credit",
+        "why": "This avoids the hang, but other threads can now see money that has left one account and not reached the other."
+      },
+      {
+        "text": "Replace both guards with `std::scoped_lock lock(from.mutex, to.mutex);`",
+        "correct": true,
+        "why": "Right. `scoped_lock` acquires several mutexes with a deadlock-avoidance algorithm, whatever order they're passed in."
+      },
+      {
+        "text": "Change both mutexes to `std::shared_mutex`, keeping `lock_guard` for the updates",
+        "why": "`lock_guard` would still take the exclusive lock on each, in the same conflicting order. The hang remains."
+      }
+    ],
+    "explanation": "One thread locks A and waits for B. The other locks B and waits for A. This circular wait is a deadlock.\n\nThere are two standard cures. `std::scoped_lock` (C++17) or `std::lock` takes all the mutexes together without risking deadlock. The other is a global order, such as always locking the account with the lower ID first, which breaks the cycle.\n\nIn trading systems the usual answer is to avoid shared locks altogether: one thread owns the state, and others send it messages through a queue."
+  },
+  {
+    "id": "concurrency-11",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "Any number of threads push onto this intrusive stack. Assume `compare_exchange_weak` is a native lock-free instruction that never fails spuriously.\n\n```cpp\nvoid push(Node* n) {\n    n->next = head.load(std::memory_order_relaxed);\n    while (!head.compare_exchange_weak(n->next, n,\n                                       std::memory_order_release,\n                                       std::memory_order_relaxed)) { }\n}\n```\n\nWhich progress guarantee does `push` give?",
+    "options": [
+      {
+        "text": "Wait-free: no thread ever blocks on a mutex, so every call finishes in a bounded number of steps",
+        "why": "Not blocking isn't enough. Wait-free needs a bound on the steps of *each* call, and this loop has none."
+      },
+      {
+        "text": "Lock-free but not wait-free: some thread always progresses, but any one thread may retry for ever",
+        "correct": true,
+        "why": "Right. A failed exchange means another thread changed `head`, but nothing limits how often one thread can lose."
+      },
+      {
+        "text": "Obstruction-free only: under contention, all of the threads can keep failing with no push completing",
+        "why": "If an exchange fails, it's because another one succeeded. The system as a whole always moves forward."
+      },
+      {
+        "text": "Blocking: if a thread is descheduled in the middle of the loop, others can't push until it resumes",
+        "why": "A paused thread holds nothing. Other threads simply change `head`, and the paused one retries later."
+      }
+    ],
+    "explanation": "The guarantees, from strongest to weakest:\n\n- **Wait-free**: every call finishes in a bounded number of steps.\n- **Lock-free**: some thread always completes its operation, but individual threads can starve.\n- **Obstruction-free**: a thread finishes if it runs alone for long enough.\n\nA compare-exchange loop is the classic lock-free case. A single-producer, single-consumer ring buffer whose `try_push` does a fixed number of loads and stores is wait-free, which is one reason it suits a hot path.\n\nThese terms describe progress, not speed. A lock-free loop under heavy contention can be slower than a mutex, and its worst case is unbounded."
+  },
+  {
+    "id": "concurrency-12",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "A seqlock publishes the best bid and ask. The writer makes `seq` odd, updates `quote`, then makes `seq` even again. The reader is:\n\n```cpp\nstruct Quote { double bid, ask; };\nQuote quote;                    // plain, not atomic\nstd::atomic<unsigned> seq{0};\n\nQuote read() {\n    Quote copy;\n    unsigned s1, s2;\n    do {\n        s1 = seq.load(std::memory_order_acquire);\n        copy = quote;\n        s2 = seq.load(std::memory_order_acquire);\n    } while (s1 != s2 || (s1 & 1));\n    return copy;\n}\n```\n\nWhat does the C++20 standard say about `read()` when it overlaps with a write?",
+    "options": [
+      {
+        "text": "It has a data race on `quote`, which is undefined behaviour even though torn copies are discarded",
+        "correct": true,
+        "why": "Right. The race happens at the read itself. Checking `seq` afterwards can't undo it."
+      },
+      {
+        "text": "It is well defined, because a torn copy is always detected and never returned to the caller",
+        "why": "That's how it's meant to work on real hardware, but the standard has no exception for a racy read whose result is thrown away."
+      },
+      {
+        "text": "It is well defined, but only if the second load of `seq` uses `memory_order_seq_cst` rather than acquire",
+        "why": "A stronger load of `seq` still leaves plain reads of `quote` running at the same time as plain writes."
+      },
+      {
+        "text": "It is well defined on 64-bit targets, where each `double` is read in one instruction",
+        "why": "Data races are defined in terms of non-atomic accesses, not instructions. Tearing is a separate matter."
+      }
+    ],
+    "explanation": "If the writer updates `quote` while the reader copies it, there are two conflicting non-atomic accesses with no ordering between them. That's a data race, and ThreadSanitizer reports it.\n\nThere's an ordering fault as well. An acquire load only stops *later* operations moving before it. It doesn't stop the earlier reads of `quote` moving after the second load of `seq`, so on ARM a torn copy could pass the check.\n\nA version that follows the standard stores the payload as relaxed atomics, and puts a fence before the second check:\n\n```cpp\ncopy.bid = bid.load(std::memory_order_relaxed);\ncopy.ask = ask.load(std::memory_order_relaxed);\nstd::atomic_thread_fence(std::memory_order_acquire);\ns2 = seq.load(std::memory_order_relaxed);\n```\n\nOn x86-64 the relaxed loads are plain `mov`s, so this costs next to nothing. The writer also needs a release fence between making `seq` odd and writing the payload. Many production seqlocks do use plain copies and rely on the compiler's behaviour, but it's worth being able to say that this goes beyond the standard."
+  },
+  {
+    "id": "concurrency-13",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "An intrusive reference count is shared between threads. Each thread may write to the object while it holds a reference.\n\n```cpp\nvoid release() {\n    if (refs.fetch_sub(1, std::memory_order_relaxed) == 1)\n        delete this;\n}\n```\n\nWhat can go wrong?",
+    "options": [
+      {
+        "text": "Two threads can both see the count as 1, so the object can be deleted twice",
+        "why": "`fetch_sub` is atomic at any memory order. Exactly one call returns 1."
+      },
+      {
+        "text": "The count can drift away from the true number of references, as relaxed decrements may be lost",
+        "why": "No atomic read-modify-write loses an update. Memory order affects only the surrounding accesses."
+      },
+      {
+        "text": "Nothing, as long as taking a reference uses `memory_order_acq_rel`",
+        "why": "Taking a reference happens at the wrong end of the object's life. The missing edge is between the last uses and the deletion."
+      },
+      {
+        "text": "Another thread's last writes aren't ordered before the `delete`, so the destructor races with them",
+        "correct": true,
+        "why": "Right. Relaxed gives no happens-before edge between another thread's last use and the `delete`."
+      }
+    ],
+    "explanation": "Thread A writes to the object, then drops its reference. Thread B drops the last one and runs the destructor. With relaxed ordering nothing makes A's write happen before B's destructor, so it's a data race. On ARM, A's write could even land after the memory has been freed.\n\nThe usual fix is:\n\n```cpp\nif (refs.fetch_sub(1, std::memory_order_acq_rel) == 1)\n    delete this;\n```\n\nRelease publishes this thread's writes, and acquire lets the final thread see everyone else's. Decrements by several threads still chain together, because read-modify-write operations continue a release sequence. A common refinement is a release decrement with an acquire fence just before the `delete`.\n\nTaking a new reference can be relaxed, as the caller must already hold one. On x86-64 every version uses the same locked instruction, so the mistake is hard to see there. ThreadSanitizer reports it with relaxed, and is silent with `acq_rel`."
+  }
+]

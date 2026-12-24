@@ -1,0 +1,158 @@
+[
+  {
+    "id": "networking-01",
+    "topic": "networking",
+    "difficulty": "easy",
+    "question": "Many exchanges publish their main market data feed over UDP multicast instead of a TCP connection per client. What is the main advantage for the feed?",
+    "options": [
+      {
+        "text": "UDP numbers its packets and detects losses, so clients recover data faster than with TCP",
+        "why": "UDP does neither. Exchanges add sequence numbers in their own protocol, on top of UDP."
+      },
+      {
+        "text": "UDP packets take a shorter path through the switches, as they don't have to be acknowledged",
+        "why": "Switches forward UDP and TCP packets over the same links. The lack of acknowledgements doesn't shorten the path."
+      },
+      {
+        "text": "Each packet is sent once, and the network copies it to all subscribers at nearly the same time",
+        "correct": true,
+        "why": "Right. The cost to the sender doesn't grow with the audience, and a slow client can't delay the others."
+      },
+      {
+        "text": "Multicast encrypts each packet once, so only the subscribers of a group can read its contents",
+        "why": "Multicast has no built-in encryption. Group membership controls delivery, not secrecy."
+      }
+    ],
+    "explanation": "With TCP, the exchange would have to send a separate copy to each client, one after another, and keep state for every connection. Someone would always be first. With multicast, switches duplicate the packet in hardware, so it scales well and is fairer.\n\nThe price is reliability. UDP can lose, duplicate or reorder packets. Exchanges cope by numbering messages, sending two identical feeds (often called A and B), and offering a way to recover what was missed, through retransmission or snapshots.\n\nOrder entry usually goes over TCP, where each client has its own conversation and every message must arrive, in order."
+  },
+  {
+    "id": "networking-02",
+    "topic": "networking",
+    "difficulty": "medium",
+    "question": "A client sends each order as two small writes on one TCP connection, then waits for the reply:\n\n```cpp\nwrite(fd, &header, sizeof header);   // 20 bytes\nwrite(fd, &body, sizeof body);       // 40 bytes\nread(fd, &reply, sizeof reply);\n```\n\nBoth hosts run Linux with default socket options. The server replies as soon as it has the whole message. Many orders take about 40 ms, though the network round trip is under 1 ms. What is happening?",
+    "options": [
+      {
+        "text": "The body is lost because it's sent too soon after the header, and TCP retransmits it once a timeout has passed",
+        "why": "Back-to-back packets are normal and aren't lost for that reason. Linux's minimum retransmission timeout is also about 200 ms."
+      },
+      {
+        "text": "Nagle's algorithm holds the body until the header is acknowledged, and the server delays that acknowledgement",
+        "correct": true,
+        "why": "Right. The two mechanisms wait for each other until the delayed acknowledgement timer fires."
+      },
+      {
+        "text": "The socket buffer isn't full, so the kernel holds both writes back until more data arrives",
+        "why": "The header goes out at once, as nothing is waiting to be acknowledged. The kernel doesn't wait for the socket buffer to fill."
+      },
+      {
+        "text": "Slow start allows only one packet per round trip, so the body has to wait for its turn",
+        "why": "The initial window is about 10 segments, so both would fit. One extra round trip would be under 1 ms."
+      }
+    ],
+    "explanation": "Nagle's algorithm says: if some sent data hasn't been acknowledged yet, don't send another small segment. The header goes out, and the body waits for its acknowledgement. The server has nothing to say until it has the body, so it delays the acknowledgement, hoping to attach it to a reply. On Linux this delay is about 40 ms.\n\nA test over the loopback interface showed about 44 ms per exchange. With `TCP_NODELAY` it fell to around 0.15 ms.\n\nDo both of these:\n\n```cpp\nint one = 1;\nsetsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof one);\n```\n\nand send the whole message in one call, by building it in one buffer or using `writev`. With `TCP_NODELAY` alone, two writes can still mean two packets and two system calls."
+  },
+  {
+    "id": "networking-03",
+    "topic": "networking",
+    "difficulty": "medium",
+    "question": "A feed handler is moved from ordinary UDP sockets to a kernel-bypass library, which delivers packets from the network card straight into the process's memory. Latency drops, but operations report that a plain `tcpdump` on the host no longer shows the feed. The feed handler is working. Why?",
+    "options": [
+      {
+        "text": "The packets never pass through the kernel's network stack, which is where `tcpdump` captures them",
+        "correct": true,
+        "why": "Right. Whatever the kernel provided, such as capture, firewall rules and statistics, has to be replaced."
+      },
+      {
+        "text": "The library encrypts the packets in memory, so `tcpdump` can't recognise them as UDP",
+        "why": "Bypass libraries don't encrypt anything. The bytes are the same ones that arrived on the wire."
+      },
+      {
+        "text": "The library handles packets faster than `tcpdump` can copy them, so all of them are dropped",
+        "why": "A slow capture would lose some packets and report the drops. It wouldn't miss the whole feed."
+      },
+      {
+        "text": "The network card now sends the packets through the loopback interface, not the physical one",
+        "why": "The card writes them directly to the process's memory. Loopback is a kernel device and plays no part."
+      }
+    ],
+    "explanation": "With ordinary sockets, a packet causes an interrupt, goes through the kernel's IP and UDP layers, waits in a socket buffer, and is copied to the process by a system call. Kernel bypass removes these steps: the process polls receive queues that the card fills directly. Examples are DPDK, and Onload or `ef_vi` on Solarflare cards.\n\n`tcpdump` hooks into the kernel's receive path, so it can't see traffic that skips it. The kernel's firewall and most of its counters are skipped as well.\n\nThe usual ways to capture are the vendor's own tools (Onload has `onload_tcpdump`), or better, a tap or mirror port on the switch. That adds no load to the trading host, and it records what was really on the wire."
+  },
+  {
+    "id": "networking-04",
+    "topic": "networking",
+    "difficulty": "medium",
+    "question": "An exchange's protocol sends quantities as 32-bit big-endian integers. A quantity of 500 arrives as the bytes `00 00 01 F4`. What does this print on x86-64?\n\n```cpp\nunsigned char wire[4] = {0x00, 0x00, 0x01, 0xF4};\nstd::uint32_t qty;\nstd::memcpy(&qty, wire, sizeof qty);\nstd::cout << qty;\n```",
+    "options": [
+      {
+        "text": "`500`",
+        "why": "`memcpy` copies bytes without converting them. You need a byte swap to get 500."
+      },
+      {
+        "text": "`62465`",
+        "why": "That's `0xF401`, a swap of only the last two bytes. Here all four bytes are reversed."
+      },
+      {
+        "text": "Nothing definite, as the behaviour is undefined",
+        "why": "`memcpy` into a `uint32_t` is well defined. Casting `wire` to `uint32_t*` and reading through it would be undefined."
+      },
+      {
+        "text": "`4093706240`",
+        "correct": true,
+        "why": "Right. x86-64 is little-endian, so the last byte, `F4`, becomes the most significant: `0xF4010000`."
+      }
+    ],
+    "explanation": "Big-endian, or network byte order, puts the most significant byte first. x86-64 puts the *least* significant byte first. After the copy, `00 00 01 F4` is read as `0xF4010000`, which is 4,093,706,240.\n\nConvert after copying:\n\n```cpp\nqty = ntohl(qty);                 // POSIX\n// or, if the host is little-endian\nqty = std::byteswap(qty);         // C++23\n```\n\nCompilers turn the copy and swap into one or two instructions, so it's nearly free. Always check the protocol's specification, as many modern binary protocols are little-endian. For those, the plain `memcpy` is right on x86-64."
+  },
+  {
+    "id": "networking-05",
+    "topic": "networking",
+    "difficulty": "medium",
+    "question": "An incremental order book feed is sent on two identical UDP multicast lines, A and B. Your handler has applied messages up to 102. Line A then delivers 104, and neither line has delivered 103. All the messages concern the same book. What should the handler do first?",
+    "options": [
+      {
+        "text": "Apply 104 at once, and apply 103 whenever it turns up, to keep the latency low",
+        "why": "Messages change the book in sequence. If 103 added the order that 104 executes, applying 104 first gives a wrong book."
+      },
+      {
+        "text": "Clear the book and request a full snapshot, as the state can no longer be trusted",
+        "why": "The book is still correct as of 102. A snapshot is the slow last resort, and here it would often be unnecessary."
+      },
+      {
+        "text": "Hold 104, mark the book as possibly stale, and wait briefly for 103 on line B",
+        "correct": true,
+        "why": "Right. The other line often fills the gap very quickly. If it doesn't, start recovery."
+      },
+      {
+        "text": "Ask the sender's UDP stack to retransmit 103, and carry on once it has arrived",
+        "why": "UDP has no retransmission. Any such service is a separate part of the exchange's own protocol."
+      }
+    ],
+    "explanation": "Every message has a sequence number, so the handler can spot a gap. A normal sequence is:\n\n1. Take whichever copy of each message arrives first, and drop the duplicate. This is called line arbitration.\n2. On a gap, buffer the later messages and wait a short time for the other line.\n3. If 103 doesn't arrive, use the exchange's recovery service: a retransmission request, or a snapshot followed by the buffered messages after it.\n4. Meanwhile, tell the strategy that the book is stale, so that it doesn't trade on it.\n\nAn out-of-order packet looks like a gap at first, which is another reason to wait briefly. Some feeds allow finer handling: if a per-symbol sequence number shows that the gap concerns another symbol, the other books can carry on."
+  },
+  {
+    "id": "networking-06",
+    "topic": "networking",
+    "difficulty": "hard",
+    "question": "A single-threaded program records the time when `recvfrom` returns a market data packet, and again just before it sends an order. The difference stays near 5 µs, even in bursts. A capture device on the wire shows that in bursts, some orders leave 200 µs after the packet that triggered them. The clocks and the capture are correct. Where is the missing time most likely spent?",
+    "options": [
+      {
+        "text": "Packets are delayed in the exchange's network before they reach the capture device, so they arrive late",
+        "why": "The capture measures from the moment a packet passes it. Any delay before that isn't part of the 200 µs."
+      },
+      {
+        "text": "Packets queue in the receive buffer before `recvfrom` returns them, so the first timestamp is late",
+        "correct": true,
+        "why": "Right. The program's clock starts only when it gets round to a packet, so queueing is invisible to it."
+      },
+      {
+        "text": "Reading the clock takes longer in bursts, which adds the time between the two stamps",
+        "why": "Anything between the two stamps would show up in the program's own figure, which stays near 5 µs."
+      },
+      {
+        "text": "The program's clock runs slower than the capture's, and bursts make the drift larger",
+        "why": "The clocks are said to be correct. Drift also doesn't depend on the packet rate, and a ratio of 40 is far beyond any drift."
+      }
+    ],
+    "explanation": "If each packet takes 5 µs to handle and 40 arrive almost together, the last one waits for about 195 µs. The program still measures 5 µs for each, because it starts timing when it picks up the packet. The delay is in the queue: in the card's ring or the socket buffer.\n\nTo see it, get a timestamp from as close to the wire as possible. On Linux, `SO_TIMESTAMPING` can give the time at which the network card received each packet, if the card supports it. A capture from a tap or switch is better still, as it covers the outgoing side too.\n\nTo compare hardware times with the host's clock, they must be synchronised, normally with PTP. The more general lesson is that measuring only service time hides queueing delay, and bursts are exactly when speed matters most."
+  }
+]

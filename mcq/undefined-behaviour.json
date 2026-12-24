@@ -1,0 +1,210 @@
+[
+  {
+    "id": "undefined-behaviour-01",
+    "topic": "undefined-behaviour",
+    "difficulty": "easy",
+    "question": "A colleague uses this function to check whether adding 1 to a quantity would overflow. What can an optimising compiler do with it?\n\n```cpp\nbool can_increment(int qty) {\n    return qty + 1 > qty;\n}\n```",
+    "options": [
+      {
+        "text": "Compile it to `return true`",
+        "correct": true,
+        "why": "Signed overflow is undefined, so the compiler may assume it never happens, and then the comparison is always true."
+      },
+      {
+        "text": "Nothing special: it must return false for `INT_MAX`",
+        "why": "That assumes signed integers wrap. C++20 fixed their representation as two's complement, but overflow is still undefined."
+      },
+      {
+        "text": "Reject it, because `qty + 1` might overflow",
+        "why": "Compilers can't diagnose overflow that depends on a run-time value. The function compiles without an error."
+      },
+      {
+        "text": "Insert an overflow check that throws an exception",
+        "why": "C++ has no such check. You only get one by asking, for example with `-fsanitize=signed-integer-overflow`."
+      }
+    ],
+    "explanation": "The compiler reasons that either there's no overflow and the result is true, or there is overflow and anything is allowed. So `true` is always a valid answer. GCC and Clang do this at `-O2`.\n\nCheck before the arithmetic: `return qty < std::numeric_limits<int>::max();`. GCC and Clang also offer `__builtin_add_overflow`, which reports whether the result fits.\n\nUnsigned arithmetic is different: it wraps, by definition. The same freedom to ignore signed overflow helps the compiler to optimise loops with `int` counters."
+  },
+  {
+    "id": "undefined-behaviour-02",
+    "topic": "undefined-behaviour",
+    "difficulty": "easy",
+    "question": "What is wrong with this code?\n\n```cpp\n#include <iostream>\n#include <string>\n#include <string_view>\n\nint main() {\n    std::string venue = \"NASDAQ\";\n    std::string_view key = venue + \":AAPL:order-entry\";\n    std::cout << key;\n}\n```",
+    "options": [
+      {
+        "text": "`key` refers to a temporary string that has already been destroyed",
+        "correct": true,
+        "why": "`venue + ...` creates a new `std::string`, which dies at the end of that line. The view keeps only a pointer and a length."
+      },
+      {
+        "text": "Nothing: the view extends the lifetime of the temporary it's bound to",
+        "why": "Only binding a reference directly to a temporary does that. `string_view` is an ordinary object that holds a pointer."
+      },
+      {
+        "text": "Nothing: the characters are stored inside `venue`, which is still alive",
+        "why": "`operator+` leaves `venue` alone and returns a separate string."
+      },
+      {
+        "text": "Printing `key` reads past the end, because a view isn't null-terminated",
+        "why": "Streaming a `string_view` uses its length, so it doesn't need a terminator. That problem arises when you pass `data()` to a C function."
+      }
+    ],
+    "explanation": "A `std::string_view` doesn't own its characters. Here it's created from a temporary `std::string` that is destroyed at the end of the declaration, so printing it reads freed memory. AddressSanitizer reports it as a use after free. With a short string, the characters sit inside the string object itself, and the bug may stay hidden.\n\nFix: store the result as a `std::string`. Views are safest as function parameters, where the caller's string outlives the call. Be careful when returning one or storing it in a member."
+  },
+  {
+    "id": "undefined-behaviour-03",
+    "topic": "undefined-behaviour",
+    "difficulty": "medium",
+    "question": "You need the raw bits of a `float` as a `std::uint32_t`. Which of these is well defined in standard C++20? Assume that both types are 4 bytes with the same alignment.",
+    "options": [
+      {
+        "text": "`std::memcpy(&bits, &f, sizeof bits);`",
+        "correct": true,
+        "why": "Copying the bytes of one trivially copyable object into another of the same size is always allowed."
+      },
+      {
+        "text": "`bits = *reinterpret_cast<std::uint32_t*>(&f);`",
+        "why": "The cast compiles, but reading a `float` object through an unrelated type breaks the strict aliasing rule."
+      },
+      {
+        "text": "`union { float x; std::uint32_t y; } u{f}; bits = u.y;`",
+        "why": "In standard C++, reading a union member that isn't active is undefined. C allows it, and GCC documents it as an extension."
+      },
+      {
+        "text": "`bits = *static_cast<std::uint32_t*>(static_cast<void*>(&f));`",
+        "why": "Going through `void*` only hides the cast. The read still uses the wrong type for the object."
+      }
+    ],
+    "explanation": "The strict aliasing rule says that an object may only be accessed through its own type, or a few related ones, such as its signed or unsigned version, or `char`, `unsigned char` and `std::byte`. Compilers rely on it: if a `float*` and a `uint32_t*` can't refer to the same object, values can stay in registers and loads can be reordered.\n\n`memcpy` with a small constant size compiles to a single register move at `-O2`, so it costs nothing. C++20 also has `std::bit_cast<std::uint32_t>(f)`, which says exactly what you mean and works in constant expressions.\n\nThis matters for market data parsers, where casting a packet buffer to a struct pointer is common. That may also break alignment rules."
+  },
+  {
+    "id": "undefined-behaviour-04",
+    "topic": "undefined-behaviour",
+    "difficulty": "medium",
+    "question": "Assume `int i = 1;`, `int a[4] = {};` and `void f(int, int);`. Taking each statement on its own, which one is undefined behaviour in C++20?",
+    "options": [
+      {
+        "text": "`int r = i++ + i++;`",
+        "correct": true,
+        "why": "The operands of `+` aren't sequenced relative to each other, so there are two unsequenced changes to `i`."
+      },
+      {
+        "text": "`i = i++ + 1;`",
+        "why": "Since C++17, the right side of an assignment is fully sequenced before the left side, so `i` becomes 2."
+      },
+      {
+        "text": "`a[i] = i++;`",
+        "why": "Since C++17, `i++` happens first, so this writes 1 to `a[2]`. It was undefined before C++17."
+      },
+      {
+        "text": "`f(i++, i++);`",
+        "why": "Since C++17, arguments are evaluated one after another in an unspecified order. The values passed can vary, but it isn't undefined."
+      }
+    ],
+    "explanation": "Two changes to the same scalar variable are undefined behaviour if they are unsequenced, meaning that the language puts no order on them, not even an unknown one.\n\nC++17 added several rules:\n\n- `E1 = E2` and the compound assignments: `E2` is sequenced before `E1`.\n- `a << b` and `a >> b`: `a` before `b`. This includes stream output.\n- `a[b]`: `a` before `b`.\n- Function arguments: evaluated in an unspecified order, but not interleaved.\n\nArithmetic operators such as `+` got no such rule, so `i++ + i++` is still undefined. Compilers may still warn about the others (GCC has `-Wsequence-point`), and they're best avoided in real code anyway."
+  },
+  {
+    "id": "undefined-behaviour-05",
+    "topic": "undefined-behaviour",
+    "difficulty": "medium",
+    "question": "On x86-64, one thread runs `producer` once while another runs `consumer`. A colleague says this is safe, because aligned loads and stores are atomic on x86 and the hardware keeps stores in order. What's the best reply?\n\n```cpp\nbool ready = false;\nint  px    = 0;\n\nvoid producer() { px = 101; ready = true; }\nint  consumer() { while (!ready) {} return px; }\n```",
+    "options": [
+      {
+        "text": "It's a data race, so the compiler may read `ready` just once, or remove the loop",
+        "correct": true,
+        "why": "The language rules come first. With no synchronisation, the compiler can assume that no other thread changes `ready`."
+      },
+      {
+        "text": "It's safe on x86-64, and would only fail on weaker hardware such as ARM",
+        "why": "The hardware argument ignores the compiler, which can change or remove the loop before the CPU ever sees it."
+      },
+      {
+        "text": "It's safe once `ready` is `volatile`, since that makes the accesses atomic",
+        "why": "`volatile` forces the loads to happen, but it isn't atomic in the C++ memory model and it gives no ordering for `px`."
+      },
+      {
+        "text": "It's safe apart from a possible stale `px`, which the next read would correct",
+        "why": "A data race makes the whole program's behaviour undefined. It isn't limited to seeing an old value."
+      }
+    ],
+    "explanation": "Two threads access the same non-atomic variable, at least one of them writes, and nothing orders the accesses. That's a data race, which is undefined behaviour on every platform.\n\nAt `-O2`, GCC 15 deletes the loop, so `consumer` returns `px` straight away without ever checking `ready`. It's allowed to, because C++ also lets the compiler assume that a loop like this one ends. At `-O1`, it reads `ready` once and then either returns or spins forever. The x86 guarantees apply to the instructions that are emitted, not to the C++ source.\n\nFix: make `ready` a `std::atomic<bool>`, with a release store in `producer` and an acquire load in `consumer`. The pair also makes the write to `px` visible. On x86-64, both compile to ordinary `mov` instructions, so the correct version adds no special instructions. ThreadSanitizer finds this kind of bug."
+  },
+  {
+    "id": "undefined-behaviour-06",
+    "topic": "undefined-behaviour",
+    "difficulty": "medium",
+    "question": "Which of these definitions, inside a function, leaves `px` with an indeterminate value?\n\n```cpp\nstruct A { int px; int qty; };\nstruct B { int px; int qty; B() {} };\n```",
+    "options": [
+      {
+        "text": "`B b{};`",
+        "correct": true,
+        "why": "`B` has a user-provided constructor, so `{}` just calls it, and it sets nothing."
+      },
+      {
+        "text": "`A a{};`",
+        "why": "`A` is an aggregate, so members without an initialiser are initialised from `{}`, which makes them zero."
+      },
+      {
+        "text": "`static B s;`",
+        "why": "Static storage is zeroed before any constructor runs, and `B()` leaves the zeros alone."
+      },
+      {
+        "text": "`A* p = new A();`",
+        "why": "The parentheses ask for value-initialisation, which zeroes a class with no user-provided constructor. `new A` wouldn't."
+      }
+    ],
+    "explanation": "Whether `{}` zeroes your data depends on the constructor:\n\n- An aggregate such as `A` has each member initialised, so `A a{};` gives zeros, while `A a;` leaves them indeterminate.\n- For a class with a user-provided default constructor, `{}` calls it, and nothing is zeroed first. `B() {}` promises to initialise the object, then doesn't.\n- `B() = default;`, written inside the class, isn't user-provided, so `B b{};` would give zeros.\n\nIn C++20, reading an indeterminate `int` is undefined behaviour in nearly every case. Prefer default member initialisers, such as `int px = 0;`. If you leave a field unset on purpose for speed, say so in a comment. Valgrind and Clang's MemorySanitizer find these reads."
+  },
+  {
+    "id": "undefined-behaviour-07",
+    "topic": "undefined-behaviour",
+    "difficulty": "hard",
+    "question": "Which writes are well defined in C++20?\n\n```cpp\n#include <cstdlib>\n#include <string>\n\nstruct Tick  { int px; int qty; };\nstruct Order { int qty; std::string id; };\n\nint main() {\n    auto* t = static_cast<Tick*>(std::malloc(sizeof(Tick)));\n    auto* o = static_cast<Order*>(std::malloc(sizeof(Order)));\n    if (!t || !o) return 1;\n\n    t->px = 100;     // write 1\n    o->id = \"A1\";    // write 2\n}\n```",
+    "options": [
+      {
+        "text": "Only write 1",
+        "correct": true,
+        "why": "`malloc` can implicitly create a `Tick`, but not a `std::string`, which needs its constructor to run."
+      },
+      {
+        "text": "Both",
+        "why": "Write 2 calls `std::string::operator=` on memory where no string was ever constructed."
+      },
+      {
+        "text": "Neither",
+        "why": "This was the strict reading before C++20. Now `malloc` implicitly creates objects of simple types when that makes the code valid."
+      },
+      {
+        "text": "Only write 2",
+        "why": "Being able to assign from a literal doesn't help: `operator=` needs an existing string to work on."
+      }
+    ],
+    "explanation": "C++20 (through paper P0593, applied to older versions as a defect report) made a common C idiom legal. Some operations, including `malloc` and starting the lifetime of a `std::byte` array, implicitly create objects of *implicit-lifetime* types. These include scalars, arrays, aggregates, and classes with a trivial constructor and destructor.\n\n`Tick` qualifies, and so do its `int` members. `std::string` doesn't. `Order` is an aggregate, so the outer object may be created, but its `id` member never begins its lifetime. Assigning to it reads garbage pointers and is undefined behaviour.\n\nFix: construct it with `new (memory) Order{}`, and later call its destructor before `free`. In C++23, `std::start_lifetime_as` covers the related case of reading a struct from bytes that are already in a buffer."
+  },
+  {
+    "id": "undefined-behaviour-08",
+    "topic": "undefined-behaviour",
+    "difficulty": "hard",
+    "question": "What is true of this program in C++20?\n\n```cpp\n#include <iostream>\n#include <vector>\n\nstruct Book {\n    std::vector<int> bids{101, 100, 99};\n    const std::vector<int>& levels() const { return bids; }\n};\n\nBook snapshot() { return {}; }\n\nint main() {\n    for (int px : snapshot().levels())\n        std::cout << px << ' ';\n}\n```",
+    "options": [
+      {
+        "text": "The loop is undefined behaviour, because the `Book` is destroyed before the first iteration",
+        "correct": true,
+        "why": "Only the reference returned by `levels()` is kept. The `Book` it points into dies once the range has been set up."
+      },
+      {
+        "text": "It prints `101 100 99`, because a range-based `for` keeps every temporary in its header alive",
+        "why": "That's the C++23 rule. In C++20, only a temporary bound directly to the hidden range reference is kept alive."
+      },
+      {
+        "text": "It prints `101 100 99`, because returning a const reference extends the life of the `Book`",
+        "why": "Lifetime extension never passes through a function's return value, whether it's const or not."
+      },
+      {
+        "text": "It doesn't compile, because `levels()` can't be called on a temporary",
+        "why": "A const member function can be called on a temporary. You'd need a ref-qualifier, such as `const &&` marked `= delete`, to stop it."
+      }
+    ],
+    "explanation": "A range-based `for` starts with `auto&& range = snapshot().levels();`. The initialiser is a reference returned by a function, so no lifetime extension applies. The `Book` and its vector are destroyed at the end of that hidden statement, and the loop then reads freed memory. AddressSanitizer reports it.\n\n`for (int px : snapshot().bids)` would be fine, because it names a member of the temporary directly.\n\nC++23 changed the rule (P2718), so temporaries in the header live until the loop ends. Until you can rely on that, name the object first: `for (Book b = snapshot(); int px : b.levels())`, which uses the C++20 loop initialiser.\n\nYou can also stop the mistake at compile time by deleting the overload for temporaries: `const std::vector<int>& levels() const&;` together with `void levels() const&& = delete;`."
+  }
+]

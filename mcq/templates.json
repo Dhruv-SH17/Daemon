@@ -1,0 +1,210 @@
+[
+  {
+    "id": "templates-01",
+    "topic": "templates",
+    "difficulty": "easy",
+    "question": "What happens when you build this?\n\n```cpp\n#include <iostream>\n#include <type_traits>\n\ntemplate <class T>\nvoid show(const T& v) {\n    if (std::is_pointer_v<T>)\n        std::cout << *v;\n    else\n        std::cout << v;\n}\n\nint main() { show(42); }\n```",
+    "options": [
+      {
+        "text": "It fails to compile",
+        "correct": true,
+        "why": "Both branches of a plain `if` are compiled for each `T`, and `*v` isn't valid when `v` is an `int`."
+      },
+      {
+        "text": "It prints `42`",
+        "why": "It would with `if constexpr`. With a plain `if`, the untaken branch still has to compile."
+      },
+      {
+        "text": "It crashes at run time on `*v`",
+        "why": "The dereference would never run, but the code doesn't get that far: `*v` is a type error."
+      },
+      {
+        "text": "It prints `42`, with a warning about unreachable code",
+        "why": "The compiler checks that every statement is valid before it considers which branches are reachable."
+      }
+    ],
+    "explanation": "A plain `if` with a constant condition is still an ordinary `if`. When `show<int>` is instantiated, both branches must be valid for `int`.\n\n`if constexpr (std::is_pointer_v<T>)` fixes it. Inside a template, when the condition depends on `T`, the branch that isn't taken is discarded and never instantiated.\n\nOutside a template, `if constexpr` doesn't help in the same way: the discarded branch is still fully checked."
+  },
+  {
+    "id": "templates-02",
+    "topic": "templates",
+    "difficulty": "medium",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n#include <type_traits>\n\ntemplate <class T>\nvoid kind(T&&) {\n    if constexpr (!std::is_reference_v<T>)\n        std::cout << \"value \";\n    else if constexpr (std::is_const_v<std::remove_reference_t<T>>)\n        std::cout << \"const-ref \";\n    else\n        std::cout << \"ref \";\n}\n\nint main() {\n    int x = 1;\n    const int cx = 2;\n    kind(x);\n    kind(cx);\n    kind(3);\n}\n```",
+    "options": [
+      {
+        "text": "`ref const-ref value`",
+        "correct": true,
+        "why": "For lvalues, `T` is deduced as `int&` and `const int&`. For an rvalue, `T` is plain `int`."
+      },
+      {
+        "text": "`value value value`",
+        "why": "This is how `T` would be deduced for a by-value parameter, `kind(T)`."
+      },
+      {
+        "text": "`ref const-ref ref`",
+        "why": "The parameter is a reference in all three calls, but for an rvalue `T` itself is `int`. The `&&` comes from the parameter's type."
+      },
+      {
+        "text": "`ref ref value`",
+        "why": "A forwarding reference keeps `const`. If it didn't, you could modify `cx` through it."
+      }
+    ],
+    "explanation": "`T&&` with a deduced `T` is a forwarding reference. It has a special rule: for an lvalue argument of type `U`, `T` is deduced as `U&`. Reference collapsing then turns `U& &&` into `U&`. For an rvalue, `T` is `U` and the parameter is `U&&`.\n\nSo `T` records whether the argument was an lvalue. That's all `std::forward<T>(arg)` uses to decide whether to cast back to an rvalue."
+  },
+  {
+    "id": "templates-03",
+    "topic": "templates",
+    "difficulty": "medium",
+    "question": "What happens here?\n\n```cpp\n#include <iostream>\n#include <utility>\n\ntemplate <class T>\nstruct Queue {\n    void push(T&& v) { last = std::forward<T>(v); }\n    T last{};\n};\n\nint main() {\n    Queue<int> q;\n    int px = 100;\n    q.push(px);\n    std::cout << q.last;\n}\n```",
+    "options": [
+      {
+        "text": "It fails to compile",
+        "correct": true,
+        "why": "`T` is fixed as `int` by the class, so `push` takes `int&&`, which can't bind to the lvalue `px`."
+      },
+      {
+        "text": "It prints `100`, because `T&&` accepts lvalues and rvalues",
+        "why": "That's only true when `T` is deduced from this call. Here, it was already chosen by `Queue<int>`."
+      },
+      {
+        "text": "It prints `100`, because `px` is implicitly moved",
+        "why": "Lvalues are never moved from implicitly in a call like this. You'd have to write `std::move(px)`."
+      },
+      {
+        "text": "It prints `0`, because `push` works on a temporary copy",
+        "why": "No temporary `int` is made, because the argument already has type `int`."
+      }
+    ],
+    "explanation": "`T&&` is a forwarding reference only when `T` is a template parameter of the function itself and is deduced from the call. In a member function of a class template, `T&&` is an ordinary rvalue reference.\n\nTo accept both, either provide `push(const T&)` and `push(T&&)`, as `std::vector` does, or make the function a template: `template <class U> void push(U&& v)`, with `std::forward<U>(v)` in the body. `std::vector::emplace_back` takes the second approach."
+  },
+  {
+    "id": "templates-04",
+    "topic": "templates",
+    "difficulty": "medium",
+    "question": "What is wrong with this use of CRTP (a base class that takes the derived class as a template parameter)?\n\n```cpp\ntemplate <class Derived>\nstruct Handler {\n    void on_trade(int px) {\n        static_cast<Derived*>(this)->on_trade(px);\n    }\n};\n\nstruct Vwap : Handler<Vwap> {\n    void on_trades(int px) { last = px; }\n    int last = 0;\n};\n\nint main() {\n    Vwap v;\n    v.on_trade(100);\n}\n```",
+    "options": [
+      {
+        "text": "It compiles, but `on_trade` calls itself forever",
+        "correct": true,
+        "why": "`Vwap` has a typo and defines `on_trades`, so the lookup of `on_trade` finds the inherited base function again."
+      },
+      {
+        "text": "It fails to compile, because `Vwap` has no `on_trade`",
+        "why": "`Vwap` does have one, inherited from `Handler<Vwap>`. That's why the mistake goes unnoticed."
+      },
+      {
+        "text": "It fails to compile, because `Vwap` is incomplete when used as a base argument",
+        "why": "It's incomplete at that point, but member function bodies are only instantiated when used, and by then it's complete."
+      },
+      {
+        "text": "The `static_cast` is undefined behaviour, because it needs `dynamic_cast`",
+        "why": "The object really is a `Vwap`, so casting down with `static_cast` is valid."
+      }
+    ],
+    "explanation": "CRTP gives static polymorphism: calls are resolved at compile time, so they can be inlined and need no vtable. The cost is that you lose the checks that `virtual` and `override` give you.\n\nHere the derived class misnamed its function, so `static_cast<Vwap*>(this)->on_trade(px)` finds `Handler<Vwap>::on_trade`. An unoptimised build typically overflows the stack.\n\nFixes: use a different name for the implementation, such as `on_trade_impl`, so that a missing one is a compile error. Or state the requirement with a concept."
+  },
+  {
+    "id": "templates-05",
+    "topic": "templates",
+    "difficulty": "medium",
+    "question": "A header defines a large class template, `Parser<Msg>`, and 300 source files use `Parser<Itch>`. Builds are slow because every file instantiates the same code. Which change removes the repeated work without changing what users write?",
+    "options": [
+      {
+        "text": "Put `extern template class Parser<Itch>;` in the header and `template class Parser<Itch>;` in one source file",
+        "correct": true,
+        "why": "The first line tells each file not to instantiate the non-inline members, and the second provides them once."
+      },
+      {
+        "text": "Move the member definitions into `parser.cpp`, and leave only the class definition and its declarations in the header",
+        "why": "With nothing else, no file instantiates `Parser<Itch>` with the bodies visible, so linking fails."
+      },
+      {
+        "text": "Mark every member function `inline`, so that the linker merges the duplicate copies it finds in the 300 files",
+        "why": "The linker already merges duplicate template instantiations. The slow part is compiling them 300 times first."
+      },
+      {
+        "text": "Declare the members `constexpr`, so that the compiler does the work once and caches it",
+        "why": "Each source file is compiled on its own. `constexpr` shares nothing between them, and it makes the functions implicitly inline."
+      }
+    ],
+    "explanation": "Every translation unit that uses `Parser<Itch>` normally generates its own copy of each member it uses, and the linker then throws away all but one.\n\n`extern template` is an explicit instantiation declaration: it promises that the code exists elsewhere. The matching definition, `template class Parser<Itch>;`, generates all the members in one file.\n\nThe trade-off is that the promise doesn't cover inline functions, which are still instantiated where needed so they can be inlined. For the rest, you may lose inlining across files unless you use link-time optimisation. Keep the small hot functions defined inside the class, which makes them inline."
+  },
+  {
+    "id": "templates-06",
+    "topic": "templates",
+    "difficulty": "hard",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n\ntemplate <class T> void f(T)     { std::cout << \"general\"; }\ntemplate <>        void f(int*)  { std::cout << \"special\"; }\ntemplate <class T> void f(T*)    { std::cout << \"pointer\"; }\n\nint main() {\n    int x = 0;\n    f(&x);\n}\n```",
+    "options": [
+      {
+        "text": "`pointer`",
+        "correct": true,
+        "why": "Overload resolution compares only the two primary templates, and `f(T*)` is more specialised for a pointer."
+      },
+      {
+        "text": "`special`",
+        "why": "It's an exact match for `int*`, but it's a specialisation of `f(T)`, so it's only used if `f(T)` wins."
+      },
+      {
+        "text": "`general`",
+        "why": "`f(T)` with `T = int*` is viable, but partial ordering prefers the more specialised `f(T*)`."
+      },
+      {
+        "text": "Nothing: the call is ambiguous",
+        "why": "Both templates match equally well, but the tie is broken by partial ordering, not reported as an error."
+      }
+    ],
+    "explanation": "Explicit specialisations of function templates don't take part in overload resolution. The compiler first picks a primary template, then checks whether that template has a specialisation for the chosen types.\n\nWhen `f<>(int*)` was declared, only `f(T)` existed, so it specialises that one. If you moved it below `f(T*)`, it would specialise `f(T*)` instead, and the program would print `special`.\n\nThe usual advice is to overload function templates and not specialise them. A plain `void f(int*)` overload would win here, because a non-template is preferred when the match is equally good."
+  },
+  {
+    "id": "templates-07",
+    "topic": "templates",
+    "difficulty": "hard",
+    "question": "What happens here?\n\n```cpp\n#include <iostream>\n\ntemplate <class T>\nauto length(const T& t) { return t.size(); }\n\nint length(...) { return 1; }\n\nint main() { std::cout << length(42); }\n```",
+    "options": [
+      {
+        "text": "It fails to compile, because the error is in the body",
+        "correct": true,
+        "why": "The template's declaration is fine for `int`, so it's chosen. The error only appears when its body is instantiated."
+      },
+      {
+        "text": "It prints `1`, because SFINAE removes the template",
+        "why": "SFINAE only covers the declaration. With a plain `auto` return type, the declaration doesn't mention `size()`."
+      },
+      {
+        "text": "It prints `1`, because a non-template function is preferred",
+        "why": "That only breaks ties. The template is an exact match, and the ellipsis is the worst possible conversion."
+      },
+      {
+        "text": "It fails to compile, because the two overloads are ambiguous",
+        "why": "Overload resolution has a clear winner: a reference binding beats an ellipsis."
+      }
+    ],
+    "explanation": "SFINAE means \"substitution failure is not an error\". If replacing `T` makes the function's declaration invalid, the overload is silently dropped. It covers only the declaration, known as the immediate context, and not the body.\n\nWith `auto` alone, the compiler must instantiate the body to find the return type. The failure there is a hard error.\n\nTwo fixes move the requirement into the declaration:\n\n- `auto length(const T& t) -> decltype(t.size())`\n- `requires requires(const T& t) { t.size(); }` (C++20), which reads better and gives clearer errors\n\nWith either one, the program prints `1`."
+  },
+  {
+    "id": "templates-08",
+    "topic": "templates",
+    "difficulty": "hard",
+    "question": "What happens in C++20?\n\n```cpp\n#include <iostream>\n#include <type_traits>\n\ntemplate <class T>\n    requires std::is_integral_v<T>\nvoid encode(T) { std::cout << \"integral\"; }\n\ntemplate <class T>\n    requires (std::is_integral_v<T> && std::is_signed_v<T>)\nvoid encode(T) { std::cout << \"signed\"; }\n\nint main() { encode(42); }\n```",
+    "options": [
+      {
+        "text": "It fails to compile, because the call is ambiguous",
+        "correct": true,
+        "why": "The two uses of `is_integral_v<T>` are separate atomic constraints, so neither overload counts as more constrained."
+      },
+      {
+        "text": "It prints `signed`, because it has the stricter constraint",
+        "why": "That's logically true, but the compiler only sees it if the shared part comes from the same named concept."
+      },
+      {
+        "text": "It prints `integral`, because it's declared first",
+        "why": "Declaration order never decides overload resolution."
+      },
+      {
+        "text": "It fails to compile, because the template is defined twice",
+        "why": "Function templates with different constraints are different templates, so both definitions are allowed."
+      }
+    ],
+    "explanation": "When two templates match equally well, C++20 picks the more constrained one, using a relation called subsumption. The compiler breaks constraints down into atomic pieces. Two pieces are only considered the same if they come from the same expression in the source, which in practice means from the same concept.\n\nHere `std::is_integral_v<T>` is written twice, so the compiler treats the two as unrelated.\n\nWith `std::integral<T>` on the first and `std::signed_integral<T>` on the second, the program prints `signed`. The standard library defines `signed_integral` using `integral`, so it subsumes it. The lesson is to name your concepts and build on them."
+  }
+]

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "trading-quant-01",
+    "topic": "trading-quant",
+    "difficulty": "easy",
+    "question": "A venue matches by price-time priority. These buy orders are resting, listed in order of arrival:\n\n| Order | Price | Quantity |\n|---|---|---|\n| A | 10.00 | 100 |\n| B | 10.01 | 100 |\n| C | 10.01 | 200 |\n| D | 10.02 | 50 |\n\nA sell order arrives for 200 at a limit of 10.00. Who trades?",
+    "options": [
+      {
+        "text": "A 100, B 100",
+        "why": "That's pure time priority. Price comes first, and A has the lowest bid."
+      },
+      {
+        "text": "D 50, B 100, C 50",
+        "correct": true,
+        "why": "Right. The best price goes first, then the earlier of the two orders at 10.01."
+      },
+      {
+        "text": "D 50, C 150",
+        "why": "C is larger, but size doesn't count here. B arrived earlier at the same price."
+      },
+      {
+        "text": "D 50, B 50, C 100",
+        "why": "That shares the 150 at 10.01 in proportion to size, which is pro-rata matching."
+      }
+    ],
+    "explanation": "For a sell order, the best bid is the *highest* price. D (10.02) fills first with 50, leaving 150. Two orders are next, at 10.01. B arrived first and fills all 100, then C fills the last 50 and keeps 150 resting. A isn't reached.\n\nEach trade normally takes place at the resting order's price, so the seller gets 10.02 and 10.01, better than the limit of 10.00.\n\nTime priority is why speed matters even to a passive trader: being early in the queue at a price makes a fill more likely. Some futures markets use pro-rata matching, or a mixture, where size counts too."
+  },
+  {
+    "id": "trading-quant-02",
+    "topic": "trading-quant",
+    "difficulty": "medium",
+    "question": "The sell side of a book is 200 at 10.01, 200 at 10.02 and 300 at 10.03. You send a buy order for 500 with a limit of 10.02, marked immediate-or-cancel (IOC). There's no hidden liquidity. What happens?",
+    "options": [
+      {
+        "text": "400 trades, and the remaining 100 is cancelled",
+        "correct": true,
+        "why": "Right. An IOC order takes what it can within its limit straight away, and never rests."
+      },
+      {
+        "text": "400 trades, and the remaining 100 rests at 10.02",
+        "why": "That's a normal day order. The point of IOC is that nothing is left in the book."
+      },
+      {
+        "text": "500 trades, with the last 100 at 10.03",
+        "why": "The limit of 10.02 still applies. IOC says how long the order lasts, not what price you'll accept."
+      },
+      {
+        "text": "Nothing trades, as the full 500 isn't available",
+        "why": "That's fill-or-kill (FOK), which must be filled completely at once or not at all."
+      }
+    ],
+    "explanation": "The order buys 200 at 10.01 and 200 at 10.02. The next offer is above the limit, so the last 100 is cancelled.\n\n| Type | Can fill partly? | Can rest? |\n|---|---|---|\n| Limit, day | Yes | Yes |\n| IOC | Yes | No |\n| FOK | No | No |\n| Post-only | Only once resting | Yes, but is rejected or repriced if it would trade on arrival |\n\nIOC suits a strategy that reacts to a brief opportunity: an unfilled remainder left in the book would be exposed after the reason for the trade had gone. Exact names and rules vary between venues, so read the specification."
+  },
+  {
+    "id": "trading-quant-03",
+    "topic": "trading-quant",
+    "difficulty": "medium",
+    "question": "A gateway converts decimal prices to whole cents. What does this print on x86-64 with standard `double` arithmetic?\n\n```cpp\ndouble price = 1.15;\nint cents = static_cast<int>(price * 100);\nstd::cout << cents;\n```",
+    "options": [
+      {
+        "text": "`115`",
+        "why": "That would need rounding to the nearest integer, such as with `std::lround`. The cast truncates."
+      },
+      {
+        "text": "`114.99999999999999`",
+        "why": "That's the value of the product, near enough. But `cents` is an `int`, so there's no fraction left to print."
+      },
+      {
+        "text": "`116`",
+        "why": "A conversion to `int` always goes towards zero, so it can't round a positive value up."
+      },
+      {
+        "text": "`114`",
+        "correct": true,
+        "why": "Right. The product comes out just below 115, and the conversion throws away the fraction."
+      }
+    ],
+    "explanation": "1.15 has no exact binary representation. The nearest `double` is slightly below it, and multiplying by 100 gives about 114.99999999999999. Converting to `int` drops the fraction, leaving 114: a price that's wrong by one cent.\n\n`std::lround(price * 100)` gives 115. It's better still to keep `double` out of the path. Parse the text or wire format straight into an integer number of ticks, or units of a fixed size such as 1/10,000, and use that everywhere in the order book and gateway.\n\nInteger prices compare exactly, work as array indices and hash keys, and add up without error. Floating point is fine for *models*, such as fair values and signals, where a relative error of 1e-16 doesn't matter. Convert to a tick, with deliberate rounding, when creating the order."
+  },
+  {
+    "id": "trading-quant-04",
+    "topic": "trading-quant",
+    "difficulty": "hard",
+    "question": "A rolling sum over the last 3 values adds the newest and subtracts the oldest. One bad tick of `1e17` gets in first:\n\n```cpp\ndouble x[] = {1e17, 1, 2, 3, 4};\ndouble sum = 0;\nfor (int i = 0; i < 5; ++i) {\n    sum += x[i];\n    if (i >= 3) sum -= x[i - 3];\n}\nstd::cout << sum;\n```\n\nThe last window is 2, 3, 4. What is printed, assuming IEEE 754 `double` and no `-ffast-math`?",
+    "options": [
+      {
+        "text": "`9`",
+        "why": "That's the exact answer. It would need the small values to survive being added to 1e17, and they don't."
+      },
+      {
+        "text": "`0`",
+        "why": "The sum is 0 one step earlier, after 1e17 is subtracted. The last step then adds 4 and subtracts 1."
+      },
+      {
+        "text": "`3`",
+        "correct": true,
+        "why": "Right. The 1, 2 and 3 were lost while the sum was 1e17, and the error stayed after it left the window."
+      },
+      {
+        "text": "`4`",
+        "why": "The last step adds 4 to 0, but it also subtracts the 1 that's leaving the window."
+      }
+    ],
+    "explanation": "Near 1e17, neighbouring `double`s are 16 apart, so adding 1, 2 or 3 rounds back to 1e17. Step by step:\n\n| i | after adding | after subtracting |\n|---|---|---|\n| 0 to 2 | 1e17 | nothing to subtract |\n| 3 | 1e17 | 0 |\n| 4 | 4 | 3 |\n\nThe true sum is 9. The bad tick left the window long ago, but the error is permanent, because each new sum is built on the last. Smaller rounding errors build up in the same way over millions of updates. A rolling variance is worse, as it subtracts two large, similar numbers, and can even turn negative.\n\nWays to deal with it:\n\n- recompute the sum from the window's contents now and then\n- use compensated (Kahan or Neumaier) summation, which tracks the lost part. `-ffast-math` lets the compiler remove the correction, so don't combine them\n- use integers, such as ticks and lots, where the sums are exact\n- filter bad ticks before they reach the statistics"
+  }
+]

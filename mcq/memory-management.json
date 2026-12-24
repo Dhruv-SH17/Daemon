@@ -1,0 +1,262 @@
+[
+  {
+    "id": "memory-management-01",
+    "topic": "memory-management",
+    "difficulty": "easy",
+    "question": "How many times does this print `~Node`?\n\n```cpp\n#include <iostream>\n#include <memory>\n\nstruct Node {\n    std::shared_ptr<Node> peer;\n    ~Node() { std::cout << \"~Node\\n\"; }\n};\n\nint main() {\n    auto a = std::make_shared<Node>();\n    auto b = std::make_shared<Node>();\n    a->peer = b;\n    b->peer = a;\n}\n```",
+    "options": [
+      {
+        "text": "0",
+        "correct": true,
+        "why": "Each node is kept alive by the other's `peer`, so neither count reaches zero and both leak."
+      },
+      {
+        "text": "1",
+        "why": "Neither node can go first: each still has one owner after `a` and `b` are gone."
+      },
+      {
+        "text": "2",
+        "why": "This is what happens if one of the links is a `std::weak_ptr`."
+      },
+      {
+        "text": "It never stops, as the destructors call each other",
+        "why": "The destructors never start. If they did, each node would be destroyed only once."
+      }
+    ],
+    "explanation": "Each node has a count of 2: one from the local variable and one from the other node. When `main` ends, the locals go away and both counts drop to 1. Nothing is left to bring them to 0.\n\nReference counting can't free cycles. Decide which direction owns, and make the other one a `std::weak_ptr` or a raw pointer. For example, a parent owns its children, and a child points back without owning.\n\nLeakSanitizer (`-fsanitize=address` on Linux) reports this kind of leak."
+  },
+  {
+    "id": "memory-management-02",
+    "topic": "memory-management",
+    "difficulty": "easy",
+    "question": "What is the problem with this code?\n\n```cpp\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> px{100, 101};\n    int& best = px[0];\n    px.push_back(102);\n    best = 99;\n    std::cout << px[0];\n}\n```",
+    "options": [
+      {
+        "text": "`best` may dangle, because `push_back` can move the elements to new memory",
+        "correct": true,
+        "why": "If the size exceeds the capacity, the vector reallocates, and every reference, pointer and iterator to it becomes invalid."
+      },
+      {
+        "text": "Nothing: `push_back` invalidates iterators, but references stay valid",
+        "why": "That's true of `std::deque::push_back`. A vector's elements move, so references break too."
+      },
+      {
+        "text": "Nothing: `best` refers to the first element, and only the end of the vector changes",
+        "why": "This only holds when there's spare capacity. On reallocation, every element moves."
+      },
+      {
+        "text": "It doesn't compile, because `best` locks the vector against changes",
+        "why": "C++ has no borrow checker. Rust would reject this, but C++ accepts it silently."
+      }
+    ],
+    "explanation": "When a vector runs out of capacity, it allocates a bigger block, transfers the elements and frees the old block. Here the capacity is typically exactly 2, so `best` refers to freed memory, and writing to it is undefined behaviour.\n\nFixes: call `reserve` first, so that no reallocation happens, or keep an index in place of a reference.\n\nKnow the rules for other containers too. With `std::unordered_map`, a rehash invalidates iterators, but not references or pointers to elements. With `std::map` and `std::list`, insertion invalidates nothing."
+  },
+  {
+    "id": "memory-management-03",
+    "topic": "memory-management",
+    "difficulty": "medium",
+    "question": "What does this print with GCC and libstdc++ on x86-64 Linux?\n\n```cpp\n#include <iostream>\n#include <memory>\n\nint main() {\n    auto del = [](int* p) { delete p; };\n\n    std::cout << sizeof(std::unique_ptr<int>) << ' '\n              << sizeof(std::unique_ptr<int, decltype(del)>) << ' '\n              << sizeof(std::unique_ptr<int, void (*)(int*)>) << ' '\n              << sizeof(std::shared_ptr<int>);\n}\n```",
+    "options": [
+      {
+        "text": "`8 8 16 16`",
+        "correct": true,
+        "why": "Empty deleters take no space, a function pointer has to be stored, and a `shared_ptr` holds two pointers."
+      },
+      {
+        "text": "`8 16 16 16`",
+        "why": "A lambda with no captures is an empty class, so the library can store it without using any space."
+      },
+      {
+        "text": "`8 8 8 16`",
+        "why": "A function pointer is run-time data. The type alone doesn't say which function to call, so it must be stored."
+      },
+      {
+        "text": "`8 8 16 8`",
+        "why": "A `shared_ptr` needs a pointer to the object and another to its control block, which holds the counts."
+      }
+    ],
+    "explanation": "- The default deleter and a captureless lambda are empty types. libstdc++ stores them using the empty base optimisation, so the smart pointer is as small as a raw pointer.\n- A function pointer deleter adds 8 bytes, and the call through it is harder to inline.\n- `std::shared_ptr` holds two pointers. Its deleter lives in the control block, so it doesn't affect the size or the type.\n\nUse a function object or a captureless lambda type as a custom deleter, not a function pointer. For example, `struct FileCloser { void operator()(FILE* f) const { std::fclose(f); } };`."
+  },
+  {
+    "id": "memory-management-04",
+    "topic": "memory-management",
+    "difficulty": "medium",
+    "question": "`Snapshot` is a class with a 1 MB array inside it. A cache keeps a `std::weak_ptr<Snapshot>` to an object created with `std::make_shared<Snapshot>()`. The last `shared_ptr` is destroyed, but the `weak_ptr` stays. What happens, in mainstream implementations?",
+    "options": [
+      {
+        "text": "The destructor runs now, but the 1 MB stays allocated until the `weak_ptr` goes",
+        "correct": true,
+        "why": "`make_shared` puts the object and the control block in one allocation, and the `weak_ptr` still needs the control block."
+      },
+      {
+        "text": "The destructor runs and the 1 MB is freed, leaving only a small control block",
+        "why": "That's what happens with `std::shared_ptr<Snapshot>(new Snapshot)`, which makes two separate allocations."
+      },
+      {
+        "text": "Neither happens until the `weak_ptr` goes, because it keeps the object alive",
+        "why": "A `weak_ptr` never keeps the object alive. The destructor runs as soon as the last owner goes."
+      },
+      {
+        "text": "Both happen now, and calling `lock()` on the `weak_ptr` is undefined behaviour",
+        "why": "`lock()` is always safe. It returns an empty `shared_ptr`, using the count in the control block, which is still there."
+      }
+    ],
+    "explanation": "A control block holds two counts. When the strong count reaches zero, the object is destroyed. When the weak count also reaches zero, the control block is freed. `make_shared` normally places the object inside the same block, so its memory can't be returned separately.\n\n`make_shared` is usually still the better choice. It makes one allocation, not two, and keeps the counts next to the object. Use the two-step form when objects are large and weak pointers outlive them.\n\nNote that a member such as `std::vector` frees its own heap memory in the destructor, so only the object's own bytes are held back."
+  },
+  {
+    "id": "memory-management-05",
+    "topic": "memory-management",
+    "difficulty": "medium",
+    "question": "Several threads call this function on the same book, millions of times a second. A profile shows most of the time going on `lock`-prefixed instructions at the start and end of each call. What's the best fix?\n\n```cpp\nvoid on_tick(std::shared_ptr<const Book> book, const Tick& t);\n```\nThe callers hold their own `shared_ptr` for the whole call.",
+    "options": [
+      {
+        "text": "Take `const Book&`",
+        "correct": true,
+        "why": "The function only uses the book and doesn't share ownership, so it doesn't need to touch the reference count."
+      },
+      {
+        "text": "Create the book with `std::make_shared`",
+        "why": "This saves one allocation when the book is created. Each copy still changes the count atomically."
+      },
+      {
+        "text": "Take a `std::weak_ptr<const Book>` and call `lock()`",
+        "why": "Copying a `weak_ptr` is also an atomic update, and `lock()` adds a compare-and-swap loop on top."
+      },
+      {
+        "text": "Have callers pass `std::move(book)`",
+        "why": "That avoids the atomic update, but it empties the caller's pointer, so the caller can't use it for the next tick."
+      }
+    ],
+    "explanation": "Copying a `shared_ptr` increments an atomic counter, and destroying the copy decrements it. When several cores do this to the same counter, its cache line bounces between them. Each update can then cost tens of nanoseconds or more, even though the book itself is only read.\n\nA useful rule: a function signature should mention a smart pointer only if the function takes part in ownership. If it keeps a copy, take a `shared_ptr` by value and move it into place. If it only uses the object, take a reference.\n\n`const std::shared_ptr<const Book>&` would also avoid the count, but it adds a level of indirection and forces callers to use `shared_ptr`."
+  },
+  {
+    "id": "memory-management-06",
+    "topic": "memory-management",
+    "difficulty": "medium",
+    "question": "What is wrong with this object pool slot?\n\n```cpp\n#include <cstddef>\n#include <cstdint>\n#include <new>\n\nstruct Order { std::uint64_t id; double px; };\n\nstruct Slot {\n    bool used = false;\n    std::byte storage[sizeof(Order)];\n};\n\nint main() {\n    Slot slot;\n    Order* o = new (slot.storage) Order{1, 99.5};\n    o->~Order();\n}\n```",
+    "options": [
+      {
+        "text": "`storage` may not be suitably aligned for an `Order`",
+        "correct": true,
+        "why": "A `std::byte` array only needs 1-byte alignment. Here it sits at offset 1 of a struct that is itself only 1-byte aligned."
+      },
+      {
+        "text": "`o` must be released with `delete o`, not with a destructor call",
+        "why": "Placement new allocated nothing, so `delete` would try to free memory that never came from `operator new`."
+      },
+      {
+        "text": "`std::byte` arrays can't hold other objects, so `storage` must be an `Order`",
+        "why": "Arrays of `std::byte` and `unsigned char` are explicitly allowed to provide storage for other objects."
+      },
+      {
+        "text": "Placement new leaks unless `operator delete` is called on `slot.storage`",
+        "why": "No memory was allocated. Ending the object's life with its destructor is all that's needed."
+      }
+    ],
+    "explanation": "Placement new constructs an object at an address that you provide. It's your job to make sure that the address is big enough and aligned. Creating an `Order` at an address that isn't a multiple of 8 is undefined behaviour. On x86-64 it often appears to work, until the compiler uses an aligned vector instruction or you move to stricter hardware. UBSan reports it.\n\nFix it with `alignas(Order) std::byte storage[sizeof(Order)];`. Then `storage` sits at offset 8, and `Slot` itself becomes 8-byte aligned."
+  },
+  {
+    "id": "memory-management-07",
+    "topic": "memory-management",
+    "difficulty": "medium",
+    "question": "A process allocates a million 64-byte blocks with `malloc`, then frees all of them except for every 50th one, in allocation order. Its resident memory barely drops. What is the most likely reason, with glibc and 4 KiB pages?",
+    "options": [
+      {
+        "text": "Almost every page still holds a live block, so few pages can be returned",
+        "correct": true,
+        "why": "About 50 blocks fit on a page, so one survivor in 50 is enough to pin nearly every page."
+      },
+      {
+        "text": "`free` never returns memory to the operating system until the process exits",
+        "why": "glibc does return memory, by trimming the top of the heap and by unmapping large blocks. It can't do so here."
+      },
+      {
+        "text": "The freed blocks are leaked, because `free` can't merge neighbouring blocks",
+        "why": "`free` can merge neighbouring free chunks, and the freed memory stays available for later calls to `malloc`."
+      },
+      {
+        "text": "The kernel keeps the pages in its page cache in case the process needs them",
+        "why": "The page cache holds file data. Heap pages are anonymous memory that belongs to the process."
+      }
+    ],
+    "explanation": "This is external fragmentation. There's a lot of free memory, but it's in holes between live blocks. The operating system works in whole pages, so a page with one 64-byte survivor can't be given back.\n\nEven `malloc_trim(0)`, which asks glibc to return every wholly free page, gets almost nothing back here.\n\nThe freed memory isn't lost. Later allocations that fit in the holes will reuse it. A larger request needs new memory, though, even when the total free space is big enough.\n\nWays to avoid it: allocate objects with the same lifetime from the same arena, and use separate pools for each size, so that short-lived and long-lived objects don't share pages."
+  },
+  {
+    "id": "memory-management-08",
+    "topic": "memory-management",
+    "difficulty": "hard",
+    "question": "What does this print, with each item on its own line?\n\n```cpp\n#include <cstdio>\n#include <memory>\n\nstruct Book {\n    int bid = 100;\n    ~Book() { std::puts(\"~Book\"); }\n};\n\nint main() {\n    auto book = std::make_shared<Book>();\n    std::shared_ptr<int> bid(book, &book->bid);\n\n    book.reset();\n    std::printf(\"%d\\n\", *bid);\n    bid.reset();\n    std::puts(\"end\");\n}\n```",
+    "options": [
+      {
+        "text": "`100`, `~Book`, `end`",
+        "correct": true,
+        "why": "`bid` points to the `int`, but it shares ownership of the whole `Book`, so the book lives until `bid` is reset."
+      },
+      {
+        "text": "`~Book`, `100`, `end`",
+        "why": "`book.reset()` only drops one of the two owners. The book isn't destroyed while `bid` exists."
+      },
+      {
+        "text": "`100`, `end`, `~Book`",
+        "why": "Once `bid` is reset, no owners are left. Destruction happens straight away, not at the end of `main`."
+      },
+      {
+        "text": "`100`, then a crash when `bid` deletes an `int` it doesn't own",
+        "why": "This constructor creates no new control block. The last owner destroys the original `Book`, never the `int`."
+      }
+    ],
+    "explanation": "This is the aliasing constructor: `shared_ptr<T>(owner, ptr)`. The new pointer shares the owner's control block, but `get()` returns `ptr`. The two halves of a `shared_ptr` don't have to refer to the same object.\n\nIt's useful for handing out a pointer to part of a larger object, such as one message inside a shared receive buffer, while keeping the whole buffer alive.\n\nThe danger is that nothing checks that `ptr` belongs to the owner. The hidden cost is that a tiny `shared_ptr<int>` can keep a very large object in memory."
+  },
+  {
+    "id": "memory-management-09",
+    "topic": "memory-management",
+    "difficulty": "hard",
+    "question": "What does this print? Assume that `int` is 4 bytes and that the vector doubles its capacity when full (1, 2, 4, 8, ...), as libstdc++ does.\n\n```cpp\n#include <cstddef>\n#include <iostream>\n#include <memory_resource>\n#include <new>\n#include <vector>\n\nint main() {\n    alignas(int) std::byte buf[64];\n    std::pmr::monotonic_buffer_resource arena(\n        buf, sizeof buf, std::pmr::null_memory_resource());\n    std::pmr::vector<int> v(&arena);\n\n    try {\n        for (int i = 0; i < 12; ++i) v.push_back(i);\n        std::cout << \"ok \";\n    } catch (const std::bad_alloc&) {\n        std::cout << \"bad_alloc \";\n    }\n    std::cout << v.size();\n}\n```",
+    "options": [
+      {
+        "text": "`bad_alloc 8`",
+        "correct": true,
+        "why": "The arena never reuses freed blocks. Capacities 1, 2, 4 and 8 use 60 bytes, so the next block of 64 doesn't fit."
+      },
+      {
+        "text": "`ok 12`",
+        "why": "Twelve ints are only 48 bytes, but this forgets the smaller blocks that the vector left behind as it grew."
+      },
+      {
+        "text": "`bad_alloc 12`",
+        "why": "The exception is thrown before the ninth element is added, so the vector never gets to 12."
+      },
+      {
+        "text": "`ok 12`, after falling back to the heap",
+        "why": "The default upstream would do that. `null_memory_resource()` throws `std::bad_alloc` when it's asked for memory."
+      }
+    ],
+    "explanation": "A `monotonic_buffer_resource` only moves a pointer forward. `deallocate` does nothing, and memory comes back only when the arena is released or destroyed. That makes allocation very fast.\n\nGrowing a vector inside one wastes memory. The blocks take 4 + 8 + 16 + 32 = 60 bytes. The ninth element needs a capacity of 16, which is 64 more bytes. The arena asks its upstream resource, which throws. `push_back` has the strong guarantee, so the vector still holds 8 elements.\n\nCalling `v.reserve(12)` first would need just 48 bytes, and it would print `ok 12`. Passing `null_memory_resource()` is a good way to prove that a hot path never falls back to the heap."
+  },
+  {
+    "id": "memory-management-10",
+    "topic": "memory-management",
+    "difficulty": "hard",
+    "question": "At start-up, a trading process creates an empty `std::vector<Tick>` and calls `reserve(10'000'000)`. `Tick` is 64 bytes. During the session it only calls `push_back`, and it never exceeds the capacity. Even so, about one push in 64 is far slower than the rest. The machine uses 4 KiB pages. What is the most likely cause?",
+    "options": [
+      {
+        "text": "The first write to each new page causes a page fault",
+        "correct": true,
+        "why": "`reserve` only gets address space. The kernel supplies each physical page on first touch, and 4096 / 64 = 64 ticks fit on a page."
+      },
+      {
+        "text": "The vector reallocates in small steps to keep up with the pushes",
+        "why": "`reserve` guarantees that no reallocation happens until the size exceeds the requested capacity."
+      },
+      {
+        "text": "Each push that starts a new cache line has to fetch it from main memory",
+        "why": "Each `Tick` is a whole cache line in size, so that would affect every push, not one in 64."
+      },
+      {
+        "text": "The allocator takes a lock each time a block of 64 elements fills up",
+        "why": "No allocator is called after `reserve`. A vector uses one block, not chunks as `std::deque` does."
+      }
+    ],
+    "explanation": "A large allocation usually comes straight from `mmap`, which hands out address space without physical memory behind it. The first access to each page traps into the kernel, which finds a page, zeroes it and maps it. That typically costs from a few hundred nanoseconds to a few microseconds.\n\nFixes, all done before trading starts:\n\n- Touch every page. For example, call `resize(n)` and then `clear()`, which keeps the capacity.\n- Lock memory with `mlockall(MCL_CURRENT | MCL_FUTURE)`, or map it with `MAP_POPULATE`.\n- Use huge pages, which also means fewer TLB misses (the TLB caches address translations).\n\n\"No allocation on the hot path\" isn't enough. The memory must be touched beforehand too."
+  }
+]

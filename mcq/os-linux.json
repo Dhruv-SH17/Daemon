@@ -1,0 +1,236 @@
+[
+  {
+    "id": "os-linux-01",
+    "topic": "os-linux",
+    "difficulty": "easy",
+    "question": "At start-up a process allocates a 256 MiB buffer with `malloc`, which returns in microseconds. The first write pass over the buffer takes tens of milliseconds or more, but later passes are far quicker. Assume Linux with 4 KiB pages. Why?",
+    "options": [
+      {
+        "text": "`malloc` only reserved address space, and the first write to each page faults to map real memory",
+        "correct": true,
+        "why": "Right. This is demand paging. The kernel finds and zeroes a page the first time it's touched."
+      },
+      {
+        "text": "`malloc` reads the buffer from swap in the background, and the first pass has to wait for it",
+        "why": "A new allocation has no contents in swap. Its pages are created, filled with zeros, on first use."
+      },
+      {
+        "text": "The first pass warms the branch predictor, and the later ones benefit from its history",
+        "why": "A predictor learns a simple loop within a few iterations. It can't explain tens of milliseconds."
+      },
+      {
+        "text": "The first pass brings the whole buffer into L1, and the later passes then read it from there",
+        "why": "256 MiB is thousands of times larger than L1, so later passes can't be served from it."
+      }
+    ],
+    "explanation": "A large `malloc` uses `mmap`, which just records a range of virtual addresses. No physical memory is attached. The first access to each page traps into the kernel, which allocates a page, zeroes it and maps it. That's a minor page fault: no disk is involved, but it still costs in the order of 0.1 to 1 µs or more.\n\nIn a test, the first pass over 256 MiB caused 65,535 faults, and the second caused none.\n\nA trading process should therefore touch all its memory at start-up, or map it with `MAP_POPULATE`, so that no fault lands on the hot path. Bear in mind that `calloc` doesn't do this for you: for large blocks it can rely on the kernel's zeroed pages without touching them."
+  },
+  {
+    "id": "os-linux-02",
+    "topic": "os-linux",
+    "difficulty": "medium",
+    "question": "A trading process calls `mlockall(MCL_CURRENT)` as the first line of `main`, and it succeeds. Later it allocates a large message pool with `malloc`, and page faults still show up on the hot path. Why?",
+    "options": [
+      {
+        "text": "`mlockall` stops pages being moved between NUMA nodes, but it doesn't prevent page faults",
+        "why": "Its purpose is to keep pages resident in RAM. It isn't a NUMA policy."
+      },
+      {
+        "text": "`mlockall` only covers the stack and the code, and heap memory must be locked by `mlock`",
+        "why": "It covers every mapped page, including the heap, shared libraries and shared memory."
+      },
+      {
+        "text": "`mlockall` takes effect gradually, so a pool allocated soon after start-up isn't locked yet",
+        "why": "When the call returns successfully, all the pages it covers are resident and locked."
+      },
+      {
+        "text": "`MCL_CURRENT` covers only the pages mapped at the time of the call, so the pool isn't included",
+        "correct": true,
+        "why": "Right. Adding `MCL_FUTURE` would lock later mappings too, and fault them in when they're created."
+      }
+    ],
+    "explanation": "The flags do different jobs. `MCL_CURRENT` locks everything that's mapped now. `MCL_FUTURE` applies to everything mapped from now on. Use both:\n\n```cpp\nmlockall(MCL_CURRENT | MCL_FUTURE);\n```\n\nIn a test, a 16 MiB buffer allocated after `mlockall(MCL_CURRENT)` caused 4,095 faults on first write. With `MCL_FUTURE` as well there were none: the cost had moved into `malloc`.\n\nTwo cautions. Check the return value, as the call fails if the `RLIMIT_MEMLOCK` limit is too low. With `MCL_FUTURE`, allocations themselves become slower, or can fail, so do them all before trading starts. `MCL_ONFAULT` changes this again: pages are then locked only once they've been touched."
+  },
+  {
+    "id": "os-linux-03",
+    "topic": "os-linux",
+    "difficulty": "easy",
+    "question": "A consumer thread can wait for messages in two ways: spin on an atomic index, or block on a condition variable. Given a core to itself, the spinning version reacts faster, typically by several microseconds. What accounts for most of the difference?",
+    "options": [
+      {
+        "text": "The blocked thread must have its stack and registers loaded back from the disk",
+        "why": "A sleeping thread's memory stays in RAM. Waking it doesn't normally involve the disk."
+      },
+      {
+        "text": "The spinning thread reads the index from a register, so it avoids the cache",
+        "why": "An atomic load in a loop has to go through the cache, or it would never see the update."
+      },
+      {
+        "text": "The blocked thread must be woken by the kernel and scheduled back onto a core",
+        "correct": true,
+        "why": "Right. That takes a system call, often an interrupt to another core, and a context switch."
+      },
+      {
+        "text": "The spinning thread runs in kernel mode, so its loads are given priority",
+        "why": "Spinning on an atomic happens entirely in user mode. That's part of why it's quick."
+      }
+    ],
+    "explanation": "When a thread blocks, the kernel takes it off the core. To wake it, the producer makes a `futex` system call, and the kernel marks the thread as runnable and may send an interrupt to its core. That core may have to leave a sleep state, switch context, and then refill its caches. All this adds up to a few microseconds, and much more if the core is busy.\n\nA spinning consumer is already running. It sees the new value as soon as the cache line arrives from the producer's core, in the order of 100 ns.\n\nThe price is a core that's always 100% busy. Spinning only makes sense with a dedicated core for each spinning thread. If threads outnumber cores, the spinner can use up the time that the producer needs."
+  },
+  {
+    "id": "os-linux-04",
+    "topic": "os-linux",
+    "difficulty": "medium",
+    "question": "A strategy thread is pinned to core 5 with `pthread_setaffinity_np`. It never blocks or makes system calls. Even so, there are occasional gaps of a few milliseconds when it isn't running. The kernel was booted with default options. What is the best explanation?",
+    "options": [
+      {
+        "text": "Affinity is only a hint, so the scheduler sometimes moves the thread to another core",
+        "why": "It's a strict rule, not a hint. The thread won't run outside its mask."
+      },
+      {
+        "text": "Affinity limits where this thread may run, but other tasks can still be scheduled on core 5",
+        "correct": true,
+        "why": "Right. Pinning isn't a reservation. The core has to be isolated from other work as well."
+      },
+      {
+        "text": "Affinity lasts for one time slice, so the thread has to keep setting it again to stay on the core",
+        "why": "It stays in force until it's changed. Child threads even inherit it."
+      },
+      {
+        "text": "Affinity makes the thread wait for memory that belongs to other cores",
+        "why": "Memory isn't owned by cores in that way. A remote access costs nanoseconds, not milliseconds."
+      }
+    ],
+    "explanation": "`pthread_setaffinity_np` restricts *one thread*. Most other tasks' masks still include core 5, so the scheduler can put them there, and they share the core's time. Gaps of a few milliseconds match a normal scheduler time slice.\n\nTo keep the core clear:\n\n- isolate it, using `isolcpus=` on the kernel command line or cpusets, so ordinary tasks aren't placed there\n- move device interrupts elsewhere, through `/proc/irq/*/smp_affinity`\n- use `nohz_full=` to cut down the timer tick, and `rcu_nocbs=` to move RCU callbacks off the core\n- leave its hyper-threaded sibling idle, or turn hyper-threading off\n\nEven then, check with a jitter test: spin reading the time stamp counter, and record any gaps."
+  },
+  {
+    "id": "os-linux-05",
+    "topic": "os-linux",
+    "difficulty": "hard",
+    "question": "A thread spins for ever under `SCHED_FIFO` at priority 80, pinned to its own core. The server runs Linux 5.15 with default scheduler settings. Once a second the thread loses the core for about 50 ms, though no other real-time task runs there. What is the cause?",
+    "options": [
+      {
+        "text": "Real-time throttling, which by default limits real-time tasks to 95% of each second",
+        "correct": true,
+        "why": "Right. `sched_rt_runtime_us` is 950,000 out of a `sched_rt_period_us` of 1,000,000, leaving a 50 ms gap."
+      },
+      {
+        "text": "Round-robin time slicing, which makes `SCHED_FIFO` threads take turns at each priority",
+        "why": "That describes `SCHED_RR`. A `SCHED_FIFO` thread has no time slice, and there's no other real-time task here."
+      },
+      {
+        "text": "The timer tick, which has to interrupt the running thread to update the system clock",
+        "why": "A tick lasts microseconds and happens hundreds of times a second. It doesn't take 50 ms once a second."
+      },
+      {
+        "text": "Priority decay, as the scheduler lowers a thread's priority once it has used too much time",
+        "why": "Real-time priorities are fixed. Only the normal scheduling classes adjust for the CPU time that's been used."
+      }
+    ],
+    "explanation": "A real-time thread that never sleeps would starve everything else on its core, including ordinary kernel threads. As a safety net, older kernels stop real-time tasks once they've used 950 ms of each second. The thread is off the core for the remaining 50 ms, which is a disaster for latency.\n\nYou can turn this off by writing `-1` to `/proc/sys/kernel/sched_rt_runtime_us`. Do so only if the core is isolated and essential kernel work is handled elsewhere, as the starvation risk is real.\n\nNewer kernels behave differently: from 6.12, a \"fair server\" reserves a small share of time for normal tasks, meant for when they're being starved.\n\nA common alternative is to spin under the normal scheduling policy on an isolated core. With nothing else to run there, real-time priority gains very little."
+  },
+  {
+    "id": "os-linux-06",
+    "topic": "os-linux",
+    "difficulty": "hard",
+    "question": "A two-socket server has one NUMA node per socket. The main thread runs on node 0:\n\n```cpp\nstd::vector<double> prices(200'000'000);   // about 1.6 GB\n// then start workers pinned to node 0 and to node 1,\n// each of which fills and repeatedly scans its own half\n```\n\nThe workers on node 1 are consistently slower. Assume the default Linux memory policy, no automatic NUMA balancing, and enough free memory on both nodes. Why?",
+    "options": [
+      {
+        "text": "The vector's memory is placed by whichever thread writes last, so it keeps moving between nodes",
+        "why": "Placement happens at the *first* touch. Without NUMA balancing, a page stays where it is."
+      },
+      {
+        "text": "The vector is interleaved across both nodes, so half of every worker's reads are remote",
+        "why": "Interleaving isn't the default policy. It would also slow both groups equally, not just node 1."
+      },
+      {
+        "text": "The vector is contiguous, and one allocation can't have its pages spread over two nodes",
+        "why": "It's contiguous only in *virtual* memory. Each page can be on either node."
+      },
+      {
+        "text": "The vector's constructor wrote to every page from node 0, so all the memory was placed there",
+        "correct": true,
+        "why": "Right. Linux places a page on the node of the thread that first touches it, and that was the main thread."
+      }
+    ],
+    "explanation": "By default, a physical page is allocated on the node of the CPU that first touches it. The workers do fill their own halves, but too late: `std::vector<double>(n)` sets every element to zero, so the main thread has already touched every page. The workers on node 1 reach across the link between sockets for every cache miss, which adds latency and shares limited bandwidth.\n\nWays to fix it:\n\n- have each worker allocate and initialise its own part, after it's been pinned\n- use memory that isn't initialised on allocation, such as `std::make_unique_for_overwrite<double[]>(n)`, and let the workers write it first\n- place it explicitly, with `numactl`, `mbind` or `libnuma`\n\nFor a trading process, also keep the thread, its memory and the network card on the same node."
+  },
+  {
+    "id": "os-linux-07",
+    "topic": "os-linux",
+    "difficulty": "medium",
+    "question": "A gateway reads TCP sockets with edge-triggered epoll:\n\n```cpp\n// sockets are non-blocking and registered with EPOLLIN | EPOLLET\nint n = epoll_wait(ep, events, 64, -1);\nfor (int i = 0; i < n; ++i) {\n    ssize_t r = read(events[i].data.fd, buf, 4096);\n    if (r > 0) process(buf, r);\n}\n```\n\nAfter a burst of messages, some sit unprocessed until more data arrives on the same connection. What is the fix?",
+    "options": [
+      {
+        "text": "Make the sockets blocking, so that `read` returns the whole burst",
+        "why": "A blocking `read` still returns at most 4096 bytes. If you then loop, the last call blocks the whole thread."
+      },
+      {
+        "text": "Pass a timeout of 0 to `epoll_wait`, so that it polls continuously",
+        "why": "Polling more often doesn't help. No event is reported for the leftover data, however often you ask."
+      },
+      {
+        "text": "Keep reading each socket until `read` fails with `EAGAIN`",
+        "correct": true,
+        "why": "Right. An edge-triggered event marks new data arriving. It isn't repeated for data left behind."
+      },
+      {
+        "text": "Raise the event count from 64, so that no notifications are dropped",
+        "why": "Events that don't fit in the array aren't dropped. They're returned by the next call."
+      }
+    ],
+    "explanation": "If a burst of 10,000 bytes arrives, one `read` takes 4096 and leaves the rest in the socket buffer. With `EPOLLET`, `epoll_wait` reports a socket when something *changes*, such as new data arriving. Leftover data isn't a change, so the handler hears nothing until the next message. A small test with a pipe confirms it: after a partial read, the next `epoll_wait` times out.\n\nLevel triggering, the default, reports the socket for as long as unread data remains, so this code would work without `EPOLLET`. Edge triggering saves some wake-ups, but you must use non-blocking sockets and read until `EAGAIN`.\n\nDraining one busy socket completely can starve the others. A common solution is to cap the reads per turn, and keep your own list of sockets that still have data."
+  },
+  {
+    "id": "os-linux-08",
+    "topic": "os-linux",
+    "difficulty": "medium",
+    "question": "A feed handler shares order books with a strategy in *another process*, through a `MAP_SHARED` mapping of a file in `/dev/shm`. Each price level holds an `Order* first` pointing to an order inside the same region. The strategy crashes when it follows the pointer. What is the usual fix?",
+    "options": [
+      {
+        "text": "Declare the pointer as `std::atomic<Order*>` with release and acquire",
+        "why": "That orders access to the pointer, which may be needed too. The address would still mean nothing in the other process."
+      },
+      {
+        "text": "Store offsets from the start of the region in place of pointers",
+        "correct": true,
+        "why": "Right. Each process can map the region at a different address, but an offset is valid in both."
+      },
+      {
+        "text": "Call `msync` after each update, so the other process sees the memory",
+        "why": "`msync` writes a mapping back to its file. Processes sharing the mapping already see the same physical pages."
+      },
+      {
+        "text": "Use `MAP_PRIVATE` in the strategy, so it has its own valid copy",
+        "why": "A private mapping copies pages on write, but it doesn't translate the pointers inside them."
+      }
+    ],
+    "explanation": "Each process has its own virtual address space. `mmap` normally picks an address, and address randomisation makes it differ from one process to the next. A pointer written by the feed handler is an address in *its* space only. The strategy may have something else there, or nothing.\n\nOffsets or array indices avoid the problem, and a 32-bit index takes half the space of a pointer. Asking for the same address in every process with `MAP_FIXED_NOREPLACE` is possible, but fragile.\n\nThe same thinking applies to everything in the region: no virtual functions (they rely on a pointer into the process's code), and no `std::string` or `std::vector` with the default allocator. Lock-free `std::atomic` objects work in practice across processes. A `pthread_mutex_t` must be marked `PTHREAD_PROCESS_SHARED`."
+  },
+  {
+    "id": "os-linux-09",
+    "topic": "os-linux",
+    "difficulty": "hard",
+    "question": "A hot thread spins on an isolated core of a bare-metal Intel x86-64 server. The core has `nohz_full` set, device interrupts are routed elsewhere, and the thread makes no system calls. Every so often it still loses a few microseconds to an interrupt. This coincides with a logging thread in the *same process*, on another core, freeing large buffers. What is happening?",
+    "options": [
+      {
+        "text": "`munmap` changes the shared page tables, so the kernel interrupts the hot core to flush its TLB",
+        "correct": true,
+        "why": "Right. This is a TLB shootdown. Isolation doesn't exempt a core that's running a thread of the same process."
+      },
+      {
+        "text": "`munmap` takes a kernel lock on the address space, which the hot thread needs for its loads",
+        "why": "Ordinary loads to mapped pages don't take kernel locks. Only page faults and memory system calls would."
+      },
+      {
+        "text": "`free` empties the L3 cache that both cores share, so the hot thread misses on its data",
+        "why": "Freeing memory doesn't flush caches. A cache miss wouldn't show up as an interrupt, either."
+      },
+      {
+        "text": "`free` moves the hot thread's own heap blocks, so the kernel has to pause the thread meanwhile",
+        "why": "`free` never moves live allocations, as that would break every pointer to them."
+      }
+    ],
+    "explanation": "All the threads of a process share one set of page tables, but each core caches translations in its own TLB. When a mapping is removed, no core may keep using the old translation. On Intel x86-64, Linux flushes the others by sending an inter-processor interrupt to the cores that are running the process. Large `free` calls lead to `munmap`, and so can cause this. So do `mprotect`, page migration and the merging of pages into huge pages.\n\nCheck the `TLB` line of `/proc/interrupts` for the hot core. Virtual machines may flush in another way, and recent AMD CPUs have an instruction that can do it without the interrupt.\n\nTo avoid it:\n\n- allocate everything at start-up, and don't return memory to the kernel while trading\n- raise glibc's `M_MMAP_THRESHOLD` and `M_TRIM_THRESHOLD`, or use pools\n- put housekeeping work in a separate process, which has its own page tables"
+  }
+]

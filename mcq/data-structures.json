@@ -1,0 +1,158 @@
+[
+  {
+    "id": "data-structures-01",
+    "topic": "data-structures",
+    "difficulty": "easy",
+    "question": "One side of an order book has about 50 price levels, 16 bytes each, kept sorted. Levels are often inserted and removed near the best price. A sorted `std::vector`, with the best price at the back, usually beats a sorted `std::list` here. Why?",
+    "options": [
+      {
+        "text": "Inserting into the middle of a vector is O(1), while inserting into the middle of a list is O(n)",
+        "why": "It's the reverse: given the position, a list inserts in O(1), and a vector has to shift the later elements."
+      },
+      {
+        "text": "A list has to be sorted again after each insertion, while a vector keeps itself in order",
+        "why": "Neither container sorts itself. Both stay sorted if you insert at the right place."
+      },
+      {
+        "text": "A vector's references stay valid after an insertion, so the levels never have to be looked up again",
+        "why": "That's a strength of the *list*. Inserting into a vector can invalidate references."
+      },
+      {
+        "text": "Few elements need shifting, and searching contiguous memory avoids chasing node pointers",
+        "correct": true,
+        "why": "Right. With the busy end at the back, an insertion moves only a handful of 16-byte levels."
+      }
+    ],
+    "explanation": "Big-O notation ignores constant factors, and at this size they decide the result. Fifty 16-byte levels take 800 bytes, or about 13 cache lines, which easily fit in L1. Shifting a few elements is a tiny `memmove`.\n\nFor a list, finding the position means following pointers, and each step waits for the previous load. Each node is a separate allocation with two extra pointers, and may be a cache miss.\n\nEven with insertions spread evenly over 60 levels, a quick test had the vector about 1.5 times faster, and that was with the list's nodes already in cache. A list makes sense when elements are large or must never move, or when you already hold an iterator to the position, as with the queue of orders at one price."
+  },
+  {
+    "id": "data-structures-02",
+    "topic": "data-structures",
+    "difficulty": "medium",
+    "question": "You're designing an order book for one liquid futures contract. Prices are whole ticks, nearly all activity is within a few hundred ticks of the best price, and most messages are cancels identified by order ID. Which design gives the lowest typical latency for add, cancel and best price?",
+    "options": [
+      {
+        "text": "A `std::map` from price to a `std::vector` of orders, searched from the best price outwards to find an ID",
+        "why": "Cancels are the most common message, and this has to search the book for each one. The tree also adds pointer chasing."
+      },
+      {
+        "text": "A binary heap of orders for each side, keyed on price and then time, and a hash map from ID to order",
+        "why": "The best order is quick to find, but removing from the middle costs O(log n), and heap elements move, so the map needs constant updates."
+      },
+      {
+        "text": "An array of levels indexed by tick, a linked list of orders in each level, and a hash map from ID to order",
+        "correct": true,
+        "why": "Right. Finding a level is just an index, and a cancel is one lookup followed by an O(1) unlink."
+      },
+      {
+        "text": "A single vector of all orders sorted by price and time, with a binary search on price for each message",
+        "why": "A cancel has an ID, not a position. Each add or cancel may also shift thousands of orders."
+      }
+    ],
+    "explanation": "Match the structure to the operations. Here they are:\n\n- **add**: `levels[price - base]`, then append to that level's list: O(1)\n- **cancel**: hash lookup by ID, then unlink from a doubly linked, intrusive list (the links are stored in the order itself): O(1)\n- **best price**: keep the best index. When a level empties, scan to the next one, or use a bitmap of non-empty levels to jump there.\n\nThe array works because the active range is narrow. Prices far from the market need a fallback, such as a `std::map`, and the base has to be moved when the market drifts. For an instrument with a huge, sparse price range, a sorted vector or a tree may be the better choice.\n\nOrders come from a preallocated pool, so nothing is allocated on the hot path. In the ID map, use open addressing with enough space reserved."
+  },
+  {
+    "id": "data-structures-03",
+    "topic": "data-structures",
+    "difficulty": "medium",
+    "question": "To cut cache misses, a team replaces `std::unordered_map<OrderId, Order>` with an open-addressing \"flat\" hash map, which stores the elements directly in one array. Other code keeps `Order*` pointers to elements in the map. The program now crashes from time to time after inserts. Why?",
+    "options": [
+      {
+        "text": "The flat map has more collisions, and a colliding insert overwrites the older element",
+        "why": "Open addressing puts a colliding key in another slot. A correct map never overwrites a different key."
+      },
+      {
+        "text": "When the flat map grows it moves its elements, so the saved pointers are left dangling",
+        "correct": true,
+        "why": "Right. `std::unordered_map` keeps pointers to its elements valid when it rehashes, and a flat map can't."
+      },
+      {
+        "text": "The flat map needs a stronger hash, as equal hashes make it treat different IDs as one",
+        "why": "Keys are still compared for equality after the hash matches. A weak hash makes it slow, not wrong."
+      },
+      {
+        "text": "The flat map allocates on every insert, and the pointers refer to the old allocator",
+        "why": "It's the node-based `std::unordered_map` that allocates on each insert. A flat map only allocates when it grows."
+      }
+    ],
+    "explanation": "`std::unordered_map` allocates each element as a separate node. Rehashing relinks the nodes but doesn't move them, so pointers and references to an element stay valid until that element is erased. (Iterators are invalidated by a rehash.) The price is an allocation per insert and extra pointer chasing on lookups.\n\nAn open-addressing map keeps the elements in one array. It's usually quicker to search, but it has to move everything when it grows, and some designs also move elements on erase.\n\nThere are two good fixes. One is to store the orders in a stable pool and keep just a pointer or index in the map, which also keeps the slots small. The other is to look orders up by ID rather than saving pointers. Reserving enough space up front avoids growth, and also the latency spike that comes with it, but the design then depends on never exceeding the limit."
+  },
+  {
+    "id": "data-structures-04",
+    "topic": "data-structures",
+    "difficulty": "hard",
+    "question": "An open-addressing hash map with linear probing holds live orders. It's 30% full at the open and stays 30% full all day, as adds and cancels balance out. Erasing marks a slot as \"deleted\" (a tombstone), and the map only cleans these up when it grows. Lookups of IDs that *aren't* in the map get much slower during the day. Why?",
+    "options": [
+      {
+        "text": "Tombstones build up, and an unsuccessful search can only stop at a slot that's never been used",
+        "correct": true,
+        "why": "Right. The number of live orders is steady, but the number of truly empty slots keeps falling."
+      },
+      {
+        "text": "The IDs increase during the day, and larger IDs take more steps to hash",
+        "why": "Hashing a fixed-size integer takes the same time whatever its value."
+      },
+      {
+        "text": "The live orders gradually move to the end of the array, so searches begin further away",
+        "why": "A search starts at the slot given by the hash, and linear probing doesn't move the elements."
+      },
+      {
+        "text": "The array becomes fragmented, so neighbouring slots are no longer on the same cache line as each other",
+        "why": "It's one contiguous allocation throughout. Neighbouring slots are always adjacent in memory."
+      }
+    ],
+    "explanation": "With open addressing, an erased slot can't simply be marked empty. That would cut the probe sequence for any key that was pushed past it. A tombstone means \"keep looking\". So a search for a missing key has to step over every tombstone until it finds a slot that was never used.\n\nAfter enough adds and cancels, hardly any such slots are left. In a simple test at 30% full that never cleaned up, an unsuccessful search went from about 1 probe to a scan of the entire table.\n\nWhat matters is live elements *plus* tombstones. Solutions include:\n\n- rebuilding the table when that total passes a limit, which causes a latency spike unless it's done at a quiet moment\n- backward-shift deletion, which moves later elements back to fill the hole and needs no tombstones\n- reusing tombstones on insert, which slows the build-up but doesn't cure it\n\nA benchmark that only inserts and finds would never show this. Test with a long run of realistic adds and cancels."
+  },
+  {
+    "id": "data-structures-05",
+    "topic": "data-structures",
+    "difficulty": "easy",
+    "question": "You need the 100 largest trades by value from a stream of 50 million. The trades aren't kept, and memory should stay small. Which approach fits best?",
+    "options": [
+      {
+        "text": "A max-heap of 100 trades: if a new trade beats the largest, it replaces it",
+        "why": "The root would be the largest trade, which is the one to keep. You need quick access to the one to throw out."
+      },
+      {
+        "text": "A max-heap of all the trades: once the stream ends, pop the largest 100 times",
+        "why": "It gives the right answer, but has to store all 50 million trades."
+      },
+      {
+        "text": "A vector of 100 trades: add each new trade, sort, and drop the smallest one",
+        "why": "It gives the right answer in little memory, but sorts 50 million times. A heap update takes only about 7 steps, and is rarely needed."
+      },
+      {
+        "text": "A min-heap of 100 trades: if a new trade beats the smallest, it replaces it",
+        "correct": true,
+        "why": "Right. The smallest of the current top 100 is at the root, so most trades are rejected with one comparison."
+      }
+    ],
+    "explanation": "The question for each trade is \"does it beat the worst of my current best 100?\". A min-heap keeps that worst one at the root, so it's an O(1) check. A replacement costs O(log k), with k = 100. In total that's O(n log k) time at worst, and O(k) memory.\n\nIn C++, `std::priority_queue` is a *max*-heap by default. For a min-heap, use:\n\n```cpp\nstd::priority_queue<Trade, std::vector<Trade>, std::greater<>> top;\n```\n\n(`Trade` needs a suitable `operator>`, or supply your own comparator.)\n\nIf the trades arrive in random order, replacements soon become rare, so the average cost is close to one comparison per trade. If all the data were already in memory, `std::nth_element` would be a good alternative."
+  },
+  {
+    "id": "data-structures-06",
+    "topic": "data-structures",
+    "difficulty": "medium",
+    "question": "A component appends new orders at the back of a container and removes finished ones from the front. Meanwhile, other objects keep raw pointers to orders that are still in it. The number of orders isn't known in advance. Which standard container keeps those pointers valid, and still stores small elements mostly next to each other?",
+    "options": [
+      {
+        "text": "`std::vector`",
+        "why": "It's fully contiguous, but `push_back` can reallocate and move everything. Removing from the front shifts every element."
+      },
+      {
+        "text": "`std::list`",
+        "why": "The pointers would stay valid, but every order is a separate allocation, so elements aren't stored together."
+      },
+      {
+        "text": "`std::deque`",
+        "correct": true,
+        "why": "Right. Pushing or popping at either end never invalidates references to the other elements, and it stores them in blocks."
+      },
+      {
+        "text": "`std::vector` with `shrink_to_fit`",
+        "why": "`shrink_to_fit` asks for spare capacity to be released. That makes reallocation on the next append *more* likely."
+      }
+    ],
+    "explanation": "A `std::deque` normally stores its elements in fixed-size blocks, with an index of the blocks. When it grows, it adds a block and perhaps reallocates the index, but never moves the elements. The standard guarantees that inserting at either end leaves references valid. (It does invalidate *iterators*, so keep pointers rather than iterators.) Inserting or erasing in the middle breaks the guarantee.\n\nThere are drawbacks for low-latency code. It allocates and frees blocks as it goes, and indexing takes an extra step. Block size also varies: libstdc++ uses 512 bytes, so a 256-byte order gives just two per block.\n\nIf you can set an upper limit on the number of orders, a preallocated ring buffer is better still: it's contiguous, never allocates, and never moves an element."
+  }
+]

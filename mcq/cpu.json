@@ -1,0 +1,314 @@
+[
+  {
+    "id": "cpu-01",
+    "topic": "cpu",
+    "difficulty": "easy",
+    "question": "A matrix is stored row by row in one `std::vector<int>` of `n * n` elements, with `n = 4096`. Summing it like this is many times slower than swapping the two loops:\n\n```cpp\nfor (int j = 0; j < n; ++j)\n    for (int i = 0; i < n; ++i)\n        sum += m[i * n + j];\n```\n\nWhat is the main reason? Assume 64-byte cache lines, and that the compiler hasn't swapped the loops itself.",
+    "options": [
+      {
+        "text": "The multiplication `i * n` must be redone in the inner loop, and multiplying is slow",
+        "why": "The compiler turns this into an addition per step, and even a real multiply costs only a few cycles."
+      },
+      {
+        "text": "The inner loop's branch is mispredicted more often when it moves down the columns than along the rows",
+        "why": "Both versions have the same loop counts, so the branches behave in the same way."
+      },
+      {
+        "text": "The compiler can't keep `sum` in a register when the accesses aren't sequential",
+        "why": "`sum` is a local value in both versions. The access pattern of `m` doesn't affect that."
+      },
+      {
+        "text": "Each step jumps 16 KiB, so it needs a new cache line every time and uses 4 of its 64 bytes",
+        "correct": true,
+        "why": "Right. By the time the loop returns to a line for the next column, that line has probably been evicted."
+      }
+    ],
+    "explanation": "Going along a row, one 64-byte line supplies 16 `int`s, and the hardware prefetcher sees a simple sequential stream. Going down a column, each access lands 4096 × 4 = 16,384 bytes further on. That's a new line, and a new 4 KiB page, each time.\n\nA column touches 4096 different lines, and the strided pattern maps them onto few cache sets, so they don't survive until the next column. In a test on a Zen 5 laptop, with vectorisation turned off, the column version was about 20 times slower.\n\nThe rule is to make the inner loop walk through memory in order. If both directions are needed, process the matrix in small blocks."
+  },
+  {
+    "id": "cpu-02",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "Four threads, pinned to separate physical cores, each count their own messages, and no thread ever touches another's counter:\n\n```cpp\nstd::atomic<uint64_t> counters[4];\n\n// thread i\ncounters[i].fetch_add(1, std::memory_order_relaxed);\n```\n\nEach increment gets several times slower when all four threads run. Assume x86-64 and 64-byte cache lines. What is the best fix?",
+    "options": [
+      {
+        "text": "Use `memory_order_release`, so each core can finish its write without waiting",
+        "why": "A stronger order can't make it cheaper. On x86-64 the instruction is the same locked add either way."
+      },
+      {
+        "text": "Protect each counter with its own mutex, so the atomic instruction isn't contended",
+        "why": "No two threads use the same counter, so there's no logical contention. A mutex adds more atomic operations."
+      },
+      {
+        "text": "Give each counter its own cache line, such as with `alignas(64)` on a wrapper struct",
+        "correct": true,
+        "why": "Right. The four counters fit within a line or two, so the cores keep taking the line from each other."
+      },
+      {
+        "text": "Allocate the array on huge pages, so that all the counters share a single TLB entry",
+        "why": "Four adjacent counters already need just one or two TLB entries. The cost is in cache coherence, not address translation."
+      }
+    ],
+    "explanation": "This is false sharing. Coherence works on whole cache lines, and a core needs exclusive ownership of a line to write to it. Four 8-byte counters take up 32 bytes, so they share a line (or two). Each increment has to fetch the line from another core, which costs tens to hundreds of cycles rather than a few.\n\n```cpp\nstruct alignas(64) Counter { std::atomic<uint64_t> value; };\nCounter counters[4];\n```\n\n`sizeof(Counter)` is now 64, so each has a line to itself. In a test with four threads, this was about 5 times faster. Some designs pad to 128 bytes, because Intel's adjacent-line prefetcher can pull lines in pairs.\n\nAs each counter has only one writer, a relaxed load followed by a relaxed store would also avoid the locked instruction."
+  },
+  {
+    "id": "cpu-03",
+    "topic": "cpu",
+    "difficulty": "hard",
+    "question": "A handler keeps 64 order books. Each `Book` is exactly 4096 bytes and page-aligned, with the best price in its first 8 bytes. A loop repeatedly reads the best price of all 64 books.\n\nThat is only 64 cache lines (4 KiB of data), and the L1 data cache is 32 KiB, 8-way, with 64-byte lines. Yet most reads miss L1. Why?",
+    "options": [
+      {
+        "text": "Each read loads a whole 4 KiB page into L1, so 8 books fill the cache",
+        "why": "Caches are filled a line at a time, not a page at a time. Pages matter for translation and prefetch limits."
+      },
+      {
+        "text": "All 64 lines map to the same cache set, which can only hold 8 of them",
+        "correct": true,
+        "why": "Right. The set comes from address bits 6 to 11, and these are the same for addresses 4096 bytes apart."
+      },
+      {
+        "text": "The books are on 64 different pages, and L1 is flushed on every TLB miss",
+        "why": "A TLB miss costs a page walk but doesn't flush the cache. 64 pages also fits the first-level data TLB of many cores."
+      },
+      {
+        "text": "Reading only 8 of the 64 bytes marks each line as partial, so it's evicted first",
+        "why": "Caches don't track how much of a line was used, and there's no such eviction rule."
+      }
+    ],
+    "explanation": "A 32 KiB, 8-way cache with 64-byte lines has 32768 / (8 × 64) = 64 sets. Bits 0 to 5 of the address choose the byte within the line, and bits 6 to 11 choose the set. Addresses that are 64 × 64 = 4096 bytes apart always share a set. So 64 lines compete for 8 places while the other 63 sets sit idle. These are conflict misses.\n\nIn a test on a CPU with a 48 KiB, 12-way L1 (also 64 sets), reading 64 lines at a 4096-byte stride took nearly 4 times as long per access as at a 4160-byte stride.\n\nThe best fix is to gather the hot fields into one array: 64 prices then take 8 adjacent lines. Offsetting each book by a different number of lines also works. Beware of big power-of-two strides in general."
+  },
+  {
+    "id": "cpu-04",
+    "topic": "cpu",
+    "difficulty": "easy",
+    "question": "This loop runs several times faster if the same quantities are sorted first. Assume the compiler has kept the `if` as a real branch.\n\n```cpp\nfor (int q : quantities)      // a million values, random from 0 to 255\n    if (q >= 128)\n        total += q;\n```\n\nWhy?",
+    "options": [
+      {
+        "text": "With sorted data the branch is easy to predict. With random data about half the guesses are wrong",
+        "correct": true,
+        "why": "Right. Each misprediction throws away work and costs in the order of 10 to 20 cycles."
+      },
+      {
+        "text": "With sorted data the values sit closer together in memory, so there are fewer cache misses",
+        "why": "The vector takes the same space and is read from start to end in both cases."
+      },
+      {
+        "text": "With sorted data fewer of the values pass the test, so there are fewer additions to do in total",
+        "why": "The same values are there in a different order, so exactly as many pass."
+      },
+      {
+        "text": "With sorted data the additions don't depend on each other, so they can run in parallel",
+        "why": "Each addition depends on the previous `total` in both cases. Sorting doesn't change that."
+      }
+    ],
+    "explanation": "The CPU guesses the direction of each branch and carries on before the comparison is known. For sorted data the answer is \"no\" for the first half and \"yes\" for the rest, so the predictor is almost always right. For random data it's a coin toss, and each wrong guess means flushing the pipeline and starting again.\n\nIn a test the unsorted version was over 10 times slower per element.\n\nSorting usually isn't the real fix. Making the code branchless is: `total += q >= 128 ? q : 0;` often compiles to a conditional move or SIMD code, and its speed doesn't depend on the data. Optimising compilers may do this for the original loop, which is why the question had to state that the branch was kept."
+  },
+  {
+    "id": "cpu-05",
+    "topic": "cpu",
+    "difficulty": "hard",
+    "question": "Both loops make 4 million accesses in random order to a 64 MiB array, far larger than the L2 cache. `next` holds a random cycle, and `perm` is a precomputed random permutation.\n\n```cpp\n// Loop A\nfor (int k = 0; k < N; ++k) i = next[i];\n\n// Loop B\nfor (int k = 0; k < N; ++k) sum += value[perm[k]];\n```\n\nLoop B is many times faster per access. Why?",
+    "options": [
+      {
+        "text": "In B the prefetcher learns the random permutation and fetches `value` in advance",
+        "why": "A stride prefetcher can predict `perm`, which is read in order. It can't predict a random sequence of `value` addresses."
+      },
+      {
+        "text": "In A each access writes to `i`, so the cache line has to be fetched for ownership",
+        "why": "`i` is a local variable in a register. Neither loop writes to the arrays."
+      },
+      {
+        "text": "In A the loop branch is mispredicted on every step, as it depends on the loaded value",
+        "why": "The branch depends only on `k`, in both loops, and is predicted almost perfectly."
+      },
+      {
+        "text": "In B the addresses don't depend on earlier loads, so many cache misses can overlap",
+        "correct": true,
+        "why": "Right. In A, the CPU can't start the next load until the current one has returned the address."
+      }
+    ],
+    "explanation": "Modern cores run instructions out of order. In loop B, the CPU looks well ahead, works out many addresses from `perm`, and starts those loads together. The core can track a dozen or more outstanding misses, so they overlap. This is called memory-level parallelism.\n\nLoop A is pointer chasing. Each address is the *result* of the previous load, so the misses run strictly one after another and each costs the full memory latency. In a test, A took over 20 times longer per access.\n\nThat's why linked lists and node-based trees are slow when they're out of cache, beyond the simple count of misses. It's also why a latency benchmark for memory uses a dependent chain: an independent loop measures throughput instead."
+  },
+  {
+    "id": "cpu-06",
+    "topic": "cpu",
+    "difficulty": "hard",
+    "question": "This is compiled with GCC at `-O3 -march=x86-64-v3` (AVX2), without `-ffast-math`. The array is in L1.\n\n```cpp\ndouble sum(const double* p, int n) {\n    double s = 0;\n    for (int i = 0; i < n; ++i) s += p[i];\n    return s;\n}\n```\n\nIt manages only one addition every few cycles, though the core can start two vector additions per cycle. What limits it?",
+    "options": [
+      {
+        "text": "The loads from `p` can't keep up, as the core can only read one `double` from L1 each cycle",
+        "why": "Current x86-64 cores can do two or more loads per cycle, each up to 32 bytes wide or more. L1 bandwidth isn't close to the limit."
+      },
+      {
+        "text": "`p` might alias `s`, so GCC has to write `s` to memory and read it back after each addition",
+        "why": "`s` is a local whose address is never taken, so nothing can alias it. It stays in a register."
+      },
+      {
+        "text": "Each addition waits for the one before, and GCC may not regroup floating point additions",
+        "correct": true,
+        "why": "Right. The loop runs at the *latency* of an add. Regrouping would change the rounding, so the compiler leaves it alone."
+      },
+      {
+        "text": "The array may not be 32-byte aligned, so GCC can't use AVX2 instructions to read from it",
+        "why": "Unaligned vector loads (`vmovupd`) are fine, and cost little on modern cores. Alignment doesn't block vectorisation."
+      }
+    ],
+    "explanation": "`s += p[i]` is a chain: each add needs the previous result. A floating point add typically takes 2 to 4 cycles, so that's the time per element, however many adders are free.\n\nSplitting the sum into several running totals would fix this, but floating point addition isn't associative, so the result could differ in the last bits. Without permission, GCC must keep the order. It does unroll this loop, but the output is still a chain of scalar `vaddsd` instructions.\n\nYou can break the chain yourself:\n\n```cpp\ns0 += p[i]; s1 += p[i+1]; s2 += p[i+2]; s3 += p[i+3];\n```\n\nIn a test, four totals ran 4 times faster than one, even without SIMD. You could also use intrinsics, or allow it with `-ffast-math` (or the narrower `-fassociative-math` and the flags it needs), if the change in rounding is acceptable. Integer sums don't have this problem."
+  },
+  {
+    "id": "cpu-07",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "A symbol lookup reads random slots in a 1 GiB table on Linux x86-64 with 4 KiB pages. `perf stat` shows that nearly every lookup misses the data TLB and causes a page walk. Which change targets this most directly?",
+    "options": [
+      {
+        "text": "Align each slot to 64 bytes",
+        "why": "This stops a slot straddling two cache lines. It doesn't reduce the number of pages in use."
+      },
+      {
+        "text": "Back the table with 2 MiB huge pages",
+        "correct": true,
+        "why": "Right. Each TLB entry then covers 512 times as much memory, and page walks are shorter."
+      },
+      {
+        "text": "Lock the table in RAM with `mlock`",
+        "why": "Locking prevents page *faults*. The pages are still 4 KiB each, so the TLB misses remain."
+      },
+      {
+        "text": "Prefetch the next slot in the table",
+        "why": "Lookups are random, so the next slot isn't likely to be needed. It also doesn't enlarge the TLB's reach."
+      }
+    ],
+    "explanation": "The TLB caches translations from virtual to physical addresses. A core typically has a few thousand second-level entries. With 4 KiB pages, that covers in the order of 10 MiB, so random reads over 1 GiB nearly always miss. The CPU then walks the page tables, and those reads can miss the cache as well.\n\nWith 2 MiB pages, 1 GiB needs only 512 entries, which fits easily. Each walk also has one level fewer. In a test, random reads over 1 GiB were about 30% quicker with huge pages. The data itself still misses the cache, so don't expect miracles.\n\nYou can get huge pages with `mmap` and `MAP_HUGETLB`, from a reserved pool, or with `madvise(MADV_HUGEPAGE)`. For low latency, reserve them and touch them at start-up, as background merging of small pages can cause jitter."
+  },
+  {
+    "id": "cpu-08",
+    "topic": "cpu",
+    "difficulty": "hard",
+    "question": "A hot function builds a lookup key. The compiled code does this, with nothing in between:\n\n1. a 4-byte store of `venue` to address `p`\n2. a 4-byte store of `symbol` to address `p + 4`\n3. an 8-byte load from address `p`\n\n`p` is 8-byte aligned and everything is in L1, yet the load takes far longer than a normal L1 hit on typical x86-64 cores. Why?",
+    "options": [
+      {
+        "text": "The load needs data from two pending stores, so it can't be forwarded and waits for both to reach L1",
+        "correct": true,
+        "why": "Right. The store buffer can normally forward from a single store that covers the whole load."
+      },
+      {
+        "text": "The stores put the cache line in the modified state, so it's written to memory before being read again",
+        "why": "A core can read its own modified lines straight from L1. Nothing has to go to main memory."
+      },
+      {
+        "text": "The load is wider than the stores, so it crosses a cache line boundary and needs two accesses",
+        "why": "The width doesn't decide that. Eight bytes at an 8-byte aligned address always stay in one line."
+      },
+      {
+        "text": "The CPU never runs a load before earlier stores have finished, as x86 forbids that reordering",
+        "why": "Loads routinely pass earlier stores on x86. When the addresses match, the value is normally forwarded."
+      }
+    ],
+    "explanation": "A store first goes into the core's store buffer and reaches L1 later. If a load needs data that's still in the buffer, the CPU forwards it, which is about as fast as an L1 hit. That generally works when *one* earlier store contains all the bytes the load needs.\n\nHere the bytes are spread over two stores. The load has to wait until both have been written to L1, which costs in the order of 10 to 20 cycles. This is a store forwarding stall. In a test on Zen 5, the loop with two narrow stores was over 10 times slower than the same loop with one 8-byte store just before the load.\n\nThe fix is to build the key in a register and store it once, if at all:\n\n```cpp\nuint64_t key = (uint64_t(symbol) << 32) | venue;\n```\n\nThe opposite case, a wide store followed by a narrow load within it, usually forwards without trouble."
+  },
+  {
+    "id": "cpu-09",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "A signal is an exponentially decaying average, updated on every tick with `ema = 0.9 * ema + 0.1 * x`. On some Intel servers the update becomes many times slower a while after a market closes, when `x` is exactly 0. It recovers with the first normal input. What is the likely cause?",
+    "options": [
+      {
+        "text": "`ema` has become a NaN, and each operation on it raises an exception for the kernel to handle",
+        "why": "Decaying towards zero doesn't produce a NaN. A NaN would also stick, so the first new input wouldn't cure it."
+      },
+      {
+        "text": "`ema` has reached exactly 0, and multiplying by zero takes the slow path in the multiplier",
+        "why": "Zero is handled at full speed. The trouble is with values that are close to zero but not equal to it."
+      },
+      {
+        "text": "`ema` never changes, so the branch predictor has forgotten the pattern in the update",
+        "why": "The update has no branch that depends on the value of `ema`, so there's nothing to forget."
+      },
+      {
+        "text": "`ema` has shrunk into the subnormal range, which many CPUs handle with slow microcode",
+        "correct": true,
+        "why": "Right. Subnormal (denormal) values are the tiny ones just above zero, and arithmetic on them can cost over 100 cycles."
+      }
+    ],
+    "explanation": "The smallest normal `double` is about 2.2e-308. Below that, numbers are stored in a special subnormal form with less precision. Many Intel cores need help from microcode to compute with them. The penalty varies a lot: a multiplication test on a Zen 5 laptop showed none.\n\nIt doesn't fix itself, either. Multiplying by 0.9 with normal rounding never reaches zero: the value gets stuck at a few times the smallest subnormal, around 2.5e-323.\n\nThe common fix is to set the flush-to-zero (FTZ) and denormals-are-zero (DAZ) bits in each thread that does the maths:\n\n```cpp\n_MM_SET_FLUSH_ZERO_MODE(_MM_FLUSH_ZERO_ON);\n_MM_SET_DENORMALS_ZERO_MODE(_MM_DENORMALS_ZERO_ON);\n```\n\nYou could also snap tiny values to zero yourself. FTZ and DAZ depart slightly from IEEE 754, which rarely matters for a trading signal."
+  },
+  {
+    "id": "cpu-10",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "A colleague benchmarks a pricing function that has several divisions and a call to `std::exp`:\n\n```cpp\nauto t0 = std::chrono::steady_clock::now();\nfor (int i = 0; i < 1'000'000; ++i)\n    price(100.0, 101.0, 0.2);     // inline, no side effects\nauto t1 = std::chrono::steady_clock::now();\n```\n\nAt `-O2` it reports well under 0.1 ns per call. What should you conclude?",
+    "options": [
+      {
+        "text": "The inputs are in L1, so this is the function's true best-case speed",
+        "why": "Several divisions and an `exp` take tens of cycles at least. One cycle at 5 GHz is already 0.2 ns."
+      },
+      {
+        "text": "`steady_clock` is too coarse, so running more iterations will give a true figure",
+        "why": "The clock is read only twice around a million calls. More iterations of an empty loop still measure nothing."
+      },
+      {
+        "text": "The results are never used, so the compiler has probably removed the calls",
+        "correct": true,
+        "why": "Right. No side effects and no use of the result means the loop is dead code."
+      },
+      {
+        "text": "The CPU is running the calls in parallel, so the figure should be multiplied up",
+        "why": "Out-of-order execution overlaps some work, but no core completes several such calls in a fraction of a cycle."
+      }
+    ],
+    "explanation": "A result that's faster than one clock cycle per call is a sign that the work isn't being done. The compiler may delete the loop entirely, or compute the constant result once.\n\nA fair benchmark should:\n\n- read the inputs from data the compiler can't see through, and vary them\n- consume each result, such as with `benchmark::DoNotOptimize` or an empty `asm` statement\n- warm up first, pin the thread, and fix the CPU frequency if possible\n- report the median and high percentiles, not just the mean\n- decide whether it's measuring latency (each call depends on the last) or throughput (calls are independent)\n\nThen look at the generated assembly to confirm that the work is there."
+  },
+  {
+    "id": "cpu-11",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "A risk check scans the `price` of a million resting orders:\n\n```cpp\nstruct Order {            // 64 bytes in total\n    double price;\n    char   other[56];\n};\nstd::vector<Order> orders;\n```\n\nIt never touches `other`. Which change should speed up the scan the most? Assume x86-64 with AVX2 and 64-byte cache lines.",
+    "options": [
+      {
+        "text": "Align each `Order` to a 64-byte boundary, so none is split across two lines",
+        "why": "An aligned 8-byte `price` never crosses a line anyway. One line would still be read per price."
+      },
+      {
+        "text": "Keep all the prices together in their own `std::vector<double>`",
+        "correct": true,
+        "why": "Right. Each line then supplies 8 useful prices rather than 1, and SIMD can load them directly."
+      },
+      {
+        "text": "Add `__builtin_prefetch` for the next order, so that it's already in cache",
+        "why": "The hardware prefetcher already handles a regular stride. The loop would still move 64 bytes for every 8 it uses."
+      },
+      {
+        "text": "Use AVX2 gather instructions to load 4 prices at a time from the structs",
+        "why": "A gather still performs a separate access for each element, and still pulls in one cache line per price."
+      }
+    ],
+    "explanation": "The scan reads a million cache lines (64 MB) to use 8 MB of data. The vector is far larger than L2, so the cost is mostly in moving memory.\n\nStoring each field in its own array is called structure of arrays (SoA), as opposed to array of structures (AoS). The scan then reads an eighth of the memory, and the values sit side by side, ready for vector instructions.\n\nAoS is better when you normally need most of an order's fields together, as they arrive in a single line. A common compromise is a hot/cold split: the few fields used in the hot loop go in a compact array, and the rest go elsewhere."
+  },
+  {
+    "id": "cpu-12",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "In a tight benchmark, building and sending an order takes about 300 ns. In production, where an order goes out every few minutes, the same code usually takes several microseconds. The thread is pinned and busy-polls market data the whole time. What is the most likely cause?",
+    "options": [
+      {
+        "text": "The order path's code, data and branch history have been evicted since it last ran",
+        "correct": true,
+        "why": "Right. The benchmark measures a warm path, while production runs a cold one."
+      },
+      {
+        "text": "The thread is moved to another core between orders and loses its cache contents",
+        "why": "It's pinned, so the scheduler can't move it. Its caches are being refilled by other work on the same core."
+      },
+      {
+        "text": "The core falls into a deep sleep state while it waits for the next order to be sent",
+        "why": "A busy-polling thread never goes idle, so the core has no chance to enter a sleep state."
+      },
+      {
+        "text": "The kernel has swapped the code out to disk, so it has to be read back in",
+        "why": "A read from disk would take far longer, in the order of 100 µs or more even on an SSD. Hot processes are rarely swapped out, either."
+      }
+    ],
+    "explanation": "Between orders, millions of market data messages pass through the same caches, TLBs and branch predictors. When an order finally fires, its instructions and data have to come from L3 or memory. Each miss costs tens to hundreds of cycles, and a cold path has dozens of them.\n\nThe usual remedy is to keep the path warm. Run the order logic regularly with dummy orders, and stop at the last moment before anything is sent. The dummy run must use the *same* code and data as the real one, with no early exit that skips the expensive part, and it must be impossible for it to send a real order.\n\nIt helps, too, to keep the path small and its data compact. Benchmark it in realistic conditions, with other work between the measurements."
+  }
+]

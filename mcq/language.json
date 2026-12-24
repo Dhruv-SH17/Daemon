@@ -1,0 +1,366 @@
+[
+  {
+    "id": "language-01",
+    "topic": "language",
+    "difficulty": "easy",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n#include <string>\n\nvoid route(std::string&)  { std::cout << \"lvalue\"; }\nvoid route(std::string&&) { std::cout << \"rvalue\"; }\n\nvoid submit(std::string&& symbol) { route(symbol); }\n\nint main() { submit(std::string(\"AAPL\")); }\n```",
+    "options": [
+      {
+        "text": "`lvalue`",
+        "correct": true,
+        "why": "`symbol` has a name, so the expression `symbol` is an lvalue, even though its type is an rvalue reference."
+      },
+      {
+        "text": "`rvalue`",
+        "why": "This mixes up the type of the variable with the value category of the expression that names it."
+      },
+      {
+        "text": "Nothing: the call to `route` is ambiguous",
+        "why": "An rvalue reference can't bind to an lvalue of the same type, so only one overload is viable."
+      },
+      {
+        "text": "Nothing: `submit` can't bind to a temporary",
+        "why": "Binding to temporaries is exactly what `std::string&&` parameters do."
+      }
+    ],
+    "explanation": "A value category belongs to an expression, not to a variable. The type of `symbol` is `std::string&&`, but the expression `symbol` is an lvalue because it names an object.\n\nTo pass the rvalue on, write `route(std::move(symbol))`. The rule is a safety feature: `symbol` could be used again on the next line, so the language won't move from it unless you ask."
+  },
+  {
+    "id": "language-02",
+    "topic": "language",
+    "difficulty": "easy",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n#include <utility>\n\nstruct Order {\n    Order() = default;\n    Order(const Order&)     { std::cout << \"copy\"; }\n    Order(Order&&) noexcept { std::cout << \"move\"; }\n};\n\nint main() {\n    const Order a;\n    Order b = std::move(a);\n}\n```",
+    "options": [
+      {
+        "text": "`copy`",
+        "correct": true,
+        "why": "`std::move(a)` has type `const Order&&`. That can't bind to `Order&&`, but it can bind to `const Order&`."
+      },
+      {
+        "text": "`move`",
+        "why": "`std::move` only casts. The result is still const, and the move constructor needs a non-const object."
+      },
+      {
+        "text": "Nothing: the copy is elided",
+        "why": "Elision applies when initialising from a prvalue (a pure temporary) or in cases such as returning a local. `std::move(a)` refers to an existing object."
+      },
+      {
+        "text": "Nothing: moving from a `const` object doesn't compile",
+        "why": "It compiles silently, which is why this mistake is easy to miss."
+      }
+    ],
+    "explanation": "`std::move` is a cast to an rvalue. It keeps `const`, so the result here is a `const Order&&`. Overload resolution rejects `Order(Order&&)` and falls back to `Order(const Order&)`.\n\nIn practice, making a local `const` can quietly turn a cheap move into a deep copy. If you intend to move from something, don't make it `const`. For the same reason, a class's implicit move constructor copies any `const` data members."
+  },
+  {
+    "id": "language-03",
+    "topic": "language",
+    "difficulty": "easy",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n\nint main() {\n    int a = 1;\n    int b = 1;\n    auto f = [a, &b] { return a * 10 + b; };\n    a = 2;\n    b = 3;\n    std::cout << f();\n}\n```",
+    "options": [
+      {
+        "text": "`13`",
+        "correct": true,
+        "why": "`a` was copied as 1 when the lambda was created. `b` is a reference, so the call sees 3."
+      },
+      {
+        "text": "`11`",
+        "why": "This treats both captures as copies, but `&b` refers to the original variable."
+      },
+      {
+        "text": "`23`",
+        "why": "This treats both captures as references, but plain `a` is copied when the lambda expression is evaluated."
+      },
+      {
+        "text": "`21`",
+        "why": "This swaps the two capture modes."
+      }
+    ],
+    "explanation": "A capture by copy is taken when the lambda expression is evaluated, not when the lambda is called. A capture by reference looks at the original object at the time of the call.\n\nSo `f()` computes `1 * 10 + 3`. The reference capture is also the risky one: if `f` outlived `b`, calling it would be undefined behaviour."
+  },
+  {
+    "id": "language-04",
+    "topic": "language",
+    "difficulty": "medium",
+    "question": "What is wrong with this class?\n\n```cpp\n#include <cstddef>\n\nstruct Ring {\n    std::size_t mask;\n    std::size_t capacity;\n\n    explicit Ring(std::size_t n) : capacity(n), mask(capacity - 1) {}\n};\n```",
+    "options": [
+      {
+        "text": "`mask` is computed from `capacity` before `capacity` is initialised",
+        "correct": true,
+        "why": "Members are initialised in declaration order, so `mask` comes first, whatever the initialiser list says."
+      },
+      {
+        "text": "Nothing: the initialiser list sets `capacity` first, then `mask`",
+        "why": "The order of the initialiser list has no effect on the order of initialisation."
+      },
+      {
+        "text": "It doesn't compile, because the list order differs from the declaration order",
+        "why": "The mismatch is legal. GCC and Clang only warn about it, with `-Wreorder`."
+      },
+      {
+        "text": "`mask` is default-initialised, then assigned, which costs an extra write",
+        "why": "That describes assignment in the constructor body. An initialiser list initialises each member directly."
+      }
+    ],
+    "explanation": "Non-static data members are always initialised in the order they are declared in the class. Here `mask(capacity - 1)` runs first and reads an indeterminate value, which is undefined behaviour.\n\nThe order is fixed because the destructor must destroy members in the exact reverse order, and there may be several constructors.\n\nFixes: use the parameter (`mask(n - 1)`), or reorder the members. Turn on `-Wall`, which includes `-Wreorder` for C++ in GCC."
+  },
+  {
+    "id": "language-05",
+    "topic": "language",
+    "difficulty": "medium",
+    "question": "Which of these functions compile in C++20?\n\n```cpp\n#include <utility>\n\nstruct Guard {\n    Guard() = default;\n    Guard(const Guard&) = delete;\n};\n\nGuard f() { return Guard{}; }\nGuard g() { Guard x; return x; }\nGuard h() { Guard x; return std::move(x); }\n```",
+    "options": [
+      {
+        "text": "Only `f`",
+        "correct": true,
+        "why": "`Guard{}` is a prvalue, so it initialises the result directly. No copy or move constructor is needed."
+      },
+      {
+        "text": "`f` and `g`",
+        "why": "Eliding the named local in `g` is optional for the compiler, so a usable copy or move constructor must still exist."
+      },
+      {
+        "text": "All of them",
+        "why": "`g` and `h` both need a copy or move constructor. The only candidate is deleted."
+      },
+      {
+        "text": "None of them",
+        "why": "This was true before C++17, when returning a temporary formally needed a copy or move constructor."
+      }
+    ],
+    "explanation": "Since C++17, a prvalue isn't a temporary waiting to be copied. It's a recipe for initialising an object, so `return Guard{};` builds the caller's object in place. This is often called guaranteed copy elision.\n\n`g` relies on the named return value optimisation (NRVO). Compilers usually do it, but it is only permitted, not required, so the constructor must be available. `h` asks for a move outright, which also blocks NRVO. For movable types, that makes `return std::move(local);` a pessimisation.\n\nDeclaring the copy constructor, even as deleted, stops the compiler from generating a move constructor."
+  },
+  {
+    "id": "language-06",
+    "topic": "language",
+    "difficulty": "medium",
+    "question": "What does this print with a mainstream standard library?\n\n```cpp\n#include <iostream>\n#include <vector>\n\nstruct Quote {\n    Quote() = default;\n    Quote(const Quote&) { std::cout << \"copy \"; }\n    Quote(Quote&&)      { std::cout << \"move \"; }\n};\n\nint main() {\n    std::vector<Quote> v(2);\n    v.reserve(100);\n}\n```",
+    "options": [
+      {
+        "text": "`copy copy`",
+        "correct": true,
+        "why": "The move constructor isn't `noexcept`, so the vector copies in order to keep its strong exception guarantee."
+      },
+      {
+        "text": "`move move`",
+        "why": "This is what you'd get if the move constructor were marked `noexcept`."
+      },
+      {
+        "text": "`copy copy move move`",
+        "why": "Each element is transferred once, either by copy or by move."
+      },
+      {
+        "text": "Nothing: the elements are relocated with `memcpy`",
+        "why": "`Quote` has user-provided copy and move constructors, so it isn't trivially copyable and they must be called."
+      }
+    ],
+    "explanation": "When a vector reallocates, it must transfer its elements. `reserve` promises that if copying an element throws, the vector is unchanged. If a move threw halfway, some of the originals would already have been moved from. So the library uses `std::move_if_noexcept`: it moves only if the move constructor is `noexcept`, or if the type can't be copied.\n\nForgetting `noexcept` on a move constructor turns every reallocation into a set of deep copies. You can guard against it with `static_assert(std::is_nothrow_move_constructible_v<Quote>)`."
+  },
+  {
+    "id": "language-07",
+    "topic": "language",
+    "difficulty": "medium",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n#include <string>\n\nvoid set(bool)               { std::cout << \"bool\"; }\nvoid set(const std::string&) { std::cout << \"string\"; }\n\nint main() { set(\"NVDA\"); }\n```",
+    "options": [
+      {
+        "text": "`bool`",
+        "correct": true,
+        "why": "Pointer to `bool` is a built-in conversion, which always beats a user-defined one such as `std::string`'s constructor."
+      },
+      {
+        "text": "`string`",
+        "why": "It looks like the natural match, but it needs a user-defined conversion, which ranks below any standard conversion."
+      },
+      {
+        "text": "Nothing: the call is ambiguous",
+        "why": "Both overloads are viable, but the conversions have different ranks, so there's a single best match."
+      },
+      {
+        "text": "Nothing: a string literal can't convert to `bool`",
+        "why": "The array decays to `const char*`, and any object pointer converts implicitly to `bool`."
+      }
+    ],
+    "explanation": "The literal has type `const char[5]`. For `set(bool)`, it decays to a pointer and then converts to `bool`. That whole sequence is a standard conversion. For the other overload, it must go through a `std::string` constructor, which is a user-defined conversion. Standard conversions always win.\n\nFixes: add a `const char*` overload, or constrain the first one, for example `void set(std::same_as<bool> auto)`."
+  },
+  {
+    "id": "language-08",
+    "topic": "language",
+    "difficulty": "medium",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n#include <utility>\n\nint main() {\n    int bid = 100;\n    std::pair<int&, int> level{bid, 5};\n\n    auto [px, qty] = level;\n    px  = 101;\n    qty = 9;\n\n    std::cout << bid << ' ' << level.second;\n}\n```",
+    "options": [
+      {
+        "text": "`101 5`",
+        "correct": true,
+        "why": "`auto` copies the pair. The copied `int&` still refers to `bid`, while the copied `int` is separate from `level.second`."
+      },
+      {
+        "text": "`100 5`",
+        "why": "The pair is copied, but copying a reference member gives another reference to the same `bid`."
+      },
+      {
+        "text": "`101 9`",
+        "why": "`qty` names a member of a hidden copy, so writing to it leaves `level` alone. `auto&` would give this result."
+      },
+      {
+        "text": "`100 9`",
+        "why": "This has it backwards: the reference member writes through and the plain `int` doesn't."
+      }
+    ],
+    "explanation": "A structured binding first creates one hidden object, here `auto e = level;`. The names then refer to the parts of `e`. The `auto` applies to `e`, not to each name.\n\n`e.first` is an `int&` bound to `bid`, so `px = 101` changes `bid`. `e.second` is a plain `int` in the copy, so `level.second` stays at 5.\n\nUse `auto&` to modify the original, or `const auto&` to avoid copying it in a loop."
+  },
+  {
+    "id": "language-09",
+    "topic": "language",
+    "difficulty": "medium",
+    "question": "Which line fails to compile in C++20?\n\n```cpp\nconstexpr int twice(int n) { return n * 2; }\nconsteval int slots(int n) { return n * 2; }\n\nint main(int argc, char**) {\n    int a           = twice(argc);   // line 1\n    constexpr int b = twice(21);     // line 2\n    int c           = slots(21);     // line 3\n    int d           = slots(argc);   // line 4\n    return a + b + c + d;\n}\n```",
+    "options": [
+      {
+        "text": "Line 4",
+        "correct": true,
+        "why": "Every call to a `consteval` function must produce a constant, and `argc` isn't known until run time."
+      },
+      {
+        "text": "Line 1",
+        "why": "A `constexpr` function may run at compile time, but it can also be called with run-time values."
+      },
+      {
+        "text": "Line 2",
+        "why": "The argument is a constant, so the call can be evaluated at compile time, as `constexpr int b` requires."
+      },
+      {
+        "text": "Line 3",
+        "why": "The call itself is a constant expression. The variable that receives the result doesn't need to be `constexpr`."
+      }
+    ],
+    "explanation": "- `constexpr` on a function means it can be used in a constant expression if its arguments allow it. Otherwise it's an ordinary run-time call.\n- `consteval` means a call from ordinary code must be evaluated at compile time (an \"immediate function\").\n- `constexpr` on a variable means its initialiser must be a constant, and the variable is `const`.\n\nA common trap is assuming that `int x = twice(21);` inside a function is certain to run at compile time. It isn't required to. Store the result in a `constexpr` variable, or use `consteval`, if you need that promise."
+  },
+  {
+    "id": "language-10",
+    "topic": "language",
+    "difficulty": "medium",
+    "question": "What is the problem with this code?\n\n```cpp\n#include <iostream>\n\nstruct Risk {\n    int limit = 50;\n    auto checker() const {\n        return [=](int qty) { return qty <= limit; };\n    }\n};\n\nint main() {\n    auto ok = Risk{}.checker();\n    std::cout << ok(10);\n}\n```",
+    "options": [
+      {
+        "text": "The lambda holds a dangling `this` pointer",
+        "correct": true,
+        "why": "`limit` means `this->limit`. `[=]` copies the pointer `this`, and the `Risk` object is gone by the next line."
+      },
+      {
+        "text": "Nothing: `[=]` copies `limit` into the lambda",
+        "why": "Only local variables can be captured this way. `limit` is a member, so what gets captured is `this`."
+      },
+      {
+        "text": "It doesn't compile: `limit` must be captured by name",
+        "why": "Writing `[limit]` is what wouldn't compile, because `limit` isn't a local variable. `[=]` captures `this` implicitly."
+      },
+      {
+        "text": "`Risk{}` is kept alive by `ok`, so its memory leaks",
+        "why": "A lambda doesn't extend the lifetime of anything it points to. The temporary dies at the end of the full expression."
+      }
+    ],
+    "explanation": "Inside a member function, using a member in a `[=]` lambda captures the pointer `this`, not the object. The temporary `Risk{}` is destroyed at the end of its statement, so `ok(10)` reads through a dangling pointer. That's undefined behaviour, even if it appears to work.\n\nFixes: `[*this]` (C++17) copies the whole object, and `[limit = limit]` copies only the member. C++20 deprecated the implicit capture of `this` by `[=]`, because it's so easy to misread."
+  },
+  {
+    "id": "language-11",
+    "topic": "language",
+    "difficulty": "hard",
+    "question": "Which reference dangles after its declaration?\n\n```cpp\n#include <string>\n\nstruct Quote {\n    std::string venue = \"a venue name too long for the small buffer\";\n    int size = 100;\n\n    const std::string& ref()  const { return venue; }\n    std::string        copy() const { return venue; }\n};\n\nconst std::string& a = Quote{}.venue;\nconst std::string& b = Quote{}.ref();\nstd::string&&      c = Quote{}.copy();\nconst double&      d = Quote{}.size;\n```",
+    "options": [
+      {
+        "text": "`b`",
+        "correct": true,
+        "why": "Lifetime extension doesn't pass through a function that returns a reference. The `Quote` dies at the end of the line."
+      },
+      {
+        "text": "`a`",
+        "why": "Binding a reference directly to a member of a temporary keeps the whole temporary alive."
+      },
+      {
+        "text": "`c`",
+        "why": "`copy()` returns a prvalue, and binding an rvalue reference to it extends its life just as a const reference would."
+      },
+      {
+        "text": "`d`",
+        "why": "The `int` is converted to a new `double` temporary, and it's that temporary whose life is extended."
+      }
+    ],
+    "explanation": "Lifetime extension applies when a reference binds directly to a temporary, or to a member reached directly through one. It doesn't pass through a function's return value.\n\n- `a`: `Quote{}.venue` names part of the temporary, so the whole `Quote` lives as long as `a`.\n- `b`: `ref()` returns a reference. The `Quote` is destroyed at the end of the full expression.\n- `c`: the returned string is a temporary that binds directly to `c`.\n- `d`: a `const double&` can't bind to an `int`, so a temporary `double` is made and extended. It holds a copy, not a view of `size`.\n\nThe same trap appears in `const auto& x = std::max(f(), g());` when `f` and `g` return by value, since `std::max` returns a reference to one of its arguments."
+  },
+  {
+    "id": "language-12",
+    "topic": "language",
+    "difficulty": "hard",
+    "question": "These three files are linked into one program. What is the value of `limit` when `main` starts, on a typical desktop or server toolchain?\n\n```cpp\n// config.cpp\nint load() { return 100; }\n\n// base.cpp\nint load();\nint base = load();\n\n// risk.cpp\nextern int base;\nint limit = base * 2;\n```",
+    "options": [
+      {
+        "text": "Either 0 or 200, and the standard allows both",
+        "correct": true,
+        "why": "The order of dynamic initialisation across files isn't specified, but `base` is guaranteed to be zero before it's set."
+      },
+      {
+        "text": "Always 200, because `limit` depends on `base`",
+        "why": "The language doesn't order initialisation across translation units by dependency."
+      },
+      {
+        "text": "Any value, because it may read an indeterminate `base`",
+        "why": "Variables with static storage are zero-initialised before any dynamic initialisation, so `base` is never indeterminate."
+      },
+      {
+        "text": "Always 0, because `base` is only set when `main` starts",
+        "why": "On these toolchains both variables are set before `main`. If `base` happens to go first, `limit` is 200."
+      }
+    ],
+    "explanation": "This is the static initialisation order problem. Within one translation unit, variables like these are initialised from top to bottom. Between translation units, the order isn't specified. In practice it depends on the linker and the order of the files, so a build change can break the program.\n\nStatic storage is zeroed first, so reading `base` early gives 0 for an `int`. For a class such as `std::string`, using it before its constructor has run would be undefined behaviour.\n\nFixes: put `base` inside a function as a local static, which is initialised on first use, or make it a compile-time constant. `constinit` (C++20) doesn't change the order, but it makes the build fail if the variable would need dynamic initialisation."
+  },
+  {
+    "id": "language-13",
+    "topic": "language",
+    "difficulty": "hard",
+    "question": "What does this print, with each item on its own line?\n\n```cpp\n#include <cstdio>\n#include <stdexcept>\n\nstruct Log {\n    ~Log() { std::puts(\"~Log\"); }\n};\n\nstruct Session {\n    Log log;\n    Session() {}\n    explicit Session(int) : Session() { throw std::runtime_error(\"refused\"); }\n    ~Session() { std::puts(\"~Session\"); }\n};\n\nint main() {\n    try { Session s(1); }\n    catch (const std::exception&) { std::puts(\"caught\"); }\n}\n```",
+    "options": [
+      {
+        "text": "`~Session`, `~Log`, `caught`",
+        "correct": true,
+        "why": "The delegated-to constructor finished, so the object counts as constructed and its destructor runs."
+      },
+      {
+        "text": "`~Log`, `caught`",
+        "why": "This would be right without delegation. Here, a constructor of `Session` had already completed when the exception was thrown."
+      },
+      {
+        "text": "`caught`",
+        "why": "Fully built members are destroyed when a constructor throws, provided the exception is caught, as it is here."
+      },
+      {
+        "text": "`caught`, `~Session`, `~Log`",
+        "why": "Stack unwinding finishes before the body of the handler runs."
+      }
+    ],
+    "explanation": "Normally, if a constructor throws, the class's own destructor doesn't run. Only the members and bases that were fully built are destroyed.\n\nDelegating constructors change that. Once the target constructor (`Session()`) has returned, the object is treated as fully constructed. If the delegating constructor then throws, the destructor `~Session()` is called, and the members are destroyed after it.\n\nThis is useful: delegate to a constructor that sets up a safe empty state, then do the risky work in the body, and the destructor will clean up after a failure."
+  },
+  {
+    "id": "language-14",
+    "topic": "language",
+    "difficulty": "hard",
+    "question": "What happens here?\n\n```cpp\n#include <cstdio>\n#include <initializer_list>\n\nstruct Order {\n    Order(int, double)                 { std::puts(\"int, double\"); }\n    Order(std::initializer_list<bool>) { std::puts(\"list\"); }\n};\n\nint main() { Order o{1, 99.5}; }\n```",
+    "options": [
+      {
+        "text": "It fails to compile",
+        "correct": true,
+        "why": "The `initializer_list` constructor is chosen first, and then converting 99.5 to `bool` is rejected as narrowing."
+      },
+      {
+        "text": "It prints `int, double`",
+        "why": "It's the exact match, but it's only considered if no `initializer_list` constructor is viable. `Order o(1, 99.5)` would pick it."
+      },
+      {
+        "text": "It prints `list`",
+        "why": "That constructor is selected, but braces forbid the narrowing conversion from `double` to `bool`."
+      },
+      {
+        "text": "It prints either, depending on the compiler",
+        "why": "The standard fixes the choice: list constructors get their own first round of overload resolution."
+      }
+    ],
+    "explanation": "Brace initialisation with a non-empty list picks a constructor in two rounds. The first round looks only at `std::initializer_list` constructors, with the whole list as one argument. Only if none is viable does the second round look at all the constructors, with the items as separate arguments.\n\n`int` and `double` both convert implicitly to `bool`, so the list constructor is viable and wins. Narrowing is checked after the choice is made, and it's an error. The compiler doesn't go back and try the better match.\n\nIf the list held `std::string` instead of `bool`, no conversion would exist, and `Order(int, double)` would be used. The same rule explains why `std::vector<int>{10, 2}` has two elements, while `std::vector<int>(10, 2)` has ten."
+  }
+]
