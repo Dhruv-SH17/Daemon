@@ -31,7 +31,8 @@ for (const slug of slugs) {
   let meta;
   try {
     meta = JSON.parse(read('meta.json'));
-    for (const f of ['description.md', 'editorial.md', 'starter.hpp', 'solution.hpp', 'tests.cpp']) read(f);
+    if (!/^## Prerequisites\n[^]*?\n## Task\n/.test(read('description.md').replaceAll('\r', ''))) throw new Error('description.md must start with Prerequisites, then Task');
+    for (const f of ['editorial.md', 'starter.hpp', 'solution.hpp', 'tests.cpp']) read(f);
   } catch (e) {
     report(false, slug, e.message);
     continue;

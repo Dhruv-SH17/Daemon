@@ -1,3 +1,18 @@
+## Prerequisites
+
+**What you should already know**
+
+- Binary numbers, and the operators `&`, `|`, `~`, `<<` and `>>`
+- Unsigned integers, and how they wrap around
+
+**What to study first**
+
+- [The `<bit>` header](https://en.cppreference.com/w/cpp/header/bit), especially [`std::countr_zero`](https://en.cppreference.com/w/cpp/numeric/countr_zero)
+- [Shift operators](https://en.cppreference.com/w/cpp/language/operator_arithmetic#Bitwise_shift_operators), and which shift amounts are undefined
+- [Bit arrays](https://en.wikipedia.org/wiki/Bit_array): storing many yes-or-no values in 64-bit words
+
+## Task
+
 Write four small bit functions, then a bitmap that records which price levels of an order book hold orders.
 
 ```cpp

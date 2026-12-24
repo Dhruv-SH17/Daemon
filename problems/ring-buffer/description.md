@@ -1,3 +1,20 @@
+## Prerequisites
+
+**What you should already know**
+
+- How a circular queue works
+- The difference between allocating memory and constructing an object in it
+- Move-only types, such as `std::unique_ptr`
+
+**What to study first**
+
+- [Object lifetime](https://en.cppreference.com/w/cpp/language/lifetime): when an object starts and stops existing
+- [`std::construct_at`](https://en.cppreference.com/w/cpp/memory/construct_at) and [`std::destroy_at`](https://en.cppreference.com/w/cpp/memory/destroy_at)
+- [Placement new](https://en.cppreference.com/w/cpp/language/new#Placement_new)
+- [`alignas`](https://en.cppreference.com/w/cpp/language/alignas), for raw storage with the right alignment
+
+## Task
+
 Implement a fixed-capacity FIFO queue for use on **one thread**. Items live inside the object, in raw storage, so a slot only contains a `T` while the slot is in use.
 
 ```cpp

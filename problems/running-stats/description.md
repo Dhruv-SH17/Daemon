@@ -1,3 +1,18 @@
+## Prerequisites
+
+**What you should already know**
+
+- Mean, variance and standard deviation, and why the sample variance divides by `n - 1`
+- That a `double` holds about 16 significant digits
+
+**What to study first**
+
+- [Catastrophic cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation): what happens when you subtract two nearly equal numbers
+- [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance). This page includes the method you need, so skip it if you'd like to work it out yourself
+- [Exponential moving averages](https://en.wikipedia.org/wiki/Exponential_smoothing), and what a half-life is
+
+## Task
+
 Write two streaming accumulators. Each sees one value at a time and can't go back to earlier ones.
 
 ```cpp

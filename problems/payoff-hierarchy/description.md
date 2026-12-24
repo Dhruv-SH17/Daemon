@@ -1,3 +1,21 @@
+## Prerequisites
+
+**What you should already know**
+
+- Inheritance, virtual functions and `override`
+- `std::unique_ptr` and `std::make_unique`
+- What call and put options pay at expiry
+
+**What to study first**
+
+- [Virtual destructors](https://en.cppreference.com/w/cpp/language/destructor#Virtual_destructors)
+- [Object slicing](https://en.wikipedia.org/wiki/Object_slicing), and why you can't store derived objects by value in a base type
+- [Abstract classes](https://en.cppreference.com/w/cpp/language/abstract_class)
+- [The rule of three, five and zero](https://en.cppreference.com/w/cpp/language/rule_of_three)
+- Digital options and call spreads, if you haven't met them
+
+## Task
+
 An option's **payoff** is what it pays at expiry, as a function of the price of the underlying asset (the spot). Write a small class hierarchy of payoffs, and a wrapper, `PayoffValue`, that lets you copy and store any of them as easily as an `int`.
 
 ```cpp

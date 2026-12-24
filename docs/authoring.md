@@ -9,7 +9,7 @@ Each problem is a folder, `problems/<slug>/`. `problems/spsc-queue` is the model
 | File | Contents |
 |---|---|
 | `meta.json` | `title`, `difficulty` (`easy`, `medium`, `hard`), `order`, `topics` (see below), `summary` (one sentence), `estimatedMinutes`, `hints` (2 to 4, from gentle to specific), `related` (2 to 4 of `{title, url}`), and optionally `forbidden` (`{pattern, message}`), `flags` (extra compiler flags) and `timeoutSec` |
-| `description.md` | Task, interface, requirements, constraints, an example, and "Why this matters" |
+| `description.md` | "Prerequisites" (what to know already, and what to study first, with links), then "Task", interface, requirements, constraints, an example, and "Why this matters" |
 | `starter.hpp` | The interface with TODO bodies. It must compile with the tests, but fail them |
 | `solution.hpp` | The reference solution, written as a strong candidate would |
 | `editorial.md` | Approach, trade-offs, complexity, and follow-up questions with short answers |

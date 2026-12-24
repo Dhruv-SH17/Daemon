@@ -1,3 +1,21 @@
+## Prerequisites
+
+**What you should already know**
+
+- The sizes of the built-in types on 64-bit Linux
+- What `sizeof` and `alignof` return
+- That memory moves between RAM and the CPU cache in lines, usually of 64 bytes
+
+**What to study first**
+
+- [Object alignment and padding](https://en.cppreference.com/w/cpp/language/object#Alignment)
+- [`alignas`](https://en.cppreference.com/w/cpp/language/alignas), for asking for a stricter alignment
+- [Fixed-width integers](https://en.cppreference.com/w/cpp/types/integer) and their ranges
+- [Enumerations](https://en.cppreference.com/w/cpp/language/enum), and how to choose an underlying type
+- [`constexpr` functions](https://en.cppreference.com/w/cpp/language/constexpr), for part 2
+
+## Task
+
 The compiler keeps struct members in the order you declare them, and inserts unused bytes, called padding, so that each one is correctly aligned. This exercise has two parts.
 
 ## Part 1: shrink the order

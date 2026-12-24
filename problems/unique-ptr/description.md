@@ -1,3 +1,21 @@
+## Prerequisites
+
+**What you should already know**
+
+- RAII, and how to write a move constructor and move assignment operator
+- Basic class templates
+- How to use `std::unique_ptr`, including with a custom deleter
+
+**What to study first**
+
+- [`std::unique_ptr`](https://en.cppreference.com/w/cpp/memory/unique_ptr), whose interface you'll be copying in part
+- [`noexcept`](https://en.cppreference.com/w/cpp/language/noexcept_spec), and why move operations should have it
+- [`[[no_unique_address]]`](https://en.cppreference.com/w/cpp/language/attributes/no_unique_address), for members that take no space
+- [Constraints and `requires`](https://en.cppreference.com/w/cpp/language/constraints), for limiting which conversions are allowed
+- In Daemon: problem 1, RAII File Descriptor
+
+## Task
+
 Implement `UniquePtr`, a simplified `std::unique_ptr` for single objects. The starter gives you `DefaultDelete`.
 
 ```cpp

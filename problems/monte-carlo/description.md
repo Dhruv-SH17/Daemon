@@ -1,3 +1,21 @@
+## Prerequisites
+
+**What you should already know**
+
+- What call and put options pay at expiry
+- Mean, variance and standard deviation
+- How to generate random numbers with `<random>`
+
+**What to study first**
+
+- [Monte Carlo methods for option pricing](https://en.wikipedia.org/wiki/Monte_Carlo_methods_for_option_pricing)
+- [Standard error](https://en.wikipedia.org/wiki/Standard_error), and how it falls as you add samples
+- [Antithetic variates](https://en.wikipedia.org/wiki/Antithetic_variates)
+- [Geometric Brownian motion](https://en.wikipedia.org/wiki/Geometric_Brownian_motion), the model for the stock price
+- In Daemon: problem 19, Running Statistics
+
+## Task
+
 Price a European option by **Monte Carlo** simulation: generate many random final stock prices, average the payoffs, and discount to today. Return the estimate with its **standard error**, which says how far off it's likely to be.
 
 ```cpp

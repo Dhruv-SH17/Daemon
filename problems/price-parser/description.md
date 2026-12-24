@@ -1,3 +1,19 @@
+## Prerequisites
+
+**What you should already know**
+
+- How to loop over a `std::string_view` and turn a digit character into a number
+- Why `0.1` can't be stored exactly in a `double`
+- The range of `int64_t`
+
+**What to study first**
+
+- [Arithmetic overflow](https://en.cppreference.com/w/cpp/language/operator_arithmetic#Overflows): what is defined for unsigned types, and what isn't for signed ones
+- [GCC's overflow built-ins](https://gcc.gnu.org/onlinedocs/gcc/Integer-Overflow-Builtins.html), such as `__builtin_mul_overflow`
+- Fixed-point numbers: storing a price as a whole number of its smallest unit
+
+## Task
+
 Parse a decimal price such as `"101.25"` into a whole number of ticks. One tick is 10 to the power of `-decimals`, so with `decimals = 4` a tick is 0.0001 and the result is 1,012,500. Storing a price as a scaled integer like this is called fixed point.
 
 ```cpp

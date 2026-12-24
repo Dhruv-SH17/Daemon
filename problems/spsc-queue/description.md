@@ -1,3 +1,20 @@
+## Prerequisites
+
+**What you should already know**
+
+- How a circular queue works
+- What a data race is, and how to use `std::atomic`
+- That memory moves between caches in 64-byte lines
+
+**What to study first**
+
+- [Memory order](https://en.cppreference.com/w/cpp/atomic/memory_order), especially relaxed and release-acquire
+- [False sharing](https://en.wikipedia.org/wiki/False_sharing)
+- [`alignas`](https://en.cppreference.com/w/cpp/language/alignas), for putting data on separate cache lines
+- In Daemon: problems 7, Ring Buffer with Raw Storage, then 14, Test-and-Test-and-Set Spinlock
+
+## Task
+
 Implement a bounded, lock-free queue for exactly **one producer thread and one consumer thread**.
 
 ```cpp

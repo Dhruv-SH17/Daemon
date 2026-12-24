@@ -1,3 +1,20 @@
+## Prerequisites
+
+**What you should already know**
+
+- What call and put options are
+- What volatility means, roughly
+- Derivatives, and the idea of finding a root of a function
+
+**What to study first**
+
+- [The Black-Scholes formula](https://en.wikipedia.org/wiki/Black%E2%80%93Scholes_model) and [the Greeks](https://en.wikipedia.org/wiki/Greeks_(finance)), especially vega
+- [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method), including when it fails
+- [Bisection](https://en.wikipedia.org/wiki/Bisection_method), which is slower but always works
+- [`std::erfc`](https://en.cppreference.com/w/cpp/numeric/math/erfc), for the normal distribution
+
+## Task
+
 The **Black-Scholes** formula turns a volatility into an option price. Traders usually need the reverse: the market gives a price, and they want the volatility that explains it. This is the **implied volatility**, and it has no simple closed form, so you must solve for it numerically.
 
 ```cpp

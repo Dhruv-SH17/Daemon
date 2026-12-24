@@ -1,3 +1,20 @@
+## Prerequisites
+
+**What you should already know**
+
+- Basic class and function templates
+- What a type trait such as `std::is_same_v` does
+- Function pointers
+
+**What to study first**
+
+- [Template parameter packs](https://en.cppreference.com/w/cpp/language/parameter_pack) and [fold expressions](https://en.cppreference.com/w/cpp/language/fold)
+- [Partial template specialisation](https://en.cppreference.com/w/cpp/language/partial_specialization)
+- [`constexpr` functions](https://en.cppreference.com/w/cpp/language/constexpr), including ones that fill an array
+- [`std::memcpy`](https://en.cppreference.com/w/cpp/string/byte/memcpy), for reading a struct from raw bytes safely
+
+## Task
+
 A **type list** is a class template that exists only to carry a list of types. The compiler can search it, edit it, and generate code from it, all before the program runs. Write some basic list operations, then use a list to generate a message dispatcher.
 
 ```cpp

@@ -1,3 +1,19 @@
+## Prerequisites
+
+**What you should already know**
+
+- Pointers, arrays, and how an integer is made up of bytes
+- Bit shifts, and bitwise AND and OR
+- Basic function templates
+
+**What to study first**
+
+- [Endianness](https://en.wikipedia.org/wiki/Endianness), the order in which an integer's bytes are stored
+- [Strict aliasing](https://en.cppreference.com/w/cpp/language/reinterpret_cast#Type_accessibility): why you can't read a buffer through any pointer type you like
+- [`std::span`](https://en.cppreference.com/w/cpp/container/span) and [`std::byte`](https://en.cppreference.com/w/cpp/types/byte)
+
+## Task
+
 Write a reader that takes fields one at a time from a binary message. The integers are big-endian, meaning that the most significant byte comes first. x86-64 is little-endian, so the bytes need reversing.
 
 ```cpp

@@ -1,3 +1,20 @@
+## Prerequisites
+
+**What you should already know**
+
+- Classes, constructors and destructors, and when a destructor runs
+- The difference between copying and moving, and what `std::move` does
+- That Linux refers to open files and sockets by small integers, called file descriptors
+
+**What to study first**
+
+- [RAII](https://en.cppreference.com/w/cpp/language/raii), the idea that an object's lifetime owns a resource
+- [The rule of three, five and zero](https://en.cppreference.com/w/cpp/language/rule_of_three), to see which special members you need to write
+- [`std::exchange`](https://en.cppreference.com/w/cpp/utility/exchange), which keeps move operations short
+- [close(2)](https://man7.org/linux/man-pages/man2/close.2.html), especially the notes on errors
+
+## Task
+
 Write `UniqueFd`, a class that owns one POSIX file descriptor and closes it when it's destroyed. This is RAII: the object's lifetime controls the resource's lifetime.
 
 ```cpp
