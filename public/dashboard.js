@@ -70,7 +70,7 @@ export async function dashboard({ navigate }) {
     if (!ok) return;
     try {
       const { backup } = await api('POST', '/api/progress/reset', { confirm: 'reset' });
-      for (const k of Object.keys(localStorage)) if (/^(draft|hints|timer):/.test(k)) localStorage.removeItem(k);
+      for (const k of Object.keys(localStorage)) if (/^(draft|hints|timer|mock):/.test(k)) localStorage.removeItem(k);
       toast(backup ? `Progress reset. Backup: ${backup}` : 'Progress reset.');
       navigate('/');
     } catch (e) {

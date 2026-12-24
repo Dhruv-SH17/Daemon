@@ -1,6 +1,7 @@
 import { api, h } from './util.js';
 import { learnHome, lessonPage } from './learn.js';
 import { dashboard } from './dashboard.js';
+import { mockHome, mockPage } from './mock.js';
 import { problemList } from './problems.js';
 import { problemPage } from './problem.js';
 import { practise, questionHome, wrongAnswers } from './questions.js';
@@ -15,6 +16,8 @@ const PAGES = [
   [/^\/questions$/, questionHome],
   [/^\/questions\/practise$/, practise],
   [/^\/wrong$/, wrongAnswers],
+  [/^\/mock$/, mockHome],
+  [/^\/mock\/(\d+)$/, mockPage],
 ];
 const main = document.getElementById('main');
 let current = new AbortController();

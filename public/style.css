@@ -170,6 +170,13 @@ thead th { color: var(--muted); font-weight: 500; }
 .check .options { margin: 1rem 0; }
 .check form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin: 1rem 0; }
 .check input { font: inherit; width: 11rem; min-height: 2.25rem; padding: .35rem .8rem; color: var(--text); background: var(--surface); border: 1px solid var(--control); border-radius: 5px; }
+.problem-list.mocks > li { grid-template-columns: 1fr auto; align-items: center; color: var(--text); }
+.mock-bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: .6rem 0; border-bottom: 1px solid var(--line); background: var(--bg); font-size: 1.15rem; }
+.mock-options { border: 0; padding: 0; margin: 1rem 0 .5rem; display: grid; gap: .6rem; }
+.mock-options .option { cursor: pointer; }
+.marked-check > * + * { margin-top: .75rem; }
+.marked-check .muted { margin: 0; }
+.mock-options input { min-height: 1.6rem; padding: 0; }
 .lesson-nav { display: flex; justify-content: space-between; gap: 1.5rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .lesson-nav :last-child { text-align: right; margin-left: auto; }
 

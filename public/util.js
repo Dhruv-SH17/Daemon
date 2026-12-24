@@ -97,6 +97,24 @@ export const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const formatDate = (ms) => new Date(ms).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+// Shuffles in the same order each time for the same seed, so options don't move when a page reloads.
+export function shuffled(items, seed) {
+  let x = 2166136261;
+  for (const c of seed) x = Math.imul(x ^ c.charCodeAt(0), 16777619);
+  const random = () => { // mulberry32
+    x = (x + 0x6D2B79F5) | 0;
+    let t = Math.imul(x ^ (x >>> 15), 1 | x);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 export function bar(done, total) {
   const fill = h('span', { class: 'bar-fill' });
   fill.style.width = `${total ? (100 * done) / total : 0}%`;

@@ -1,4 +1,4 @@
-import { api, capital, h, issueList, markdown, plural, toast } from './util.js';
+import { api, capital, h, issueList, markdown, plural, shuffled, toast } from './util.js';
 
 const minutes = (n) => (n ? `${n} min` : '');
 
@@ -30,6 +30,7 @@ export async function learnHome() {
 function check(c, number) {
   const el = h('li', { class: 'check' });
   let { last, result = null } = c;
+  const order = c.options && shuffled(c.options.keys(), `${c.id}:${Date.now()}`);
   let revealed = false, busy = false;
 
   async function send(answer) {
@@ -53,8 +54,9 @@ function check(c, number) {
   }
 
   function options() {
-    return h('ol', { class: 'options' }, c.options.map((text, i) => {
-      const key = h('span', { class: 'key', 'aria-hidden': 'true' }, String.fromCharCode(65 + i));
+    return h('ol', { class: 'options' }, order.map((i, place) => {
+      const text = c.options[i];
+      const key = h('span', { class: 'key', 'aria-hidden': 'true' }, String.fromCharCode(65 + place));
       if (!last) return h('li', {}, h('button', { type: 'button', class: 'option', onclick: () => send(i) }, key, markdown(text)));
       const right = i === result.correctIndex, chosen = i === last.answer;
       return h('li', {}, h('div', { class: `option done ${right ? 'right' : chosen ? 'wrong' : ''}` }, key,

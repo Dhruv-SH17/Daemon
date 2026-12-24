@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runJudge } from './judge/index.js';
 import { createContent } from './lib/content.js';
+import { createMocks } from './lib/mocks.js';
 import { createStore } from './lib/store.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -97,7 +98,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
-const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/];
+const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/mock$/, /^\/mock\/\d+$/];
 
 function publicFiles() {
   return new Map(fs.readdirSync(PUBLIC, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
@@ -228,7 +229,8 @@ function attachSources(result, testsSrc) {
 }
 
 async function handleJudge(req, res, kind, problem) {
-  const { code, mode } = await readJson(req, res);
+  const { code, mode, mock } = await readJson(req, res);
+  const sentAt = Date.now();
   checkCode(code);
   if (mode !== 'run' && mode !== 'submit') throw new HttpError(400, 'mode must be "run" or "submit"');
   const slug = problem.meta.slug;
@@ -262,6 +264,7 @@ async function handleJudge(req, res, kind, problem) {
       };
       p.submissions.push(s);
       result.submission = submissionSummary(s);
+      if (mock !== undefined) result.counted = mocks.record(data, mock, { type: kind.slice(0, -1), slug, at: sentAt, status: s.status, passed: s.passed, total: s.total });
     });
   } catch (e) {
     console.error(e);
@@ -342,6 +345,23 @@ function parseNumber(text) {
 // Without a `tolerance`, whole numbers must be exact and others within 0.5%.
 const closeEnough = (c, n) => Math.abs(n - c.answer) <= (c.tolerance ?? (Number.isInteger(c.answer) ? 0 : Math.abs(c.answer) * 0.005)) + 1e-9;
 
+// These also work for multiple choice questions, which always have options.
+function parseAnswer(c, answer) {
+  if (c.options) {
+    if (!Number.isInteger(answer) || !c.options[answer]) throw new HttpError(400, 'answer must be the index of an option');
+    return answer;
+  }
+  const value = parseNumber(answer);
+  if (value === null) throw new HttpError(400, 'Enter a number, such as 12, 0.375, 3/8 or 37.5%');
+  return value;
+}
+const isCorrect = (c, value) => (c.options ? c.options[value]?.correct === true : closeEnough(c, value));
+
+const mocks = createMocks({
+  content, store, views: { answer: checkAnswer, parseAnswer, isCorrect },
+  fail: (status, message) => { throw new HttpError(status, message); },
+});
+
 // Keys are "METHOD /path", where ":x" matches one path segment.
 const routes = {
   'GET /api/problems': async () => {
@@ -378,16 +398,8 @@ const routes = {
   'POST /api/checks/:id/answer': async ({ id }, { answer }) => {
     const c = allLessons(await content.lessons()).flatMap((l) => l.checks).find((x) => x.id === id);
     if (!c) throw new HttpError(404, 'No such check');
-    let value = answer, correct;
-    if (c.options) {
-      if (!Number.isInteger(answer) || !c.options[answer]) throw new HttpError(400, 'answer must be the index of an option');
-      correct = c.options[answer].correct === true;
-    } else {
-      value = parseNumber(answer);
-      if (value === null) throw new HttpError(400, 'Enter a number, such as 12, 0.375, 3/8 or 37.5%');
-      correct = closeEnough(c, value);
-    }
-    const last = { at: Date.now(), answer: value, correct };
+    const value = parseAnswer(c, answer);
+    const last = { at: Date.now(), answer: value, correct: isCorrect(c, value) };
     store.update((data) => { ((data.checks ??= {})[id] ??= { attempts: [] }).attempts.push(last); });
     return { last, result: checkAnswer(c) };
   },
@@ -426,6 +438,11 @@ const routes = {
       return { at: p.draft.at };
     });
   },
+  'GET /api/mocks': () => mocks.list(),
+  'POST /api/mocks': (_, { kind }) => mocks.start(kind),
+  'GET /api/mocks/:id': ({ id }) => mocks.get(id),
+  'POST /api/mocks/:id/answer': ({ id }, body) => mocks.answer(id, body),
+  'POST /api/mocks/:id/finish': ({ id }) => mocks.finish(id),
   'GET /api/mcq': async () => {
     const { list, issues } = await content.questions();
     const data = store.read();

@@ -1,4 +1,5 @@
 import { createEditor } from './editor.js';
+import { countdown } from './mock.js';
 import { RESULT_STATUS, resultView } from './results.js';
 import { api, capital, codeBlock, confirmDialog, formatDate, h, markdown, plural, splitter, tabs, toast, topicName } from './util.js';
 
@@ -107,10 +108,15 @@ function stopwatch(id, signal) {
 }
 
 // Also shows drills, which use the same format.
-export async function problemPage({ params: [slug], signal, kind = 'problems' }) {
+export async function problemPage({ params: [slug], query, signal, navigate, kind = 'problems' }) {
   const base = `/api/${kind}/${slug}`;
   const id = kind === 'problems' ? slug : `${kind}/${slug}`; // names this page's entries in localStorage
   const problem = await api('GET', base);
+  // In a mock interview, code starts from the starter file and everything that would help is hidden.
+  const mockId = query.get('mock');
+  let mock = mockId && await api('GET', `/api/mocks/${mockId}`);
+  if (mock && (mock.finishedAt || !mock.items.some((i) => i.href === `/${kind}/${slug}`))) mock = null;
+  const backToMock = () => navigate(`/mock/${mock.id}`);
   let editorialShown = problem.status === 'solved';
   let editorial = null;
   let judging = false;
@@ -127,10 +133,10 @@ export async function problemPage({ params: [slug], signal, kind = 'problems' })
 
   const descriptionTab = () => h('div', {},
     h('h1', {}, problem.title),
-    h('p', { class: 'facts' }, status, h('span', {}, capital(problem.difficulty)),
+    h('p', { class: 'facts' }, !mock && status, h('span', {}, capital(problem.difficulty)),
       problem.estimatedMinutes && h('span', {}, `About ${problem.estimatedMinutes} minutes`),
       h('span', {}, problem.topics.map(topicName).join(', '))),
-    problem.lessons.length > 0 && h('p', { class: 'lesson-links' }, kind === 'drills' ? 'From the lesson: ' : 'Lessons to read first: ',
+    !mock && problem.lessons.length > 0 && h('p', { class: 'lesson-links' }, kind === 'drills' ? 'From the lesson: ' : 'Lessons to read first: ',
       problem.lessons.map((l, i) => [i > 0 && ', ', h('a', { href: `/learn/${l.slug}` }, l.title)])),
     markdown(problem.description));
 
@@ -211,10 +217,10 @@ export async function problemPage({ params: [slug], signal, kind = 'problems' })
   const submissionsLabel = () => (problem.submissions.length ? `Submissions (${problem.submissions.length})` : 'Submissions');
   const left = tabs([
     { id: 'description', label: 'Description', render: descriptionTab },
-    { id: 'hints', label: 'Hints', render: hintsTab },
+    ...(mock ? [] : [{ id: 'hints', label: 'Hints', render: hintsTab },
     ...(problem.related.length || kind === 'problems' ? [{ id: 'practice', label: 'Practice', render: practiceTab }] : []),
     { id: 'submissions', label: submissionsLabel(), render: submissionsTab },
-    { id: 'editorial', label: kind === 'drills' ? 'Solution' : 'Editorial', render: editorialTab },
+    { id: 'editorial', label: kind === 'drills' ? 'Solution' : 'Editorial', render: editorialTab }]),
   ], kind === 'drills' ? 'Drill' : 'Problem');
 
   // ---------- Right: editor and results ----------
@@ -225,8 +231,9 @@ export async function problemPage({ params: [slug], signal, kind = 'problems' })
   const results = h('section', { class: 'results', 'aria-label': 'Results', tabindex: 0 },
     h('p', { class: 'muted' }, 'Run checks the sample tests (Ctrl+Enter). Submit checks them all (Ctrl+Shift+Enter).'));
   let drafts;
-  const editor = createEditor({ parent: host, text: problem.draft?.code ?? problem.starter, onChange: () => drafts.changed(editor.text()) });
-  drafts = autosave({ id, base, problem, editor, label: saveLabel, banner, signal });
+  const mockKey = mock && `mock:${mock.id}:${id}`;
+  const editor = createEditor({ parent: host, text: (mock ? load(mockKey) : problem.draft?.code) ?? problem.starter, onChange: () => drafts.changed(editor.text()) });
+  drafts = mock ? { flush() {}, changed: (code) => save(mockKey, code), restored: null } : autosave({ id, base, problem, editor, label: saveLabel, banner, signal });
   if (drafts.restored !== null) editor.setText(drafts.restored);
   signal.addEventListener('abort', () => editor.destroy());
 
@@ -245,10 +252,10 @@ export async function problemPage({ params: [slug], signal, kind = 'problems' })
     drafts.flush();
     let view;
     try {
-      const r = await api('POST', `${base}/judge`, { code: editor.text(), mode });
+      const r = await api('POST', `${base}/judge`, { code: editor.text(), mode, ...(mock && { mock: mock.id }) });
       if (r.submission) {
         problem.submissions.unshift(r.submission);
-        left.setLabel('submissions', submissionsLabel());
+        if (!mock) left.setLabel('submissions', submissionsLabel());
         left.refresh('submissions');
       }
       if (mode === 'submit' && r.status === 'accepted') {
@@ -257,7 +264,8 @@ export async function problemPage({ params: [slug], signal, kind = 'problems' })
         left.refresh('editorial');
       } else if (problem.status === 'new' && r.status !== 'judge_error') setStatus('attempted');
       view = resultView(r, { mode, jump: editor.jumpTo });
-      if (mode === 'submit' && r.status === 'accepted') {
+      if (mock && r.counted === false) view.prepend(h('p', { class: 'bad' }, 'Time ran out before this was sent, so it doesn\'t count.'));
+      if (mode === 'submit' && r.status === 'accepted' && !mock) {
         view.querySelector('h2').after(h('p', {}, h('button', { type: 'button', class: 'link', onclick: () => left.open('editorial') }, kind === 'drills' ? 'Compare with the solution' : 'Compare with the editorial'),
           kind === 'drills' && problem.lessons.map((l) => [' or ', h('a', { href: `/learn/${l.slug}` }, 'go back to the lesson')])));
       }
@@ -295,7 +303,9 @@ export async function problemPage({ params: [slug], signal, kind = 'problems' })
 
   const right = h('div', { class: 'pane work' });
   right.append(
-    h('div', { class: 'toolbar' }, stopwatch(id, signal), saveLabel,
+    h('div', { class: 'toolbar' }, mock
+      ? h('div', { class: 'stopwatch' }, countdown(mock.deadline, signal, backToMock), h('a', { href: `/mock/${mock.id}` }, 'Back to the interview'))
+      : stopwatch(id, signal), saveLabel,
       h('button', { type: 'button', class: 'quiet', onclick: resetCode }, 'Reset code'), runButton, submitButton),
     banner, host,
     splitter({ container: right, vertical: true, variable: '--editor', key: 'split:results', initial: 62, label: 'Resize the editor and results', min: 25, max: 85 }),
