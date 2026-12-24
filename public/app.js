@@ -4,6 +4,7 @@ import { dashboard } from './dashboard.js';
 import { mockHome, mockPage } from './mock.js';
 import { problemList } from './problems.js';
 import { problemPage } from './problem.js';
+import { reviewPage } from './review.js';
 import { practise, questionHome, wrongAnswers } from './questions.js';
 
 const PAGES = [
@@ -16,6 +17,7 @@ const PAGES = [
   [/^\/questions$/, questionHome],
   [/^\/questions\/practise$/, practise],
   [/^\/wrong$/, wrongAnswers],
+  [/^\/review$/, reviewPage],
   [/^\/mock$/, mockHome],
   [/^\/mock\/(\d+)$/, mockPage],
 ];

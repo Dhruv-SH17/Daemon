@@ -25,18 +25,23 @@ function topicStats(questions) {
 const progressRow = (label, done, total, href) => h('li', {},
   h('a', { href }, label), bar(done, total), h('span', { class: 'num' }, `${done} of ${total}`));
 
-function nextUp(problems, questions, lessons) {
+function nextUp(problems, questions, lessons, review) {
   const lesson = lessons.find((l) => l.status !== 'done');
   const active = problems.filter((p) => p.status === 'attempted').sort((a, b) => b.lastAt - a.lastAt)[0];
   const problem = active ?? problems.find((p) => p.status === 'new');
   const unanswered = questions.filter((q) => !q.attempts.length).length;
   const started = unanswered < questions.length;
-  if (!lesson && !problem && !unanswered) {
+  const due = review.quickDue + review.drillsDue;
+  if (!lesson && !problem && !unanswered && !due) {
     return h('p', {}, problems.length || questions.length
       ? "You've finished everything. Practise the weak topics below, or go back over your wrong answers."
       : 'There are no problems or questions yet.');
   }
   return h('section', { class: 'next-up', 'aria-label': 'Continue' },
+    due > 0 && h('div', {},
+      h('p', { class: 'label' }, 'Review first'),
+      h('a', { class: 'big-link', href: '/review' }, `${due} due today`),
+      h('p', { class: 'muted' }, [review.quickDue && plural(review.quickDue, 'question'), review.drillsDue && plural(review.drillsDue, 'drill')].filter(Boolean).join(' and '))),
     lesson && h('div', {},
       h('p', { class: 'label' }, lesson.status === 'started' ? 'Continue' : 'Next lesson'),
       h('a', { class: 'big-link', href: `/learn/${lesson.slug}` }, lesson.title),
@@ -52,7 +57,7 @@ function nextUp(problems, questions, lessons) {
 }
 
 export async function dashboard({ navigate }) {
-  const [{ problems, issues: pi }, { questions, issues: qi }, { tracks, issues: li }] = await Promise.all([api('GET', '/api/problems'), api('GET', '/api/mcq'), api('GET', '/api/learn')]);
+  const [{ problems, issues: pi }, { questions, issues: qi }, { tracks, issues: li }, review] = await Promise.all([api('GET', '/api/problems'), api('GET', '/api/mcq'), api('GET', '/api/learn'), api('GET', '/api/review')]);
   const lessons = tracks.flatMap((t) => t.lessons);
   const solved = problems.filter((p) => p.status === 'solved');
   const answered = questions.filter((q) => q.attempts.length);
@@ -70,7 +75,7 @@ export async function dashboard({ navigate }) {
     if (!ok) return;
     try {
       const { backup } = await api('POST', '/api/progress/reset', { confirm: 'reset' });
-      for (const k of Object.keys(localStorage)) if (/^(draft|hints|timer|mock):/.test(k)) localStorage.removeItem(k);
+      for (const k of Object.keys(localStorage)) if (/^(draft|hints|timer|mock|review):/.test(k)) localStorage.removeItem(k);
       toast(backup ? `Progress reset. Backup: ${backup}` : 'Progress reset.');
       navigate('/');
     } catch (e) {
@@ -80,7 +85,7 @@ export async function dashboard({ navigate }) {
 
   const el = h('div', { class: 'page' },
     h('h1', { class: 'visually-hidden' }, 'Dashboard'),
-    nextUp(problems, questions, lessons),
+    nextUp(problems, questions, lessons, review),
     lessons.length > 0 && h('section', {},
       h('h2', {}, 'Lessons'),
       h('ul', { class: 'progress-list' }, tracks.map((t) => progressRow(t.title, t.lessons.filter((l) => l.status === 'done').length, t.lessons.length, `/learn#${t.id}`)))),

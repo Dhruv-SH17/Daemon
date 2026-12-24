@@ -26,8 +26,9 @@ export async function learnHome() {
   return { title: 'Learn', el };
 }
 
-// One question. It keeps its last answer, and can be tried again.
-function check(c, number) {
+// One question. It keeps its last answer, and can be tried again unless `retry` is false.
+// Reviews pass their own `send`, and are told through `done` when it's been answered.
+export function check(c, number, { retry: canRetry = true, send: post = (answer) => api('POST', `/api/checks/${c.id}/answer`, { answer }), done, numbered = false } = {}) {
   const el = h('li', { class: 'check' });
   let { last, result = null } = c;
   const order = c.options && shuffled(c.options.keys(), `${c.id}:${Date.now()}`);
@@ -37,10 +38,11 @@ function check(c, number) {
     if (busy) return;
     busy = true;
     try {
-      ({ last, result } = await api('POST', `/api/checks/${c.id}/answer`, { answer }));
+      const reply = await post(answer);
+      ({ last, result } = reply);
       revealed = false;
       draw();
-      el.querySelector('.verdict-line').focus();
+      if (done) done(reply); else el.querySelector('.verdict-line').focus();
     } catch (e) {
       toast(e.message);
     } finally {
@@ -56,7 +58,7 @@ function check(c, number) {
   function options() {
     return h('ol', { class: 'options' }, order.map((i, place) => {
       const text = c.options[i];
-      const key = h('span', { class: 'key', 'aria-hidden': 'true' }, String.fromCharCode(65 + place));
+      const key = h('span', { class: 'key', 'aria-hidden': 'true' }, numbered ? place + 1 : String.fromCharCode(65 + place));
       if (!last) return h('li', {}, h('button', { type: 'button', class: 'option', onclick: () => send(i) }, key, markdown(text)));
       const right = i === result.correctIndex, chosen = i === last.answer;
       return h('li', {}, h('div', { class: `option done ${right ? 'right' : chosen ? 'wrong' : ''}` }, key,
@@ -72,13 +74,13 @@ function check(c, number) {
   }
 
   function draw() {
-    const hidden = last && !last.correct && !c.options && !revealed; // let the user try a number again first
+    const hidden = canRetry && last && !last.correct && !c.options && !revealed; // let the user try a number again first
     el.replaceChildren(...[
       markdown(`**${number}.** ${c.question}`),
       c.options ? options() : numeric(),
       last && h('p', { class: `verdict-line ${last.correct ? 'good' : 'bad'}`, role: 'status', tabindex: -1 }, last.correct ? 'Correct' : 'Not right'),
       last && !hidden && markdown(c.options || last.correct ? result.explanation : `The answer is **${Number(result.answer.toPrecision(6))}**.\n\n${result.explanation}`),
-      last && h('div', { class: 'row' },
+      last && canRetry && h('div', { class: 'row' },
         h('button', { type: 'button', onclick: retry }, 'Try again'),
         hidden && h('button', { type: 'button', onclick: () => { revealed = true; draw(); } }, 'Show the answer')),
     ].filter(Boolean));

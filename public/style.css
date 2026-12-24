@@ -278,6 +278,12 @@ input[type="radio"] { accent-color: var(--accent); width: 1.1rem; }
 .review h2 { font-size: 1.0625rem; margin: 1rem 0 .4rem; }
 .history { list-style: none; padding: 0; }
 
+/* Review */
+.forecast { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 4rem)); gap: .75rem; text-align: center; }
+.forecast li { display: grid; }
+.forecast-space { height: 4rem; display: flex; align-items: flex-end; border-bottom: 1px solid var(--control); }
+.forecast-bar { width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; }
+
 @media (max-width: 860px) {
   .next-up, .columns { grid-template-columns: 1fr; }
   .weak { columns: 1; }

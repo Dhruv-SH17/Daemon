@@ -116,8 +116,10 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
   const mockId = query.get('mock');
   let mock = mockId && await api('GET', `/api/mocks/${mockId}`);
   if (mock && (mock.finishedAt || !mock.items.some((i) => i.href === `/${kind}/${slug}`))) mock = null;
+  // A review also starts from the starter file, and leaves the saved code alone.
+  const review = !mock && query.has('review');
   const backToMock = () => navigate(`/mock/${mock.id}`);
-  let editorialShown = problem.status === 'solved';
+  let editorialShown = problem.status === 'solved' && !review;
   let editorial = null;
   let judging = false;
 
@@ -208,7 +210,7 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
     if (editorialShown) show();
     else {
       box.append(h('h2', {}, kind === 'drills' ? 'Solution' : 'Editorial'),
-        h('p', {}, "You haven't solved this yet. This tab explains the approach and includes the full solution."),
+        h('p', {}, review ? 'Try it from memory first. This tab includes the full solution.' : "You haven't solved this yet. This tab explains the approach and includes the full solution."),
         h('button', { type: 'button', onclick: show }, 'Show the solution anyway'));
     }
     return box;
@@ -231,9 +233,9 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
   const results = h('section', { class: 'results', 'aria-label': 'Results', tabindex: 0 },
     h('p', { class: 'muted' }, 'Run checks the sample tests (Ctrl+Enter). Submit checks them all (Ctrl+Shift+Enter).'));
   let drafts;
-  const mockKey = mock && `mock:${mock.id}:${id}`;
-  const editor = createEditor({ parent: host, text: (mock ? load(mockKey) : problem.draft?.code) ?? problem.starter, onChange: () => drafts.changed(editor.text()) });
-  drafts = mock ? { flush() {}, changed: (code) => save(mockKey, code), restored: null } : autosave({ id, base, problem, editor, label: saveLabel, banner, signal });
+  const ownKey = mock ? `mock:${mock.id}:${id}` : review && `review:${id}`; // code kept only in this browser
+  const editor = createEditor({ parent: host, text: (ownKey ? load(ownKey) : problem.draft?.code) ?? problem.starter, onChange: () => drafts.changed(editor.text()) });
+  drafts = ownKey ? { flush() {}, changed: (code) => save(ownKey, code), restored: null } : autosave({ id, base, problem, editor, label: saveLabel, banner, signal });
   if (drafts.restored !== null) editor.setText(drafts.restored);
   signal.addEventListener('abort', () => editor.destroy());
 
@@ -260,6 +262,7 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
       }
       if (mode === 'submit' && r.status === 'accepted') {
         editorialShown = true;
+        if (review) localStorage.removeItem(ownKey); // so the next review starts afresh
         setStatus('solved');
         left.refresh('editorial');
       } else if (problem.status === 'new' && r.status !== 'judge_error') setStatus('attempted');
@@ -305,7 +308,7 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
   right.append(
     h('div', { class: 'toolbar' }, mock
       ? h('div', { class: 'stopwatch' }, countdown(mock.deadline, signal, backToMock), h('a', { href: `/mock/${mock.id}` }, 'Back to the interview'))
-      : stopwatch(id, signal), saveLabel,
+      : [stopwatch(id, signal), review && h('a', { href: '/review' }, 'Back to review')], saveLabel,
       h('button', { type: 'button', class: 'quiet', onclick: resetCode }, 'Reset code'), runButton, submitButton),
     banner, host,
     splitter({ container: right, vertical: true, variable: '--editor', key: 'split:results', initial: 62, label: 'Resize the editor and results', min: 25, max: 85 }),

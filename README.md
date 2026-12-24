@@ -4,16 +4,17 @@
 
 ![A coding problem in Daemon, with the description on the left and the editor on the right](docs/images/problem.png)
 
-Daemon is a local website with four sections:
+Daemon is a local website with five sections:
 
 - **79 lessons** in 11 tracks, from object lifetime to system design. Each has a short explanation, quick checks and links to drills. There are 462 checks and 220 drills, which are small coding exercises marked by the same judge.
 - **58 coding problems**, from smart pointers to lock-free queues and a matching engine. Each has starter code, clear requirements, hints, related practice links, and an editorial with a full solution. The judge checks for wrong answers, memory errors, leaks, undefined behaviour, data races and slow code.
 - **100 multiple choice questions** on C++, concurrency, CPUs, Linux, networking and trading. Every option has an explanation, and the ones you get wrong go on a list to retry.
+- **Review**, which brings back what you've answered or solved after a few days, then weeks and months. Mistakes come back the next day.
 - **Mock interviews** of four kinds, against the clock. Hints and solutions are hidden, and your answers are marked at the end.
 
 Your code, submissions and answers are saved on your computer. After installation, it works offline. It's built for one person, not for hosting publicly.
 
-**Contents:** [Quick start](#quick-start) · [Using it](#using-it) · [Lessons](#lessons) · [Mock interviews](#mock-interviews) · [Problems](#problems) · [Multiple choice](#multiple-choice) · [How the judge works](#how-the-judge-works) · [Progress](#progress) · [Settings](#settings) · [Project layout](#project-layout) · [Adding content](#adding-content) · [Troubleshooting](#troubleshooting)
+**Contents:** [Quick start](#quick-start) · [Using it](#using-it) · [Lessons](#lessons) · [Review](#review) · [Mock interviews](#mock-interviews) · [Problems](#problems) · [Multiple choice](#multiple-choice) · [How the judge works](#how-the-judge-works) · [Progress](#progress) · [Settings](#settings) · [Project layout](#project-layout) · [Adding content](#adding-content) · [Troubleshooting](#troubleshooting)
 
 ## Quick start
 
@@ -40,7 +41,8 @@ It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linu
 3. **Run** checks the sample tests. **Submit** checks everything.
 4. If you're stuck, reveal the hints one at a time. The editorial asks you to confirm before it opens, until you've solved the problem.
 5. Use the multiple choice questions to find weak topics, which the dashboard lists.
-6. Take a mock interview when you want practice under time pressure.
+6. Do what's due under Review each day, before anything new.
+7. Take a mock interview when you want practice under time pressure.
 
 | Where | Keys |
 |---|---|
@@ -67,6 +69,16 @@ A lesson is done when its checks are right and its drills are solved.
 | System design and the interview | 5 | 24 | 13 | Designing whole systems, and showing your thinking while you do it. |
 
 A few drills belong to two lessons, so the drills add up to slightly more than 220.
+
+## Review
+
+| | Comes back after |
+|---|---|
+| Checks and questions | 3, 7, 16, 35, then 90 days, moving on each time you're right |
+| Checks and questions you got wrong | 1 day, then from the start |
+| Drills you solved | 7, 21, 60, then 150 days, from the starter code |
+
+A session has up to 20 questions and 2 drills, with past mistakes first. Answering early doesn't change the date. The dates are worked out from your saved answers, so earlier work counts too.
 
 ## Mock interviews
 
@@ -216,6 +228,7 @@ npm run validate                    # everything
 npm run validate -- spsc-queue      # one problem or drill
 npm run validate -- smart-pointers  # one lesson, with its drills
 npm run validate -- cpp             # one track
+npm test                            # the review schedule
 npm run validate -- cpu.json        # one question file
 ```
 

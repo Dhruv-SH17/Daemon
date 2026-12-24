@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { runJudge } from './judge/index.js';
 import { createContent } from './lib/content.js';
 import { createMocks } from './lib/mocks.js';
+import { drillSchedule, plan, quickSchedule } from './lib/review.js';
 import { createStore } from './lib/store.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -98,7 +99,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
-const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/mock$/, /^\/mock\/\d+$/];
+const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/];
 
 function publicFiles() {
   return new Map(fs.readdirSync(PUBLIC, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
@@ -400,8 +401,12 @@ const routes = {
     if (!c) throw new HttpError(404, 'No such check');
     const value = parseAnswer(c, answer);
     const last = { at: Date.now(), answer: value, correct: isCorrect(c, value) };
-    store.update((data) => { ((data.checks ??= {})[id] ??= { attempts: [] }).attempts.push(last); });
-    return { last, result: checkAnswer(c) };
+    const attempts = store.update((data) => {
+      const saved = (data.checks ??= {})[id] ??= { attempts: [] };
+      saved.attempts.push(last);
+      return saved.attempts;
+    });
+    return { last, result: checkAnswer(c), review: quickSchedule(attempts) };
   },
   'GET /api/:kind/:slug': async ({ kind, slug }) => {
     const problem = await findProblem(kind, slug);
@@ -457,13 +462,29 @@ const routes = {
       m.attempts.push({ at: Date.now(), choice, correct });
       return m.attempts;
     });
-    return { correct, choice, attempts, ...answerView(q), lessons: await lessonsFor('questions', id) };
+    return { correct, choice, attempts, ...answerView(q), lessons: await lessonsFor('questions', id), review: quickSchedule(attempts) };
   },
   'GET /api/mcq/:id/answer': async ({ id }) => {
     const q = await findQuestion(id);
     const attempts = own(store.read().mcq, id)?.attempts ?? [];
     if (!attempts.length) throw new HttpError(403, 'Answer this question first');
     return { attempts, ...answerView(q), lessons: await lessonsFor('questions', id) };
+  },
+  'GET /api/review': async () => {
+    const [learn, { list: questions }, { list: drills }] = await Promise.all([content.lessons(), content.questions(), content.drills()]);
+    const data = store.read();
+    const attempts = (kind, id) => own(data[kind], id)?.attempts ?? [];
+    const view = ({ id, question, options, unit }) => ({ id, question, options: options?.map((o) => o.text) ?? null, unit: unit ?? '', last: null });
+    const { quick, drills: due, ...counts } = plan([
+      ...allLessons(learn).flatMap((l) => l.checks.map((c) => ({ type: 'check', source: c, lesson: { slug: l.slug, title: l.title }, schedule: quickSchedule(attempts('checks', c.id)) }))),
+      ...questions.map((q) => ({ type: 'question', source: q, topic: q.topic, schedule: quickSchedule(attempts('mcq', q.id)) })),
+      ...drills.map((d) => ({ type: 'drill', source: d, schedule: drillSchedule(own(data.drills, d.slug)?.submissions ?? []) })),
+    ]);
+    return {
+      ...counts,
+      quick: quick.map(({ source, schedule, ...item }) => ({ ...item, ...view(source), missed: schedule.missed })),
+      drills: due.map(({ source: d }) => ({ slug: d.slug, title: d.title, summary: d.summary, difficulty: d.difficulty, estimatedMinutes: d.estimatedMinutes })),
+    };
   },
   'GET /api/progress': async () => ({ notice: store.read().notice ?? null, dataDir: DATA_DIR }),
   'POST /api/progress/dismiss-notice': async () => {
