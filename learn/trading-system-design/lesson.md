@@ -45,7 +45,7 @@ strategies --> rings --> gateway thread --> session --> exchange
 **The hard parts.**
 
 - **Check and reserve in one step.** If two threads check the firm's limit together, both can pass. One thread that owns all the risk state avoids that.
-- **Count open orders.** Use the worst case: every open order on that side fills. Release a reservation only when the exchange **confirms** the cancel.
+- **Count open orders.** Use the worst case: every open order on that side fills. When you cancel an order, release its reservation only when the exchange **confirms** it.
 - **Uncertainty.** If the connection drops after a send, assume that the order may be live. Sequence numbers show what was missed when you reconnect.
 - **Durability against speed.** An `fsync` for each order breaks the budget. Send the record to a second machine's memory, and write to disk in the background. Say what's lost if both machines fail together.
 - **Kill switch.** Keep it on a separate path. It blocks new orders and cancels open ones.

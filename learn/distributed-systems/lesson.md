@@ -4,7 +4,7 @@ Every idea in this lesson is a way of living with that.
 
 ## Time and order
 
-Two machines' clocks never agree exactly. With ordinary NTP they may differ by a millisecond or so, and careful PTP set-ups get well below a microsecond. So "which came first?" can't always be settled by comparing timestamps from two machines.
+Two machines' clocks never agree exactly. With ordinary NTP they typically differ by under a millisecond on a local network and by milliseconds or tens of them over the internet, while careful PTP set-ups get well below a microsecond. So "which came first?" can't always be settled by comparing timestamps from two machines.
 
 What you can know is cause and effect. Event A **happened before** B if they were on the same machine in that order, or if A sent a message that B received, or through a chain of those. If neither happened before the other, they're **concurrent**.
 
@@ -36,7 +36,7 @@ Why does this keep data safe? **Any two majorities share a member.** A new leade
 
 One subtlety is often asked. A leader may only count copies for entries from **its own term**. An older entry can be on a majority and still be replaced later.
 
-If the network splits a group of five into three and two, the three carry on and the two stop accepting writes. That's the choice the **CAP theorem** describes: during a partition, a system either refuses some requests or gives answers that may be out of date. It says nothing about normal running, when the everyday trade is between consistency and latency.
+If the network splits a group of five into three and two, the three carry on and the two can't commit anything. An old leader among the two may still take commands, but it can never confirm them. That's the choice the **CAP theorem** describes: during a partition, a system either refuses some requests or gives answers that may be out of date. It says nothing about normal running, when the everyday trade is between consistency and latency.
 
 ## Exactly once
 
@@ -51,7 +51,7 @@ When a product advertises "exactly once", it means this, and usually only inside
 
 ## Spreading data
 
-When one machine can't hold everything, split it into **shards** by key. `hash(key) % n` spreads the keys well, but changing `n` moves nearly all of them. **Consistent hashing** puts machines on a ring of hash values so that a new machine takes over only its own share, about `1/n` of the keys.
+When one machine can't hold everything, split it into **shards** by key. `hash(key) % n` spreads the keys well, but changing `n` moves nearly all of them. **Consistent hashing** puts machines on a ring of hash values so that a new machine takes over only its own share, about `1/n` of the keys when there are now `n` machines. A key belongs to the first machine at or after it on the ring, wrapping round at the end. One point for each machine gives very uneven shares, so each gets a few hundred points, called **virtual nodes**.
 
 ## How exchanges do it
 

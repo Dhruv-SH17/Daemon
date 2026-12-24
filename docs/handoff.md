@@ -41,7 +41,7 @@ None of the authors sent a final report. "Final checks" means the author was tol
 |---|---|---|
 | `cpp` | Lessons, written last and in a hurry | Done |
 | `algorithms` | Lessons, written last and in a hurry | Done |
-| `system-design` | The last two lessons, `distributed-systems` and `databases-and-storage` | Proofread all 5, those two first |
+| `system-design` | The last two lessons, `distributed-systems` and `databases-and-storage` | Done |
 | `tools` | Finished before `system-design` | Done |
 | `concurrency` | Final checks | Run thread drills several times to find flaky tests |
 | `os` | Final checks | Done |

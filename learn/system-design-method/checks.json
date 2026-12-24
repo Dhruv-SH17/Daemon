@@ -44,7 +44,7 @@
    },
    {
     "text": "Retry straight away, but only three times",
-    "why": "Every client still retries at the same moment, with up to three times the load."
+    "why": "Every client still retries at the same moment, with up to four times the load: the first try and three more."
    },
    {
     "text": "Wait longer after each failure, with a random part, and limit the total number of retries",

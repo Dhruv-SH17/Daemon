@@ -18,7 +18,7 @@ Without an index, finding a row means reading them all. Two structures dominate.
 
 A **B-tree** (in practice a B+ tree) is a sorted tree with wide nodes, the size of a disk page. With 8 KB pages, each node has hundreds of children, so three or four levels reach hundreds of millions of rows. The upper levels stay in memory, and a lookup costs about one disk read. The leaves are linked in order, so range queries are fast.
 
-An **LSM tree** collects writes in a sorted table in memory, then writes it out as an immutable sorted file. A background **compaction** merges the files. Writes are sequential and cheap. A read may have to look in several files, so each has a **Bloom filter**, a small summary that can say "definitely not here".
+An **LSM tree** collects writes in a sorted table in memory, then writes it out as an immutable sorted file. A background **compaction** merges the files. Writes are sequential and cheap. A read may have to look in several files, so each has a **Bloom filter**, a small summary that can say "definitely not here". Because the files never change, a delete writes a **tombstone**, a marker that hides older values of the key until compaction removes them.
 
 | | B-tree | LSM tree |
 |---|---|---|
@@ -28,7 +28,7 @@ An **LSM tree** collects writes in a sorted table in memory, then writes it out 
 
 An index isn't free. Every insert must update every index on the table.
 
-An index on `(symbol, time)` finds one symbol's rows for a period quickly, because they're next to each other. It doesn't help a query on `time` alone, just as a phone book sorted by surname doesn't help you find first names. Put the columns that you test for equality first, and the range last.
+An index on `(symbol, time)` finds one symbol's rows for a period quickly, because they're next to each other. It hardly helps a query on `time` alone, just as a phone book sorted by surname doesn't help you find first names. Put the columns that you test for equality first, and the range last.
 
 ## Transactions and isolation
 
@@ -72,7 +72,7 @@ The cost is that inserting or changing one row touches every column.
 **kdb+**, with its language q, has been a standard choice for market data for decades. Its usual layout shows the ideas well:
 
 - Today's data is in memory, and is written to disk at the end of the day.
-- On disk, there's a folder for each **date**, and in it one file for each column. A query for one day opens one folder.
+- On disk, there's a folder for each **date**. In it, each table has a folder with one file for each column. A query for one day opens only that date's folder.
 - Within a date, rows are sorted by symbol and then by time, and the symbol column is marked as **parted**. All of one symbol's rows are together, so finding them is one lookup and one sequential read.
 - Files are memory-mapped, so the page cache does the caching.
 - Text symbols are stored as integers that refer to one shared list.
