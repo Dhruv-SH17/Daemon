@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compiles and runs one submission. Reads a JSON request on stdin, writes a JSON result on stdout.
 
-Request: {"problemDir": path, "code": str, "mode": "run" | "submit"}
+Request: {"problemDir": path, "code": str, "mode": "run" | "submit", "skipPerf": bool (optional)}
 Runs inside WSL (or native Linux). Needs only g++ 13+ and python3.
 """
 import json, os, re, resource, shutil, signal, subprocess, sys, tempfile, time
@@ -110,9 +110,10 @@ def judge(req):
     if broken:
         return {"status": "rejected", "messages": broken, "tests": []}
 
+    skip_perf = req.get("skipPerf", False)
     builds = ["asan"]
     if submit:
-        builds += [KIND_BUILD[k] for k, macro in KIND_MACRO.items() if re.search(rf"^\s*{macro}\(", tests_src, re.M)]
+        builds += [KIND_BUILD[k] for k, macro in KIND_MACRO.items() if re.search(rf"^\s*{macro}\(", tests_src, re.M) and not (skip_perf and k == "perf")]
 
     work = Path(tempfile.mkdtemp(prefix="judge-"))
     try:
@@ -137,7 +138,7 @@ def judge(req):
             return {"status": "compile_error", "tests": [],
                     "compiler": "The test program could not start:\n" + err[:OUT_LIMIT]}
         tests = [line.split("\t", 2) for line in listing.splitlines()]
-        tests = [t for t in tests if submit or t[1] == "sample"]
+        tests = [t for t in tests if (submit or t[1] == "sample") and not (skip_perf and t[1] == "perf")]
 
         def run_one(t):
             idx, kind, name = t

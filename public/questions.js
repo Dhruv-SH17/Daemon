@@ -80,7 +80,8 @@ function optionList(q, order, answer, onpick) {
   }));
 }
 
-const explanation = (answer) => h('section', { class: 'explanation' }, h('h2', {}, 'Explanation'), markdown(answer.explanation));
+const explanation = (answer) => h('section', { class: 'explanation' }, h('h2', {}, 'Explanation'), markdown(answer.explanation),
+  answer.lessons.length > 0 && h('p', { class: 'lesson-links' }, 'Learn more: ', answer.lessons.map((l, i) => [i > 0 && ', ', h('a', { href: `/learn/${l.slug}` }, l.title)])));
 
 export async function practise({ query, signal }) {
   const { questions } = await api('GET', '/api/mcq');

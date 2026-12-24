@@ -1,0 +1,8 @@
+{
+  "title": "Atomics and memory ordering",
+  "summary": "What each memory order promises, and how to pick the weakest one that is still correct.",
+  "minutes": 12,
+  "drills": ["publish-with-a-flag", "atomic-maximum"],
+  "problems": ["spinlock", "spsc-queue", "seqlock"],
+  "questions": ["concurrency-02", "concurrency-05", "concurrency-08", "concurrency-13"]
+}

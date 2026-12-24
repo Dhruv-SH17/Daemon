@@ -97,7 +97,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
-const PAGES = [/^\/$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/];
+const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/];
 
 function publicFiles() {
   return new Map(fs.readdirSync(PUBLIC, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
@@ -168,8 +168,13 @@ function checkCode(code) {
 
 // ---------- Progress helpers ----------
 
-const own = (obj, key) => (Object.hasOwn(obj, key) ? obj[key] : undefined);
-const problemEntry = (data, slug) => own(data.problems, slug) ?? (data.problems[slug] = { submissions: [] });
+// Progress files from before lessons existed have no `drills` or `checks`.
+const own = (obj, key) => (obj && Object.hasOwn(obj, key) ? obj[key] : undefined);
+// `kind` is "problems" or "drills". Both are stored and judged in the same way.
+function problemEntry(data, kind, slug) {
+  const all = data[kind] ??= {};
+  return own(all, slug) ?? (all[slug] = { submissions: [] });
+}
 
 function problemProgress(p) {
   const subs = p?.submissions ?? [];
@@ -222,7 +227,7 @@ function attachSources(result, testsSrc) {
   }
 }
 
-async function handleJudge(req, res, problem) {
+async function handleJudge(req, res, kind, problem) {
   const { code, mode } = await readJson(req, res);
   checkCode(code);
   if (mode !== 'run' && mode !== 'submit') throw new HttpError(400, 'mode must be "run" or "submit"');
@@ -247,7 +252,7 @@ async function handleJudge(req, res, problem) {
 
   try {
     store.update((data) => {
-      const p = problemEntry(data, slug);
+      const p = problemEntry(data, kind, slug);
       p.lastAt = Date.now();
       if (mode !== 'submit') return;
       const s = {
@@ -277,8 +282,8 @@ const answerView = (q) => ({
   explanation: q.explanation,
 });
 
-async function findProblem(slug) {
-  const p = await content.problem(slug);
+async function findProblem(kind, slug) {
+  const p = await (kind === 'drills' ? content.drill(slug) : content.problem(slug));
   if (!p) throw new HttpError(404, 'No such problem, or its files are incomplete');
   return p;
 }
@@ -296,6 +301,47 @@ async function fileOr404(promise, name) {
   }
 }
 
+// ---------- Lessons ----------
+
+const allLessons = ({ tracks }) => tracks.flatMap((t) => t.lessons);
+
+// Lessons whose `field` (drills, problems or questions) includes `id`.
+async function lessonsFor(field, id) {
+  return allLessons(await content.lessons()).filter((l) => l[field].includes(id)).map(({ slug, title }) => ({ slug, title }));
+}
+
+// A lesson is done when every check was last answered correctly and every drill is solved.
+function lessonProgress(lesson, data) {
+  const tried = lesson.checks.map((c) => own(data.checks, c.id)?.attempts.at(-1)).filter(Boolean);
+  const right = tried.filter((a) => a.correct).length;
+  const drills = lesson.drills.map((d) => problemProgress(own(data.drills, d)).status);
+  const solved = drills.filter((s) => s === 'solved').length;
+  const done = right === lesson.checks.length && solved === drills.length;
+  return {
+    status: done ? 'done' : tried.length || drills.some((s) => s !== 'new') ? 'started' : 'new',
+    checksRight: right, checkCount: lesson.checks.length, drillsSolved: solved, drillCount: drills.length,
+  };
+}
+const lessonSummary = (l, data) => ({ slug: l.slug, title: l.title, summary: l.summary, minutes: l.minutes, ...lessonProgress(l, data) });
+
+const checkAnswer = (c) => ({
+  explanation: c.explanation,
+  ...(c.options ? { correctIndex: c.options.findIndex((o) => o.correct === true), whys: c.options.map((o) => o.why ?? '') } : { answer: c.answer }),
+});
+const checkView = (c, attempts) => ({
+  id: c.id, question: c.question, options: c.options?.map((o) => o.text) ?? null, unit: c.unit ?? '',
+  last: attempts.at(-1) ?? null, ...(attempts.length && { result: checkAnswer(c) }),
+});
+
+// Accepts "0.375", "3/8", "37.5%" and "1,000".
+function parseNumber(text) {
+  const m = /^([+-]?(?:\d+\.?\d*|\.\d+))(?:\/(\d+\.?\d*|\.\d+))?(%)?$/.exec(String(text).replace(/[\s,£$]/g, '').replace('−', '-'));
+  const n = m ? Number(m[1]) / Number(m[2] ?? 1) / (m[3] ? 100 : 1) : NaN;
+  return Number.isFinite(n) ? n : null;
+}
+// Without a `tolerance`, whole numbers must be exact and others within 0.5%.
+const closeEnough = (c, n) => Math.abs(n - c.answer) <= (c.tolerance ?? (Number.isInteger(c.answer) ? 0 : Math.abs(c.answer) * 0.005)) + 1e-9;
+
 // Keys are "METHOD /path", where ":x" matches one path segment.
 const routes = {
   'GET /api/problems': async () => {
@@ -306,32 +352,73 @@ const routes = {
       issues,
     };
   },
-  'GET /api/problems/:slug': async ({ slug }) => {
-    const problem = await findProblem(slug);
-    const p = own(store.read().problems, slug);
+  'GET /api/learn': async () => {
+    const { tracks, issues } = await content.lessons();
+    const data = store.read();
+    return { tracks: tracks.map((t) => ({ ...t, lessons: t.lessons.map((l) => lessonSummary(l, data)) })), issues };
+  },
+  'GET /api/learn/:slug': async ({ slug }) => {
+    const { tracks } = await content.lessons();
+    const all = allLessons({ tracks });
+    const at = all.findIndex((l) => l.slug === slug);
+    if (at < 0) throw new HttpError(404, 'No such lesson, or its files are incomplete');
+    const lesson = all[at];
+    const data = store.read();
+    const [drills, problems] = await Promise.all([content.drills(), content.problems()]);
+    const pick = (kind, { list }, slugs) => slugs.map((s) => list.find((m) => m.slug === s)).filter(Boolean)
+      .map((m) => ({ slug: m.slug, title: m.title, summary: m.summary, estimatedMinutes: m.estimatedMinutes, difficulty: m.difficulty, status: problemProgress(own(data[kind], m.slug)).status }));
+    const link = (l) => (l ? { slug: l.slug, title: l.title } : null);
     return {
+      ...lessonSummary(lesson, data), text: lesson.text, track: tracks.find((t) => t.lessons.includes(lesson)).title,
+      checks: lesson.checks.map((c) => checkView(c, own(data.checks, c.id)?.attempts ?? [])),
+      drills: pick('drills', drills, lesson.drills), problems: pick('problems', problems, lesson.problems),
+      previous: link(all[at - 1]), next: link(all[at + 1]),
+    };
+  },
+  'POST /api/checks/:id/answer': async ({ id }, { answer }) => {
+    const c = allLessons(await content.lessons()).flatMap((l) => l.checks).find((x) => x.id === id);
+    if (!c) throw new HttpError(404, 'No such check');
+    let value = answer, correct;
+    if (c.options) {
+      if (!Number.isInteger(answer) || !c.options[answer]) throw new HttpError(400, 'answer must be the index of an option');
+      correct = c.options[answer].correct === true;
+    } else {
+      value = parseNumber(answer);
+      if (value === null) throw new HttpError(400, 'Enter a number, such as 12, 0.375, 3/8 or 37.5%');
+      correct = closeEnough(c, value);
+    }
+    const last = { at: Date.now(), answer: value, correct };
+    store.update((data) => { ((data.checks ??= {})[id] ??= { attempts: [] }).attempts.push(last); });
+    return { last, result: checkAnswer(c) };
+  },
+  'GET /api/:kind/:slug': async ({ kind, slug }) => {
+    const problem = await findProblem(kind, slug);
+    const p = own(store.read()[kind], slug);
+    return {
+      lessons: await lessonsFor(kind, slug),
       ...problem.meta, ...problemProgress(p),
       description: await problem.description(), starter: await problem.starter(),
       draft: p?.draft ?? null,
       submissions: (p?.submissions ?? []).map(submissionSummary).reverse(),
     };
   },
-  'GET /api/problems/:slug/editorial': async ({ slug }) => {
-    const problem = await findProblem(slug);
-    return { editorial: await fileOr404(problem.editorial(), 'editorial'), solution: await fileOr404(problem.solution(), 'solution') };
+  'GET /api/:kind/:slug/editorial': async ({ kind, slug }) => {
+    const problem = await findProblem(kind, slug);
+    const editorial = fileOr404(problem.editorial(), 'editorial');
+    return { editorial: await (kind === 'drills' ? editorial.catch(() => '') : editorial), solution: await fileOr404(problem.solution(), 'solution') };
   },
-  'GET /api/problems/:slug/submissions/:id': async ({ slug, id }) => {
-    await findProblem(slug);
-    const s = own(store.read().problems, slug)?.submissions.find((x) => String(x.id) === id);
+  'GET /api/:kind/:slug/submissions/:id': async ({ kind, slug, id }) => {
+    await findProblem(kind, slug);
+    const s = own(store.read()[kind], slug)?.submissions.find((x) => String(x.id) === id);
     if (!s) throw new HttpError(404, 'No such submission');
     return s;
   },
   // `base` is the time of the draft this edit started from. A mismatch means another tab saved since.
-  'PUT /api/problems/:slug/draft': async ({ slug }, { code, base = null, force = false }) => {
+  'PUT /api/:kind/:slug/draft': async ({ kind, slug }, { code, base = null, force = false }) => {
     checkCode(code);
-    await findProblem(slug);
+    await findProblem(kind, slug);
     return store.update((data) => {
-      const p = problemEntry(data, slug);
+      const p = problemEntry(data, kind, slug);
       const current = p.draft?.at ?? null;
       if (force !== true && base !== current) throw new HttpError(409, 'This code was changed in another tab', { draft: p.draft ?? null });
       p.lastAt = Date.now();
@@ -353,13 +440,13 @@ const routes = {
       m.attempts.push({ at: Date.now(), choice, correct });
       return m.attempts;
     });
-    return { correct, choice, attempts, ...answerView(q) };
+    return { correct, choice, attempts, ...answerView(q), lessons: await lessonsFor('questions', id) };
   },
   'GET /api/mcq/:id/answer': async ({ id }) => {
     const q = await findQuestion(id);
     const attempts = own(store.read().mcq, id)?.attempts ?? [];
     if (!attempts.length) throw new HttpError(403, 'Answer this question first');
-    return { attempts, ...answerView(q) };
+    return { attempts, ...answerView(q), lessons: await lessonsFor('questions', id) };
   },
   'GET /api/progress': async () => ({ notice: store.read().notice ?? null, dataDir: DATA_DIR }),
   'POST /api/progress/dismiss-notice': async () => {
@@ -381,6 +468,7 @@ function matchRoute(parts, url) {
   if (segs.length !== parts.length) return null;
   const params = {};
   for (let i = 0; i < parts.length; i++) {
+    if (parts[i] === ':kind' && segs[i] !== 'problems' && segs[i] !== 'drills') return null;
     if (parts[i].startsWith(':')) params[parts[i].slice(1)] = segs[i];
     else if (parts[i] !== segs[i]) return null;
   }
@@ -394,8 +482,8 @@ async function handle(req, res) {
   const url = req.url.split('?')[0];
   if (!url.startsWith('/api/')) return serveStatic(req, res, url);
 
-  const judge = matchRoute(['', 'api', 'problems', ':slug', 'judge'], url);
-  if (judge && req.method === 'POST') return handleJudge(req, res, await findProblem(judge.slug));
+  const judge = matchRoute(['', 'api', ':kind', ':slug', 'judge'], url);
+  if (judge && req.method === 'POST') return handleJudge(req, res, judge.kind, await findProblem(judge.kind, judge.slug));
 
   const matches = compiled.map((r) => ({ ...r, params: matchRoute(r.parts, url) })).filter((r) => r.params);
   const route = matches.find((r) => r.method === req.method);

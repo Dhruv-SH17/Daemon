@@ -78,7 +78,7 @@ export function markdown(text, cls = 'prose') {
   const fragment = DOMPurify.sanitize(marked.parse(text), {
     RETURN_DOM_FRAGMENT: true, FORBID_TAGS: ['style', 'form', 'input', 'button'], FORBID_ATTR: ['style', 'id'],
   });
-  for (const a of fragment.querySelectorAll('a[href]')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  for (const a of fragment.querySelectorAll('a[href]:not([href^="/"])')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
   for (const table of fragment.querySelectorAll('table')) {
     const wrap = h('div', { class: 'table-wrap', tabindex: 0 });
     table.replaceWith(wrap);

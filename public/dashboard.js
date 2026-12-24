@@ -25,17 +25,22 @@ function topicStats(questions) {
 const progressRow = (label, done, total, href) => h('li', {},
   h('a', { href }, label), bar(done, total), h('span', { class: 'num' }, `${done} of ${total}`));
 
-function nextUp(problems, questions) {
+function nextUp(problems, questions, lessons) {
+  const lesson = lessons.find((l) => l.status !== 'done');
   const active = problems.filter((p) => p.status === 'attempted').sort((a, b) => b.lastAt - a.lastAt)[0];
   const problem = active ?? problems.find((p) => p.status === 'new');
   const unanswered = questions.filter((q) => !q.attempts.length).length;
   const started = unanswered < questions.length;
-  if (!problem && !unanswered) {
+  if (!lesson && !problem && !unanswered) {
     return h('p', {}, problems.length || questions.length
       ? "You've finished everything. Practise the weak topics below, or go back over your wrong answers."
       : 'There are no problems or questions yet.');
   }
   return h('section', { class: 'next-up', 'aria-label': 'Continue' },
+    lesson && h('div', {},
+      h('p', { class: 'label' }, lesson.status === 'started' ? 'Continue' : 'Next lesson'),
+      h('a', { class: 'big-link', href: `/learn/${lesson.slug}` }, lesson.title),
+      h('p', { class: 'muted' }, lesson.summary)),
     problem && h('div', {},
       h('p', { class: 'label' }, active ? 'Continue' : 'Next problem'),
       h('a', { class: 'big-link', href: `/problems/${problem.slug}` }, problem.title),
@@ -47,7 +52,8 @@ function nextUp(problems, questions) {
 }
 
 export async function dashboard({ navigate }) {
-  const [{ problems, issues: pi }, { questions, issues: qi }] = await Promise.all([api('GET', '/api/problems'), api('GET', '/api/mcq')]);
+  const [{ problems, issues: pi }, { questions, issues: qi }, { tracks, issues: li }] = await Promise.all([api('GET', '/api/problems'), api('GET', '/api/mcq'), api('GET', '/api/learn')]);
+  const lessons = tracks.flatMap((t) => t.lessons);
   const solved = problems.filter((p) => p.status === 'solved');
   const answered = questions.filter((q) => q.attempts.length);
   const wrong = answered.filter((q) => !q.attempts.at(-1).correct);
@@ -74,7 +80,10 @@ export async function dashboard({ navigate }) {
 
   const el = h('div', { class: 'page' },
     h('h1', { class: 'visually-hidden' }, 'Dashboard'),
-    nextUp(problems, questions),
+    nextUp(problems, questions, lessons),
+    lessons.length > 0 && h('section', {},
+      h('h2', {}, 'Lessons'),
+      h('ul', { class: 'progress-list' }, tracks.map((t) => progressRow(t.title, t.lessons.filter((l) => l.status === 'done').length, t.lessons.length, `/learn#${t.id}`)))),
     h('div', { class: 'columns' },
       h('section', {},
         h('h2', {}, 'Problems'),
@@ -115,6 +124,6 @@ export async function dashboard({ navigate }) {
         }))))),
     h('footer', { class: 'page-end' },
       h('button', { type: 'button', class: 'quiet', onclick: reset }, 'Reset progress'),
-      issueList([...pi, ...qi])));
+      issueList([...li, ...pi, ...qi])));
   return { title: 'Dashboard', el };
 }

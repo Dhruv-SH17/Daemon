@@ -1,0 +1,76 @@
+[
+ {
+  "id": "atomics-and-ordering-1",
+  "question": "Eight threads each add to one counter with `fetch_add`. The main thread joins them all, then reads it. What is the weakest correct order for the `fetch_add`?",
+  "options": [
+   {
+    "text": "`relaxed`",
+    "correct": true,
+    "why": "No other data is published through the counter, and `join` already orders the threads' work before the final read."
+   },
+   {
+    "text": "`release`",
+    "why": "Release would publish earlier writes, but nobody acquires from this counter."
+   },
+   {
+    "text": "`acq_rel`",
+    "why": "This is needed when other data depends on the counter, as with a reference count. Here only the total matters."
+   },
+   {
+    "text": "`seq_cst`",
+    "why": "This is the default and it's correct, but it isn't the weakest."
+   }
+  ],
+  "explanation": "`fetch_add` is atomic in every order, so no update is lost. The completion of a thread synchronises with the return of `join`, so the main thread sees the full total."
+ },
+ {
+  "id": "atomics-and-ordering-2",
+  "question": "A producer does `data = 5; flag.store(1, release);`. A consumer does `while (flag.load(relaxed) == 0) {} use(data);`. Is it correct?",
+  "options": [
+   {
+    "text": "Yes, the release store is enough to publish `data`",
+    "why": "A release only has an effect when an acquire reads from it."
+   },
+   {
+    "text": "No, the load must be `acquire`",
+    "correct": true,
+    "why": "Without it, nothing orders the consumer's read of `data` after the load, so it's a data race."
+   },
+   {
+    "text": "Yes, but only because the loop waits for the flag",
+    "why": "Waiting shows that the flag was set. It doesn't order the read of `data`."
+   }
+  ],
+  "explanation": "Release and acquire work as a pair. With a relaxed load there's no synchronisation, so the write and the read of `data` race."
+ },
+ {
+  "id": "atomics-and-ordering-3",
+  "question": "With GCC on x86-64, which of these is much slower than the others when the line is already in this core's cache?",
+  "options": [
+   {
+    "text": "`x.load(std::memory_order_seq_cst)`",
+    "why": "On x86-64 this is a plain `mov`. The cost is on the store side."
+   },
+   {
+    "text": "`x.store(1, std::memory_order_release)`",
+    "why": "This is a plain `mov` too."
+   },
+   {
+    "text": "`x.store(1, std::memory_order_seq_cst)`",
+    "correct": true,
+    "why": "It compiles to `xchg`, which has to wait for the store buffer to drain."
+   },
+   {
+    "text": "`x.load(std::memory_order_acquire)`",
+    "why": "This is a plain `mov`."
+   }
+  ],
+  "explanation": "x86-64 already gives acquire and release semantics to ordinary loads and stores. Sequential consistency needs one more thing: a store must be visible before later loads run. That takes a full barrier, which GCC puts on the store."
+ },
+ {
+  "id": "atomics-and-ordering-4",
+  "question": "`x` is a `std::atomic<int>` holding 10. This runs with no other threads. What is `old` afterwards?\n\n```cpp\nint old = 7;\nbool ok = x.compare_exchange_strong(old, 20);\n```",
+  "answer": 10,
+  "explanation": "The exchange fails because `x` isn't 7. On failure, the current value is written into `old`, so `old` is 10, `ok` is false and `x` is still 10. That's what makes retry loops short."
+ }
+]

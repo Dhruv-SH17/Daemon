@@ -1,0 +1,14 @@
+{
+  "title": "Atomic Maximum",
+  "difficulty": "easy",
+  "topics": ["concurrency", "memory-ordering"],
+  "summary": "Build the missing fetch_max from a compare-and-swap loop.",
+  "estimatedMinutes": 8,
+  "forbidden": [
+    { "pattern": "\\b(mutex|condition_variable\\w*|(counting|binary)_semaphore)\\b", "message": "No locks: use compare_exchange_weak." }
+  ],
+  "hints": [
+    "What should happen if the current value is already at least as large?",
+    "When compare_exchange_weak fails, it writes the current value into your expected variable. Check it again before retrying."
+  ]
+}

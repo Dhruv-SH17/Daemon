@@ -1,0 +1,15 @@
+{
+  "title": "Publish with a Flag",
+  "difficulty": "easy",
+  "topics": ["concurrency", "memory-ordering"],
+  "summary": "Hand one value from one thread to another with a single atomic flag.",
+  "estimatedMinutes": 8,
+  "forbidden": [
+    { "pattern": "\\b(mutex|condition_variable\\w*|(counting|binary)_semaphore)\\b", "message": "No locks or semaphores: use one std::atomic flag." },
+    { "pattern": "\\bmemory_order(_|::)seq_cst\\b", "message": "Use the weakest orders that are correct, not seq_cst." }
+  ],
+  "hints": [
+    "Which write must be visible before the flag is? Put it first.",
+    "The store that publishes the value and the load that checks for it must be a release and acquire pair."
+  ]
+}

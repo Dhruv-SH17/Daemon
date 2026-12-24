@@ -101,7 +101,7 @@ dialog::backdrop { background: rgb(10 14 20 / .5); }
 .issues code { overflow-wrap: anywhere; }
 
 /* Dashboard */
-.next-up { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--line); }
+.next-up { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem 3rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--line); }
 .next-up p { margin: 0; }
 .label { color: var(--muted); }
 .big-link { font-size: 1.6rem; font-weight: 700; line-height: 1.35; text-decoration-thickness: 2px; }
@@ -133,9 +133,9 @@ thead th { color: var(--muted); font-weight: 500; }
 .problem-list .minutes { text-align: right; font-variant-numeric: tabular-nums; }
 .state { white-space: nowrap; }
 .state::before { content: ""; display: inline-block; width: .62em; height: .62em; margin-right: .5em; border: 1.5px solid var(--control); border-radius: 50%; }
-.state-attempted::before { border-color: var(--warn); background: linear-gradient(90deg, var(--warn) 50%, transparent 50%); }
-.state-solved { color: var(--good); }
-.state-solved::before { border-color: var(--good); background: var(--good); }
+.state-attempted::before, .state-started::before { border-color: var(--warn); background: linear-gradient(90deg, var(--warn) 50%, transparent 50%); }
+.state-solved, .state-done { color: var(--good); }
+.state-solved::before, .state-done::before { border-color: var(--good); background: var(--good); }
 
 /* Written content */
 .prose { max-width: 70ch; overflow-wrap: break-word; }
@@ -156,6 +156,22 @@ thead th { color: var(--muted); font-weight: 500; }
 .tok-number { color: var(--syn-number); }
 .tok-comment { color: var(--syn-comment); }
 .tok-meta { color: var(--syn-meta); }
+
+/* Lessons */
+.lesson { max-width: 50rem; }
+.lesson > .prose { max-width: none; }
+.lesson-links { font-size: .97rem; }
+.track { scroll-margin-top: 1rem; }
+.track > p { color: var(--muted); }
+.problem-list.lessons > li { grid-template-columns: 6.5rem 1fr 9rem 4rem; }
+.problem-list.items > li { grid-template-columns: 6.5rem 1fr 4.5rem 4rem; }
+.checks { list-style: none; padding: 0; }
+.check { padding: 1.25rem 0; border-top: 1px solid var(--line); }
+.check .options { margin: 1rem 0; }
+.check form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin: 1rem 0; }
+.check input { font: inherit; width: 11rem; min-height: 2.25rem; padding: .35rem .8rem; color: var(--text); background: var(--surface); border: 1px solid var(--control); border-radius: 5px; }
+.lesson-nav { display: flex; justify-content: space-between; gap: 1.5rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.lesson-nav :last-child { text-align: right; margin-left: auto; }
 
 /* Problem page */
 body.wide { height: 100dvh; display: flex; flex-direction: column; }
@@ -258,7 +274,7 @@ input[type="radio"] { accent-color: var(--accent); width: 1.1rem; }
 @media (max-width: 860px) {
   .next-up, .columns { grid-template-columns: 1fr; }
   .weak { columns: 1; }
-  .problem-list > li { grid-template-columns: auto auto 1fr; gap: .2rem 1.25rem; }
+  .problem-list > li, .problem-list.lessons > li, .problem-list.items > li { grid-template-columns: auto auto 1fr; gap: .2rem 1.25rem; }
   .problem-list .what { grid-column: 1 / -1; grid-row: 1; }
   .problem-list .topics-list { grid-column: 1 / -1; grid-row: 3; }
   .problem-list .minutes { text-align: left; }

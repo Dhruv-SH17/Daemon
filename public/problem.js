@@ -6,9 +6,9 @@ const load = (key) => { try { return JSON.parse(localStorage.getItem(key)); } ca
 const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage is full or off */ } };
 
 // Saves code to the server a moment after each change. localStorage holds unsaved edits in case the server is down.
-function autosave({ slug, problem, editor, label, banner, signal }) {
-  const key = `draft:${slug}`;
-  const url = `/api/problems/${slug}/draft`;
+function autosave({ id, base: path, problem, editor, label, banner, signal }) {
+  const key = `draft:${id}`;
+  const url = `${path}/draft`;
   let base = problem.draft?.at ?? null; // which saved draft this tab's code is based on
   let saved = problem.draft?.code ?? problem.starter;
   let text = saved; // kept here because the editor is destroyed when the page closes
@@ -78,8 +78,8 @@ function autosave({ slug, problem, editor, label, banner, signal }) {
 }
 
 // A stopwatch that only runs while the page is open.
-function stopwatch(slug, signal) {
-  const key = `timer:${slug}`;
+function stopwatch(id, signal) {
+  const key = `timer:${id}`;
   let { elapsed = 0, running = false } = load(key) ?? {};
   let since = Date.now();
   const total = () => elapsed + (running ? Date.now() - since : 0);
@@ -106,8 +106,11 @@ function stopwatch(slug, signal) {
   return h('div', { class: 'stopwatch', role: 'group', 'aria-label': 'Timer' }, time, toggle, clear);
 }
 
-export async function problemPage({ params: [slug], signal }) {
-  const problem = await api('GET', `/api/problems/${slug}`);
+// Also shows drills, which use the same format.
+export async function problemPage({ params: [slug], signal, kind = 'problems' }) {
+  const base = `/api/${kind}/${slug}`;
+  const id = kind === 'problems' ? slug : `${kind}/${slug}`; // names this page's entries in localStorage
+  const problem = await api('GET', base);
   let editorialShown = problem.status === 'solved';
   let editorial = null;
   let judging = false;
@@ -127,10 +130,12 @@ export async function problemPage({ params: [slug], signal }) {
     h('p', { class: 'facts' }, status, h('span', {}, capital(problem.difficulty)),
       problem.estimatedMinutes && h('span', {}, `About ${problem.estimatedMinutes} minutes`),
       h('span', {}, problem.topics.map(topicName).join(', '))),
+    problem.lessons.length > 0 && h('p', { class: 'lesson-links' }, kind === 'drills' ? 'From the lesson: ' : 'Lessons to read first: ',
+      problem.lessons.map((l, i) => [i > 0 && ', ', h('a', { href: `/learn/${l.slug}` }, l.title)])),
     markdown(problem.description));
 
   function hintsTab() {
-    const key = `hints:${slug}`;
+    const key = `hints:${id}`;
     const all = problem.hints;
     if (!all.length) return h('p', { class: 'muted' }, 'This problem has no hints.');
     const list = h('ol', { class: 'hints', 'aria-live': 'polite' });
@@ -162,9 +167,9 @@ export async function problemPage({ params: [slug], signal }) {
           h('span', { class: 'muted when' }, formatDate(s.at)))))
         : h('p', { class: 'muted' }, 'Nothing submitted yet.'));
     }
-    async function view(id) {
+    async function view(submission) {
       try {
-        const s = await api('GET', `/api/problems/${slug}/submissions/${id}`);
+        const s = await api('GET', `${base}/submissions/${submission}`);
         const back = h('button', { type: 'button', onclick: list }, 'Back to list');
         box.replaceChildren(
           h('div', { class: 'row' }, back, h('button', { type: 'button', onclick: () => {
@@ -187,17 +192,17 @@ export async function problemPage({ params: [slug], signal }) {
     const box = h('div', {});
     async function show() {
       try {
-        editorial ??= await api('GET', `/api/problems/${slug}/editorial`);
+        editorial ??= await api('GET', `${base}/editorial`);
         editorialShown = true;
-        box.replaceChildren(h('h1', {}, 'Editorial'), markdown(editorial.editorial), h('h2', {}, 'Reference solution'), codeBlock(editorial.solution));
+        box.replaceChildren(...[h('h1', {}, kind === 'drills' ? 'Solution' : 'Editorial'), editorial.editorial && markdown(editorial.editorial), h('h2', {}, 'Reference solution'), codeBlock(editorial.solution)].filter(Boolean));
       } catch (e) {
         box.replaceChildren(h('p', {}, e.message));
       }
     }
     if (editorialShown) show();
     else {
-      box.append(h('h2', {}, 'Editorial'),
-        h('p', {}, "You haven't solved this yet. The editorial explains the approach and includes the full solution."),
+      box.append(h('h2', {}, kind === 'drills' ? 'Solution' : 'Editorial'),
+        h('p', {}, "You haven't solved this yet. This tab explains the approach and includes the full solution."),
         h('button', { type: 'button', onclick: show }, 'Show the solution anyway'));
     }
     return box;
@@ -207,10 +212,10 @@ export async function problemPage({ params: [slug], signal }) {
   const left = tabs([
     { id: 'description', label: 'Description', render: descriptionTab },
     { id: 'hints', label: 'Hints', render: hintsTab },
-    { id: 'practice', label: 'Practice', render: practiceTab },
+    ...(problem.related.length || kind === 'problems' ? [{ id: 'practice', label: 'Practice', render: practiceTab }] : []),
     { id: 'submissions', label: submissionsLabel(), render: submissionsTab },
-    { id: 'editorial', label: 'Editorial', render: editorialTab },
-  ], 'Problem');
+    { id: 'editorial', label: kind === 'drills' ? 'Solution' : 'Editorial', render: editorialTab },
+  ], kind === 'drills' ? 'Drill' : 'Problem');
 
   // ---------- Right: editor and results ----------
 
@@ -221,7 +226,7 @@ export async function problemPage({ params: [slug], signal }) {
     h('p', { class: 'muted' }, 'Run checks the sample tests (Ctrl+Enter). Submit checks them all (Ctrl+Shift+Enter).'));
   let drafts;
   const editor = createEditor({ parent: host, text: problem.draft?.code ?? problem.starter, onChange: () => drafts.changed(editor.text()) });
-  drafts = autosave({ slug, problem, editor, label: saveLabel, banner, signal });
+  drafts = autosave({ id, base, problem, editor, label: saveLabel, banner, signal });
   if (drafts.restored !== null) editor.setText(drafts.restored);
   signal.addEventListener('abort', () => editor.destroy());
 
@@ -240,7 +245,7 @@ export async function problemPage({ params: [slug], signal }) {
     drafts.flush();
     let view;
     try {
-      const r = await api('POST', `/api/problems/${slug}/judge`, { code: editor.text(), mode });
+      const r = await api('POST', `${base}/judge`, { code: editor.text(), mode });
       if (r.submission) {
         problem.submissions.unshift(r.submission);
         left.setLabel('submissions', submissionsLabel());
@@ -253,7 +258,8 @@ export async function problemPage({ params: [slug], signal }) {
       } else if (problem.status === 'new' && r.status !== 'judge_error') setStatus('attempted');
       view = resultView(r, { mode, jump: editor.jumpTo });
       if (mode === 'submit' && r.status === 'accepted') {
-        view.querySelector('h2').after(h('p', {}, h('button', { type: 'button', class: 'link', onclick: () => left.open('editorial') }, 'Compare with the editorial')));
+        view.querySelector('h2').after(h('p', {}, h('button', { type: 'button', class: 'link', onclick: () => left.open('editorial') }, kind === 'drills' ? 'Compare with the solution' : 'Compare with the editorial'),
+          kind === 'drills' && problem.lessons.map((l) => [' or ', h('a', { href: `/learn/${l.slug}` }, 'go back to the lesson')])));
       }
     } catch (e) {
       view = h('p', { class: 'message' }, e.message);
@@ -289,7 +295,7 @@ export async function problemPage({ params: [slug], signal }) {
 
   const right = h('div', { class: 'pane work' });
   right.append(
-    h('div', { class: 'toolbar' }, stopwatch(slug, signal), saveLabel,
+    h('div', { class: 'toolbar' }, stopwatch(id, signal), saveLabel,
       h('button', { type: 'button', class: 'quiet', onclick: resetCode }, 'Reset code'), runButton, submitButton),
     banner, host,
     splitter({ container: right, vertical: true, variable: '--editor', key: 'split:results', initial: 62, label: 'Resize the editor and results', min: 25, max: 85 }),

@@ -1,4 +1,5 @@
 import { api, h } from './util.js';
+import { learnHome, lessonPage } from './learn.js';
 import { dashboard } from './dashboard.js';
 import { problemList } from './problems.js';
 import { problemPage } from './problem.js';
@@ -6,6 +7,9 @@ import { practise, questionHome, wrongAnswers } from './questions.js';
 
 const PAGES = [
   [/^\/$/, dashboard],
+  [/^\/learn$/, learnHome],
+  [/^\/learn\/([^/]+)$/, lessonPage],
+  [/^\/drills\/([^/]+)$/, (page) => problemPage({ ...page, kind: 'drills' })],
   [/^\/problems$/, problemList],
   [/^\/problems\/([^/]+)$/, problemPage],
   [/^\/questions$/, questionHome],

@@ -2,6 +2,44 @@
 
 The reader is preparing for C++ systems and quant developer interviews at HFT firms and banks. Everything must be technically correct, and every claim that can be tested should have been tested.
 
+## Lessons
+
+`learn/tracks.json` lists the tracks, and the lessons in each, in order. Each lesson is a folder, `learn/<slug>/`. `learn/atomics-and-ordering` is the model to follow.
+
+| File | Contents |
+|---|---|
+| `meta.json` | `title`, `summary` (one sentence), `minutes` (reading time), `drills` (drill slugs, easiest first), `problems` (full problems that use the lesson), `questions` (ids from `mcq/` that the lesson prepares you for) |
+| `lesson.md` | The lesson, 700 to 1,400 words. No top-level heading, because the page adds the title |
+| `checks.json` | 3 to 6 quick checks (8 or more in the probability track) |
+
+The reader can program, but hasn't met the topic. They need to understand it, implement it under pressure and explain it aloud.
+
+- Open with why the topic matters, in two or three sentences. Then build up from the simplest case, one idea at a time, with small examples.
+- Define each term when it first appears. Say what assumed knowledge comes from an earlier lesson, and link to it as `[title](/learn/slug)`. Link to problems as `/problems/slug`.
+- Give real numbers where they help, such as cycles and nanoseconds. Say they're approximate, and which hardware they're for.
+- Include a "Common mistakes" section, and end with "In an interview": what gets asked, how to answer, and a sentence or two worth being able to say.
+- Diagrams are plain text inside a code block. Maths is plain text too: there's no LaTeX.
+- Compile and run every complete program, and check any claim about output, size or speed that you can.
+
+A check is either multiple choice (2 to 4 options, one correct, each with `why`) or a number:
+
+```json
+{ "id": "counting-1", "question": "Markdown", "answer": 0.375, "tolerance": 0.001, "unit": "optional", "explanation": "Markdown" }
+```
+
+Ids start with the lesson's slug. Readers can type `3/8`, `0.375` or `37.5%`. Without a `tolerance`, whole numbers must be exact, and others must be within 0.5%. Checks should make the reader think, not repeat a sentence from the lesson.
+
+## Drills
+
+A drill is a small coding exercise in `drills/<slug>/`. It has the same files as a problem (below), with these differences:
+
+- `description.md` starts at "Task" and has no prerequisites. The lesson covers them. Keep it short: task, interface, requirements, example.
+- `meta.json` needs no `order` or `related`. `estimatedMinutes` is the time to aim for in an interview, usually 5 to 20.
+- At least one wrong solution, showing the mistake that the lesson warns about.
+- `editorial.md` is short. End it with a "Say it aloud" line where that helps.
+
+Order a lesson's drills so that they build up: first use the idea alone, then find or fix a bug in given code, then write the real thing from an almost empty file, as in an interview. Topics that can't be judged as code, such as kernel bypass, can have simulations of the logic, or no drills and more checks.
+
 ## Coding problems
 
 Each problem is a folder, `problems/<slug>/`. `problems/spsc-queue` is the model to follow.
@@ -40,7 +78,7 @@ Topics: `language`, `memory-management`, `templates`, `concurrency`, `memory-ord
 - Every link must be to a page you are confident exists. LeetCode problem numbers and slugs must match. Prefer LeetCode for practice, and cppreference for background. If you can't find 2 real ones, use fewer.
 - Don't claim that a particular firm asks a question.
 
-Check with `node scripts/validate.js <slug>`. It must print "All good".
+Check with `node scripts/validate.js <slug>`. It takes problems, drills, lessons (with their drills) and track ids, and must print "All good".
 
 ## Multiple choice questions
 
