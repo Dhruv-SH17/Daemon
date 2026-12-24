@@ -1,0 +1,18 @@
+{
+  "title": "RAII File Descriptor",
+  "difficulty": "easy",
+  "order": 1,
+  "topics": ["language", "memory-management", "os"],
+  "summary": "Write a move-only owner for a POSIX file descriptor that closes it exactly once.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "0 is a valid descriptor, so it can't mean \"nothing\". Which value can never be a descriptor?",
+    "Write `release` and `reset` first. The move constructor, move assignment and destructor are then one line each.",
+    "`reset(other.release())` is a move assignment that also survives self-move. Work out what each half does when `this == &other`."
+  ],
+  "related": [
+    { "title": "cppreference: RAII", "url": "https://en.cppreference.com/w/cpp/language/raii" },
+    { "title": "cppreference: The rule of three/five/zero", "url": "https://en.cppreference.com/w/cpp/language/rule_of_three" },
+    { "title": "Linux manual: close(2)", "url": "https://man7.org/linux/man-pages/man2/close.2.html" }
+  ]
+}

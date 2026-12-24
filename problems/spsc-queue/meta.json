@@ -1,0 +1,20 @@
+{
+  "title": "Lock-Free SPSC Queue",
+  "difficulty": "medium",
+  "order": 16,
+  "topics": ["concurrency", "memory-ordering", "cache"],
+  "summary": "Pass messages between two threads with two atomic indices and no locks.",
+  "estimatedMinutes": 40,
+  "forbidden": [
+    { "pattern": "\\b(mutex|condition_variable|binary_semaphore|counting_semaphore)\\b", "message": "No locks or semaphores: use std::atomic only." }
+  ],
+  "hints": [
+    "Only the producer writes `tail` and only the consumer writes `head`. Which loads can therefore be relaxed?",
+    "If the indices only ever increase and you mask them when indexing the buffer, `tail - head` is the size, and you don't need to waste a slot.",
+    "The producer's release store of `tail` must pair with the consumer's acquire load of it. The same applies to `head`, in the other direction."
+  ],
+  "related": [
+    { "title": "LeetCode 622: Design Circular Queue", "url": "https://leetcode.com/problems/design-circular-queue/" },
+    { "title": "LeetCode 1188: Design Bounded Blocking Queue", "url": "https://leetcode.com/problems/design-bounded-blocking-queue/" }
+  ]
+}

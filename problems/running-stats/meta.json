@@ -1,0 +1,19 @@
+{
+  "title": "Running Statistics",
+  "difficulty": "medium",
+  "order": 19,
+  "topics": ["numerics", "algorithms", "trading"],
+  "summary": "Compute a stable streaming mean and variance, merge partial results, and average ticks that arrive at irregular times.",
+  "estimatedMinutes": 35,
+  "hints": [
+    "The textbook formula, mean of squares minus square of the mean, subtracts two huge, nearly equal numbers. What could you accumulate instead, so that the numbers stay about as small as the spread of the data?",
+    "Welford's method keeps the mean and `m2`, the sum of squared deviations from the current mean. With `delta = x - mean` taken before the mean is updated, `m2` grows by `delta * (x - new_mean)`.",
+    "To merge, `m2` is the sum of both parts plus a term for the gap between their means: `delta * delta * na * nb / (na + nb)`. Consider the size of `na * nb`, and what happens if `other` is `*this`.",
+    "For the EWMA, keep the total weight as well as the mean. When time passes, every old weight shrinks by the same factor, so the mean doesn't change and only the total weight does."
+  ],
+  "related": [
+    { "title": "LeetCode 346: Moving Average from Data Stream", "url": "https://leetcode.com/problems/moving-average-from-data-stream/" },
+    { "title": "LeetCode 295: Find Median from Data Stream", "url": "https://leetcode.com/problems/find-median-from-data-stream/" },
+    { "title": "Wikipedia: Algorithms for calculating variance", "url": "https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance" }
+  ]
+}

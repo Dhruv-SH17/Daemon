@@ -1,0 +1,19 @@
+{
+  "title": "Type Lists and a Compile-Time Dispatch Table",
+  "difficulty": "medium",
+  "order": 28,
+  "topics": ["templates", "language", "networking"],
+  "summary": "Search and edit lists at compile time, then use one to generate a lookup table that dispatches binary messages.",
+  "estimatedMinutes": 45,
+  "hints": [
+    "To get at the types inside a list, write a partial specialisation for `TypeList<Ts...>`. The primary template can stay undefined. `contains_v` is then a fold expression over `std::is_same_v`.",
+    "For adjacent duplicates, write one specialisation for a list that starts `A, A`, and another for a list that starts `A, B`. The first is more specialised, so the compiler prefers it when both match.",
+    "A `constexpr` function can use ordinary loops and assignments. Build the table by filling the array with `kNoMessage`, then writing each message's position at index `Ms::kType`.",
+    "In `dispatch`, all the handler functions need the same signature to fit in one array. A function template such as `decode_and_call<Msg, Handler>` gives you one per message type. The message sits at an odd address in the packet, so how can you read it safely?"
+  ],
+  "related": [
+    { "title": "LeetCode 26: Remove Duplicates from Sorted Array", "url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/" },
+    { "title": "cppreference: fold expressions", "url": "https://en.cppreference.com/w/cpp/language/fold" },
+    { "title": "cppreference: std::integer_sequence", "url": "https://en.cppreference.com/w/cpp/utility/integer_sequence" }
+  ]
+}

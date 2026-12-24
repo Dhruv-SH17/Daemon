@@ -1,0 +1,19 @@
+{
+  "title": "Implied Volatility Solver",
+  "difficulty": "medium",
+  "order": 25,
+  "topics": ["numerics", "algorithms", "trading"],
+  "summary": "Invert Black-Scholes with Newton's method, safeguarded by bisection so that it can't diverge.",
+  "estimatedMinutes": 45,
+  "hints": [
+    "The price rises steadily with volatility. So if the model price at 0 is too low and the price at 5 isn't, exactly one volatility in between is right. Check the cases with no answer first.",
+    "Keep a bracket, `[lo, hi]`, that always contains the answer. Each time you evaluate the model, the sign of the error tells you which end to move.",
+    "Take the Newton step, `sigma - error / vega`, only if it lands strictly inside the bracket. Otherwise use the midpoint. Written as `if (!(next > lo && next < hi))`, the test also covers a vega of zero, which gives infinity or NaN.",
+    "A good first guess is the volatility where vega peaks: `sqrt(2 * |log(S / K) + r * T| / T)`. Near the money that's close to 0, so set a floor."
+  ],
+  "related": [
+    { "title": "LeetCode 69: Sqrt(x)", "url": "https://leetcode.com/problems/sqrtx/" },
+    { "title": "cppreference: std::erfc", "url": "https://en.cppreference.com/w/cpp/numeric/math/erfc" },
+    { "title": "Wikipedia: Black-Scholes model", "url": "https://en.wikipedia.org/wiki/Black%E2%80%93Scholes_model" }
+  ]
+}

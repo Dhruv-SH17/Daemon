@@ -1,0 +1,21 @@
+{
+  "title": "Implement UniquePtr",
+  "difficulty": "easy",
+  "order": 2,
+  "topics": ["memory-management", "templates", "language"],
+  "summary": "Build a smart pointer with a custom deleter, converting moves and no space overhead.",
+  "estimatedMinutes": 35,
+  "forbidden": [
+    { "pattern": "\\b(unique_ptr|shared_ptr|make_unique|make_shared)\\b", "message": "Don't use the standard smart pointers: write the ownership logic yourself." }
+  ],
+  "hints": [
+    "Write `release` and `reset` first, then build the moves and the destructor on top of them.",
+    "In `reset`, ask what a destructor would see if it looked at this pointer while the old object is being deleted.",
+    "C++20's `[[no_unique_address]]` lets an empty member share its address with another member. Before that, the trick was to inherit from the deleter.",
+    "The converting constructor is a template over `U` and `E`. Constrain it with `requires` and `std::convertible_to`, and remember that a template is never the move constructor."
+  ],
+  "related": [
+    { "title": "cppreference: std::unique_ptr", "url": "https://en.cppreference.com/w/cpp/memory/unique_ptr" },
+    { "title": "cppreference: no_unique_address", "url": "https://en.cppreference.com/w/cpp/language/attributes/no_unique_address" }
+  ]
+}

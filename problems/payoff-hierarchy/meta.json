@@ -1,0 +1,20 @@
+{
+  "title": "Option Payoff Hierarchy",
+  "difficulty": "easy",
+  "order": 8,
+  "topics": ["language", "memory-management", "trading"],
+  "summary": "Build a polymorphic payoff hierarchy with clone(), and a value type that copies it without slicing.",
+  "estimatedMinutes": 25,
+  "hints": [
+    "Deleting a derived object through a base pointer is only valid if the base class has a particular kind of destructor.",
+    "`clone()` in each concrete class is one line: `std::make_unique` of the class's own type, copy-constructed from `*this`.",
+    "`PayoffValue` can hold a `std::unique_ptr<Payoff>`. The copy operations call `clone()`, and the move operations can be defaulted. In copy assignment, what happens if `clone()` throws after you've dropped the old payoff?",
+    "If `Spread` stores its legs as two `PayoffValue` members, its copy constructor and destructor are already correct."
+  ],
+  "related": [
+    { "title": "LeetCode 1628: Design an Expression Tree With Evaluate Function", "url": "https://leetcode.com/problems/design-an-expression-tree-with-evaluate-function/" },
+    { "title": "LeetCode 138: Copy List with Random Pointer", "url": "https://leetcode.com/problems/copy-list-with-random-pointer/" },
+    { "title": "cppreference: virtual functions and destructors", "url": "https://en.cppreference.com/w/cpp/language/virtual" },
+    { "title": "cppreference: the rule of three/five/zero", "url": "https://en.cppreference.com/w/cpp/language/rule_of_three" }
+  ]
+}

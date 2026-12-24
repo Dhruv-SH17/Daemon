@@ -1,0 +1,21 @@
+{
+  "title": "Fit an Order in Half a Cache Line",
+  "difficulty": "easy",
+  "order": 3,
+  "topics": ["cache", "language", "cpu"],
+  "summary": "Shrink an order struct from 56 to 32 bytes without losing range, and compute struct layouts at compile time.",
+  "estimatedMinutes": 25,
+  "forbidden": [
+    { "pattern": "\\b(__)?packed(__)?\\b|\\bpragma\\s+pack\\b|\\b_Pragma\\b", "message": "Packing isn't allowed: remove the padding by choosing and ordering the members." }
+  ],
+  "hints": [
+    "Reordering alone gets the struct to 48 bytes. To go further, look at the range each member needs and pick the smallest type that covers it.",
+    "An `enum class` uses `int` unless you give it another underlying type.",
+    "A size of 32 bytes is not enough to stop an order from crossing a cache line. If it's only 8-byte aligned, it could start 48 bytes into a line.",
+    "For `smallest_size`: if members go from the largest alignment to the smallest, where can padding appear?"
+  ],
+  "related": [
+    { "title": "cppreference: Objects and alignment", "url": "https://en.cppreference.com/w/cpp/language/object" },
+    { "title": "cppreference: alignas", "url": "https://en.cppreference.com/w/cpp/language/alignas" }
+  ]
+}

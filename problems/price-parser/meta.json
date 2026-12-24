@@ -1,0 +1,22 @@
+{
+  "title": "Fixed-Point Price Parser",
+  "difficulty": "easy",
+  "order": 4,
+  "topics": ["trading", "numerics", "algorithms"],
+  "summary": "Turn decimal price text into integer ticks with strict validation and no floating point.",
+  "estimatedMinutes": 30,
+  "forbidden": [
+    { "pattern": "\\b(double|float|strto(d|f|ld)|sto(d|f|ld)|atof|sscanf)\\b", "message": "No floating point: use integer arithmetic only." }
+  ],
+  "hints": [
+    "You don't need the decimal point's position in advance. Add digits to one integer and count how many come after the point.",
+    "If the text has fewer decimals than required, keep multiplying by 10. If it has more, the extra digits must all be 0.",
+    "Signed overflow is undefined, so check before it happens, or use `__builtin_mul_overflow` and `__builtin_sub_overflow`.",
+    "The lowest `int64_t` has no positive counterpart. Accumulate downwards from 0 and negate positive prices at the end."
+  ],
+  "related": [
+    { "title": "LeetCode 8: String to Integer (atoi)", "url": "https://leetcode.com/problems/string-to-integer-atoi/" },
+    { "title": "LeetCode 65: Valid Number", "url": "https://leetcode.com/problems/valid-number/" },
+    { "title": "cppreference: std::from_chars", "url": "https://en.cppreference.com/w/cpp/utility/from_chars" }
+  ]
+}

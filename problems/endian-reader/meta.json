@@ -1,0 +1,18 @@
+{
+  "title": "Big-Endian Field Reader",
+  "difficulty": "easy",
+  "order": 5,
+  "topics": ["networking", "language", "trading"],
+  "summary": "Read binary market data fields safely: bounds-checked, correctly swapped and free of undefined behaviour.",
+  "estimatedMinutes": 25,
+  "hints": [
+    "Casting the buffer to `const std::uint32_t*` and dereferencing it breaks two rules, even though it seems to work on x86. Copy the bytes out, or combine them with shifts.",
+    "`std::to_integer` turns a `std::byte` into an integer. For each byte: `value = (value << 8) | byte`.",
+    "Compare `n` with `remaining()`. If you compute `position + n` instead, what happens when `n` is huge?"
+  ],
+  "related": [
+    { "title": "cppreference: std::endian", "url": "https://en.cppreference.com/w/cpp/types/endian" },
+    { "title": "cppreference: std::memcpy", "url": "https://en.cppreference.com/w/cpp/string/byte/memcpy" },
+    { "title": "LeetCode 190: Reverse Bits", "url": "https://leetcode.com/problems/reverse-bits/" }
+  ]
+}

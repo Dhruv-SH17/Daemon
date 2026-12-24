@@ -1,0 +1,20 @@
+{
+  "title": "Monte Carlo Option Pricer",
+  "difficulty": "medium",
+  "order": 26,
+  "topics": ["numerics", "algorithms", "trading"],
+  "summary": "Price a European option by simulation, with antithetic variates and an honest standard error.",
+  "estimatedMinutes": 35,
+  "hints": [
+    "A European payoff depends only on the final price, so one normal draw per path is enough. There's no need to simulate the days in between.",
+    "The standard error is the sample standard deviation of your samples, divided by the square root of the number of samples. The question is what counts as a sample.",
+    "The formula assumes independent samples. The two halves of an antithetic pair aren't independent, but different pairs are. So average each pair first, and treat that average as one sample.",
+    "Welford's running mean and variance works in one pass, needs no storage, and can't give a negative variance."
+  ],
+  "related": [
+    { "title": "LeetCode 478: Generate Random Point in a Circle", "url": "https://leetcode.com/problems/generate-random-point-in-a-circle/" },
+    { "title": "LeetCode 470: Implement Rand10() Using Rand7()", "url": "https://leetcode.com/problems/implement-rand10-using-rand7/" },
+    { "title": "Wikipedia: Antithetic variates", "url": "https://en.wikipedia.org/wiki/Antithetic_variates" },
+    { "title": "cppreference: std::normal_distribution", "url": "https://en.cppreference.com/w/cpp/numeric/random/normal_distribution" }
+  ]
+}

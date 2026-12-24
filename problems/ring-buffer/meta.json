@@ -1,0 +1,24 @@
+{
+  "title": "Ring Buffer with Raw Storage",
+  "difficulty": "easy",
+  "order": 7,
+  "topics": ["memory-management", "data-structures", "templates"],
+  "summary": "Build a fixed-capacity queue that holds move-only types and can overwrite its oldest item.",
+  "estimatedMinutes": 35,
+  "flags": ["-Wno-psabi"],
+  "forbidden": [
+    { "pattern": "\\bstd\\s*::\\s*(vector|deque|list|forward_list|queue|unique_ptr|shared_ptr|make_unique|variant)\\b", "message": "Use raw storage inside the object: no containers, smart pointers or std::variant." },
+    { "pattern": "\\boptional\\s*<\\s*T\\s*>\\s*(,|\\w+\\s*\\[)", "message": "Use raw storage: no arrays of std::optional." }
+  ],
+  "hints": [
+    "`T items_[Capacity]` constructs every element up front, which needs a default constructor. An array of `std::byte` with `alignas(T)` doesn't.",
+    "Creating an item is `std::construct_at` (or placement new), and removing one is `std::destroy_at`. Assigning to a slot that holds no object is undefined behaviour.",
+    "Store the index of the oldest item and the current size. That distinguishes full from empty, and works for any capacity.",
+    "Construct the item before you change the size. If the constructor throws, nothing has happened."
+  ],
+  "related": [
+    { "title": "LeetCode 622: Design Circular Queue", "url": "https://leetcode.com/problems/design-circular-queue/" },
+    { "title": "LeetCode 641: Design Circular Deque", "url": "https://leetcode.com/problems/design-circular-deque/" },
+    { "title": "cppreference: std::construct_at", "url": "https://en.cppreference.com/w/cpp/memory/construct_at" }
+  ]
+}

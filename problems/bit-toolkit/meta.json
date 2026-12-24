@@ -1,0 +1,22 @@
+{
+  "title": "Bit Toolkit and Price Level Bitmap",
+  "difficulty": "easy",
+  "order": 6,
+  "topics": ["cpu", "data-structures", "trading"],
+  "summary": "Write the bit tricks behind allocators and order books, then use them to find the next price level.",
+  "estimatedMinutes": 30,
+  "forbidden": [
+    { "pattern": "\\b(has_single_bit|bit_ceil|bit_floor|bitset)\\b", "message": "Write these yourself: has_single_bit, bit_ceil, bit_floor and bitset aren't allowed." }
+  ],
+  "hints": [
+    "`x & (x - 1)` clears the lowest set bit. When is the result 0?",
+    "`align - 1` is a mask of the bits that must be 0 in an aligned number.",
+    "Shifting a 64-bit value by 64 is undefined. Which inputs to `next_pow2` would do that?",
+    "In `find_next`, mask off the bits below `from` in the first word only. After that, look for a word that isn't 0."
+  ],
+  "related": [
+    { "title": "LeetCode 231: Power of Two", "url": "https://leetcode.com/problems/power-of-two/" },
+    { "title": "LeetCode 191: Number of 1 Bits", "url": "https://leetcode.com/problems/number-of-1-bits/" },
+    { "title": "cppreference: std::countr_zero", "url": "https://en.cppreference.com/w/cpp/numeric/countr_zero" }
+  ]
+}
