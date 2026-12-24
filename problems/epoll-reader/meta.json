@@ -1,0 +1,19 @@
+{
+  "title": "Edge-Triggered Epoll Frame Reader",
+  "difficulty": "hard",
+  "order": 37,
+  "topics": ["networking", "os"],
+  "summary": "Reassemble length-prefixed frames from many non-blocking descriptors with edge-triggered epoll.",
+  "estimatedMinutes": 60,
+  "hints": [
+    "With `EPOLLET`, epoll tells you about new data once. If you leave bytes unread, you may never hear about them again. What does that say about how long to keep reading?",
+    "`read` has four outcomes that need different handling: some bytes, 0, `EAGAIN`, and `EINTR`. Any other error ends the connection.",
+    "A `read` has nothing to do with frame boundaries. It can end inside the 4-byte header, or contain ten frames and part of an eleventh. Give each descriptor its own buffer, and parse complete frames out of it after each read.",
+    "Check the length against the limit as soon as you have the 4 header bytes, before you wait for, or make room for, the payload."
+  ],
+  "related": [
+    { "title": "Linux manual: epoll(7)", "url": "https://man7.org/linux/man-pages/man7/epoll.7.html" },
+    { "title": "Linux manual: read(2)", "url": "https://man7.org/linux/man-pages/man2/read.2.html" },
+    { "title": "LeetCode 158: Read N Characters Given read4 II", "url": "https://leetcode.com/problems/read-n-characters-given-read4-ii-call-multiple-times/" }
+  ]
+}

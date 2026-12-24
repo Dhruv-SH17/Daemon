@@ -1,0 +1,22 @@
+{
+  "title": "Static Dispatch for a Feed Handler",
+  "difficulty": "medium",
+  "order": 17,
+  "topics": ["templates", "language", "trading"],
+  "summary": "Replace a virtual message handler with a concept, requires expressions and if constexpr.",
+  "estimatedMinutes": 30,
+  "forbidden": [
+    { "pattern": "\\b(virtual|dynamic_cast)\\b", "message": "No virtual functions or dynamic_cast: resolve the calls at compile time." },
+    { "pattern": "\\bstd\\s*::\\s*function\\b", "message": "No std::function: it hides the handler's type behind an indirect call." }
+  ],
+  "hints": [
+    "A requires expression can ask \"does `h.on(m)` compile?\" without calling it. Think about what types `h` and `m` should have: the dispatcher only has `const` messages.",
+    "Write one small concept that takes a handler type and a message type. Build `FeedHandler` and `handles` from it.",
+    "`std::visit` with a generic lambda gives you the message's static type. Inside it, `if constexpr` can discard a call that wouldn't compile. A plain `if` can't."
+  ],
+  "related": [
+    { "title": "cppreference: Constraints and concepts", "url": "https://en.cppreference.com/w/cpp/language/constraints" },
+    { "title": "cppreference: std::visit", "url": "https://en.cppreference.com/w/cpp/utility/variant/visit" },
+    { "title": "cppreference: Curiously Recurring Template Pattern", "url": "https://en.cppreference.com/w/cpp/language/crtp" }
+  ]
+}

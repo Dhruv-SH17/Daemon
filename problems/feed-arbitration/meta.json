@@ -1,0 +1,18 @@
+{
+  "title": "A/B Feed Arbitration",
+  "difficulty": "medium",
+  "order": 21,
+  "topics": ["networking", "trading", "data-structures"],
+  "summary": "Merge two redundant feeds into one ordered stream, with bounded buffering and gap handling.",
+  "estimatedMinutes": 45,
+  "hints": [
+    "Everything depends on one number: the next sequence number you owe the consumer. Compare each packet with it first.",
+    "The window is bounded, so a fixed array indexed by `seq % window` can replace a map. Two buffered packets can never want the same slot. Why?",
+    "Delivering a packet may make the buffered one after it deliverable. Put that loop in one function and call it from both `on_packet` and `declare_lost_before`.",
+    "A caller can declare trillions of sequence numbers lost in one call. Stop walking one by one as soon as nothing is buffered."
+  ],
+  "related": [
+    { "title": "LeetCode 1656: Design an Ordered Stream", "url": "https://leetcode.com/problems/design-an-ordered-stream/" },
+    { "title": "LeetCode 352: Data Stream as Disjoint Intervals", "url": "https://leetcode.com/problems/data-stream-as-disjoint-intervals/" }
+  ]
+}

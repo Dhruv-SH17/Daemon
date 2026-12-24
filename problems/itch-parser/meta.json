@@ -1,0 +1,19 @@
+{
+  "title": "Binary Market Data Parser",
+  "difficulty": "medium",
+  "order": 20,
+  "topics": ["networking", "trading", "memory-management"],
+  "summary": "Parse length-prefixed, big-endian messages from a byte buffer without ever reading out of bounds.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "Before each read, ask what proves those bytes exist. The length prefix needs its own check, separate from the body.",
+    "Casting the buffer to a `uint32_t*` is undefined behaviour, and the byte order would be wrong on x86. Build each integer from individual bytes instead.",
+    "Keep an offset to the start of the current message, and only move it once that message is completely dealt with. Then `consumed` is right on every exit path.",
+    "Compare sizes as `buffer.size() - pos < needed`, where `pos <= buffer.size()` always holds. The subtraction then can't wrap."
+  ],
+  "related": [
+    { "title": "LeetCode 393: UTF-8 Validation", "url": "https://leetcode.com/problems/utf-8-validation/" },
+    { "title": "LeetCode 271: Encode and Decode Strings", "url": "https://leetcode.com/problems/encode-and-decode-strings/" },
+    { "title": "cppreference: reinterpret_cast and type aliasing", "url": "https://en.cppreference.com/w/cpp/language/reinterpret_cast" }
+  ]
+}

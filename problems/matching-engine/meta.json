@@ -1,0 +1,18 @@
+{
+  "title": "Price-Time Priority Matching Engine",
+  "difficulty": "hard",
+  "order": 30,
+  "topics": ["trading", "data-structures", "algorithms"],
+  "summary": "Match limit, market, IOC and FOK orders, and emit an exact sequence of events.",
+  "estimatedMinutes": 75,
+  "hints": [
+    "All four order types share one matching loop. They differ only in which prices they accept, whether they check first, and what happens to the remainder.",
+    "Write `crosses(order, level_price)` once and use it for both sides. A market order crosses every price.",
+    "A fill-or-kill order must be decided before the first trade. Add up quantity level by level, and stop as soon as there is enough. A total kept in each level makes this cheap.",
+    "For a fast cancel, keep a map from id to the order's position. A `std::list` iterator stays valid while its neighbours come and go."
+  ],
+  "related": [
+    { "title": "LeetCode 1801: Number of Orders in the Backlog", "url": "https://leetcode.com/problems/number-of-orders-in-the-backlog/" },
+    { "title": "LeetCode 2353: Design a Food Rating System", "url": "https://leetcode.com/problems/design-a-food-rating-system/" }
+  ]
+}

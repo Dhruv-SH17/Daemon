@@ -1,0 +1,19 @@
+{
+  "title": "Limit Order Book",
+  "difficulty": "hard",
+  "order": 29,
+  "topics": ["data-structures", "trading", "cache"],
+  "summary": "Maintain price levels and time priority with O(1) cancels, however deep the queue is.",
+  "estimatedMinutes": 60,
+  "hints": [
+    "Most orders are cancelled, not traded. Start from cancel: given only an id, what must you be able to reach without searching?",
+    "Use two structures over the same orders: a hash map from id to order, and a sorted set of price levels, each with its own queue.",
+    "A linked list lets you remove from the middle of a queue in O(1), as long as you already hold the node. If each order also points to its level, a cancel never has to look up the price.",
+    "Keep the total quantity and the order count in the level, and update them on every change. Then `best_bid` and `depth` never walk a queue."
+  ],
+  "related": [
+    { "title": "LeetCode 146: LRU Cache", "url": "https://leetcode.com/problems/lru-cache/" },
+    { "title": "LeetCode 1801: Number of Orders in the Backlog", "url": "https://leetcode.com/problems/number-of-orders-in-the-backlog/" },
+    { "title": "LeetCode 2034: Stock Price Fluctuation", "url": "https://leetcode.com/problems/stock-price-fluctuation/" }
+  ]
+}

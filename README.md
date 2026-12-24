@@ -48,7 +48,7 @@ It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linu
 
 8 easy, 20 medium and 12 hard. [docs/research.md](docs/research.md) explains how the topics were chosen.
 
-27 of the 40 are in the repository so far, and are linked below. The rest are being tested.
+33 of the 40 are in the repository so far, and are linked below. The rest are being tested.
 
 | # | Problem | Difficulty | Task |
 |---|---|---|---|
@@ -68,11 +68,11 @@ It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linu
 | 14 | Test-and-Test-and-Set Spinlock | Medium | Build a small spinlock that waits without flooding the cache, with the weakest correct memory orders. |
 | 15 | Bounded Blocking Queue | Medium | Connect many producers and consumers with a mutex and condition variables, and shut down without losing items. |
 | 16 | [Lock-Free SPSC Queue](problems/spsc-queue/description.md) | Medium | Pass messages between two threads with two atomic indices and no locks. |
-| 17 | Static Dispatch for a Feed Handler | Medium | Replace a virtual message handler with a concept, requires expressions and if constexpr. |
+| 17 | [Static Dispatch for a Feed Handler](problems/static-dispatch/description.md) | Medium | Replace a virtual message handler with a concept, requires expressions and if constexpr. |
 | 18 | [Rolling High and Low](problems/sliding-window-max/description.md) | Medium | Track the highest and lowest price over a time window in amortised O(1). |
 | 19 | [Running Statistics](problems/running-stats/description.md) | Medium | Compute a stable streaming mean and variance, merge partial results, and average ticks that arrive at irregular times. |
-| 20 | Binary Market Data Parser | Medium | Parse length-prefixed, big-endian messages from a byte buffer without ever reading out of bounds. |
-| 21 | A/B Feed Arbitration | Medium | Merge two redundant feeds into one ordered stream, with bounded buffering and gap handling. |
+| 20 | [Binary Market Data Parser](problems/itch-parser/description.md) | Medium | Parse length-prefixed, big-endian messages from a byte buffer without ever reading out of bounds. |
+| 21 | [A/B Feed Arbitration](problems/feed-arbitration/description.md) | Medium | Merge two redundant feeds into one ordered stream, with bounded buffering and gap handling. |
 | 22 | [Flat Hash Map for Order Ids](problems/flat-hash-map/description.md) | Medium | Build an open-addressing map with linear probing and backward-shift deletion. |
 | 23 | [Cache-Friendly Matrix Multiply](problems/cache-blocking/description.md) | Medium | Make a matrix product several times faster by changing the order in which it reads memory. |
 | 24 | [Struct of Arrays and a Branchless Filter](problems/soa-filter/description.md) | Medium | Split trades into columns, then filter and total them without a branch per trade. |
@@ -80,15 +80,15 @@ It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linu
 | 26 | [Monte Carlo Option Pricer](problems/monte-carlo/description.md) | Medium | Price a European option by simulation, with antithetic variates and an honest standard error. |
 | 27 | [Implement Optional](problems/optional/description.md) | Medium | Hold a value or nothing, without the heap, and stay trivially destructible when the value type is. |
 | 28 | [Type Lists and a Compile-Time Dispatch Table](problems/type-list/description.md) | Medium | Search and edit lists at compile time, then use one to generate a lookup table that dispatches binary messages. |
-| 29 | Limit Order Book | Hard | Maintain price levels and time priority with O(1) cancels, however deep the queue is. |
-| 30 | Price-Time Priority Matching Engine | Hard | Match limit, market, IOC and FOK orders, and emit an exact sequence of events. |
+| 29 | [Limit Order Book](problems/order-book/description.md) | Hard | Maintain price levels and time priority with O(1) cancels, however deep the queue is. |
+| 30 | [Price-Time Priority Matching Engine](problems/matching-engine/description.md) | Hard | Match limit, market, IOC and FOK orders, and emit an exact sequence of events. |
 | 31 | [SharedPtr and WeakPtr](problems/shared-ptr/description.md) | Hard | Build reference-counted pointers with atomic counts, a type-erased deleter and a race-free weak lock. |
 | 32 | Bounded MPMC Queue | Hard | Let many producers and consumers share one ring buffer, using a sequence number in each slot. |
 | 33 | Seqlock for Market Quotes | Hard | Publish the latest quote to many readers without ever making the writer wait, and without a data race. |
 | 34 | Lock-Free Stack Without ABA | Hard | Build a Treiber stack over a fixed node pool, with a version tag packed beside the index to defeat ABA. |
 | 35 | Thread Pool with Futures | Hard | Run move-only tasks on worker threads, pass results and exceptions through futures, and shut down cleanly. |
 | 36 | [Move-Only Function Without Allocation](problems/inplace-function/description.md) | Hard | Type-erase any callable into a fixed buffer, with a hand-written vtable and compile-time size checks. |
-| 37 | Edge-Triggered Epoll Frame Reader | Hard | Reassemble length-prefixed frames from many non-blocking descriptors with edge-triggered epoll. |
+| 37 | [Edge-Triggered Epoll Frame Reader](problems/epoll-reader/description.md) | Hard | Reassemble length-prefixed frames from many non-blocking descriptors with edge-triggered epoll. |
 | 38 | Low-Latency Async Logger | Hard | Log raw values from the critical path in a few nanoseconds, and leave the formatting to a background thread. |
 | 39 | [Hierarchical Timer Wheel](problems/timer-wheel/description.md) | Hard | Schedule, cancel and fire many timers in O(1) each, with a defined firing order. |
 | 40 | [SIMD FIX Field Indexer](problems/simd-fix-parser/description.md) | Hard | Use AVX2 to find the delimiters in a FIX message and index its fields. |
