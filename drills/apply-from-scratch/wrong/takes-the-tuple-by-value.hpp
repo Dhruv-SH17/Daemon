@@ -16,5 +16,5 @@ decltype(auto) apply_tuple(F&& f, Tuple&& t) {
 
 template <class Tuple, class F>
 void for_each_in(Tuple t, F&& f) {
-    apply_tuple([&](auto&&... xs) { (f(std::forward<decltype(xs)>(xs)), ...); }, std::forward<Tuple>(t));
+    apply_tuple([&](auto&&... xs) { (f(std::forward<decltype(xs)>(xs)), ...); }, t);
 }

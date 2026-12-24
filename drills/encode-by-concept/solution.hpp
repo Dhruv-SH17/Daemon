@@ -14,9 +14,10 @@ template <class T> concept Enum = std::is_enum_v<T>;
 template <class T> concept Scalar = Text<T> || Flag<T> || Letter<T> || Number<T> || Enum<T>;
 
 // A string is a range of char too, so text has to be excluded here.
+// The last line rejects ranges of proxies. It looks at T&, because a const std::vector<bool> gives plain bools.
 template <class T>
 concept List = !Text<T> && std::ranges::input_range<const T&> && Scalar<std::ranges::range_value_t<const T&>> &&
-               std::same_as<std::remove_cvref_t<std::ranges::range_reference_t<const T&>>,
+               std::same_as<std::remove_cvref_t<std::ranges::range_reference_t<T&>>,
                             std::ranges::range_value_t<const T&>>;
 
 template <class T> concept Encodable = Scalar<T> || List<T>;

@@ -19,7 +19,7 @@ template <...> std::string encode(const T& value);
 
 ## Requirements
 
-- A range of ranges isn't supported, and neither is a range of `std::vector<bool>` proxies. A range of strings is fine.
+- A range of ranges isn't supported, and neither is `std::vector<bool>`, whose elements are proxies (although a `const` one gives plain `bool`s). A range of strings is fine.
 - `Encodable<T>` is `false` for everything else, such as `double`, `void*` or a struct with no conversions.
 - Calling `encode` with an unsupported type must fail on its constraints, not with an error inside the body. The tests check that `requires { encode(x); }` agrees with `Encodable`.
 

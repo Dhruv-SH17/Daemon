@@ -10,7 +10,7 @@ At the best time, the venues together may have more capacity than you need. Hand
 
 ## Details that catch people out
 
-- **Overflow in the total.** At a time near 10^18, 100,000 venues with `per_lot` 1 could fill about 10^23 lots. Count down from the order and stop at zero, instead of adding everything up.
+- **Overflow in the total.** With a looser upper bound, such as the worst single venue, the search tries times near 10^18, when 100,000 venues with `per_lot` 1 could fill about 10^23 lots. The best single venue keeps the total within 10^17, but it's safer not to rely on that. Count down from the order and stop at zero, instead of adding everything up.
 - **Venues that haven't started.** `t - latency` is negative for them, and a negative count would cancel out real capacity elsewhere.
 - **The bounds.** `latency + per_lot * lots` is at most about 10^18, which fits. Check this aloud. With larger limits, you'd use `__int128` or a tighter bound.
 

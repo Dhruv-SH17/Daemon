@@ -19,9 +19,8 @@ public:
     }
 
     const std::string& owner(std::string_view key) const {
-        if (ring_.empty()) throw std::runtime_error("no servers");
         auto it = ring_.lower_bound(std::hash<std::string_view>{}(key));
-        if (it == ring_.end()) --it;
+        if (it == ring_.end()) throw std::runtime_error("no servers");
         return it->second;
     }
 

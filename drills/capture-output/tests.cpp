@@ -2,7 +2,9 @@
 #include "harness.hpp"
 #include <cerrno>
 #include <csignal>
+#include <cstdlib>
 #include <filesystem>
+#include <sys/wait.h>
 
 static long open_fds() {
     return std::distance(std::filesystem::directory_iterator("/proc/self/fd"), std::filesystem::directory_iterator{});
@@ -18,8 +20,9 @@ SAMPLE("text and exit code") {
 }
 
 TEST("output larger than the pipe, with zero bytes") {
-    Output o = capture({"head", "-c", "1000000", "/dev/zero"});
-    CHECK_EQ(o.text.size(), 1'000'000u);
+    // Some versions of head enlarge the pipe to 1 MiB, so this has to be well over that.
+    Output o = capture({"head", "-c", "4000000", "/dev/zero"});
+    CHECK_EQ(o.text.size(), 4'000'000u);
     CHECK_EQ(o.text.find_first_not_of('\0'), std::string::npos);
     CHECK_EQ(o.status, 0);
 }

@@ -56,7 +56,7 @@ TEST("no descriptor stays open") {
     const long before = open_fds();
     MappedFile f(t.path), g(e.path);
     CHECK_EQ(open_fds(), before);
-    CHECK_THROWS_AS(MappedFile("/proc/self"), std::system_error);  // a directory opens, but can't be mapped
+    CHECK_THROWS_AS(MappedFile("/usr"), std::system_error);  // a directory opens, but can't be mapped
     CHECK_EQ(open_fds(), before);
 }
 

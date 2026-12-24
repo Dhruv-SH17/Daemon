@@ -1,7 +1,6 @@
 #pragma once
 #include <algorithm>
 #include <cstdint>
-#include <limits>
 #include <vector>
 
 struct Venue {
@@ -24,8 +23,8 @@ inline FillPlan fastest_fill(const std::vector<Venue>& venues, std::int64_t lots
         return total >= lots;
     };
 
-    std::int64_t lo = 1, hi = std::numeric_limits<std::int64_t>::max();
-    for (const Venue& v : venues) hi = std::min(hi, v.latency + v.per_lot * lots);  // the best single venue
+    std::int64_t lo = 1, hi = 0;
+    for (const Venue& v : venues) hi = std::max(hi, v.latency + v.per_lot * lots);  // the worst single venue
     while (lo < hi) {
         const std::int64_t mid = lo + (hi - lo) / 2;
         if (enough(mid)) hi = mid;

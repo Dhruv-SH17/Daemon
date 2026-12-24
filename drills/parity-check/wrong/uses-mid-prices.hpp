@@ -1,5 +1,6 @@
 #pragma once
 #include <cmath>
+#include <initializer_list>
 
 struct Quote { double bid; double ask; };
 enum class Trade { none, conversion, reversal };
