@@ -1,5 +1,6 @@
 #include "solution.hpp"
 #include "harness.hpp"
+#include <latch>
 #include <memory>
 #include <thread>
 
@@ -39,16 +40,24 @@ TEST("large counts") {
 }
 
 THREAD_TEST("two writers per shard and a reader lose nothing") {
-    ShardedCounter<2> c;
-    std::vector<std::thread> threads;
-    for (std::size_t t = 0; t < 4; ++t)
-        threads.emplace_back([&, t] { for (int i = 0; i < 100000; ++i) c.add(t % 2, 1); });
-    std::uint64_t last = 0;
-    for (int i = 0; i < 1000; ++i) {
-        const std::uint64_t now = c.total();
-        CHECK_MSG(now >= last, "the total went down");
-        last = now;
+    for (int round = 0; round < 5; ++round) {
+        ShardedCounter<2> c;
+        std::latch start(4);  // the writers must overlap, or a lost update may never happen
+        std::vector<std::thread> threads;
+        for (std::size_t t = 0; t < 4; ++t)
+            threads.emplace_back([&, t] {
+                start.arrive_and_wait();
+                for (int i = 0; i < 100000; ++i) c.add(t % 2, 1);
+            });
+        std::uint64_t last = 0;
+        bool went_down = false;
+        for (int i = 0; i < 1000; ++i) {
+            const std::uint64_t now = c.total();
+            went_down |= now < last;
+            last = now;
+        }
+        for (auto& t : threads) t.join();
+        CHECK_MSG(!went_down, "the total went down");
+        CHECK_EQ(c.total(), 400000u);
     }
-    for (auto& t : threads) t.join();
-    CHECK_EQ(c.total(), 400000u);
 }
