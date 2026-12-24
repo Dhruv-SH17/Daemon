@@ -1,0 +1,12 @@
+{
+  "title": "Print in Turn",
+  "difficulty": "easy",
+  "topics": ["concurrency"],
+  "summary": "Make several threads act in strict rotation: 0, 1, 2, 0, 1, 2 and so on.",
+  "estimatedMinutes": 10,
+  "timeoutSec": 8,
+  "hints": [
+    "Keep one integer: whose turn it is. What does each thread wait for?",
+    "All the threads wait on the same condition variable, but only one can continue. What if notify_one wakes a different one?"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Smart pointers and reference counting",
+  "summary": "What unique_ptr, shared_ptr and weak_ptr store, what they cost, and how the count stays correct between threads.",
+  "minutes": 9,
+  "drills": [
+    "weak-instrument-cache",
+    "intrusive-ref-count",
+    "one-allocation-rc"
+  ],
+  "problems": [
+    "unique-ptr",
+    "shared-ptr"
+  ],
+  "questions": [
+    "memory-management-01",
+    "memory-management-03",
+    "memory-management-04",
+    "memory-management-05",
+    "memory-management-08"
+  ]
+}

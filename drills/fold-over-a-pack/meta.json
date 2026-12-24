@@ -1,0 +1,13 @@
+{
+  "title": "Fold over a Parameter Pack",
+  "difficulty": "easy",
+  "topics": [
+    "templates"
+  ],
+  "summary": "Write four small variadic functions with fold expressions.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "`(xs + ... + 0)` is a fold with a starting value, so it also works for an empty pack.",
+    "To run a statement for each argument, fold over the comma operator: `(f(xs), ...)`."
+  ]
+}

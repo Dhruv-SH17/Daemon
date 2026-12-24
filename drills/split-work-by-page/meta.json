@@ -1,0 +1,12 @@
+{
+  "title": "Split Work by Page",
+  "difficulty": "easy",
+  "topics": ["os", "concurrency", "algorithms"],
+  "summary": "Divide an array between threads so that no page, or cache line, is shared.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Divide the pages between the threads, then turn page numbers into element indices.",
+    "With `pages = q * threads + r`, the first r threads get one extra page. Thread i starts at page `i * q + min(i, r)`.",
+    "The last page may be only partly filled, so limit both ends to n."
+  ]
+}

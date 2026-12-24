@@ -1,0 +1,12 @@
+{
+  "title": "Read a Profile: Self and Total Time",
+  "difficulty": "easy",
+  "topics": ["algorithms"],
+  "summary": "Turn sampled call stacks into the self and total counts behind a flame graph.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Self time belongs to only one function in each sample. Which one?",
+    "A recursive function can appear several times in one stack, but the sample still only counts once towards its total.",
+    "Remember which sample you last counted each function for."
+  ]
+}

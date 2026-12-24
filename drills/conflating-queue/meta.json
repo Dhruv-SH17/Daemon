@@ -1,0 +1,12 @@
+{
+  "title": "Conflating Queue",
+  "difficulty": "easy",
+  "topics": ["data-structures", "trading"],
+  "summary": "Give a slow consumer the latest quote for each symbol, in a queue that can't grow without limit.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Store the latest quote for each symbol in an array. What does the queue itself need to hold?",
+    "A flag for each symbol says whether it's already in the queue.",
+    "At most `symbols` entries can wait, so a ring buffer of that size never overflows."
+  ]
+}

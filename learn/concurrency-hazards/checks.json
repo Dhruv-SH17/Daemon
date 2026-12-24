@@ -1,0 +1,50 @@
+[
+ {
+  "id": "concurrency-hazards-1",
+  "question": "Every thread that needs both locks takes `risk` before `orders`. One thread takes only `orders`. Another takes `orders`, releases it, then takes `risk`. Can these threads deadlock?",
+  "options": [
+   { "text": "Yes, because the last thread takes them in the opposite order", "why": "It never holds both. It has released `orders` before it asks for `risk`." },
+   { "text": "No, because no thread waits for `risk` while it holds `orders`", "correct": true, "why": "A cycle needs somebody to hold `orders` and wait for `risk`. Nobody does." },
+   { "text": "Yes, because one thread ignores the order by taking a single lock", "why": "A thread that holds one lock and waits for nothing can't be part of a cycle." }
+  ],
+  "explanation": "A lock order is about what you **hold while you wait**. Taking locks one after another, without overlap, can't form a cycle."
+ },
+ {
+  "id": "concurrency-hazards-2",
+  "question": "A service stops responding. All its threads show 100% CPU, and each keeps taking one lock, failing a `try_lock` on another, and letting go. What is this?",
+  "options": [
+   { "text": "A deadlock", "why": "Deadlocked threads are blocked, so they'd use no CPU." },
+   { "text": "A livelock", "correct": true, "why": "They're all running and reacting to each other, but nobody gets both locks." },
+   { "text": "Priority inversion", "why": "That needs threads of different priorities, and one that waits while an unrelated one runs." },
+   { "text": "A lost wakeup", "why": "That leaves a thread asleep, not busy." }
+  ],
+  "explanation": "CPU use is the quickest clue. A random delay before each retry breaks the symmetry, and a fixed lock order removes the retries."
+ },
+ {
+  "id": "concurrency-hazards-3",
+  "question": "One core runs three real-time threads. Low takes a lock and needs 2 ms more to finish with it. High then wakes and waits for that lock. Medium wakes at the same moment and needs 50 ms of CPU. **Without** priority inheritance, how many milliseconds does High wait?",
+  "answer": 52,
+  "unit": "ms",
+  "explanation": "Medium outranks Low, so it runs first, for 50 ms. Then Low needs its 2 ms. With priority inheritance, Low runs at High's priority, so High waits for only 2 ms."
+ },
+ {
+  "id": "concurrency-hazards-4",
+  "question": "A waiter runs `cv.wait(lock, [&] { return ready.load(); })`, and `ready` is atomic. The setter does `ready = true; cv.notify_one();` without the mutex. A colleague says that the predicate prevents lost wakeups. Is that right?",
+  "options": [
+   { "text": "Yes, because the predicate is checked before sleeping", "why": "It's checked, but the setter can run after that check and before the sleep." },
+   { "text": "Yes, because an atomic store is visible at once", "why": "Visibility isn't the problem. The waiter has already looked." },
+   { "text": "No, because the store can fall between the check and the sleep", "correct": true, "why": "The notification then arrives while nobody is asleep, and nothing repeats it." }
+  ],
+  "explanation": "The setter must hold the mutex when it changes the state. The waiter holds it from the check until it's asleep, so the change can't land in between."
+ },
+ {
+  "id": "concurrency-hazards-5",
+  "question": "A pool has 4 worker threads. Each of 4 running tasks submits a subtask to the same pool, then calls `get()` on its future. What happens?",
+  "options": [
+   { "text": "The subtasks run on the threads that call `get()`", "why": "Some pools can do that, but `std::future::get` only waits." },
+   { "text": "All four tasks wait for ever", "correct": true, "why": "Every worker is blocked, so no thread is left to run the subtasks they're waiting for." },
+   { "text": "It works, but slowly", "why": "No worker ever becomes free, so there's no progress at all." }
+  ],
+  "explanation": "This is a deadlock with no mutex in sight. The workers are the resource: each task holds one while it waits for another. Don't block on the pool from inside it."
+ }
+]

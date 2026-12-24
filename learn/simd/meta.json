@@ -1,0 +1,8 @@
+{
+  "title": "SIMD",
+  "summary": "One instruction, many values: when the compiler does it for you, and how to write it yourself with AVX2.",
+  "minutes": 13,
+  "drills": ["simd-sum", "simd-count-byte", "simd-find-first"],
+  "problems": ["soa-filter", "simd-fix-parser", "monte-carlo"],
+  "questions": ["cpu-06"]
+}

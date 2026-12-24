@@ -1,0 +1,15 @@
+{
+  "title": "Internet Checksum",
+  "difficulty": "easy",
+  "topics": [
+    "networking",
+    "numerics"
+  ],
+  "summary": "Compute and verify the checksum used by IPv4, UDP and TCP.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Add 16-bit big-endian words into a wider integer, and deal with the carries at the end.",
+    "Folding the carry once can create a new carry. When is it safe to stop?",
+    "If a block already contains a correct checksum, what does the folded sum of the whole block come to?"
+  ]
+}

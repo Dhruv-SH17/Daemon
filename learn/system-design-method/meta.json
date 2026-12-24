@@ -1,0 +1,16 @@
+{
+  "title": "A method for system design",
+  "summary": "How to go from a vague question to a justified design in 45 minutes, with numbers.",
+  "drills": [
+    "token-bucket",
+    "idempotent-requests"
+  ],
+  "problems": [
+    "async-logger",
+    "blocking-queue"
+  ],
+  "questions": [
+    "networking-01"
+  ],
+  "minutes": 8
+}

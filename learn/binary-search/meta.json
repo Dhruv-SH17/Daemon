@@ -1,0 +1,16 @@
+{
+  "title": "Binary search",
+  "summary": "One template that finds where a condition changes, in an array or among possible answers.",
+  "minutes": 8,
+  "drills": [
+    "timestamp-range",
+    "rotated-log",
+    "slowest-safe-rate"
+  ],
+  "problems": [
+    "parallel-fill",
+    "strategy-windows",
+    "implied-vol"
+  ],
+  "questions": []
+}

@@ -1,0 +1,8 @@
+{
+  "title": "The memory hierarchy",
+  "summary": "Why one read can cost 1 ns and another 100 ns, and how to arrange data so that you mostly get the first kind.",
+  "minutes": 11,
+  "drills": ["loop-interchange", "blocked-transpose", "latency-chain"],
+  "problems": ["soa-filter", "cache-blocking"],
+  "questions": ["cpu-01", "cpu-05", "cpu-11", "cpu-12"]
+}

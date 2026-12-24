@@ -1,0 +1,12 @@
+{
+  "title": "A Buffer That Never Page Faults",
+  "difficulty": "medium",
+  "topics": ["os", "memory-management"],
+  "summary": "Map memory from the kernel and make every page real before the hot path touches it.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "`mmap` with `MAP_PRIVATE | MAP_ANONYMOUS` reserves addresses only. What makes a page real?",
+    "Reading an untouched page maps the kernel's shared page of zeros, read-only. The first write then faults again.",
+    "Either pass `MAP_POPULATE`, or write one byte to every page yourself. The last page may be a partial one."
+  ]
+}

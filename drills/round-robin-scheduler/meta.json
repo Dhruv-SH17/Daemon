@@ -1,0 +1,12 @@
+{
+  "title": "Round Robin with Switching Costs",
+  "difficulty": "medium",
+  "topics": ["os", "algorithms"],
+  "summary": "Simulate a time-sliced CPU, and see what the quantum trades away.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "Keep a queue of ready jobs, a clock, and an index into the jobs sorted by arrival.",
+    "When a slice ends, first queue every job that has arrived by then. Only then put the current job back.",
+    "Remember which job ran last. You pay for a switch only when the next one is different."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Critical Path of a Loop Body",
+  "difficulty": "medium",
+  "topics": ["cpu", "algorithms"],
+  "summary": "Work out the fewest cycles that a set of dependent instructions can take.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "When can an instruction start, if it depends on two others?",
+    "Dependencies always point backwards, so one pass in program order is enough. Store each instruction's finish time.",
+    "A core that starts at most `width` instructions per cycle needs at least n / width cycles, rounded up. The answer can't be below either limit."
+  ]
+}

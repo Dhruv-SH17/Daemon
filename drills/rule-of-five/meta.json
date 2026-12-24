@@ -1,0 +1,20 @@
+{
+  "title": "Rule of Five",
+  "difficulty": "medium",
+  "topics": [
+    "language",
+    "memory-management"
+  ],
+  "summary": "Write all five special member functions for a class that owns an array.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "A move should copy two members and reset two members. `std::exchange` does both in one line.",
+    "For assignment, build the copy first, then swap it in. The old array goes away with the temporary, and self-assignment needs no special case."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\b(vector|unique_ptr|shared_ptr|string|valarray|make_unique\\w*)\\b",
+      "message": "Own the array with new[] and delete[]: no containers or smart pointers."
+    }
+  ]
+}

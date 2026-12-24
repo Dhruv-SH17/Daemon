@@ -1,0 +1,18 @@
+{
+  "title": "Crash-Safe Key-Value Store",
+  "difficulty": "hard",
+  "order": 61,
+  "topics": ["data-structures", "os"],
+  "summary": "Build a store with a write-ahead log, atomic batches and checkpoints that survives a crash at any moment.",
+  "estimatedMinutes": 50,
+  "hints": [
+    "Write one record for each batch, not one for each key. If the record is valid, the whole batch happened. If it isn't, none of it did.",
+    "Encode strings with their length in front, so that keys and values can hold any bytes. Read them back with a small reader that checks how much is left.",
+    "Recovery loads the snapshot, applies each valid record, stops at the first bad one, and then cuts the log there. What goes wrong with later writes if you don't cut it?",
+    "Memory comes last: append, sync, and only then change the map. For a checkpoint, the snapshot must be safe before the log is cut."
+  ],
+  "related": [
+    { "title": "LeetCode 146: LRU Cache", "url": "https://leetcode.com/problems/lru-cache/" },
+    { "title": "LeetCode 981: Time Based Key-Value Store", "url": "https://leetcode.com/problems/time-based-key-value-store/" }
+  ]
+}

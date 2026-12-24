@@ -1,0 +1,8 @@
+{
+  "title": "Cache-friendly data structures",
+  "summary": "Why contiguous memory wins, and how to redesign maps, lists and trees around the cache line.",
+  "minutes": 12,
+  "drills": ["price-ladder", "slot-map", "btree-leaf"],
+  "problems": ["flat-hash-map", "soa-filter", "struct-layout", "object-pool"],
+  "questions": ["data-structures-01", "data-structures-03", "data-structures-04", "cpu-11"]
+}

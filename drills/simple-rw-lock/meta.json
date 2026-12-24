@@ -1,0 +1,16 @@
+{
+  "title": "Simple Reader-Writer Lock",
+  "difficulty": "medium",
+  "topics": ["concurrency"],
+  "summary": "Admit many readers or one writer, using a mutex and a condition variable.",
+  "estimatedMinutes": 14,
+  "timeoutSec": 8,
+  "forbidden": [
+    { "pattern": "\\b(shared_mutex|shared_timed_mutex|pthread_\\w+|(counting|binary)_semaphore)\\b", "message": "Build the lock yourself, from a std::mutex and a std::condition_variable." }
+  ],
+  "hints": [
+    "Two pieces of state are enough: how many readers are inside, and whether a writer is.",
+    "The internal mutex only guards those two fields. It isn't held while a caller has the lock.",
+    "When a writer leaves, several readers may be able to go in at once."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Simulate a Receive Descriptor Ring",
+  "difficulty": "medium",
+  "topics": [
+    "networking",
+    "os",
+    "data-structures"
+  ],
+  "summary": "Model the ring that a network card and its driver share, including batched doorbells.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "Use three counters that only go up: where the card writes next, where the driver reads next, and the first position the card may not use.",
+    "The card drops a frame when its position reaches the third counter. How far ahead of the driver can that be?",
+    "After a poll, compare how many descriptors the driver has finished with against how many it has given back."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Writer-Priority Reader-Writer Lock",
+  "difficulty": "medium",
+  "order": 44,
+  "topics": ["concurrency"],
+  "summary": "Build a shared lock that never starves writers, with a timed lock and an atomic downgrade.",
+  "estimatedMinutes": 40,
+  "timeoutSec": 10,
+  "forbidden": [
+    { "pattern": "\\b(shared_mutex|shared_timed_mutex|pthread_\\w+|(counting|binary)_semaphore)\\b", "message": "Build the lock from std::mutex and std::condition_variable." }
+  ],
+  "hints": [
+    "You need three fields: the number of readers inside, whether a writer is inside, and how many writers are waiting.",
+    "Write down who may enter, as one condition for readers and one for writers. Give each group its own condition variable.",
+    "A waiting writer holds readers back. If it gives up because of a timeout, what has to happen to those readers?",
+    "downgrade can't be unlock followed by lock_shared, because a waiting writer would get in between. Change both fields under one lock."
+  ],
+  "related": [
+    { "title": "cppreference: std::shared_mutex", "url": "https://en.cppreference.com/w/cpp/thread/shared_mutex" },
+    { "title": "Readers-writers problem", "url": "https://en.wikipedia.org/wiki/Readers%E2%80%93writers_problem" },
+    { "title": "LeetCode 1115: Print FooBar Alternately", "url": "https://leetcode.com/problems/print-foobar-alternately/" }
+  ]
+}

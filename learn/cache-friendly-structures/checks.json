@@ -1,0 +1,42 @@
+[
+ {
+  "id": "cache-friendly-structures-1",
+  "question": "A million orders of 64 bytes each are stored in one array, aligned to 64 bytes. A scan reads only the 8-byte price of each. How many times fewer cache lines would it touch if the prices had their own array?",
+  "answer": 8,
+  "explanation": "With whole orders, each price costs one line of 64 bytes. In their own array, 64 / 8 = 8 prices share a line."
+ },
+ {
+  "id": "cache-friendly-structures-2",
+  "question": "A B-tree has 16 children per node, and all its nodes are full. How many levels of nodes does a lookup visit if there are 16^4 = 65,536 places to end up?",
+  "answer": 4,
+  "explanation": "Each level divides the possibilities by 16, so four levels get from 65,536 to 1. A balanced binary tree would need 16, because 2^16 = 65,536."
+ },
+ {
+  "id": "cache-friendly-structures-3",
+  "question": "Why can't out-of-order execution hide the cost of walking a scattered linked list?",
+  "options": [
+   { "text": "Each address is only known once the previous node has loaded", "correct": true, "why": "The loads form a chain, so they can't overlap." },
+   { "text": "The CPU never runs loads out of order", "why": "It does, all the time. Independent loads overlap very well." },
+   { "text": "The nodes are too large to fit in a cache line", "why": "A list node is usually 24 to 32 bytes, so it fits." },
+   { "text": "The prefetcher is switched off for heap memory", "why": "The prefetcher doesn't know or care where memory came from. It just can't guess a random address." }
+  ],
+  "explanation": "This is a data dependency. Reading a million random array elements also misses the cache, but the CPU can wait for many of those misses at once. A pointer chase waits for them one at a time."
+ },
+ {
+  "id": "cache-friendly-structures-4",
+  "question": "A slot map keeps its values packed. You erase the value at position 3 of 10. What has to happen to the last value?",
+  "options": [
+   { "text": "It moves to position 3, and its slot is told the new position", "correct": true, "why": "The array stays packed, and handles still find the value through the slot." },
+   { "text": "Nothing: position 3 is marked as empty", "why": "Then the values aren't packed, and every scan has to test for holes." },
+   { "text": "It moves to position 3, and its handle is changed", "why": "Handles are held by other code, so you can't change them. That's why the slot table exists." }
+  ],
+  "explanation": "Swapping the last value into the hole takes O(1), whatever the size. The cost is that the order of the values changes."
+ },
+ {
+  "id": "cache-friendly-structures-5",
+  "question": "A sorted vector of 40 levels, 16 bytes each, has the best price at the **front**. A new best price arrives. How many bytes must shift?",
+  "answer": 640,
+  "unit": "bytes",
+  "explanation": "Every existing level moves one place: 40 x 16 = 640 bytes. With the best price at the back, nothing would move."
+ }
+]

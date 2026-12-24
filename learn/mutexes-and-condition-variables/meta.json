@@ -1,0 +1,8 @@
+{
+  "title": "Mutexes and condition variables",
+  "summary": "Protect shared state with a lock, and make threads sleep until there's something for them to do.",
+  "minutes": 13,
+  "drills": ["one-slot-mailbox", "countdown-latch", "semaphore-from-scratch", "simple-rw-lock"],
+  "problems": ["blocking-queue", "writer-priority-lock", "thread-pool", "async-logger"],
+  "questions": ["concurrency-09", "os-linux-03"]
+}

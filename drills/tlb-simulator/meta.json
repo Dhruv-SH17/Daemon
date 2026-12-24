@@ -1,0 +1,12 @@
+{
+  "title": "TLB Simulator",
+  "difficulty": "medium",
+  "topics": ["os", "cpu", "data-structures"],
+  "summary": "Cache page translations with LRU replacement, and keep processes apart with an address space id.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "What identifies an entry? Two processes can use the same virtual page for different memory.",
+    "A small vector, kept with the most recently used entry first, is enough. std::rotate moves an entry to the front.",
+    "Compare page numbers, not addresses, in invalidate too."
+  ]
+}

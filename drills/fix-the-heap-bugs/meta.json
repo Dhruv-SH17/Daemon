@@ -1,0 +1,12 @@
+{
+  "title": "Fix the Heap Bugs",
+  "difficulty": "easy",
+  "topics": ["memory-management", "language"],
+  "summary": "Use AddressSanitizer reports to repair a symbol table that corrupts the heap.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Run it, and read the report from the top: what kind of error, which line accessed the memory, and which line allocated it?",
+    "How many bytes does a C string of length 4 need? How far does the search loop run? What does copying a table copy?",
+    "You can fix each bug, or make most of the code disappear by letting a standard container own the strings. Which one never moves its elements when it grows at the end?"
+  ]
+}

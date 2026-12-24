@@ -1,0 +1,12 @@
+{
+  "title": "Latency Percentiles",
+  "difficulty": "easy",
+  "topics": ["numerics", "algorithms"],
+  "summary": "Turn raw latency samples into a median, p99, p99.9 and maximum, without an off-by-one.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "With 100 sorted samples, which one is the 99th percentile: the 99th or the 100th? Write down the rank before the index.",
+    "The rank is `n * permille / 1000`, rounded up. Rounding up can be done with integers alone.",
+    "Ranks start at 1 and indices at 0. A percentile of 0 gives rank 0, so clamp it."
+  ]
+}

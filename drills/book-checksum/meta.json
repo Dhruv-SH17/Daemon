@@ -1,0 +1,12 @@
+{
+  "title": "Order Book Checksum",
+  "difficulty": "easy",
+  "topics": ["trading", "networking", "algorithms"],
+  "summary": "Compute a CRC-32 over the top of the book, to prove that your copy matches the exchange's.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Convert each `char` to `unsigned char` before the XOR. A negative `char` would set the upper bits too.",
+    "Loop over positions 0 to 9, and check each side's size separately inside the loop.",
+    "Add the separator before every number except the first."
+  ]
+}

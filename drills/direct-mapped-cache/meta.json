@@ -1,0 +1,11 @@
+{
+  "title": "Direct-Mapped Cache",
+  "difficulty": "easy",
+  "topics": ["cache", "algorithms"],
+  "summary": "Count the misses that a list of addresses causes in the simplest kind of cache.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "Each line of memory has only one slot that it can go in. What do you need to store per slot?",
+    "An empty slot must not look as if it holds line 0."
+  ]
+}

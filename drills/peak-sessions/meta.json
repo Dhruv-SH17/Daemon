@@ -1,0 +1,13 @@
+{
+  "title": "Peak Concurrent Sessions",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms"
+  ],
+  "summary": "Find the busiest moment in a list of sessions, with a sweep over events.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "The number of open sessions only changes when one starts or ends. Turn each session into two events.",
+    "When a session ends at the same time as another starts, which event must come first?"
+  ]
+}

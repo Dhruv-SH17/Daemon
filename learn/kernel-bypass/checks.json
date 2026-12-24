@@ -1,0 +1,102 @@
+[
+ {
+  "id": "kernel-bypass-1",
+  "question": "A 10 Gbit/s link delivers minimum-size packets, 84 bytes each on the wire, without a pause. A core runs at 3.5 GHz. How many cycles can it spend on each packet without falling behind?",
+  "answer": 235,
+  "tolerance": 3,
+  "unit": "cycles",
+  "explanation": "84 * 8 = 672 bits, which takes 67.2 ns. At 3.5 cycles per nanosecond that's about 235 cycles: two or three cache misses to memory use all of it."
+ },
+ {
+  "id": "kernel-bypass-2",
+  "question": "A ring has 2,048 descriptors, and packets arrive at 4 million per second. The polling thread is descheduled. After how many microseconds does the card start dropping packets?",
+  "answer": 512,
+  "tolerance": 2,
+  "unit": "µs",
+  "explanation": "2,048 / 4,000,000 s = 512 µs. A thread that shares its core can easily lose it for milliseconds."
+ },
+ {
+  "id": "kernel-bypass-3",
+  "question": "A card is set to interrupt 50 µs after the first packet arrives, or after 64 packets. On a quiet link, a single packet arrives. What happens?",
+  "options": [
+   {
+    "text": "The packet waits about 50 µs in memory before the kernel hears of it",
+    "correct": true,
+    "why": "Nothing else arrives to reach the limit of 64, so the timer decides."
+   },
+   {
+    "text": "The packet is handled at once, because the link is idle",
+    "why": "Some cards adapt to the load, but with these fixed settings the timer applies."
+   },
+   {
+    "text": "The packet is dropped unless 63 more arrive in time",
+    "why": "The timer also triggers an interrupt. Nothing is dropped."
+   }
+  ],
+  "explanation": "Coalescing trades latency for fewer interrupts. On a busy link the packet count is reached first. On a quiet one, each lone packet pays the full timer. That's the usual state of a trading link just before the important packet."
+ },
+ {
+  "id": "kernel-bypass-4",
+  "question": "A server receives one very busy multicast stream: one source, one group, one port. Packets are being dropped at the card. An engineer raises the number of RSS queues from 1 to 8. What's the effect?",
+  "options": [
+   {
+    "text": "The load is spread over 8 cores, and the drops stop",
+    "why": "That needs many different flows."
+   },
+   {
+    "text": "The packets are spread over 8 queues, and arrive out of order",
+    "why": "RSS keeps each flow on one queue precisely to avoid that."
+   },
+   {
+    "text": "Almost nothing, because every packet has the same hash",
+    "correct": true,
+    "why": "One flow means one queue."
+   }
+  ],
+  "explanation": "RSS hashes the addresses and ports, which are the same for every packet of the stream. All of them go to one queue. Better options are a larger ring, a dedicated polling core, less work per packet, or asking the exchange for the feed split over several groups."
+ },
+ {
+  "id": "kernel-bypass-5",
+  "question": "A team must cut the latency of an existing TCP order gateway, and has Solarflare cards. They can't change the code this quarter. What fits best?",
+  "options": [
+   {
+    "text": "DPDK",
+    "why": "It gives you raw frames. You'd have to change the program and add a TCP stack."
+   },
+   {
+    "text": "Onload",
+    "correct": true,
+    "why": "It works with unchanged socket programs."
+   },
+   {
+    "text": "ef_vi",
+    "why": "It has the lowest latency of the three, but the program would have to build and track TCP segments itself."
+   },
+   {
+    "text": "RDMA",
+    "why": "The exchange's end doesn't support it, and the code would have to change."
+   }
+  ],
+  "explanation": "Onload takes over the socket calls, and runs TCP in the process. ef_vi and DPDK both deliver raw frames, so the program would need its own TCP implementation."
+ },
+ {
+  "id": "kernel-bypass-6",
+  "question": "After moving to a polling receive loop, the median latency falls, but there are now rare delays of several milliseconds, with packets lost at the card. What's the most likely cause?",
+  "options": [
+   {
+    "text": "The card is waiting to combine interrupts",
+    "why": "The loop doesn't use interrupts. Coalescing also adds microseconds, not milliseconds."
+   },
+   {
+    "text": "Another thread is sometimes scheduled on the polling core",
+    "correct": true,
+    "why": "Time slices are measured in milliseconds, which matches the delay."
+   },
+   {
+    "text": "The packets are being copied twice",
+    "why": "A copy of 1,500 bytes takes well under a microsecond."
+   }
+  ],
+  "explanation": "A polling thread never sleeps, so on an ordinary core the scheduler regularly makes it share with other threads. While it's off the core, nobody empties the ring. Isolate the core, pin the thread to it, and move interrupts elsewhere."
+ }
+]

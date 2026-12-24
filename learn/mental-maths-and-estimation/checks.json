@@ -1,0 +1,97 @@
+[
+ {
+  "id": "mental-maths-and-estimation-1",
+  "question": "Work out `47 × 53` in your head.",
+  "answer": 2491,
+  "explanation": "They're 3 either side of 50: `50² - 3² = 2,500 - 9 = 2,491`."
+ },
+ {
+  "id": "mental-maths-and-estimation-2",
+  "question": "Work out `98 × 94` in your head.",
+  "answer": 9212,
+  "explanation": "They're 2 and 6 short of 100. `100 - 8 = 92`, and `2 × 6 = 12`, so 9,212."
+ },
+ {
+  "id": "mental-maths-and-estimation-3",
+  "question": "Work out `75²` in your head.",
+  "answer": 5625,
+  "explanation": "`7 × 8 = 56`, then put 25 on the end: 5,625."
+ },
+ {
+  "id": "mental-maths-and-estimation-4",
+  "question": "What is 17.5% of 840?",
+  "answer": 147,
+  "explanation": "10% is 84, 5% is 42, and 2.5% is 21. Together, that's 147."
+ },
+ {
+  "id": "mental-maths-and-estimation-5",
+  "question": "What is `3/7 + 2/9`, to two decimal places?",
+  "answer": 0.65079365,
+  "tolerance": 0.0065,
+  "explanation": "As a fraction, `(27 + 14)/63 = 41/63`. In decimals, `3 × 0.1429 = 0.429` and `2 × 0.111 = 0.222`, which gives 0.651."
+ },
+ {
+  "id": "mental-maths-and-estimation-6",
+  "question": "Estimate `sqrt(150)` to two decimal places.",
+  "answer": 12.247449,
+  "tolerance": 0.015,
+  "explanation": "The nearest square is 144, so start from 12: `12 + 6/24 = 12.25`. The exact value is 12.247."
+ },
+ {
+  "id": "mental-maths-and-estimation-7",
+  "question": "Prices rise 2% a year for 10 years. By what **factor** have they grown? Give two decimal places.",
+  "answer": 1.2189944,
+  "tolerance": 0.006,
+  "explanation": "`e^0.2 ≈ 1 + 0.2 + 0.02 = 1.22`. The exact figure is 1.219. Adding without compounding gives 1.20."
+ },
+ {
+  "id": "mental-maths-and-estimation-8",
+  "question": "An investment grows 6% a year. About how many years does it take to double?",
+  "answer": 11.895661,
+  "tolerance": 0.35,
+  "unit": "years",
+  "explanation": "`72 / 6 = 12`, and `70 / 6 = 11.7`. The exact answer is 11.9."
+ },
+ {
+  "id": "mental-maths-and-estimation-9",
+  "question": "How many bits do you need to give each of 5 million orders a different number?",
+  "answer": 23,
+  "explanation": "`2^20` is about a million, and `2^3 = 8` is the first power of two above 5. So `20 + 3 = 23` bits, which covers 8.4 million. 22 bits cover only 4.2 million."
+ },
+ {
+  "id": "mental-maths-and-estimation-10",
+  "question": "Each message has a 1 in 1,000 chance of being lost, independently. You send 2,000. What is the probability that **at least one** is lost?",
+  "answer": 0.86480007,
+  "tolerance": 0.006,
+  "explanation": "`(1 - 1/1,000)^2,000 ≈ e^-2 = 0.135`. So the chance of at least one loss is about 0.865.\n\nYou expect 2 losses, but \"2 on average\" still leaves a 13.5% chance of none."
+ },
+ {
+  "id": "mental-maths-and-estimation-11",
+  "question": "Two data centres are 1,000 km apart by fibre. What is the shortest possible **round trip**, in milliseconds?",
+  "answer": 10,
+  "tolerance": 0.4,
+  "unit": "ms",
+  "explanation": "Light covers about 200 km of fibre per millisecond, so it's 5 ms each way and 10 ms for the round trip. Real routes aren't straight and equipment adds delay, so measured times are higher."
+ },
+ {
+  "id": "mental-maths-and-estimation-12",
+  "question": "A feed averages 2 million messages a second, at 50 bytes each, over a 6.5-hour trading day. How many **terabytes** a day must you store? (1 TB is 10^12 bytes.)",
+  "answer": 2.34,
+  "tolerance": 0.17,
+  "unit": "TB",
+  "explanation": "`2 million × 50 = 100 MB` per second. The day has `6.5 × 3,600 = 23,400` seconds. `10^8 × 2.34 × 10^4 = 2.34 × 10^12` bytes. Rounding the day to 25,000 seconds gives 2.5 TB, which is accepted, and is a fine answer aloud."
+ },
+ {
+  "id": "mental-maths-and-estimation-13",
+  "question": "A stock trades at £100, with a volatility of 20% a year. Interest rates are zero. Estimate the price of a three-month call with a strike of £100, in pounds.",
+  "answer": 4,
+  "tolerance": 0.06,
+  "explanation": "`0.4 × 100 × 0.2 × sqrt(0.25) = 0.4 × 100 × 0.2 × 0.5 = 4`. The Black-Scholes price is 3.99."
+ },
+ {
+  "id": "mental-maths-and-estimation-14",
+  "question": "What comes next: 1, 4, 10, 22, 46, ...?",
+  "answer": 94,
+  "explanation": "The differences are 3, 6, 12 and 24, which double. The next is 48, and `46 + 48 = 94`. In other words, each term is twice the one before, plus 2.\n\nFor any sequence, try the differences first, then ratios, then every other term, then squares and primes."
+ }
+]

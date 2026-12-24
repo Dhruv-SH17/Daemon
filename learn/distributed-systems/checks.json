@@ -1,0 +1,89 @@
+[
+ {
+  "id": "distributed-systems-1",
+  "question": "A Raft cluster has 7 servers. How many can fail while it still accepts writes?",
+  "answer": 3,
+  "explanation": "A majority of 7 is 4, so 3 can fail. In general, `2f + 1` servers survive `f` failures. An eighth server wouldn't help: a majority of 8 is 5, which still allows only 3 failures."
+ },
+ {
+  "id": "distributed-systems-2",
+  "question": "A Lamport clock gives event A the time 5 and event B the time 9. They're on different machines. What do you know?",
+  "options": [
+   {
+    "text": "A happened before B",
+    "why": "The larger number could come from unrelated activity on B's machine."
+   },
+   {
+    "text": "B didn't happen before A",
+    "correct": true,
+    "why": "If it had, B's number would be smaller than A's."
+   },
+   {
+    "text": "They were concurrent",
+    "why": "They might be, but A could also have caused B. A vector clock would tell you."
+   },
+   {
+    "text": "Nothing at all",
+    "why": "You can rule out one direction."
+   }
+  ],
+  "explanation": "The rule only works one way: if A happened before B, then A's number is smaller. Turned round, a smaller number for A rules out that B came first."
+ },
+ {
+  "id": "distributed-systems-3",
+  "question": "A service charges a card, then crashes before it saves \"request 17 handled\". The client retries request 17. What happens, and what fixes it?",
+  "options": [
+   {
+    "text": "The retry is recognised, since request ids are unique",
+    "why": "The id is unique, but the service has no record of having handled it."
+   },
+   {
+    "text": "The card is charged twice. Save the id in the same transaction as the charge, or pass the id on to the card provider",
+    "correct": true,
+    "why": "Then the effect and the memory of it either both exist or neither does."
+   },
+   {
+    "text": "The card is charged twice. Save the id before charging instead",
+    "why": "Then a crash between the two steps means the card is never charged, though the service thinks it was."
+   }
+  ],
+  "explanation": "The effect and the record of it must be atomic. If the effect is in another system, that system has to remove duplicates itself, using the same id."
+ },
+ {
+  "id": "distributed-systems-4",
+  "question": "Data is copied to 5 nodes, and a write is confirmed after 2 of them have it. How many nodes must a read ask to be sure of seeing the latest confirmed write?",
+  "answer": 4,
+  "explanation": "You need `W + R > N`, so `2 + R > 5` and R = 4. Any 4 of the 5 nodes must include at least one of the 2 that have the write. Fast writes make reads slower and less tolerant of failure."
+ },
+ {
+  "id": "distributed-systems-5",
+  "question": "Two replicas of a matching engine process the same numbered stream, yet their books differ by the end of the day. Which of these could cause it?",
+  "options": [
+   {
+    "text": "One replica runs on a slower machine",
+    "why": "It would be behind, but in the same state after the same message."
+   },
+   {
+    "text": "The engine cancels expired orders by comparing with the local clock",
+    "correct": true,
+    "why": "The two machines read different times, so an order can expire before a trade on one and after it on the other."
+   },
+   {
+    "text": "One replica received some messages twice from the network",
+    "why": "Sequence numbers let it drop repeats, so they have no effect."
+   },
+   {
+    "text": "One replica started an hour late and replayed the log",
+    "why": "Replaying the same inputs in the same order gives the same state."
+   }
+  ],
+  "explanation": "State-machine replication needs deterministic processing. Put time into the stream: the sequencer stamps each message, or sends timer events of its own."
+ },
+ {
+  "id": "distributed-systems-6",
+  "question": "With `hash(symbol) % n`, about what fraction of symbols change server when you go from 4 servers to 5?",
+  "answer": 0.8,
+  "tolerance": 0.01,
+  "explanation": "A symbol stays only if `h % 4 == h % 5`. That holds for 4 of every 20 values of `h`, or 20%, so 80% move. With consistent hashing, about 20% would move, all of them to the new server."
+ }
+]

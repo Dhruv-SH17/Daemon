@@ -1,0 +1,8 @@
+{
+  "title": "Alignment and padding",
+  "summary": "Where the compiler puts each member, why it leaves gaps, and how to lay out a struct on purpose.",
+  "minutes": 10,
+  "drills": ["lines-touched", "hot-cold-layout"],
+  "problems": ["struct-layout", "object-pool", "arena-allocator"],
+  "questions": ["object-model-05", "object-model-09"]
+}

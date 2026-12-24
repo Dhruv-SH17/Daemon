@@ -1,0 +1,15 @@
+{
+  "title": "Queue What the Socket Won't Take",
+  "difficulty": "medium",
+  "topics": [
+    "networking",
+    "os"
+  ],
+  "summary": "Handle partial sends on a non-blocking socket without losing or reordering bytes.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Try to send at once, but only if nothing is already waiting.",
+    "`EAGAIN` means the socket buffer is full. Keep the rest and return `true`.",
+    "Erasing from the front of a string moves everything behind it. Keep an offset instead."
+  ]
+}

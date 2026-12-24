@@ -1,0 +1,24 @@
+{
+  "title": "Inside the standard containers",
+  "summary": "What each container does in memory, when it invalidates your iterators, and what that costs.",
+  "minutes": 9,
+  "drills": [
+    "erase-while-iterating",
+    "append-batches",
+    "string-view-lookup",
+    "hash-a-struct-key"
+  ],
+  "problems": [
+    "vector-exception-safety",
+    "flat-hash-map",
+    "lru-cache",
+    "small-vector",
+    "intrusive-list"
+  ],
+  "questions": [
+    "memory-management-02",
+    "data-structures-01",
+    "data-structures-03",
+    "data-structures-06"
+  ]
+}

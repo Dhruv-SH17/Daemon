@@ -1,0 +1,41 @@
+[
+ {
+  "id": "containers-from-scratch-1",
+  "question": "A vector starts empty and its capacity goes 1, 2, 4, 8 and so on. You push 1,000 items. How many times is an item moved from an old block to a new one, in total?",
+  "answer": 1023,
+  "explanation": "Growing from capacity `c` moves `c` items. The capacity passes through 1, 2, 4, up to 512 before it reaches 1,024. The total is 1 + 2 + 4 + ... + 512 = 1,023, which is about one move per item."
+ },
+ {
+  "id": "containers-from-scratch-2",
+  "question": "A chained hash map has 1,024 buckets and picks one with `key & 1023`. The keys are order ids that are all multiples of 64. How many different buckets can they use?",
+  "answer": 16,
+  "explanation": "The low 6 bits of every key are 0, so only 4 of the 10 index bits vary. That's 2^4 = 16 buckets, and long chains. Mix the bits of the key before masking."
+ },
+ {
+  "id": "containers-from-scratch-3",
+  "question": "Other objects must keep raw pointers to values in the map while entries are added. Which design allows that?",
+  "options": [
+   { "text": "Open addressing, with the values in the slots", "why": "Growing moves every entry to a new array, so the pointers dangle." },
+   { "text": "Chaining, with one node per entry", "correct": true, "why": "Growing relinks the nodes, but doesn't move them in memory." },
+   { "text": "A sorted `std::vector` of pairs", "why": "An insert shifts later entries along, and growth moves all of them." }
+  ],
+  "explanation": "Stable addresses need each value to stay where it was built. Chaining does that, and so would open addressing if the slots held pointers to values. Both cost an extra cache miss."
+ },
+ {
+  "id": "containers-from-scratch-4",
+  "question": "This array is a min-heap: `[1, 3, 2, 9, 4]`. You remove the smallest item in the usual way. What's at index 1 afterwards?",
+  "answer": 3,
+  "explanation": "The last item, 4, moves to the root: `[4, 3, 2, 9]`. Its smaller child is 2, so they swap: `[2, 3, 4, 9]`. Index 2 has no children, so it stops. Index 1 still holds 3."
+ },
+ {
+  "id": "containers-from-scratch-5",
+  "question": "You have 10 million prices in an array and want the 10 smallest, in any order. Which is the best plan?",
+  "options": [
+   { "text": "Keep a max-heap of 10 items, and replace its largest when a smaller price arrives", "correct": true, "why": "Most prices need one comparison with the root, and the heap fits in two cache lines." },
+   { "text": "Build a min-heap from all of them, then pop 10", "why": "This works, and is O(n), but it reorders 10 million items in memory to get 10." },
+   { "text": "Sort them all and take the first 10", "why": "This is O(n log n), and does far more work than the question needs." },
+   { "text": "Keep a min-heap of 10 items, and replace its smallest", "why": "You must throw out the largest of the 10 you've kept, and a min-heap can't find it quickly." }
+  ],
+  "explanation": "The item you compare against is the worst one that you've kept. To find the smallest values, that's the largest of them, so you need a max-heap. It feels backwards, and it's a common slip."
+ }
+]

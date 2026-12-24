@@ -1,0 +1,12 @@
+{
+  "title": "Black-Scholes from Memory",
+  "difficulty": "easy",
+  "topics": ["trading", "numerics"],
+  "summary": "Write the pricing formula and an accurate normal distribution function.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "`<cmath>` has `std::erf` and `std::erfc`. The normal distribution function can be written with either, but only one keeps its accuracy in the left tail.",
+    "`erfc(z)` is 1 - erf(z), computed without the subtraction. You want N(x) = erfc(-x / sqrt(2)) / 2.",
+    "Deal with `sigma * sqrt(T) == 0` before you divide by it."
+  ]
+}

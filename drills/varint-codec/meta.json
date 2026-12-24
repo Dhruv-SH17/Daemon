@@ -1,0 +1,12 @@
+{
+  "title": "Varints and Zigzag",
+  "difficulty": "medium",
+  "topics": ["networking", "algorithms"],
+  "summary": "Encode integers in as few bytes as they need, and decode them without trusting the input.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "To encode, write bytes while the value is at least 128. Work out the length first, so that you write nothing if it doesn't fit.",
+    "The tenth byte of a varint starts at bit 63, so only one of its bits is usable. What are the only valid tenth bytes?",
+    "`x >> 63` on a negative `int64_t` gives all ones, and on any other gives 0. XOR with it flips every bit or none."
+  ]
+}

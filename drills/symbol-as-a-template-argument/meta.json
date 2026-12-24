@@ -1,0 +1,14 @@
+{
+  "title": "Symbols as Template Arguments",
+  "difficulty": "hard",
+  "topics": [
+    "templates"
+  ],
+  "summary": "Turn a string literal into a 64-bit integer at compile time, and refuse symbols that are too long.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "A string literal can't be a template argument directly, but a class that copies its characters into a public array can.",
+    "A literal of type `const char[N]` includes the final zero, so the text has `N - 1` characters.",
+    "For the integer to sort like the text, the first character must be in the most significant byte."
+  ]
+}

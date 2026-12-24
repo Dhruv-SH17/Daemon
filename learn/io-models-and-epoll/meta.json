@@ -1,0 +1,17 @@
+{
+  "title": "I/O models and epoll",
+  "summary": "Blocking, readiness and completion: how one thread serves many connections, and where io_uring fits.",
+  "minutes": 12,
+  "drills": [
+    "read-exactly",
+    "eventfd-notifier",
+    "mini-event-loop"
+  ],
+  "problems": [
+    "epoll-reader",
+    "raii-fd"
+  ],
+  "questions": [
+    "os-linux-07"
+  ]
+}

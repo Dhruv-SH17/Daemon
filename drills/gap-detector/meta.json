@@ -1,0 +1,12 @@
+{
+  "title": "Gap Detector",
+  "difficulty": "easy",
+  "topics": ["networking", "trading"],
+  "summary": "Use packet sequence numbers to find duplicates, partial overlaps and gaps.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Compute `end = first + count` once, and describe the packet as the half-open range from `first` to `end`.",
+    "There are three cases: it starts after `next_seq()`, it ends at or before it, or it straddles it.",
+    "Update `next_seq()` with a maximum, so that an old packet can't move it back."
+  ]
+}

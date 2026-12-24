@@ -1,0 +1,15 @@
+{
+  "title": "Two pointers and sliding windows",
+  "summary": "Replace a loop over every pair or stretch with two positions that only move one way.",
+  "minutes": 8,
+  "drills": [
+    "merge-price-levels",
+    "shortest-burst",
+    "k-symbol-window",
+    "cover-all-symbols"
+  ],
+  "problems": [
+    "sliding-window-max"
+  ],
+  "questions": []
+}

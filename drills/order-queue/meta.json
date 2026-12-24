@@ -1,0 +1,12 @@
+{
+  "title": "Intrusive Order Queue",
+  "difficulty": "easy",
+  "topics": ["data-structures", "trading"],
+  "summary": "Write the queue at one price level, where a cancel from the middle takes constant time.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Keep `head_` and `tail_` pointers, a running total and a count.",
+    "When you remove an order, up to four pointers change: its neighbours', and perhaps `head_` and `tail_`. Consider each side separately.",
+    "If `o.prev` is null, then `o` was the head."
+  ]
+}

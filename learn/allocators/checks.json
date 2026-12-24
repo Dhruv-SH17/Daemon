@@ -1,0 +1,54 @@
+[
+ {
+  "id": "allocators-1",
+  "question": "What is 77 rounded up to a multiple of 16?",
+  "answer": 80,
+  "explanation": "`(77 + 15) & ~15` = `92 & ~15` = 80."
+ },
+ {
+  "id": "allocators-2",
+  "question": "A request handler builds about 200 small objects of many sizes. All are discarded when the request ends, and none owns anything else. What fits best?",
+  "options": [
+   {
+    "text": "An object pool",
+    "why": "A pool hands out slots of one size."
+   },
+   {
+    "text": "A bump arena, reset after each request",
+    "correct": true,
+    "why": "Mixed sizes are fine, and everything dies together."
+   },
+   {
+    "text": "`std::shared_ptr` for each object",
+    "why": "That adds counting to each allocation."
+   }
+  ],
+  "explanation": "The objects share a lifetime, so one reset replaces 200 frees."
+ },
+ {
+  "id": "allocators-3",
+  "question": "A `std::pmr::vector<int>` on a `monotonic_buffer_resource` grows by doubling from 1. `int` is 4 bytes. You push 16 elements. How many bytes have its arrays used in total?",
+  "answer": 124,
+  "explanation": "(1 + 2 + 4 + 8 + 16) * 4 = 124. The arena never takes back the old arrays. `reserve(16)` would use 64."
+ },
+ {
+  "id": "allocators-4",
+  "question": "Two vectors use allocators for different arenas. They compare unequal, with the default propagation traits. What does `a = std::move(b)` do?",
+  "options": [
+   {
+    "text": "Takes `b`'s array",
+    "why": "`a` would later give the memory back to the wrong arena."
+   },
+   {
+    "text": "Moves the elements one by one into `a`'s arena",
+    "correct": true,
+    "why": "It's the only safe choice, so the move is O(n)."
+   },
+   {
+    "text": "Fails to compile",
+    "why": "Equality is checked at run time."
+   }
+  ],
+  "explanation": "`propagate_on_container_move_assignment` is `false` by default, so the target must use its own memory."
+ }
+]

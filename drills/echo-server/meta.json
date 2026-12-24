@@ -1,0 +1,16 @@
+{
+  "title": "Write an Echo Server",
+  "difficulty": "medium",
+  "topics": [
+    "networking",
+    "os"
+  ],
+  "summary": "Write the server side of a TCP connection from memory, on the loopback interface.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "The server's calls are `socket`, `bind`, `listen`, then `accept`. Write them in that order.",
+    "Bind to port 0 and the kernel picks a free one. `getsockname` tells you which.",
+    "Both the port and the address in `sockaddr_in` are big-endian. Convert on the way in and on the way out.",
+    "Keep echoing until `recv` returns 0."
+  ]
+}

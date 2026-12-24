@@ -1,0 +1,50 @@
+[
+ {
+  "id": "options-basics-1",
+  "question": "You buy a put with a strike of 50 for 3. At expiry the stock is at 44. What is your profit per share?",
+  "answer": 3,
+  "explanation": "The put pays 50 - 44 = 6. You paid 3 for it, so the profit is 3."
+ },
+ {
+  "id": "options-basics-2",
+  "question": "You buy a call with a strike of 80 for 4, and sell a call with a strike of 90 for 1.50, with the same expiry. What is the most that you can make, per share?",
+  "answer": 7.5,
+  "tolerance": 0.001,
+  "explanation": "The spread costs 4 - 1.50 = 2.50. Above 90 the two calls are worth 10 between them, however high the stock goes. 10 - 2.50 = 7.50."
+ },
+ {
+  "id": "options-basics-3",
+  "question": "A stock is at 60. A one-year European call with a strike of 55 costs 9. Interest is 0, and the stock pays no dividends. What should the put with the same strike and expiry cost?",
+  "answer": 4,
+  "explanation": "Parity gives C - P = S - K = 5, so P = 9 - 5 = 4."
+ },
+ {
+  "id": "options-basics-4",
+  "question": "A stock is at 50. In one period it goes to 60 or 45. Interest is 0. What is a call with a strike of 52 worth today?",
+  "answer": 2.6667,
+  "tolerance": 0.005,
+  "explanation": "The call pays 8 or 0, so hold 8 / 15 of a share. In the low state that's worth 24, so borrow 24. The cost is 50 x 8/15 - 24 = 2.67. As a check, p = (50 - 45) / 15 = 1/3, and 8 / 3 = 2.67."
+ },
+ {
+  "id": "options-basics-5",
+  "question": "In the last question, a new report makes everyone sure that the stock has an 80% chance of reaching 60. The stock is still at 50, and the two outcomes are still 60 and 45. What happens to the fair price of the call?",
+  "options": [
+   { "text": "It rises to 0.8 x 8 = 6.40", "why": "At that price you could sell the call, and copy it with stock and borrowing for 2.67." },
+   { "text": "It doesn't change", "correct": true, "why": "The copy made of stock and borrowing costs the same as before, and it always matches the call." },
+   { "text": "It falls, because there's less uncertainty", "why": "The size of the possible moves is what matters here, and that hasn't changed." }
+  ],
+  "explanation": "It's a strange situation, as you'd expect the stock itself to rise on such news. If it did, the call would rise with it. But for a given stock price, the probabilities don't enter the call's price."
+ },
+ {
+  "id": "options-basics-6",
+  "question": "A straddle is a call and a put, both with a strike of 100. The call costs 4 and the put costs 3. What is the lowest stock price at expiry above 100 at which it breaks even?",
+  "answer": 107,
+  "explanation": "You paid 7 in total. Above 100 only the call pays, so you need S - 100 = 7. The other break-even is at 93."
+ },
+ {
+  "id": "options-basics-7",
+  "question": "Interest is 0 and there are no dividends. A stock trades at 100. A European call with a strike of 100 costs 6, and the matching put costs 5. What riskless profit per share can you lock in, ignoring spreads and fees?",
+  "answer": 1,
+  "explanation": "Parity says that C - P should be 0, but it's 1. The call is dear relative to the put. Sell the call for 6, buy the put for 5 and buy the stock for 100. You pay 99 in total, and are certain to receive 100 at expiry."
+ }
+]

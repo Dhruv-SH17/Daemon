@@ -1,0 +1,43 @@
+[
+ {
+  "id": "market-data-pipelines-1",
+  "question": "You expect message 200 next. A packet arrives whose first message is 196, with 7 messages. How many of its messages should you apply?",
+  "answer": 3,
+  "explanation": "It holds 196 to 202. You already have 196 to 199, so skip 4 and apply 200, 201 and 202."
+ },
+ {
+  "id": "market-data-pipelines-2",
+  "question": "During recovery you've buffered updates 511, 512 and 513. Snapshots arrive in turn, marked as including everything up to 508, then 510, then 515. Which is the first that lets you go live?",
+  "options": [
+   { "text": "508", "why": "You'd need 509 and 510, and the buffer starts at 511." },
+   { "text": "510", "correct": true, "why": "The next update needed is 511, which is the first in the buffer." },
+   { "text": "515", "why": "This would work too: you'd discard the whole buffer. But 510 arrived earlier." }
+  ],
+  "explanation": "The snapshot and the buffer must meet with no hole between them. Newer snapshots are always safe. Older ones only work if the buffer reaches back far enough."
+ },
+ {
+  "id": "market-data-pipelines-3",
+  "question": "Lines A and B each lose 1 packet in 1,000, independently and at random. On average, how many packets in a million are lost on both?",
+  "answer": 1,
+  "explanation": "The probability is 1/1,000 x 1/1,000 = 1 in a million. In practice losses aren't independent: a burst that overloads your own machine hits both lines at once. That's why the lines should end at separate network cards and queues."
+ },
+ {
+  "id": "market-data-pipelines-4",
+  "question": "A display process can't keep up with a feed of trades and quotes. Which can you safely conflate?",
+  "options": [
+   { "text": "The quotes, but not the trades", "correct": true, "why": "Only the latest quote matters, but each trade adds to the volume." },
+   { "text": "The trades, but not the quotes", "why": "Dropping trades gives the wrong volume and VWAP." },
+   { "text": "Both", "why": "Quotes are state, but trades are events. Merging events loses information." },
+   { "text": "Neither", "why": "An old quote has no value once a newer one exists, so replacing it is safe." }
+  ],
+  "explanation": "Ask whether a newer message replaces the older one or adds to it. If it replaces it, you can conflate."
+ },
+ {
+  "id": "market-data-pipelines-5",
+  "question": "A burst delivers 1,000 messages at the same instant. Your handler takes 400 ns for each, one at a time. How long after the burst does the last one finish?",
+  "answer": 400,
+  "tolerance": 0.5,
+  "unit": "µs",
+  "explanation": "1,000 x 400 ns = 400,000 ns = 400 µs. Each message measures as a fast 400 ns if you only time the handler. The waiting is what hurts, so measure from arrival at the network card."
+ }
+]

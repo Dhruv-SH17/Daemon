@@ -1,0 +1,15 @@
+{
+  "title": "Send It All, Receive It All",
+  "difficulty": "easy",
+  "topics": [
+    "networking",
+    "os"
+  ],
+  "summary": "Fix two socket helpers that work in testing and fail under load.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "`send` returns how many bytes it accepted. Look at what the code does with that number.",
+    "A signal can interrupt either call. That isn't a failure of the connection.",
+    "Writing to a connection the peer has closed raises `SIGPIPE`, which ends the process by default. `send` has a flag to prevent that."
+  ]
+}

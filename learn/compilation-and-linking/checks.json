@@ -1,0 +1,62 @@
+[
+ {
+  "id": "compilation-and-linking-1",
+  "question": "`int helper() { return 1; }` is defined in a header with include guards. Two `.cpp` files include it. What happens?",
+  "options": [
+   {
+    "text": "It builds, because of the include guards",
+    "why": "Guards stop a second copy within one file, not across two."
+   },
+   {
+    "text": "The linker reports a multiple definition",
+    "correct": true,
+    "why": "Each object file defines the same ordinary function."
+   },
+   {
+    "text": "The compiler reports a redefinition",
+    "why": "Each file on its own has one definition."
+   }
+  ],
+  "explanation": "Mark it `inline`, or define it in one `.cpp` file."
+ },
+ {
+  "id": "compilation-and-linking-2",
+  "question": "`a.cpp` and `b.cpp` each define a different `struct Entry` with an inline constructor, in the global namespace. What is most likely?",
+  "options": [
+   {
+    "text": "A linker error",
+    "why": "The linker expects duplicates of inline functions, and doesn't compare them."
+   },
+   {
+    "text": "It links, and one file may use the other's constructor",
+    "correct": true,
+    "why": "Both constructors have the same symbol name, so one copy is kept."
+   },
+   {
+    "text": "Each file safely keeps its own version",
+    "why": "That would need an unnamed namespace."
+   }
+  ],
+  "explanation": "This is an ODR violation, and no diagnostic is required. LTO builds can warn with `-Wodr`."
+ },
+ {
+  "id": "compilation-and-linking-3",
+  "question": "A two-line getter is defined in `book.cpp` and called in a hot loop in `strategy.cpp`. Which change lets GCC inline it?",
+  "options": [
+   {
+    "text": "Marking the declaration `inline` in the header, and leaving the body in `book.cpp`",
+    "why": "The body still isn't visible to `strategy.cpp`, and an inline function must be defined in each file that uses it."
+   },
+   {
+    "text": "Building and linking with `-O2 -flto`",
+    "correct": true,
+    "why": "The optimiser then sees both files together."
+   },
+   {
+    "text": "Making it `noexcept`",
+    "why": "This doesn't make the body visible."
+   }
+  ],
+  "explanation": "Moving the definition into the header works as well."
+ }
+]

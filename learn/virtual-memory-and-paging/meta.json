@@ -1,0 +1,19 @@
+{
+  "title": "Virtual memory and paging",
+  "summary": "How the kernel hands out memory, when your code pays for it, and how to pay before the market opens.",
+  "minutes": 12,
+  "drills": [
+    "clock-page-replacement",
+    "copy-on-write-pages",
+    "prefaulted-buffer"
+  ],
+  "problems": [
+    "arena-allocator",
+    "object-pool"
+  ],
+  "questions": [
+    "os-linux-01",
+    "os-linux-02",
+    "memory-management-10"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Read Exactly N Bytes",
+  "difficulty": "easy",
+  "topics": ["os", "networking"],
+  "summary": "Handle the four outcomes of read: some bytes, end of file, an interruption and a real error.",
+  "estimatedMinutes": 8,
+  "timeoutSec": 4,
+  "hints": [
+    "`read` may return fewer bytes than you asked for, and that isn't an error. Where should the next call write, and how much should it ask for?",
+    "0 means end of file, so stop. -1 with `EINTR` means that a signal arrived before any data did, so try again."
+  ]
+}

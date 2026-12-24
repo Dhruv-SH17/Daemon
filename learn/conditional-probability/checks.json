@@ -1,0 +1,100 @@
+[
+ {
+  "id": "conditional-probability-1",
+  "question": "You roll two dice and the sum is 8. What is the probability that one of the dice shows a 5?",
+  "answer": 0.4,
+  "tolerance": 0.005,
+  "explanation": "The outcomes with a sum of 8 are (2,6), (3,5), (4,4), (5,3) and (6,2). All five are equally likely, and two contain a 5, so it's `2/5`.\n\n(4,4) is one outcome, not two."
+ },
+ {
+  "id": "conditional-probability-2",
+  "question": "You roll two dice behind a screen. You ask, \"Is there at least one six?\", and you're truthfully told yes. What is the probability that both are sixes?",
+  "answer": 0.090909091,
+  "tolerance": 0.002,
+  "explanation": "Of the 36 outcomes, 11 have at least one six, and one of those is the double. So it's `1/11`.\n\nIt isn't `1/6`. That would be the answer if you'd been told that a **particular** die was a six."
+ },
+ {
+  "id": "conditional-probability-3",
+  "question": "A bag has 5 red and 3 blue balls. You draw three without putting them back, and look only at the third. What is the probability that it's red?",
+  "answer": 0.625,
+  "tolerance": 0.0063,
+  "explanation": "By symmetry, every ball is equally likely to be drawn third, so it's `5/8`, just as for the first. Draws that you haven't seen give you no information.\n\nYou can check it by adding up the four cases for the first two draws, but there's no need."
+ },
+ {
+  "id": "conditional-probability-4",
+  "question": "Three cards are in a hat. One is red on both sides, one is white on both sides, and one is red on one side and white on the other. You draw a card and lay it down without looking at the back. The top is red. What is the probability that the other side is red?",
+  "answer": 0.66666667,
+  "tolerance": 0.0067,
+  "explanation": "Count **sides**, not cards. There are three red sides, all equally likely to be the one you see. Two of them belong to the red-red card, so the back is red with probability `2/3`.\n\nThe answer 1/2 comes from saying \"it's one of two cards\". It is, but the red-red card is twice as likely to show red."
+ },
+ {
+  "id": "conditional-probability-5",
+  "question": "A condition affects 1% of people. A test detects 95% of those who have it, and wrongly flags 5% of those who don't. Someone tests positive. What is the probability that they have it?",
+  "answer": 0.16101695,
+  "tolerance": 0.005,
+  "explanation": "Take 10,000 people. 100 have the condition, and 95 of those test positive. Of the 9,900 others, 495 test positive. So it's `95 / 590 = 0.161`.\n\nWith odds: `1:99 × 19 = 19:99`, and `19/118 = 0.161`."
+ },
+ {
+  "id": "conditional-probability-6",
+  "question": "The person in the last question takes a second test, with the same accuracy. Its errors are independent of the first. It's positive too. What is the probability now?",
+  "answer": 0.78478261,
+  "tolerance": 0.006,
+  "explanation": "Multiply the odds by the likelihood ratio again: `19:99 × 19 = 361:99`. As a probability, that's `361/460 = 0.785`.\n\nThe independence matters. If a second test is wrong for the same reason as the first, it adds much less."
+ },
+ {
+  "id": "conditional-probability-7",
+  "question": "Nine fair coins and one two-headed coin are in a bag. You pick one at random, flip it three times, and get three heads. What is the probability that it's the two-headed coin?",
+  "answer": 0.47058824,
+  "tolerance": 0.005,
+  "explanation": "The odds start at `1:9`. Each head is twice as likely with the two-headed coin, so three heads multiply the odds by 8, giving `8:9`. That's `8/17`, about 0.471."
+ },
+ {
+  "id": "conditional-probability-8",
+  "question": "You flip the same coin a fourth time. Given the three heads so far, what is the probability of another head?",
+  "answer": 0.73529412,
+  "tolerance": 0.0074,
+  "explanation": "Average over what the coin might be, using the **updated** chances: `8/17 × 1 + 9/17 × 1/2 = 25/34`, about 0.735.\n\nThis is the same as `P(4 heads) / P(3 heads)`, which makes a good check."
+ },
+ {
+  "id": "conditional-probability-9",
+  "question": "A game show has **four** doors and one prize. You pick door 1. The host knows where the prize is, and opens one of the other doors at random from those with no prize. It's door 2. If you switch to door 3, what is the probability that you win?",
+  "answer": 0.375,
+  "tolerance": 0.005,
+  "explanation": "Your door keeps its `1/4`, because the host can always open a losing door. The other `3/4` is shared equally by the two doors that are still closed, so each has `3/8`. Switching is better than staying."
+ },
+ {
+  "id": "conditional-probability-10",
+  "question": "In the usual three-door game, you pick door 1. This time the host has **no idea** where the prize is, and opens one of the other two at random. It happens to be empty. If you switch, what is the probability that you win?",
+  "answer": 0.5,
+  "tolerance": 0.005,
+  "explanation": "List the equally likely cases. The prize is behind door 1, 2 or 3, and the host opens 2 or 3, making 6 cases. Two of them reveal the prize, and those didn't happen. Of the 4 left, the prize is behind your door in 2.\n\nSo it's `1/2`. An empty door was certain if you'd picked the prize, but only a 1/2 chance if you hadn't, and that evidence raises your door from 1/3 to 1/2."
+ },
+ {
+  "id": "conditional-probability-11",
+  "question": "A and B take turns to roll a die, with A first. The first to roll a six wins. What is the probability that A wins?",
+  "answer": 0.54545455,
+  "tolerance": 0.0055,
+  "explanation": "Let `p` be the chance that the player about to roll wins. They win at once with probability 1/6, or else the other player is about to roll: `p = 1/6 + 5/6 × (1 - p)`. So `11/6 × p = 1`, and `p = 6/11`."
+ },
+ {
+  "id": "conditional-probability-12",
+  "question": "You roll two dice again and again. What is the probability that a sum of 5 comes up before a sum of 7?",
+  "answer": 0.4,
+  "tolerance": 0.005,
+  "explanation": "Rolls that are neither 5 nor 7 change nothing, so ignore them. A 5 comes up in 4 ways out of 36 and a 7 in 6 ways, so 5 comes first with probability `4 / (4 + 6) = 2/5`."
+ },
+ {
+  "id": "conditional-probability-13",
+  "question": "A stock is equally likely to go up or down tomorrow. Four signals each predict the direction correctly 70% of the time, independently of each other given the true direction. Three say up and one says down. What is the probability that the stock goes up?",
+  "answer": 0.84482759,
+  "tolerance": 0.0084,
+  "explanation": "Each \"up\" multiplies the odds by `0.7 / 0.3 = 7/3`, and each \"down\" by `3/7`. So one of each cancels, leaving two ups: `(7/3)² = 49:9`. As a probability, that's `49/58 = 0.845`.\n\nWith equally good signals, only the **difference** between the two sides matters. 52 against 50 is as convincing as 2 against 0."
+ },
+ {
+  "id": "conditional-probability-14",
+  "question": "100 passengers board a full plane with 100 seats, in order. The first has lost their ticket and sits in a random seat. Everyone after that takes their own seat if it's free, or else a random free one. What is the probability that the last passenger gets their own seat?",
+  "answer": 0.5,
+  "tolerance": 0.005,
+  "explanation": "Follow what happens to two seats: the first passenger's and the last passenger's. Whenever someone sits at random, these two are equally likely to be picked. If the first passenger's seat is taken, everyone after that sits correctly, and the last passenger gets their seat. If the last passenger's seat is taken, they don't. Any other choice only passes the problem on.\n\nBy the time the last passenger boards, one of the two must have been taken, and by symmetry it's 50:50. So it's `1/2`, for any number of seats."
+ }
+]

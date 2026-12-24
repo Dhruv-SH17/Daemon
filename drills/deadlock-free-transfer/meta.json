@@ -1,0 +1,16 @@
+{
+  "title": "Deadlock-Free Transfer",
+  "difficulty": "easy",
+  "topics": ["concurrency"],
+  "summary": "Lock two accounts at once without ever deadlocking, by choosing the lock order yourself.",
+  "estimatedMinutes": 10,
+  "timeoutSec": 8,
+  "forbidden": [
+    { "pattern": "\\b(scoped_lock|std\\s*::\\s*lock|try_lock\\w*|recursive_mutex)\\b", "message": "Write the lock ordering yourself, without std::lock, std::scoped_lock, try_lock or a recursive mutex." }
+  ],
+  "hints": [
+    "Thread 1 moves A to B while thread 2 moves B to A. Which mutex does each take first?",
+    "If every thread takes the account with the smaller id first, a cycle of waiting threads can't form.",
+    "What happens when both arguments are the same account?"
+  ]
+}

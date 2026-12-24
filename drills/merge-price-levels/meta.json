@@ -1,0 +1,14 @@
+{
+  "title": "Merge Two Bid Ladders",
+  "difficulty": "easy",
+  "topics": [
+    "algorithms",
+    "trading"
+  ],
+  "summary": "Combine two sorted ladders into one with two pointers.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "Keep one index in each ladder. Which of the two levels goes next?",
+    "There are three cases: a is better, b is better, or the prices are equal. Then there are leftovers."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Reference Count",
+  "difficulty": "easy",
+  "topics": ["concurrency", "memory-ordering"],
+  "summary": "Count the owners of a shared object with the weakest correct memory orders.",
+  "estimatedMinutes": 7,
+  "forbidden": [
+    { "pattern": "\\b(mutex|shared_ptr|(counting|binary)_semaphore)\\b", "message": "Use one std::atomic counter." },
+    { "pattern": "\\bmemory_order(_|::)seq_cst\\b", "message": "Use the weakest orders that are correct, not seq_cst." }
+  ],
+  "hints": [
+    "Which thread is last? Decide it from the value that the decrement itself returns.",
+    "The last owner destroys the object. What must happen before that, in the threads that let go earlier?"
+  ]
+}

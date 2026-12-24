@@ -1,0 +1,62 @@
+[
+ {
+  "id": "concepts-and-compile-time-1",
+  "question": "What does `concept Small = requires { sizeof(T) <= 8; };` give for a 100-byte type?",
+  "options": [
+   {
+    "text": "`true`",
+    "correct": true,
+    "why": "The comparison compiles, and that's all this form checks."
+   },
+   {
+    "text": "`false`",
+    "why": "The value isn't looked at. That would need `requires sizeof(T) <= 8;`."
+   },
+   {
+    "text": "A compile error",
+    "why": "The expression is valid for any complete type."
+   }
+  ],
+  "explanation": "Inside a requires expression, a plain expression only has to compile. Here, `sizeof(T) <= 8` with no braces is the simplest correct concept."
+ },
+ {
+  "id": "concepts-and-compile-time-2",
+  "question": "`constexpr int square(int x)` is called as `int y = square(n);`, where `n` was read from a file. When does it run?",
+  "options": [
+   {
+    "text": "At compile time, because it's `constexpr`",
+    "why": "The value of `n` isn't known then."
+   },
+   {
+    "text": "At run time",
+    "correct": true,
+    "why": "`constexpr` allows compile-time use, but doesn't require it."
+   },
+   {
+    "text": "It doesn't compile",
+    "why": "That would be true for `consteval`."
+   }
+  ],
+  "explanation": "Only a constant expression with constant inputs can be evaluated during the build."
+ },
+ {
+  "id": "concepts-and-compile-time-3",
+  "question": "You need a global counter that's certainly 0 before any code runs, and that changes later. Which fits?",
+  "options": [
+   {
+    "text": "`constexpr int hits = 0;`",
+    "why": "This is const, so it can't change."
+   },
+   {
+    "text": "`constinit int hits = 0;`",
+    "correct": true,
+    "why": "It's initialised at compile time, and stays writable."
+   },
+   {
+    "text": "`consteval int hits = 0;`",
+    "why": "`consteval` applies to functions only."
+   }
+  ],
+  "explanation": "`constinit` makes the build fail if the initialiser would need run-time code."
+ }
+]

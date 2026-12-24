@@ -1,0 +1,11 @@
+{
+  "title": "Self Time from an Event Trace",
+  "difficulty": "medium",
+  "topics": ["algorithms", "data-structures"],
+  "summary": "Work out how long each function ran for itself, from enter and exit timestamps.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Between two neighbouring events, exactly one function is running. Which one?",
+    "Keep a stack of the functions that are open. On every event, give the time since the last event to the one on top."
+  ]
+}

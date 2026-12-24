@@ -1,0 +1,14 @@
+{
+  "title": "Fix the Leaking Constructor",
+  "difficulty": "medium",
+  "topics": [
+    "language",
+    "memory-management"
+  ],
+  "summary": "Find out what isn't cleaned up when a constructor throws half way, and fix it.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "If a constructor throws, the object never existed, so its own destructor doesn't run. What does get destroyed?",
+    "Members that were already constructed are destroyed. Make each connection a member that closes itself."
+  ]
+}

@@ -1,0 +1,105 @@
+[
+ {
+  "id": "packet-analysis-1",
+  "question": "An IPv4 packet starts with these bytes. The TCP header follows the IP header, and byte 12 of the TCP header is `80`. How many bytes of TCP payload are there?\n\n```\n45 00 00 5c 1c 46 40 00 40 06 ...\n```",
+  "answer": 40,
+  "unit": "bytes",
+  "explanation": "The total length is 0x005c = 92. The low half of `45` gives an IP header of 5 * 4 = 20 bytes. The high half of `80` gives a TCP header of 8 * 4 = 32. So 92 - 20 - 32 = 40."
+ },
+ {
+  "id": "packet-analysis-2",
+  "question": "You capture a feed that averages 400 Mbit/s for a 6.5-hour trading day, keeping whole packets. About how many terabytes (10^12 bytes) is the file, ignoring the pcap headers?",
+  "answer": 1.17,
+  "tolerance": 0.02,
+  "unit": "TB",
+  "explanation": "400 * 10^6 / 8 = 50 MB per second. 6.5 hours is 23,400 seconds, so 1.17 * 10^12 bytes."
+ },
+ {
+  "id": "packet-analysis-3",
+  "question": "A client sends requests and waits for each reply. This capture is from the client's side. Where are most of the 5 ms spent?\n\n```\n10:00:00.000000 client > server: Flags [P.], seq 1:41, ack 1, length 40\n10:00:00.000180 server > client: Flags [.], ack 41, length 0\n10:00:00.005020 server > client: Flags [P.], seq 1:101, ack 41, length 100\n10:00:00.005060 client > server: Flags [.], ack 101, length 0\n```",
+  "options": [
+   {
+    "text": "In the network",
+    "why": "The ACK came back after 180 µs, so the round trip can't be longer than that."
+   },
+   {
+    "text": "In the server's program or host",
+    "correct": true,
+    "why": "Its kernel had the request early, but the answer was sent almost 5 ms later."
+   },
+   {
+    "text": "In the client",
+    "why": "The client acknowledged the reply within 40 µs."
+   },
+   {
+    "text": "In a retransmission",
+    "why": "No sequence range appears twice, and the timer is 200 ms or more on Linux."
+   }
+  ],
+  "explanation": "The ACK after 180 µs shows that the request reached the server's kernel, and that the network's round trip is at most 180 µs. The reply came 4.84 ms later, so the time went on the server's side, before it sent."
+ },
+ {
+  "id": "packet-analysis-4",
+  "question": "`tcpdump` on a sending host shows a single 14,600-byte TCP segment. The link's MTU is 1,500. What's going on?",
+  "options": [
+   {
+    "text": "The network uses jumbo frames",
+    "why": "Jumbo frames are about 9,000 bytes, and the MTU is said to be 1,500."
+   },
+   {
+    "text": "The packet will be split into IP fragments by the first router",
+    "why": "TCP keeps its segments within the MTU. It's the card that divides this block."
+   },
+   {
+    "text": "The network card will divide it into segments, after the point where `tcpdump` looks",
+    "correct": true,
+    "why": "This is segmentation offload, and it's normal."
+   }
+  ],
+  "explanation": "With segmentation offload (TSO), the kernel passes a large block to the card, which cuts it into 10 segments. `tcpdump` sees the block before it's cut. A capture on the wire shows normal frames."
+ },
+ {
+  "id": "packet-analysis-5",
+  "question": "You start `tcpdump` with a correct filter for a multicast feed on a host where no other program is running. It shows nothing, though the feed is active on that network. Why?",
+  "options": [
+   {
+    "text": "`tcpdump` can't capture multicast",
+    "why": "It captures anything that reaches the interface."
+   },
+   {
+    "text": "No program has joined the group, so the switch doesn't send it to this host",
+    "correct": true,
+    "why": "`tcpdump` doesn't send an IGMP join."
+   },
+   {
+    "text": "Multicast bypasses the kernel",
+    "why": "Ordinary multicast goes through the kernel, as other UDP does. Only kernel-bypass programs avoid it."
+   }
+  ],
+  "explanation": "A capture is passive. With IGMP snooping, the switch sends a group only to ports where a host has joined. Run something that joins the group, then capture."
+ },
+ {
+  "id": "packet-analysis-6",
+  "question": "Your feed handler reports that sequence number 7,001 is missing. A tap in front of the server recorded it. `UdpRcvbufErrors` hasn't changed, but a counter of missed packets in `ethtool -S` has. Where was it lost?",
+  "options": [
+   {
+    "text": "In the exchange's network",
+    "why": "The tap saw it, so it had already passed through."
+   },
+   {
+    "text": "In the socket's receive buffer",
+    "why": "That would raise `UdpRcvbufErrors`."
+   },
+   {
+    "text": "At the network card, because its descriptor ring was full",
+    "correct": true,
+    "why": "The card's counter is the one that moved."
+   },
+   {
+    "text": "In the feed handler, because of a parsing bug",
+    "why": "It's always worth checking, but the counter gives direct evidence of a loss at the card."
+   }
+  ],
+  "explanation": "The tap proves that it reached the server. The socket's buffer didn't overflow, so the packet never got that far. The card had no free descriptor to write to: the ring was full. Enlarge the ring, or empty it more quickly."
+ }
+]

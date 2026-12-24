@@ -1,0 +1,17 @@
+{
+  "title": "Call Once",
+  "difficulty": "medium",
+  "topics": ["concurrency", "memory-ordering"],
+  "summary": "Run an initialiser exactly once with double-checked locking, done correctly.",
+  "estimatedMinutes": 12,
+  "timeoutSec": 8,
+  "forbidden": [
+    { "pattern": "\\b(call_once|once_flag|pthread_once)\\b", "message": "Build it yourself, without std::call_once." },
+    { "pattern": "\\bmemory_order(_|::)seq_cst\\b", "message": "Use the weakest orders that are correct, not seq_cst." }
+  ],
+  "hints": [
+    "Check an atomic flag first. Only if it isn't set, take the mutex.",
+    "Several threads can pass the first check together. What must each do once it has the mutex?",
+    "A thread that only reads the flag still has to see everything the initialiser wrote."
+  ]
+}

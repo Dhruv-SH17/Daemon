@@ -1,0 +1,13 @@
+{
+  "title": "Write a Small Event Loop",
+  "difficulty": "medium",
+  "topics": ["os", "networking"],
+  "summary": "Dispatch epoll events to callbacks that may add and remove descriptors while they run.",
+  "estimatedMinutes": 25,
+  "timeoutSec": 4,
+  "hints": [
+    "`epoll_event.data` is yours to use. Put something in it that lets you find the callback again.",
+    "Events come in batches. If the first callback removes the second descriptor, its event is still in your array. Look the entry up again just before each call.",
+    "The kernel reuses descriptor numbers, so an old event can match a new entry. Give each registration its own number. Also think about what happens to a `std::function` that is erased while it's running."
+  ]
+}

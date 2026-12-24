@@ -1,0 +1,15 @@
+{
+  "title": "Array Book Indexed by Tick",
+  "difficulty": "medium",
+  "topics": ["data-structures", "cache", "trading"],
+  "summary": "Index price levels directly by tick, and keep the best price up to date.",
+  "estimatedMinutes": 15,
+  "forbidden": [
+    { "pattern": "\\bstd::(unordered_)?(multi)?(map|set)\\b", "message": "Use arrays indexed by price." }
+  ],
+  "hints": [
+    "Turn a price into an index in one helper that also checks the range. Everything else then works on indices.",
+    "Keep the index of the best level for each side. Adding can only improve it. When can removing make it worse?",
+    "Bids scan down and asks scan up. Make sure that both scans stop at the end of the array."
+  ]
+}

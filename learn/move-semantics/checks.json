@@ -1,0 +1,68 @@
+[
+ {
+  "id": "move-semantics-1",
+  "question": "`Order` has a `std::string` member and the line `~Order() {}`, with no other special members. What does `Order b = std::move(a);` do?",
+  "options": [
+   {
+    "text": "Moves the string",
+    "why": "The declared destructor stops the compiler from generating a move constructor."
+   },
+   {
+    "text": "Copies the string",
+    "correct": true,
+    "why": "The implicit copy constructor still exists, and accepts an rvalue."
+   },
+   {
+    "text": "Fails to compile",
+    "why": "The copy constructor is a valid match."
+   }
+  ],
+  "explanation": "Declaring a destructor suppresses the implicit moves but not the copies."
+ },
+ {
+  "id": "move-semantics-2",
+  "question": "In which function can nothing be moved from `s`?",
+  "options": [
+   {
+    "text": "`void f(std::string s) { store_ = std::move(s); }`",
+    "why": "`s` is a non-const local, so it's moved."
+   },
+   {
+    "text": "`void f(std::string&& s) { store_ = std::move(s); }`",
+    "why": "`std::move` makes the named reference an rvalue again."
+   },
+   {
+    "text": "`void f(const std::string s) { store_ = std::move(s); }`",
+    "correct": true,
+    "why": "The cast gives `const std::string&&`, which only copy assignment accepts."
+   }
+  ],
+  "explanation": "A move changes its source, so it can't accept a `const` one. The code compiles and copies."
+ },
+ {
+  "id": "move-semantics-3",
+  "question": "A vector is full with 4 elements. The type has a copy constructor, and a move constructor that isn't `noexcept`. `push_back` receives an lvalue. How many copy constructions happen?",
+  "answer": 5,
+  "explanation": "One for the new element and four for the old ones, because a throwing move could destroy the vector's contents half way."
+ },
+ {
+  "id": "move-semantics-4",
+  "question": "In `template <class T> struct Queue { void push(T&& x); };`, is `x` a forwarding reference?",
+  "options": [
+   {
+    "text": "Yes, because `T` is a template parameter",
+    "why": "`T` must be deduced by this call. Here the class fixed it."
+   },
+   {
+    "text": "No, it's an rvalue reference",
+    "correct": true,
+    "why": "For `Queue<Order>`, the function is simply `push(Order&&)`."
+   },
+   {
+    "text": "Only if `push` uses `std::forward`",
+    "why": "The parameter's type decides, not the body."
+   }
+  ],
+  "explanation": "To forward, give the member its own parameter: `template <class U> void push(U&& x)`."
+ }
+]

@@ -1,0 +1,59 @@
+[
+ {
+  "id": "simd-1",
+  "question": "How many 16-bit integers fit in one AVX2 register?",
+  "answer": 16,
+  "explanation": "256 / 16 = 16. Smaller types give more lanes, and overflow sooner."
+ },
+ {
+  "id": "simd-2",
+  "question": "An AVX2 loop over 1,003 `float`s uses the condition `i + 8 <= n`. How many values are left for the tail loop?",
+  "answer": 3,
+  "explanation": "The main loop handles 125 blocks of 8, or 1,000 values. The remaining 3 are done one at a time."
+ },
+ {
+  "id": "simd-3",
+  "question": "80% of a program's time is in a loop that you make 8 times faster with SIMD. How many times faster is the whole program?",
+  "answer": 3.33,
+  "tolerance": 0.01,
+  "unit": "times",
+  "explanation": "The new time is 0.2 + 0.8 / 8 = 0.3 of the old one, so it's 1 / 0.3 = 3.33 times faster. Even with endless lanes, it could never be more than 5 times."
+ },
+ {
+  "id": "simd-4",
+  "question": "At `i = 40`, a search loads eight `int`s, compares them, and `_mm256_movemask_ps` returns `0x34`. What's the index in the array of the first match?",
+  "answer": 42,
+  "explanation": "`0x34` is `0011 0100` in binary. The lowest set bit is bit 2, so lane 2 is the first match: 40 + 2 = 42. Lanes 4 and 5 match too."
+ },
+ {
+  "id": "simd-5",
+  "question": "GCC is run with `-O3 -march=x86-64-v3`. Which loop will it **not** turn into SIMD additions? All the arrays are separate, and `n` is large.",
+  "options": [
+   {
+    "text": "`for (i...) c[i] = a[i] + b[i];` with `float`s",
+    "why": "Each element is independent, so no order changes. This is the ideal case."
+   },
+   {
+    "text": "`for (i...) total += a[i];` with `int`s",
+    "why": "Integer addition gives the same result in any order, so the compiler may use lanes."
+   },
+   {
+    "text": "`for (i...) total += a[i];` with `double`s",
+    "correct": true,
+    "why": "Adding in another order could change the rounding, so GCC keeps one addition after another unless you allow otherwise."
+   },
+   {
+    "text": "`for (i...) if (a[i] > 0) total += a[i];` with `int`s",
+    "why": "The condition becomes a mask, and the lanes that fail it add 0."
+   }
+  ],
+  "explanation": "Floating point addition isn't associative. Use `-ffast-math`, or `-fassociative-math` with the flags it needs, or write separate totals yourself."
+ },
+ {
+  "id": "simd-6",
+  "question": "You count matching bytes by keeping 32 one-byte counters in an AVX2 register, and subtracting each comparison result (0 or -1). After how many blocks of 32 bytes must you add them into wider counters, at the latest, to be safe for any input?",
+  "answer": 255,
+  "unit": "blocks",
+  "explanation": "A byte holds at most 255. If a lane matches every time, it goes up by one per block, so it would wrap to 0 on block 256."
+ }
+]

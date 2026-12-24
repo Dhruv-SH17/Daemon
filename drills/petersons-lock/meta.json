@@ -1,0 +1,16 @@
+{
+  "title": "Peterson's Lock",
+  "difficulty": "medium",
+  "topics": ["concurrency", "memory-ordering"],
+  "summary": "Build a lock for two threads from loads and stores alone, and see why it needs seq_cst.",
+  "estimatedMinutes": 12,
+  "timeoutSec": 10,
+  "forbidden": [
+    { "pattern": "\\b(mutex|(counting|binary)_semaphore|exchange|compare_exchange\\w*|fetch_\\w+|test_and_set|atomic_\\w*fence|asm|_mm_mfence)\\b", "message": "Use only atomic loads and stores: no read-modify-write operations, fences or locks." }
+  ],
+  "hints": [
+    "Each thread says that it wants the lock, then lets the other go first if both want it.",
+    "Wait while the other thread wants the lock and it's the other thread's turn.",
+    "Each thread writes its own flag, then reads the other's. Release and acquire don't stop that load from passing the store."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Undefined behaviour",
+  "summary": "What the compiler assumes you never do, the cases that come up most, and how to find them.",
+  "minutes": 9,
+  "drills": [
+    "checked-arithmetic",
+    "float-bits",
+    "four-hidden-bugs"
+  ],
+  "problems": [
+    "endian-reader",
+    "itch-parser"
+  ],
+  "questions": [
+    "undefined-behaviour-01",
+    "undefined-behaviour-02",
+    "undefined-behaviour-03",
+    "undefined-behaviour-04",
+    "undefined-behaviour-05",
+    "undefined-behaviour-08"
+  ]
+}

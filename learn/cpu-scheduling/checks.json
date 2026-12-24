@@ -1,0 +1,110 @@
+[
+ {
+  "id": "cpu-scheduling-1",
+  "question": "Two busy normal threads share one core. One has nice 0, and the other has nice 5. Each nice step changes the weight by 1.25 times. What percentage of the core does the nice 0 thread get?",
+  "answer": 75.3,
+  "tolerance": 0.6,
+  "unit": "%",
+  "explanation": "The ratio of weights is 1.25^5 = 3.05. So the share is 3.05 / 4.05 = 75%. Nice sets shares and gives no guarantee about when the thread runs."
+ },
+ {
+  "id": "cpu-scheduling-2",
+  "question": "A server has `isolcpus=4-7`. You start a program with `taskset -c 4-7`, and it creates four busy threads without pinning them further. What do you probably see?",
+  "options": [
+   {
+    "text": "One thread on each of the four cores",
+    "why": "That's what load balancing would do, and isolated cores are left out of it."
+   },
+   {
+    "text": "All four on one core, while the other three are idle",
+    "correct": true,
+    "why": "Right. New threads start where their creator runs, and nothing spreads them out."
+   },
+   {
+    "text": "The threads run on cores 0 to 3",
+    "why": "Their affinity mask forbids that."
+   },
+   {
+    "text": "The program fails to start",
+    "why": "Isolated cores accept threads that ask for them."
+   }
+  ],
+  "explanation": "`isolcpus` takes cores out of the scheduler's load balancing. Pin each thread to one core yourself."
+ },
+ {
+  "id": "cpu-scheduling-3",
+  "question": "With EEVDF, thread A asks for a 0.5 ms slice, and thread B keeps the default of about 3 ms. Both have nice 0 and are always runnable. What's the difference between them?",
+  "options": [
+   {
+    "text": "A gets less of the CPU",
+    "why": "Shares depend on weight, and their weights are equal."
+   },
+   {
+    "text": "They get equal shares, but A runs in shorter turns and more often",
+    "correct": true,
+    "why": "Right. A shorter slice gives an earlier virtual deadline."
+   },
+   {
+    "text": "A always runs ahead of B, as with a real-time priority",
+    "why": "A must still be eligible. Once it's ahead of its fair share, it has to wait."
+   },
+   {
+    "text": "There's no difference, because the slice is only a hint for the tick",
+    "why": "The slice enters the deadline, which decides the order."
+   }
+  ],
+  "explanation": "Eligibility protects fairness, and the deadline sets the order. That's how EEVDF separates \"how much\" from \"how soon\"."
+ },
+ {
+  "id": "cpu-scheduling-4",
+  "question": "A pinned `SCHED_FIFO` thread at priority 80 spins for ever. The kernel is 5.15, with default settings, and nothing else on that core needs to run. How many milliseconds of each second does the thread lose?",
+  "answer": 50,
+  "tolerance": 0.5,
+  "unit": "ms",
+  "explanation": "Older kernels throttle real-time threads at 95% of each second, whether or not anyone else wants the core. Since 6.12, the fair server steps in only when normal threads are being starved, so here the loss would be close to 0."
+ },
+ {
+  "id": "cpu-scheduling-5",
+  "question": "A core is set up with `isolcpus` and `nohz_full`. You pin your hot thread there, and then pin a statistics thread to the same core too. What do you lose, even if the statistics thread is mostly idle?",
+  "options": [
+   {
+    "text": "Nothing, as long as it uses under 1% of the CPU",
+    "why": "The amount of CPU isn't the main cost."
+   },
+   {
+    "text": "Each time both are runnable, the timer tick comes back and the threads are switched",
+    "correct": true,
+    "why": "Right. With two runnable threads, the kernel needs the tick to share the core."
+   },
+   {
+    "text": "The isolation, because `isolcpus` allows only one thread for each core",
+    "why": "It sets no limit. It only stops automatic placement."
+   }
+  ],
+  "explanation": "The switches also leave the hot thread with colder caches. Put helper threads on housekeeping cores."
+ },
+ {
+  "id": "cpu-scheduling-6",
+  "question": "High-priority thread H waits for a mutex held by low-priority thread L. Medium-priority thread M is busy on the only core, so L never runs. Which change fixes this most directly?",
+  "options": [
+   {
+    "text": "Raise the priority of H",
+    "why": "H is already ahead of M. It's blocked, so its priority doesn't matter."
+   },
+   {
+    "text": "Replace the mutex with a spinlock",
+    "why": "H would then spin on the only core, and L would never run at all."
+   },
+   {
+    "text": "Use a mutex with priority inheritance",
+    "correct": true,
+    "why": "Right. L runs at H's priority until it releases the lock."
+   },
+   {
+    "text": "Lower the priority of L",
+    "why": "That makes L wait even longer."
+   }
+  ],
+  "explanation": "This is priority inversion. The better design, where possible, is to share no lock between hot threads and slow ones."
+ }
+]

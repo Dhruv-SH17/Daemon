@@ -1,0 +1,12 @@
+{
+  "title": "Branchless Filter",
+  "difficulty": "medium",
+  "topics": ["cpu", "algorithms"],
+  "summary": "Copy the values below a limit without a branch that depends on the data.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "What if you always wrote the value to the output, whether you wanted it or not?",
+    "Only the output position needs to depend on the comparison, and a comparison is 0 or 1.",
+    "The next kept value overwrites any unwanted one. Is there always room for the extra write?"
+  ]
+}

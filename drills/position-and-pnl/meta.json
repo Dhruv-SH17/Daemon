@@ -1,0 +1,12 @@
+{
+  "title": "Position and P&L Tracker",
+  "difficulty": "medium",
+  "topics": ["trading", "numerics"],
+  "summary": "Update position, average price, and realised and unrealised P&L on every fill.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Use a signed quantity for the position and for the fill. If their signs agree, or the position is flat, the fill adds.",
+    "Otherwise, the fill closes the smaller of the two sizes. For a long, each closed unit makes `price - average`. For a short, it's the opposite.",
+    "Compare the sign of the position before and after. If it changed, the units left over were opened at the fill's price."
+  ]
+}

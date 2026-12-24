@@ -1,0 +1,48 @@
+[
+ {
+  "id": "heaps-and-intervals-1",
+  "question": "What is the largest number of these half-open intervals open at once: [1, 4), [2, 5), [4, 6), [4, 7)?",
+  "answer": 3,
+  "explanation": "At 4, the first closes, then two open. That leaves [2, 5), [4, 6) and [4, 7)."
+ },
+ {
+  "id": "heaps-and-intervals-2",
+  "question": "You keep the 100 largest of 50 million trades in a heap. What should be on top?",
+  "options": [
+   {
+    "text": "The smallest of the 100",
+    "correct": true,
+    "why": "That's the one a new trade has to beat, and the one to evict."
+   },
+   {
+    "text": "The largest of the 100",
+    "why": "You could then compare only with the best, which tells you nothing about who to evict."
+   },
+   {
+    "text": "The most recent of the 100",
+    "why": "Age doesn't matter here."
+   }
+  ],
+  "explanation": "A new trade gets in only if it beats the weakest one you hold."
+ },
+ {
+  "id": "heaps-and-intervals-3",
+  "question": "To choose the most non-overlapping meetings, what do you sort by?",
+  "options": [
+   {
+    "text": "End time",
+    "correct": true,
+    "why": "Finishing earlier never removes a later option."
+   },
+   {
+    "text": "Start time",
+    "why": "One meeting that starts first and lasts all day would block the rest."
+   },
+   {
+    "text": "Length",
+    "why": "A short meeting can overlap two longer ones that would both fit."
+   }
+  ],
+  "explanation": "Taking the meeting that ends first leaves the most time for the rest."
+ }
+]

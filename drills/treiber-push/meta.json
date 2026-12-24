@@ -1,0 +1,15 @@
+{
+  "title": "Treiber Push",
+  "difficulty": "easy",
+  "topics": ["concurrency", "memory-ordering"],
+  "summary": "Push nodes onto a shared linked list with a compare-and-swap loop.",
+  "estimatedMinutes": 8,
+  "forbidden": [
+    { "pattern": "\\b(mutex|(counting|binary)_semaphore|atomic_flag)\\b", "message": "No locks: use compare_exchange_weak on the head." },
+    { "pattern": "\\bmemory_order(_|::)seq_cst\\b", "message": "Use the weakest orders that are correct, not seq_cst." }
+  ],
+  "hints": [
+    "Point the new node at the current head first. Then swing the head to the new node, but only if it hasn't moved.",
+    "If compare_exchange_weak fails, the head has changed. What does that mean for the next pointer you've already written?"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Best Trades with a Fee",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "trading"
+  ],
+  "summary": "Maximise profit over a price series with a two-state dynamic programme.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "At the end of each tick you're either flat or holding one unit. What is the most money you could have in each case?",
+    "Each state is reached by staying put, or by one trade from the other state."
+  ]
+}

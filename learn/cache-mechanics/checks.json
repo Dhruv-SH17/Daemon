@@ -1,0 +1,42 @@
+[
+ {
+  "id": "cache-mechanics-1",
+  "question": "An L2 cache is 2 MiB, with 16 ways and 64-byte lines. How many sets does it have?",
+  "answer": 2048,
+  "unit": "sets",
+  "explanation": "2,097,152 / (16 * 64) = 2,048. So 11 bits of the address choose the set."
+ },
+ {
+  "id": "cache-mechanics-2",
+  "question": "A cache has 64 sets and 64-byte lines. Which set does the address `0x1F4C0` map to? Give a decimal number.",
+  "answer": 19,
+  "explanation": "`0x1F4C0` is 128,192. Its line number is 128192 / 64 = 2003, and 2003 % 64 = 19. In hex: drop the lowest 6 bits to get `0x7D3`, then keep the lowest 6 to get `0x13`."
+ },
+ {
+  "id": "cache-mechanics-3",
+  "question": "Physical addresses have 48 bits. An L1 cache is 48 KiB with 12 ways and 64-byte lines. How many bits is the tag?",
+  "answer": 36,
+  "unit": "bits",
+  "explanation": "There are 64 sets, so 6 bits choose the set and 6 bits are the offset. That leaves 48 - 6 - 6 = 36."
+ },
+ {
+  "id": "cache-mechanics-4",
+  "question": "One set of a 2-way LRU cache starts empty. The lines A, B and C all map to it, and are accessed in this order: A, B, A, C, B, A. How many of the six accesses hit?",
+  "answer": 1,
+  "unit": "hits",
+  "explanation": "A misses, B misses, and A hits. C evicts B, the least recently used. B then misses and evicts A, and A misses. Only the third access hits."
+ },
+ {
+  "id": "cache-mechanics-5",
+  "question": "A loop goes round and round over 10 addresses that are 4096 bytes apart. The L1 is 32 KiB, 8-way, with 64-byte lines and exact LRU. After the first round, what's the L1 hit rate, as a percentage or a fraction?",
+  "answer": 0,
+  "explanation": "The cache has 64 sets, so addresses 4096 bytes apart share one set, which holds 8 lines. With LRU, a loop over 10 lines always evicts the line that it will need soonest, so every access misses."
+ },
+ {
+  "id": "cache-mechanics-6",
+  "question": "You read every fourth `int` (4 bytes each) of a huge array that isn't cached, in order. Ignoring the prefetcher, what's the hit rate with 64-byte lines?",
+  "answer": 0.75,
+  "tolerance": 0.001,
+  "explanation": "Each step is 16 bytes, so there are 4 reads per line. The first misses and the other three hit."
+ }
+]

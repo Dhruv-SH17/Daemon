@@ -1,0 +1,126 @@
+[
+ {
+  "id": "system-calls-and-interrupts-1",
+  "question": "You run `strace` on a program that calls `clock_gettime(CLOCK_MONOTONIC, &t)` a million times. It shows no `clock_gettime` calls at all. Why?",
+  "options": [
+   {
+    "text": "`strace` groups fast calls together and hides them",
+    "why": "It shows every system call, unless you filter them."
+   },
+   {
+    "text": "The compiler removed the calls",
+    "why": "It can't: the function writes to memory through a pointer, and its body isn't visible."
+   },
+   {
+    "text": "The vDSO answered them in user mode",
+    "correct": true,
+    "why": "Right. No system call took place, so there was nothing to trace."
+   },
+   {
+    "text": "libc keeps the last value for a millisecond",
+    "why": "It doesn't cache. Each call reads the clock."
+   }
+  ],
+  "explanation": "The vDSO is kernel code mapped into your process. It reads the time-stamp counter and a shared page. If the kernel's clock source weren't the TSC, it would fall back to a real system call, and you'd see them all."
+ },
+ {
+  "id": "system-calls-and-interrupts-2",
+  "question": "A logger writes 200,000 lines a second with one `write` each. Take 300 ns for each call. If you batch 100 lines for each `write`, and a batched call takes 1,300 ns, how many milliseconds of CPU time do you save every second?",
+  "answer": 57.4,
+  "tolerance": 0.1,
+  "unit": "ms",
+  "explanation": "Before: 200,000 x 300 ns = 60 ms. After: 2,000 x 1,300 ns = 2.6 ms. The saving is 57.4 ms, or almost 6% of a core. Batching costs latency for the lines that wait, which is usually fine for a log."
+ },
+ {
+  "id": "system-calls-and-interrupts-3",
+  "question": "Why does Linux process received packets in a softirq, and not in the hard interrupt handler?",
+  "options": [
+   {
+    "text": "Softirqs run in user mode, so they're safer",
+    "why": "They run in the kernel, with full privileges."
+   },
+   {
+    "text": "The hard handler must be short, so that other interrupts aren't held up",
+    "correct": true,
+    "why": "Right. It acknowledges the device and leaves the protocol work for later."
+   },
+   {
+    "text": "Only softirqs can read the network card's memory",
+    "why": "The hard handler could. It would just take too long."
+   },
+   {
+    "text": "Softirqs always run on a different core",
+    "why": "They normally run on the core that took the interrupt."
+   }
+  ],
+  "explanation": "Running IP and TCP code for a burst of packets can take many microseconds. Doing that with interrupts off would delay everything else on the core."
+ },
+ {
+  "id": "system-calls-and-interrupts-4",
+  "question": "A thread on an isolated core never makes a system call. A logging thread of the same process, on another core, starts to return large buffers with `munmap`. What happens on the isolated core?",
+  "options": [
+   {
+    "text": "Nothing, because the cores are independent",
+    "why": "They share page tables, so they aren't independent."
+   },
+   {
+    "text": "It takes page faults on its own buffers",
+    "why": "Its own pages are still mapped."
+   },
+   {
+    "text": "It is interrupted to drop outdated translations from its TLB",
+    "correct": true,
+    "why": "Right. This is a TLB shootdown, and it shows up in the `TLB` row of `/proc/interrupts`."
+   },
+   {
+    "text": "It loses its time slice to the logging thread",
+    "why": "The logging thread runs on another core."
+   }
+  ],
+  "explanation": "Keep memory mapped for the life of the process, or put the logger in its own process. Then it has its own page tables, and its `munmap` can't touch yours."
+ },
+ {
+  "id": "system-calls-and-interrupts-5",
+  "question": "After a kernel update, every `clock_gettime` takes about 1 µs where it used to take 20 ns. The code hasn't changed. What should you check first?",
+  "options": [
+   {
+    "text": "Whether the branch predictor was disabled",
+    "why": "That would slow everything, not one function by a factor of 50."
+   },
+   {
+    "text": "Whether the current clock source is still `tsc`",
+    "correct": true,
+    "why": "Right. With another source, such as `hpet`, each call becomes a system call that reads a slow device."
+   },
+   {
+    "text": "Whether the CPU frequency has dropped",
+    "why": "Even a large drop would only give a factor of 2 or 3."
+   },
+   {
+    "text": "Whether huge pages are still enabled",
+    "why": "This code touches one or two pages."
+   }
+  ],
+  "explanation": "If the kernel marks the TSC as unstable, it changes the clock source, and logs a message. `/sys/devices/system/clocksource/clocksource0/current_clocksource` shows the choice."
+ },
+ {
+  "id": "system-calls-and-interrupts-6",
+  "question": "`top` shows `ksoftirqd/3` using 90% of CPU 3. What is the most likely reason?",
+  "options": [
+   {
+    "text": "A user program is calling `fork` in a loop",
+    "why": "That would show up as time in that program."
+   },
+   {
+    "text": "More network traffic is arriving on CPU 3 than softirqs can handle straight after each interrupt",
+    "correct": true,
+    "why": "Right. The kernel moves the excess to this thread, so that other work gets a chance to run."
+   },
+   {
+    "text": "CPU 3 has been isolated, so the kernel polls it",
+    "why": "Isolation doesn't create work for softirqs."
+   }
+  ],
+  "explanation": "`/proc/softirqs` would show `NET_RX` climbing fastest on CPU 3. Spread the card's queues over more cores with their interrupt affinity, and keep hot threads away from the core."
+ }
+]

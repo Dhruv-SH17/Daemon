@@ -1,0 +1,23 @@
+{
+  "title": "Trading system design",
+  "summary": "Three complete designs, worked through: market data distribution, an order gateway with risk checks, and a matching engine.",
+  "drills": [
+    "conflating-queue",
+    "pre-trade-risk",
+    "sequencer-and-replicas"
+  ],
+  "problems": [
+    "matching-engine",
+    "order-book",
+    "feed-arbitration",
+    "async-logger",
+    "wal-kv-store"
+  ],
+  "questions": [
+    "networking-01",
+    "networking-05",
+    "data-structures-02",
+    "trading-quant-01"
+  ],
+  "minutes": 8
+}

@@ -1,0 +1,15 @@
+{
+  "title": "A Fair Coin from a Biased One",
+  "difficulty": "easy",
+  "topics": [
+    "algorithms",
+    "numerics"
+  ],
+  "summary": "Make fair flips from an unfair coin, then a fair die from a fair coin.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Flip the biased coin twice. Which two results have the same probability, whatever the bias?",
+    "For the die, how many flips do you need to have at least as many equally likely results as sides?",
+    "What can you do with the results that are left over, without favouring any side?"
+  ]
+}

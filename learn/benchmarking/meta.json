@@ -1,0 +1,20 @@
+{
+  "title": "Benchmarking and latency measurement",
+  "summary": "How to time code without fooling yourself, and how to describe latency with percentiles.",
+  "drills": [
+    "scoped-timer",
+    "latency-percentiles",
+    "coordinated-omission",
+    "log-linear-histogram"
+  ],
+  "problems": [
+    "running-stats",
+    "async-logger"
+  ],
+  "questions": [
+    "cpu-10",
+    "cpu-12",
+    "networking-06"
+  ],
+  "minutes": 9
+}

@@ -1,0 +1,31 @@
+{
+  "title": "Split an Order for the Fastest Fill",
+  "difficulty": "medium",
+  "order": 53,
+  "topics": [
+    "algorithms",
+    "trading"
+  ],
+  "summary": "Divide a huge order between venues so that the last fill comes as early as possible.",
+  "estimatedMinutes": 30,
+  "hints": [
+    "It's hard to find the best time directly. But given a time, can you count the lots that could be filled by then?",
+    "If the order can be done by time t, it can be done by any later time. What kind of search does that suggest?",
+    "Check your arithmetic at the largest inputs. How large can the total number of lots across all the venues get?",
+    "Once you have the time, give each venue what it can fill by then, and stop when the order is used up."
+  ],
+  "related": [
+    {
+      "title": "LeetCode 2187: Minimum Time to Complete Trips",
+      "url": "https://leetcode.com/problems/minimum-time-to-complete-trips/"
+    },
+    {
+      "title": "LeetCode 875: Koko Eating Bananas",
+      "url": "https://leetcode.com/problems/koko-eating-bananas/"
+    },
+    {
+      "title": "LeetCode 410: Split Array Largest Sum",
+      "url": "https://leetcode.com/problems/split-array-largest-sum/"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Parse an Ethernet Frame",
+  "difficulty": "easy",
+  "topics": [
+    "networking"
+  ],
+  "summary": "Split an Ethernet frame into addresses, VLAN, type and payload.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Check that 14 bytes are there before you read any of them.",
+    "If the two bytes after the addresses are `0x8100`, four bytes have been inserted. The real type comes after them.",
+    "The VLAN id is only the low 12 bits of its 16-bit field."
+  ]
+}

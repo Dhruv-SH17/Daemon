@@ -1,0 +1,8 @@
+{
+  "title": "ABA and memory reclamation",
+  "summary": "Why a correct-looking lock-free pop is broken, and the four ways to know when memory can be freed.",
+  "minutes": 13,
+  "drills": ["tagged-pointer", "copy-on-write-config", "hazard-pointer"],
+  "problems": ["lock-free-stack", "epoch-reclamation", "shared-ptr"],
+  "questions": ["concurrency-07", "concurrency-13"]
+}

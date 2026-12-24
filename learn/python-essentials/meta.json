@@ -1,0 +1,8 @@
+{
+  "title": "Python essentials",
+  "summary": "The parts of Python that surprise C++ programmers: names, mutability, cost, NumPy and the GIL.",
+  "drills": [],
+  "problems": [],
+  "questions": [],
+  "minutes": 9
+}

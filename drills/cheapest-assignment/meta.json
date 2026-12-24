@@ -1,0 +1,15 @@
+{
+  "title": "One Order per Venue",
+  "difficulty": "hard",
+  "topics": [
+    "algorithms",
+    "trading"
+  ],
+  "summary": "Assign orders to venues at the lowest total cost, with a dynamic programme over subsets.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "With 16 orders there are 16! assignments, about 2 x 10^13. How many different *sets* of used venues are there?",
+    "If orders 0 to k - 1 are placed, all that matters for the rest is which k venues were used, not who used which.",
+    "Represent the set as bits. The number of bits set tells you which order is next."
+  ]
+}

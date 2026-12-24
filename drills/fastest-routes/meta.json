@@ -1,0 +1,15 @@
+{
+  "title": "Fastest Routes from One Venue",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Write Dijkstra's algorithm with a priority queue.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "The links have different latencies, so the first route found may not be the fastest.",
+    "Always continue from the unfinished venue that is nearest. Which structure gives you that?",
+    "You can't change an entry in a `std::priority_queue`. Push a better one, and skip stale entries when they come out."
+  ]
+}

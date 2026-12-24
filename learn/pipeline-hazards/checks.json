@@ -1,0 +1,79 @@
+[
+ {
+  "id": "pipeline-hazards-1",
+  "question": "Which hazard exists between these two instructions?\n\n```\nr1 = r2 + r3\nr2 = r4 + r5\n```",
+  "options": [
+   {
+    "text": "RAW, a true dependency",
+    "why": "The second instruction reads `r4` and `r5`. The first writes neither of them."
+   },
+   {
+    "text": "WAR, which renaming removes",
+    "correct": true,
+    "why": "The second writes `r2`, which the first reads. With a fresh physical register for the new `r2`, they can run in any order."
+   },
+   {
+    "text": "WAW, which renaming removes",
+    "why": "They write different registers: `r1` and `r2`."
+   },
+   {
+    "text": "None",
+    "why": "`r2` appears in both. If the second ran first with the same register, the first would read the wrong value."
+   }
+  ],
+  "explanation": "Write after read: the later instruction overwrites a register that the earlier one still needs. No value passes between them, so it's only a clash of names."
+ },
+ {
+  "id": "pipeline-hazards-2",
+  "question": "On the classic five-stage pipeline **with** forwarding, how many cycles does this program take in total?\n\n```\nload r1, [r9]\nadd  r2, r1, r3\nsub  r4, r2, r1\n```",
+  "answer": 8,
+  "unit": "cycles",
+  "explanation": "Three instructions without stalls take 3 + 4 = 7. The `add` uses a value loaded just before it, which costs one stall. The `sub` gets `r2` by forwarding, with no stall. 7 + 1 = 8."
+ },
+ {
+  "id": "pipeline-hazards-3",
+  "question": "The same three instructions, on the same pipeline **without** forwarding. A register can be read in ID in the same cycle as it's written in WB. How many cycles in total?\n\n```\nload r1, [r9]\nadd  r2, r1, r3\nsub  r4, r2, r1\n```",
+  "answer": 11,
+  "unit": "cycles",
+  "explanation": "Each dependent instruction right after its producer waits 2 cycles. The `add` waits 2 for `r1`, and the `sub` waits 2 for `r2`: 7 + 4 = 11."
+ },
+ {
+  "id": "pipeline-hazards-4",
+  "question": "The ideal CPI is 1. 25% of instructions are loads, and 40% of those are followed at once by an instruction that uses the value, which costs 1 cycle. 20% are branches, 10% of those are mispredicted, and each costs 15 cycles. What's the real CPI?",
+  "answer": 1.4,
+  "tolerance": 0.005,
+  "explanation": "Load-use: 0.25 * 0.4 * 1 = 0.1. Branches: 0.2 * 0.1 * 15 = 0.3. The total is 1 + 0.1 + 0.3 = 1.4. A small rate of wrong guesses costs three times as much as all the load stalls."
+ },
+ {
+  "id": "pipeline-hazards-5",
+  "question": "A core has one divider. Each division keeps it busy for 10 cycles, and it can't start another in that time. A multiplication takes 4 cycles, and one can start every cycle. Four independent values must each be divided by the same `d`. You compute `1 / d` once, then multiply. About how many cycles does that take, from the start of the division to the last result?",
+  "answer": 17,
+  "tolerance": 1,
+  "unit": "cycles",
+  "explanation": "The division takes 10. The four multiplications start in cycles 10, 11, 12 and 13, and the last one finishes at 13 + 4 = 17. Four divisions would take 40, a structural hazard. The results can differ in the last bit, because `1 / d` is rounded."
+ },
+ {
+  "id": "pipeline-hazards-6",
+  "question": "Two iterations of a loop both use register `rax` for a temporary value. Why can an out-of-order core still overlap them?",
+  "options": [
+   {
+    "text": "Forwarding passes `rax` from one iteration to the next",
+    "why": "Nothing needs passing on: each iteration computes its own value."
+   },
+   {
+    "text": "Each write to `rax` gets a different physical register",
+    "correct": true,
+    "why": "Renaming removes the WAW and WAR hazards, so each iteration has its own copy."
+   },
+   {
+    "text": "The compiler uses a different register for each iteration",
+    "why": "The loop body is one piece of code, so the register names are the same each time round."
+   },
+   {
+    "text": "The branch predictor removes the dependency",
+    "why": "Prediction lets the core fetch the next iteration early. It does nothing about registers."
+   }
+  ],
+  "explanation": "The name is reused, but no value flows between the iterations. Renaming turns each write into a new physical register, so only true (RAW) dependencies are left."
+ }
+]

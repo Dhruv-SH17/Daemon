@@ -1,0 +1,12 @@
+{
+  "title": "B-Tree Leaf: Search, Insert, Split",
+  "difficulty": "medium",
+  "topics": ["data-structures", "cache"],
+  "summary": "Write the operations on one B-tree node, the building block of a cache-friendly ordered map.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "For a node that fits in a few cache lines, you can count the smaller keys with a plain loop over all of them. It has no branch to mispredict.",
+    "`std::copy_backward` makes room for one key. `std::copy` won't do, because the ranges overlap in the wrong direction.",
+    "Write a helper that inserts into a leaf that has room. A split is then: move the upper half, set both counts, pick a side, and call the helper."
+  ]
+}

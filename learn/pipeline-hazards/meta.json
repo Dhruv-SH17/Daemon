@@ -1,0 +1,8 @@
+{
+  "title": "Pipeline hazards",
+  "summary": "The three reasons an instruction has to wait, and the tricks that hide most of them.",
+  "minutes": 10,
+  "drills": ["find-the-hazards", "pipeline-stalls"],
+  "problems": ["soa-filter", "simd-fix-parser"],
+  "questions": ["cpu-08"]
+}

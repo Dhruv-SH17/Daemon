@@ -1,0 +1,12 @@
+{
+  "title": "Wake an Event Loop from Another Thread",
+  "difficulty": "easy",
+  "topics": ["os", "concurrency"],
+  "summary": "Use an eventfd so that another thread can wake a loop that is asleep in poll or epoll.",
+  "estimatedMinutes": 8,
+  "timeoutSec": 4,
+  "hints": [
+    "An `eventfd` holds a 64-bit counter. `write` adds to it, and `read` returns it and sets it to 0. It's readable while the counter isn't 0.",
+    "What should `consume` do when there's nothing to read? Look at the flags for `eventfd`."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Sequencer and Replicas",
+  "difficulty": "medium",
+  "topics": ["data-structures", "trading"],
+  "summary": "Keep identical copies of a book of state by numbering every input and replaying what was missed.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "A replica needs the number of the next message to apply, and somewhere to keep messages that came too early.",
+    "After applying a message, the next one may already be waiting. Keep going until it isn't.",
+    "The first gap runs from the next number you need to just before the earliest message you're holding."
+  ]
+}

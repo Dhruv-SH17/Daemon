@@ -1,0 +1,15 @@
+{
+  "title": "Chained Hash Map",
+  "difficulty": "medium",
+  "topics": ["data-structures", "memory-management"],
+  "summary": "Build a hash map from buckets of linked nodes, and grow it without moving a value.",
+  "estimatedMinutes": 18,
+  "forbidden": [
+    { "pattern": "\\b(unordered_map|unordered_set|std::map|std::set)\\b", "message": "Build the buckets and nodes yourself." }
+  ],
+  "hints": [
+    "A `std::vector<Node*>` is enough for the buckets. A `Node` holds the key, the value and a `next` pointer.",
+    "To erase from a singly linked list, walk with a `Node**` that points at the link leading to the current node. Then the first node isn't a special case.",
+    "When you grow, save `node->next` before you relink the node into its new bucket."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Search a Dumped Ring Buffer",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms"
+  ],
+  "summary": "Find a sequence number in a ring buffer that was dumped part way round.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Split the range at mid. At least one half has no wrap inside it. How can you tell which?",
+    "If seq lies between the ends of the ordered half, search there. Otherwise, search the other half."
+  ]
+}

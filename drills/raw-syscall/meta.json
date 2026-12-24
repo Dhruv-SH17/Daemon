@@ -1,0 +1,15 @@
+{
+  "title": "Make a System Call by Hand",
+  "difficulty": "medium",
+  "topics": ["os", "cpu"],
+  "summary": "Enter the kernel with the syscall instruction, and turn its result into errno as libc does.",
+  "estimatedMinutes": 15,
+  "forbidden": [
+    { "pattern": "\\bsyscall\\s*\\(", "message": "Use the syscall instruction in inline assembly, not libc's syscall function." }
+  ],
+  "hints": [
+    "The number goes in `rax`. The arguments go in `rdi`, `rsi`, `rdx`, `r10`, `r8` and `r9`. Why can't the fourth be in `rcx`, where an ordinary call puts it?",
+    "The instruction overwrites `rcx` with the return address and `r11` with the flags, so list both as clobbered. The kernel may read or write your buffers, so list `memory` too.",
+    "GCC has no constraint letter for `r10`. Use `register long r10 asm(\"r10\") = a4;` and pass it as an `\"r\"` input."
+  ]
+}

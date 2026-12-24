@@ -1,0 +1,20 @@
+{
+  "title": "CRTP Handler with Default Hooks",
+  "difficulty": "medium",
+  "topics": [
+    "templates",
+    "language"
+  ],
+  "summary": "Give derived classes optional hooks, called through the base without a virtual call.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "The base is a template over the derived class, so it can cast `this` to the real type.",
+    "A plain call to `on_quote(m)` inside the base finds the base's own version, because nothing here is virtual."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\b(virtual|override|dynamic_cast|std\\s*::\\s*(function|variant|visit)|requires)\\b",
+      "message": "Use CRTP: no virtual functions, std::function, std::variant or requires expressions."
+    }
+  ]
+}

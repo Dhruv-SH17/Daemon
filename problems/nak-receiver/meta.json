@@ -1,0 +1,28 @@
+{
+  "title": "Reliable UDP Receiver with NAKs",
+  "difficulty": "hard",
+  "order": 60,
+  "topics": [
+    "networking",
+    "trading",
+    "data-structures"
+  ],
+  "summary": "Turn lossy datagrams into an ordered stream by asking for what's missing, on a schedule, and giving up when you must.",
+  "estimatedMinutes": 60,
+  "hints": [
+    "Every sequence number from `next_seq()` up to the highest one known is in one of two states: missing or held. Keep one slot for each in a ring of `window` slots, indexed by `seq % window`.",
+    "Data and heartbeats both tell you that messages exist. Write one private function that marks everything up to a given number as missing, with its first due time, and call it from both.",
+    "A lower missing number has always been asked for at least as many times as a higher one. So losses always happen at the front, which makes `on_lost` and delivery one loop.",
+    "In `on_timer`, deal with the front first: lost messages, then whatever they were holding back. After that, scan the rest for those that are due, and join neighbours into requests."
+  ],
+  "related": [
+    {
+      "title": "LeetCode 228: Summary Ranges",
+      "url": "https://leetcode.com/problems/summary-ranges/"
+    },
+    {
+      "title": "LeetCode 352: Data Stream as Disjoint Intervals",
+      "url": "https://leetcode.com/problems/data-stream-as-disjoint-intervals/"
+    }
+  ]
+}

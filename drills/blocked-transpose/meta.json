@@ -1,0 +1,12 @@
+{
+  "title": "Blocked Transpose",
+  "difficulty": "medium",
+  "topics": ["cache", "cpu", "numerics"],
+  "summary": "Transpose a large matrix tile by tile, so that every line you load is fully used.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Swapping the loops doesn't help here: one of the two matrices is always walked down its columns.",
+    "Handle one small square tile at a time, such as 8 x 8 or 16 x 16. A tile touches only a few lines of each matrix.",
+    "You need four loops: two over tile corners, and two inside the tile. Use std::min for the end of the last tile in each direction."
+  ]
+}

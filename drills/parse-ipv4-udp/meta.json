@@ -1,0 +1,14 @@
+{
+  "title": "Parse IPv4 and UDP Headers",
+  "difficulty": "medium",
+  "topics": [
+    "networking"
+  ],
+  "summary": "Go from raw IP bytes to a UDP payload without trusting any length field.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "The IPv4 header isn't always 20 bytes. The low 4 bits of the first byte give its length in 4-byte words.",
+    "The buffer can be longer than the packet, because Ethernet pads short frames. Cut it down to the total length first.",
+    "Check each length against the space that's really there, and against the smallest value that makes sense."
+  ]
+}

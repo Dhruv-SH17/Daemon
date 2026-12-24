@@ -1,0 +1,20 @@
+{
+  "title": "Four Hidden Bugs",
+  "difficulty": "medium",
+  "topics": [
+    "language"
+  ],
+  "summary": "Find the undefined behaviour in four short functions that look right and pass a casual test.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "`last_index_of`: what type is `i`, and can it ever be less than zero?",
+    "`longest_name`: what does `name` refer to once the loop moves on?",
+    "`checksum` and `rotate_left`: which operators are undefined for some values of a signed integer, or of a shift count?"
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\brotl\\b",
+      "message": "Write the rotation with shifts, not std::rotl."
+    }
+  ]
+}

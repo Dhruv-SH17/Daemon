@@ -1,0 +1,11 @@
+{
+  "title": "Which Lines Does It Touch?",
+  "difficulty": "easy",
+  "topics": ["cache", "cpu"],
+  "summary": "Count the cache lines behind an object, and the array elements that straddle two of them.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "Find the line number of the first byte and of the last byte.",
+    "The last byte is at `addr + size - 1`. What if the size is 0?"
+  ]
+}

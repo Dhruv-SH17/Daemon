@@ -1,0 +1,14 @@
+{
+  "title": "Backtracking and bits",
+  "summary": "Search every possibility without repeating or wasting work, and pack small sets into one integer.",
+  "minutes": 8,
+  "drills": [
+    "two-unmatched-ids",
+    "all-lot-splits",
+    "cheapest-assignment"
+  ],
+  "problems": [
+    "bit-toolkit"
+  ],
+  "questions": []
+}

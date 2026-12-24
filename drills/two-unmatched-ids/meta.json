@@ -1,0 +1,21 @@
+{
+  "title": "Two Unmatched IDs",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "cpu"
+  ],
+  "summary": "Find the two IDs that appear once, with nothing but exclusive or.",
+  "estimatedMinutes": 10,
+  "forbidden": [
+    {
+      "pattern": "\\b((unordered_)?(multi)?(set|map)|bitset|sort|deque|list|array)\\b",
+      "message": "Constant extra memory only: no containers and no sorting."
+    }
+  ],
+  "hints": [
+    "What is x ^ x? So what is left after combining every ID with exclusive or?",
+    "You now have a ^ b. What does a bit that is set in it tell you about a and b?",
+    "Use one such bit to split the IDs into two groups."
+  ]
+}

@@ -1,0 +1,116 @@
+[
+ {
+  "id": "processes-and-threads-1",
+  "question": "How many processes exist after this runs in one process, counting the original?\n\n```cpp\nfork();\nfork();\nfork();\n```",
+  "answer": 8,
+  "explanation": "Each `fork` doubles the number of processes, because every process that exists at that point runs the next line. So it's 2 x 2 x 2 = 8."
+ },
+ {
+  "id": "processes-and-threads-2",
+  "question": "A parent has a global `int x = 1`. It forks, the child sets `x = 2` and exits, and the parent waits, then prints `x`. What is printed?",
+  "options": [
+   {
+    "text": "2, because the child inherits the parent's memory",
+    "why": "It inherits the contents. The page is copied when the child writes to it."
+   },
+   {
+    "text": "1, because the child's write goes to its own copy",
+    "correct": true,
+    "why": "Right. After a fork, private memory is copy-on-write."
+   },
+   {
+    "text": "Either, because the two processes race",
+    "why": "There's nothing to race on: they don't share the variable. The wait orders them anyway."
+   }
+  ],
+  "explanation": "`fork` gives the child the same values at the same addresses, but writes are private. To share, you need a `MAP_SHARED` mapping, created before the fork or opened by name."
+ },
+ {
+  "id": "processes-and-threads-3",
+  "question": "A program with eight threads calls `fork`. The child calls `std::string s(100, 'x')`, and very rarely hangs. Why?",
+  "options": [
+   {
+    "text": "The child's other seven threads compete for the CPU",
+    "why": "They don't exist in the child. Only the thread that called `fork` does."
+   },
+   {
+    "text": "`std::string` can't be used after `fork`",
+    "why": "In a program with one thread it's fine."
+   },
+   {
+    "text": "Another thread may have held a lock inside `malloc` at the time of the fork",
+    "correct": true,
+    "why": "Right. The locked state is copied, but the thread that would unlock it isn't."
+   },
+   {
+    "text": "Copy-on-write makes the allocation block until the parent exits",
+    "why": "A copy-on-write fault takes a microsecond or so. It doesn't wait for the parent."
+   }
+  ],
+  "explanation": "Between `fork` and `exec`, call only async-signal-safe functions if the parent had several threads. glibc takes care of its own `malloc` lock in many cases, but POSIX gives no such promise, and other libraries' locks have the same problem."
+ },
+ {
+  "id": "processes-and-threads-4",
+  "question": "Your server starts a helper program for each request. After a few days `fork` fails with `EAGAIN`, and `ps` shows thousands of `<defunct>` entries. What's missing?",
+  "options": [
+   {
+    "text": "`kill` for each helper when its request ends",
+    "why": "They've already ended. A zombie can't be killed."
+   },
+   {
+    "text": "`waitpid` for each helper",
+    "correct": true,
+    "why": "Right. The kernel keeps each exit status, and its process id, until the parent collects it."
+   },
+   {
+    "text": "`O_CLOEXEC` on the server's sockets",
+    "why": "That would stop descriptors leaking into the helpers. It has nothing to do with process ids."
+   },
+   {
+    "text": "A larger memory limit",
+    "why": "Zombies hold almost no memory. The limit reached is on the number of tasks."
+   }
+  ],
+  "explanation": "A defunct process has exited, but its parent hasn't read the status. Collect it with `waitpid`, or call `waitpid(-1, &s, WNOHANG)` in a loop on each `SIGCHLD`."
+ },
+ {
+  "id": "processes-and-threads-5",
+  "question": "A strategy and its feed handler are two processes that share a ring buffer in shared memory. Compared with two threads and the same ring, how does the cost of passing one message differ?",
+  "options": [
+   {
+    "text": "Much higher, because each access goes through the kernel",
+    "why": "The kernel only sets up the mapping. After that, accesses are ordinary loads and stores."
+   },
+   {
+    "text": "Higher, because each message needs a context switch",
+    "why": "Each process runs on its own core, just as the threads would."
+   },
+   {
+    "text": "About the same",
+    "correct": true,
+    "why": "Right. In both cases one cache line moves between two cores."
+   }
+  ],
+  "explanation": "Once the pages are mapped in both processes, the hardware doesn't care which process a core is running. Isolation costs you in setup, and in not being able to share pointers. It doesn't cost you per message."
+ },
+ {
+  "id": "processes-and-threads-6",
+  "question": "Why should `pipe2(fds, O_CLOEXEC)` be used in place of `pipe(fds)` followed by `fcntl(fds[0], F_SETFD, FD_CLOEXEC)`?",
+  "options": [
+   {
+    "text": "`fcntl` can't set close-on-exec on a pipe",
+    "why": "It can."
+   },
+   {
+    "text": "Another thread could fork and exec between the two calls",
+    "correct": true,
+    "why": "Right. The new program would then inherit the pipe, and might keep its write end open."
+   },
+   {
+    "text": "The flag set by `fcntl` is lost at the next `fork`",
+    "why": "Descriptor flags are copied by `fork`. The flag acts at `exec`."
+   }
+  ],
+  "explanation": "The window is small, but the effect is nasty: a pipe that never reports end of file, because an unrelated program is holding it. That's why `open`, `socket`, `accept4` and others all accept a close-on-exec flag directly."
+ }
+]

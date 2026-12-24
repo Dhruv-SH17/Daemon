@@ -1,0 +1,12 @@
+{
+  "title": "Bars and VWAP from Trades",
+  "difficulty": "easy",
+  "topics": ["trading", "algorithms"],
+  "summary": "Summarise a stream of trades into open, high, low, close, volume and VWAP for each interval.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Integer division gives a trade's bar: `t_ns / interval_ns * interval_ns`.",
+    "Start a new bar when there isn't one yet, or when the start time differs from the last bar's.",
+    "Keep the running sum of price times quantity as an integer beside the bar, and divide when the bar is finished."
+  ]
+}

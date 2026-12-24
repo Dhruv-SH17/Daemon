@@ -1,0 +1,12 @@
+{
+  "title": "Binomial Option Pricer",
+  "difficulty": "medium",
+  "topics": ["trading", "numerics", "algorithms"],
+  "summary": "Price European and American options by working backwards through a tree of prices.",
+  "estimatedMinutes": 18,
+  "hints": [
+    "After `j` steps there are only `j + 1` different prices, because an up then a down is the same as a down then an up. With `i` ups, the price is `S * u^(2i - j)`.",
+    "One array is enough. Fill it with the payoffs at expiry, then overwrite it in place, from index 0 upwards, for each earlier step.",
+    "For an American option, work out the stock price at each node and compare with exercising there."
+  ]
+}

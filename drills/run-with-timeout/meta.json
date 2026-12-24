@@ -1,0 +1,16 @@
+{
+  "title": "Run a Program with a Time Limit",
+  "difficulty": "hard",
+  "topics": ["os"],
+  "summary": "Start a program, wait without spinning, and kill it and everything it started if it runs too long.",
+  "estimatedMinutes": 25,
+  "timeoutSec": 4,
+  "forbidden": [
+    { "pattern": "\\b(system|popen|posix_spawnp?)\\s*\\(", "message": "Use fork and exec yourself." }
+  ],
+  "hints": [
+    "`waitpid` has no timeout. `pidfd_open` gives you a descriptor that becomes readable when the process ends, and `poll` has a timeout.",
+    "Killing a shell doesn't kill what it started. Put the child in a process group of its own with `setpgid`, then send the signal to the whole group with `kill(-pid, SIGKILL)`.",
+    "The parent may call `kill` before the child has run `setpgid`. Call `setpgid` in both. After the kill, you still have to `waitpid`."
+  ]
+}

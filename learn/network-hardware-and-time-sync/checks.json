@@ -1,0 +1,61 @@
+[
+ {
+  "id": "network-hardware-and-time-sync-1",
+  "question": "A 1,250-byte frame (counting everything on the wire) crosses 3 store-and-forward switches at 10 Gbit/s. Each adds 500 ns of processing on top. The cables add up to 100 m, at 5 ns per metre. How many microseconds pass between the first bit leaving the sender and the last bit arriving?",
+  "answer": 6,
+  "tolerance": 0.01,
+  "unit": "µs",
+  "explanation": "The frame is serialised 4 times, once by the sender and once by each switch: 4 * 1 µs. Add 3 * 0.5 µs for processing and 0.5 µs for the cables, which makes 6 µs. With cut-through switches of the same processing delay it's 3 µs, since the frame is serialised only once."
+ },
+ {
+  "id": "network-hardware-and-time-sync-2",
+  "question": "A slave clock gives `t1 = 1000`, `t2 = 1900`, `t3 = 3000`, `t4 = 2700` (in ns). By how many nanoseconds is the slave ahead of the master? Assume equal delays in both directions.",
+  "answer": 600,
+  "unit": "ns",
+  "explanation": "t2 - t1 = 900 and t4 - t3 = -300. The offset is (900 + 300) / 2 = 600 ns. The delay is (900 - 300) / 2 = 300 ns."
+ },
+ {
+  "id": "network-hardware-and-time-sync-3",
+  "question": "PTP messages from master to slave always wait 3 µs in a congested switch. In the other direction they don't wait. How large is the error in the calculated offset, in microseconds?",
+  "answer": 1.5,
+  "tolerance": 0.01,
+  "unit": "µs",
+  "explanation": "The error is half the asymmetry. It's constant, so averaging many measurements doesn't reduce it. A transparent clock in the switch would report the wait, so that it could be subtracted."
+ },
+ {
+  "id": "network-hardware-and-time-sync-4",
+  "question": "A clock drifts by 20 parts per million, and is corrected at regular intervals. What's the longest interval, in milliseconds, that keeps the error from drift below 1 µs?",
+  "answer": 50,
+  "tolerance": 0.5,
+  "unit": "ms",
+  "explanation": "20 ppm is 20 µs per second. It takes 1/20 s = 50 ms to drift by 1 µs. In practice, the software also estimates the drift rate and corrects for it, so the clock stays close between messages."
+ },
+ {
+  "id": "network-hardware-and-time-sync-5",
+  "question": "Two sites are 60 km apart in a straight line. Fibre runs for 70 km at 5 ns per metre. Microwave goes straight, at 3.34 ns per metre. How many microseconds does microwave save, one way?",
+  "answer": 149.6,
+  "tolerance": 1,
+  "unit": "µs",
+  "explanation": "Fibre takes 70,000 * 5 = 350 µs. Microwave takes 60,000 * 3.34 = 200.4 µs. The difference is 149.6 µs, partly from the speed and partly from the straighter path."
+ },
+ {
+  "id": "network-hardware-and-time-sync-6",
+  "question": "A cut-through switch has 10 Gbit/s inputs and one 25 Gbit/s output. A frame arrives on a 10 Gbit/s port, bound for the output. What does the switch do?",
+  "options": [
+   {
+    "text": "It cuts through as usual, as soon as it has read the address",
+    "why": "The output would overtake the input, and run out of bytes."
+   },
+   {
+    "text": "It must buffer most or all of the frame before it starts to send",
+    "correct": true,
+    "why": "It has to be sure that the bytes will be there when they're needed."
+   },
+   {
+    "text": "It sends the frame at 10 Gbit/s on the faster port",
+    "why": "A port's bit rate is fixed by the link, not chosen for each frame."
+   }
+  ],
+  "explanation": "At 25 Gbit/s the frame leaves faster than it comes in. If the switch started early, it would run out of bytes in the middle, and Ethernet frames can't pause. So a faster link after a slower one can cost you the cut-through advantage."
+ }
+]

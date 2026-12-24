@@ -1,0 +1,12 @@
+{
+  "title": "Token Bucket Rate Limiter",
+  "difficulty": "medium",
+  "topics": ["algorithms", "numerics"],
+  "summary": "Keep a client within an exchange's message limit, with exact integer arithmetic.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "You don't need a timer. When a request comes, work out how many tokens have arrived since the last one.",
+    "Turning elapsed time into whole tokens loses the remainder every time. Which unit would let you keep it?",
+    "Count in billionths of a token: `rate` tokens a second is exactly `rate` of those per nanosecond. Then check how large `elapsed * rate` can get."
+  ]
+}

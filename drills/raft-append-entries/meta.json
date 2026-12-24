@@ -1,0 +1,12 @@
+{
+  "title": "Raft: Append Entries on a Follower",
+  "difficulty": "medium",
+  "topics": ["data-structures", "algorithms"],
+  "summary": "Accept, reject or repair a follower's log so that it matches the leader's, even when messages arrive late.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "Take it in order: is the sender out of date? Does my log contain the entry just before the new ones? Only then change the log.",
+    "A delayed copy of an old message can hold fewer entries than you already have. If they all match, nothing should be removed.",
+    "The message only proves that your log matches up to its last entry. That limits how far you can commit."
+  ]
+}

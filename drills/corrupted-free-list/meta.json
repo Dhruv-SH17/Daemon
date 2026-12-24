@@ -1,0 +1,21 @@
+{
+  "title": "Where the Free List Loops",
+  "difficulty": "medium",
+  "topics": [
+    "data-structures",
+    "algorithms",
+    "memory-management"
+  ],
+  "summary": "Find where a corrupted list starts to loop, in constant memory.",
+  "estimatedMinutes": 12,
+  "forbidden": [
+    {
+      "pattern": "\\b(vector|(unordered_)?(multi)?(set|map)|deque|list|new|malloc|array)\\b",
+      "message": "Constant extra memory only: no containers or allocation."
+    }
+  ],
+  "hints": [
+    "Send two pointers through the list, one twice as fast. What happens if there is a loop?",
+    "After they meet, start one of them again from the head and move both one step at a time."
+  ]
+}

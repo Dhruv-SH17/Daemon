@@ -1,0 +1,8 @@
+{
+  "title": "Pipelines and out-of-order execution",
+  "summary": "How a core runs several instructions per cycle, and why a chain of dependent ones stops it.",
+  "minutes": 11,
+  "drills": ["critical-path", "break-the-chain"],
+  "problems": ["soa-filter", "cache-blocking"],
+  "questions": ["cpu-06", "cpu-09"]
+}

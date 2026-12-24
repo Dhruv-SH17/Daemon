@@ -1,0 +1,32 @@
+{
+  "title": "Compile a Trading Formula",
+  "difficulty": "hard",
+  "order": 57,
+  "topics": [
+    "algorithms",
+    "data-structures",
+    "trading"
+  ],
+  "summary": "Parse an arithmetic formula once, then evaluate it many times with new market data.",
+  "estimatedMinutes": 50,
+  "hints": [
+    "Write the grammar first. An expression is terms joined by + and -. A term is factors joined by * and /. What is a factor?",
+    "Give each grammar rule one function. Each reads its part and leaves the position just after it.",
+    "Use a loop for + and -, not recursion on the right-hand side. Otherwise 10 - 3 - 2 becomes 10 - (3 - 2).",
+    "Instead of calculating while you parse, emit steps in postfix order: operands first, then the operator. Then evaluation is one loop with a stack."
+  ],
+  "related": [
+    {
+      "title": "LeetCode 224: Basic Calculator",
+      "url": "https://leetcode.com/problems/basic-calculator/"
+    },
+    {
+      "title": "LeetCode 227: Basic Calculator II",
+      "url": "https://leetcode.com/problems/basic-calculator-ii/"
+    },
+    {
+      "title": "LeetCode 150: Evaluate Reverse Polish Notation",
+      "url": "https://leetcode.com/problems/evaluate-reverse-polish-notation/"
+    }
+  ]
+}

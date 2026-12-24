@@ -1,0 +1,12 @@
+{
+  "title": "Scoped Timer",
+  "difficulty": "easy",
+  "topics": ["language"],
+  "summary": "Write an RAII timer that adds the time spent in a scope to a running total, exactly once.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "The timer needs to remember two things: when it started, and where to add the result.",
+    "`stop`, the destructor and a moved-from timer all come down to one question: is there still something to record?",
+    "A null pointer to the total can mean \"already recorded\"."
+  ]
+}

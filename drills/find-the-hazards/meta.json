@@ -1,0 +1,11 @@
+{
+  "title": "Find the Hazards",
+  "difficulty": "easy",
+  "topics": ["cpu"],
+  "summary": "Name the data hazards between two instructions, and decide whether they can swap places.",
+  "estimatedMinutes": 7,
+  "hints": [
+    "Read each name backwards in time. Read after write: the second instruction reads what the first one wrote.",
+    "A store has no destination register. Two instructions without one don't write the same register."
+  ]
+}

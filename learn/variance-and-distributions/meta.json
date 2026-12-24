@@ -1,0 +1,13 @@
+{
+  "title": "Variance and distributions",
+  "summary": "How risk adds up, and the few distributions that answer most questions.",
+  "minutes": 16,
+  "drills": [
+    "dice-sum-distribution"
+  ],
+  "problems": [
+    "running-stats",
+    "monte-carlo"
+  ],
+  "questions": []
+}

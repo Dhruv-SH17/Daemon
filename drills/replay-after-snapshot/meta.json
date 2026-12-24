@@ -1,0 +1,12 @@
+{
+  "title": "Replay after a Snapshot",
+  "difficulty": "easy",
+  "topics": ["networking", "algorithms", "trading"],
+  "summary": "Join a snapshot to the live updates that were buffered while it was on its way.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Sort by `seq` first. Then a single pass is enough.",
+    "Keep `next`, the number you need now, starting at `snapshot_seq + 1`. Each update is below it, equal to it or above it.",
+    "Below means old or a duplicate, so skip it. Above means a gap."
+  ]
+}

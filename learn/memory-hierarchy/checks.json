@@ -1,0 +1,77 @@
+[
+ {
+  "id": "memory-hierarchy-1",
+  "question": "A loop reads one 8-byte field from each of 1,000,000 structs. Each struct is 48 bytes, and they're packed one after another in an array that starts on a cache line. Every struct's line has to be loaded. About how many 64-byte lines does the scan load?",
+  "answer": 750000,
+  "tolerance": 1000,
+  "unit": "lines",
+  "explanation": "The array is 48,000,000 bytes, which is 750,000 lines of 64 bytes. Some lines hold the field of two structs, but every line holds at least one, so all of them are loaded. (With 48-byte steps, you can't jump over a whole 64-byte line.) Moving the field to its own array would need only 125,000."
+ },
+ {
+  "id": "memory-hierarchy-2",
+  "question": "Every read takes 1 ns in L1. 5% of reads miss L1, and those spend a further 4 ns in L2. 20% of the reads that reach L2 miss there too, and spend a further 100 ns in memory. What's the average time per read?",
+  "answer": 2.2,
+  "tolerance": 0.01,
+  "unit": "ns",
+  "explanation": "1 + 0.05 * (4 + 0.2 * 100) = 1 + 0.05 * 24 = 2.2 ns. Only 1% of reads go to memory, yet they add 1 ns of the 2.2."
+ },
+ {
+  "id": "memory-hierarchy-3",
+  "question": "You sum a very large array of 4-byte `int`s in order. Ignoring the prefetcher, what fraction of the reads miss the cache? Lines are 64 bytes.",
+  "answer": 0.0625,
+  "tolerance": 0.0005,
+  "explanation": "A line holds 16 `int`s. The first read of each line misses and the next 15 hit, so it's 1/16, or 6.25%. In practice, the prefetcher hides most of those misses too."
+ },
+ {
+  "id": "memory-hierarchy-4",
+  "question": "A linked list has 20,000 nodes scattered across memory, and none of them are cached. A memory read takes 100 ns. About how long does it take to walk the list, in microseconds?",
+  "answer": 2000,
+  "tolerance": 1,
+  "unit": "µs",
+  "explanation": "Each node's address is only known when the previous node arrives, so the misses can't overlap. 20,000 * 100 ns = 2,000,000 ns = 2,000 µs. The same values in a contiguous array would take a few microseconds."
+ },
+ {
+  "id": "memory-hierarchy-5",
+  "question": "Two loops each make 1 million reads at random places in a 1 GiB array. In loop A, each index comes from a precomputed list that's read in order. In loop B, each index is the value just read. Which statement is right?",
+  "options": [
+   {
+    "text": "They take about the same time, because both miss the cache on nearly every read",
+    "why": "The number of misses is about the same, but in one loop they can overlap."
+   },
+   {
+    "text": "A is much faster, because the core can work on many of its misses at once",
+    "correct": true,
+    "why": "The addresses in A don't depend on earlier reads, so the core starts many of them before the first one returns."
+   },
+   {
+    "text": "A is much faster, because the prefetcher learns the random pattern",
+    "why": "The prefetcher can help with the list of indices, but it can't predict random addresses."
+   },
+   {
+    "text": "B is faster, because it reads only one array",
+    "why": "A does read a second array, but in order, which costs little. B has to wait for each miss to finish."
+   }
+  ],
+  "explanation": "A is limited by how many misses the core can have in flight, and B by the latency of each one. This is why benchmarks measure latency with a chain of dependent reads."
+ },
+ {
+  "id": "memory-hierarchy-6",
+  "question": "A function takes 200 ns in a benchmark that calls it in a tight loop. In production it's called about once a second, and takes 3 µs. The code and the inputs are the same. What's the most likely reason?",
+  "options": [
+   {
+    "text": "The compiler optimises code better inside a loop",
+    "why": "The same compiled function runs in both cases."
+   },
+   {
+    "text": "Its code and data are no longer in the caches when it runs",
+    "correct": true,
+    "why": "In a second, other work has replaced them. The function then pays for dozens of misses."
+   },
+   {
+    "text": "Its data has been moved to disk",
+    "why": "A read from disk would cost far more than 3 µs in total, and it only happens when memory runs short."
+   }
+  ],
+  "explanation": "Between calls, other work fills the caches, the TLB and the branch predictor. 2.8 µs is only about 28 trips to main memory. Keeping the path warm with regular dummy calls is a common remedy."
+ }
+]

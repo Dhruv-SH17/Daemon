@@ -1,0 +1,18 @@
+{
+  "title": "Socket programming",
+  "summary": "The system calls behind every network program, what each return value means, and the options worth knowing.",
+  "minutes": 14,
+  "drills": [
+    "send-all",
+    "echo-server",
+    "connect-with-timeout",
+    "non-blocking-send-queue"
+  ],
+  "problems": [
+    "raii-fd",
+    "epoll-reader"
+  ],
+  "questions": [
+    "os-linux-07"
+  ]
+}

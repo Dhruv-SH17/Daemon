@@ -1,0 +1,48 @@
+[
+ {
+  "id": "binary-search-1",
+  "question": "At most how many times does the loop in `first_true` run for a range of 1,000 items?",
+  "answer": 10,
+  "explanation": "The range at least halves each time: 1000, 500, 250, 125, 62, 31, 15, 7, 3, 1, 0."
+ },
+ {
+  "id": "binary-search-2",
+  "question": "What's wrong with this search for the **last** true index?\n\n```cpp\nwhile (lo < hi) {\n    int mid = lo + (hi - lo) / 2;\n    if (ok(mid)) lo = mid;\n    else hi = mid - 1;\n}\n```",
+  "options": [
+   {
+    "text": "It can loop for ever when two items are left",
+    "correct": true,
+    "why": "`mid` rounds down to `lo`, so `lo = mid` makes no progress."
+   },
+   {
+    "text": "It can skip the answer",
+    "why": "`hi = mid - 1` only drops a false position."
+   },
+   {
+    "text": "`mid` can overflow",
+    "why": "This is the safe form."
+   }
+  ],
+  "explanation": "With `hi == lo + 1`, `mid` is `lo`. Round `mid` up, or find the first false and subtract 1."
+ },
+ {
+  "id": "binary-search-3",
+  "question": "Which question suits binary search on the answer?",
+  "options": [
+   {
+    "text": "The fewest servers that finish all the jobs by noon",
+    "correct": true,
+    "why": "If m servers are enough, so are m + 1."
+   },
+   {
+    "text": "A window length whose average price is exactly 100",
+    "why": "Whether one length works says nothing about longer ones."
+   },
+   {
+    "text": "The cheapest number of servers, where cost falls and then rises",
+    "why": "There's no single change from no to yes."
+   }
+  ],
+  "explanation": "The check must be monotonic in the candidate."
+ }
+]

@@ -1,0 +1,12 @@
+{
+  "title": "A Pointer That Works in Shared Memory",
+  "difficulty": "medium",
+  "topics": ["os", "memory-management"],
+  "summary": "Store a distance instead of an address, so that links survive being mapped somewhere else.",
+  "estimatedMinutes": 18,
+  "hints": [
+    "Store the target's address minus `this`. What must happen when an `OffsetPtr` is copied to a different address?",
+    "A distance of 0 means 'points to itself', which a circular list can need. Which distance can never occur when everything is aligned?",
+    "Do the arithmetic on `std::uintptr_t`, since subtracting pointers into different objects is undefined."
+  ]
+}

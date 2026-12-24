@@ -1,0 +1,15 @@
+{
+  "title": "Network Groups",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Write union-find, and answer connectivity questions while links are being added.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Give each machine a parent. Two machines are connected when following parents leads to the same root.",
+    "Attach the smaller group to the larger one, and shorten the path as you search.",
+    "Which three things must stay the same when two machines are already connected?"
+  ]
+}

@@ -1,0 +1,72 @@
+[
+ {
+  "id": "object-lifetime-1",
+  "question": "A class declares `Logger log; Socket sock;`, in that order. Its constructor is `C() : sock(open()), log(\"c\") {}`, and `open()` throws. What has happened by the time the exception leaves?",
+  "options": [
+   {
+    "text": "Nothing was constructed",
+    "why": "`log` is declared first, so it's built before `open()` is called."
+   },
+   {
+    "text": "`log` was constructed, then destroyed",
+    "correct": true,
+    "why": "Declaration order decides, whatever the list says."
+   },
+   {
+    "text": "`log` was constructed, and leaks",
+    "why": "It's a finished member, so it's destroyed."
+   },
+   {
+    "text": "`~C` ran",
+    "why": "`C`'s constructor didn't finish."
+   }
+  ],
+  "explanation": "Members are initialised in declaration order, and finished members are destroyed when the constructor throws."
+ },
+ {
+  "id": "object-lifetime-2",
+  "question": "Which line leaves something dangling?",
+  "options": [
+   {
+    "text": "`const std::string& s = std::string(\"bid\");`",
+    "why": "The temporary is bound directly to the reference, so its life is extended."
+   },
+   {
+    "text": "`std::string&& s = std::string(\"bid\");`",
+    "why": "Extension works for rvalue references too."
+   },
+   {
+    "text": "`std::string_view s = std::string(\"bid\");`",
+    "correct": true,
+    "why": "Nothing extends the temporary: a view is an ordinary object holding a pointer."
+   }
+  ],
+  "explanation": "Lifetime extension needs a reference bound directly to the temporary, or to part of it."
+ },
+ {
+  "id": "object-lifetime-3",
+  "question": "How many elements does `std::vector<int> v{8, 1};` have?",
+  "answer": 2,
+  "explanation": "Braces prefer the `initializer_list` constructor. `v(8, 1)` would have eight elements."
+ },
+ {
+  "id": "object-lifetime-4",
+  "question": "You construct a 100-character `std::string` in a stack buffer with placement new, then return. What's wrong?",
+  "options": [
+   {
+    "text": "Nothing: the buffer is on the stack",
+    "why": "The string also owns heap memory."
+   },
+   {
+    "text": "The string's heap memory leaks",
+    "correct": true,
+    "why": "Nobody ran its destructor."
+   },
+   {
+    "text": "The string is destroyed twice",
+    "why": "It isn't destroyed at all."
+   }
+  ],
+  "explanation": "The compiler doesn't track objects made with placement new. End them with `std::destroy_at(p)`."
+ }
+]

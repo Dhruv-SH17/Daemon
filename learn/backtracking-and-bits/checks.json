@@ -1,0 +1,48 @@
+[
+ {
+  "id": "backtracking-and-bits-1",
+  "question": "What is `44 & -44`?",
+  "answer": 4,
+  "explanation": "44 is 101100 in binary. The lowest set bit is worth 4."
+ },
+ {
+  "id": "backtracking-and-bits-2",
+  "question": "In a search that lists combinations, what changes if you recurse with `i` instead of `i + 1`?",
+  "options": [
+   {
+    "text": "Each item can be used repeatedly",
+    "correct": true,
+    "why": "The next choice may be the same item again."
+   },
+   {
+    "text": "You get every ordering",
+    "why": "That needs starting from 0. Choices still never go backwards here."
+   },
+   {
+    "text": "Nothing",
+    "why": "It would always recurse with the item already used, so results differ."
+   }
+  ],
+  "explanation": "Passing `i` keeps the current item available to the next level."
+ },
+ {
+  "id": "backtracking-and-bits-3",
+  "question": "A set of 40 flags is kept in a `std::uint64_t mask`. What's wrong with `mask |= 1 << 35;`?",
+  "options": [
+   {
+    "text": "`1` is a 32-bit `int`, so the shift is undefined behaviour",
+    "correct": true,
+    "why": "The shift count is larger than the width of the type."
+   },
+   {
+    "text": "`|=` needs both sides to have the same type",
+    "why": "The right side would be converted without trouble."
+   },
+   {
+    "text": "Nothing",
+    "why": "The destination's type doesn't affect how the shift is done."
+   }
+  ],
+  "explanation": "The shift is done in `int`, before it's widened. Use `std::uint64_t{1} << 35`."
+ }
+]

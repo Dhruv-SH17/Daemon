@@ -1,0 +1,15 @@
+{
+  "title": "Simulate a Switch Port in a Burst",
+  "difficulty": "medium",
+  "topics": [
+    "networking",
+    "algorithms"
+  ],
+  "summary": "Find out when each frame leaves a congested port, and which frames are lost.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "A frame starts to leave at the later of two moments: when it arrives, and when the port finishes the one before.",
+    "Keep a queue of frames that haven't fully left, with their departure times. Before each arrival, remove those that have.",
+    "A dropped frame doesn't use the port or the buffer."
+  ]
+}

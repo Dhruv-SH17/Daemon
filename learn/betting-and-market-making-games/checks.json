@@ -1,0 +1,95 @@
+[
+ {
+  "id": "betting-and-market-making-games-1",
+  "question": "A bet pays 5 to 2, so you win £5 for each £2 staked. What probability of winning do you need to break even?",
+  "answer": 0.28571429,
+  "tolerance": 0.005,
+  "explanation": "The odds are `b = 2.5`, so you need `1 / (2.5 + 1) = 2/7 = 0.286`. As a check: `2/7 × 5 = 10/7`, and `5/7 × 2 = 10/7`."
+ },
+ {
+  "id": "betting-and-market-making-games-2",
+  "question": "You pay £10 to roll two dice. If the total is 10 or more, you get £50 back. Otherwise, you get nothing. What is your expected **profit**, in pounds?",
+  "answer": -1.6666667,
+  "tolerance": 0.017,
+  "explanation": "There are 3 + 2 + 1 = 6 ways to make 10, 11 or 12, so you win with probability 1/6. `50/6 - 10 = -1.67`. You lose £1.67 a game on average, so the answer is negative."
+ },
+ {
+  "id": "betting-and-market-making-games-3",
+  "question": "A contract pays £1 for each point by which the sum of two dice is **above 8**, and nothing otherwise. What is its fair price, in pounds?",
+  "answer": 0.55555556,
+  "tolerance": 0.006,
+  "explanation": "A total of 9 pays 1 (4 ways), 10 pays 2 (3 ways), 11 pays 3 (2 ways) and 12 pays 4 (1 way). `(4 + 6 + 6 + 4) / 36 = 20/36 = 0.56`.\n\nThis is a call option on the dice with a strike of 8. The average total is only 7, but the option still has value."
+ },
+ {
+  "id": "betting-and-market-making-games-4",
+  "question": "A coin lands heads 55% of the time, and pays even money. What fraction of your wealth does Kelly say to bet on heads?",
+  "answer": 0.1,
+  "tolerance": 0.001,
+  "explanation": "At even money, Kelly is `2p - 1 = 1.1 - 1 = 0.1`."
+ },
+ {
+  "id": "betting-and-market-making-games-5",
+  "question": "A bet wins 30% of the time and pays 3 to 1. What is the Kelly fraction?",
+  "answer": 0.066666667,
+  "tolerance": 0.001,
+  "explanation": "The expected profit per £1 is `0.3 × 3 - 0.7 = 0.2`. Divide by the odds: `0.2 / 3 = 0.067`.\n\nThe edge per £1 is twice that of the coin in the last question, but the bet is smaller, because it loses more often."
+ },
+ {
+  "id": "betting-and-market-making-games-6",
+  "question": "You bet **half** your wealth on each flip of a fair coin that pays even money. You start with £100, and get one win and one loss. How much do you have, in pounds?",
+  "answer": 75,
+  "explanation": "`100 × 1.5 × 0.5 = 75`, in either order. The bet is fair, yet an equal number of wins and losses costs you a quarter of your money. That's why growth depends on the average **logarithm**, and why big bets are punished."
+ },
+ {
+  "id": "betting-and-market-making-games-7",
+  "question": "Bookmaker A offers decimal odds of 2.10 on a player winning a match. Bookmaker B offers 2.05 on the other player. There are no draws. You split £100 between them so that you get the same amount back whoever wins. What is your certain profit, in pounds?",
+  "answer": 3.7349398,
+  "tolerance": 0.06,
+  "explanation": "To get £1 back in each case, stake `1/2.10 + 1/2.05 = 0.476 + 0.488 = 0.964`. That's less than 1, so there's an arbitrage. £100 buys `100 / 0.964 = £103.73` back, a profit of £3.73."
+ },
+ {
+  "id": "betting-and-market-making-games-8",
+  "question": "You quote 10 at 11 on the sum of **three** dice. The other side has secretly seen that the first die is a 6, and buys from you at 11. What is your expected **loss**, in pounds?",
+  "answer": 2,
+  "explanation": "Given a 6, the fair value is `6 + 3.5 + 3.5 = 13`. You sold at 11, so you lose 2 on average. Your quote was right for what you knew, and still lost."
+ },
+ {
+  "id": "betting-and-market-making-games-9",
+  "question": "You quote 6.5 at 7.5 on the sum of **two** dice. The other side always sees the first die, and trades one lot whenever that gives them an expected profit. What do you lose per game, on average, in pounds?",
+  "answer": 1,
+  "explanation": "Their fair value is the first die plus 3.5.\n\n| First die | Fair value | They | Your loss |\n|---|---|---|---|\n| 1 | 4.5 | sell at 6.5 | 2 |\n| 2 | 5.5 | sell at 6.5 | 1 |\n| 3 | 6.5 | don't trade | 0 |\n| 4 | 7.5 | don't trade | 0 |\n| 5 | 8.5 | buy at 7.5 | 1 |\n| 6 | 9.5 | buy at 7.5 | 2 |\n\nThe average is `6/6 = 1`. They trade only when it's bad for you."
+ },
+ {
+  "id": "betting-and-market-making-games-10",
+  "question": "Same quote, but now only 25% of traders have seen the first die. The rest buy or sell one lot at random. What is your expected **profit** per trader, in pounds?",
+  "answer": 0.125,
+  "tolerance": 0.003,
+  "explanation": "Each uninformed trader pays you half the spread on average, which is 0.5. Each informed trader costs you 1, from the last question. `0.75 × 0.5 - 0.25 × 1 = 0.125`.\n\nAt one third informed, you'd break even."
+ },
+ {
+  "id": "betting-and-market-making-games-11",
+  "question": "A share is worth 100 or 110, equally likely. 20% of traders know which, and trade the right way. The others buy or sell at random. What **ask** price breaks even on the next trade?",
+  "answer": 106,
+  "explanation": "If it's worth 110, a trader buys with probability `0.2 + 0.4 = 0.6`. If it's worth 100, with probability 0.4. So `P(110 | buy) = 0.6`, and the ask is `0.6 × 110 + 0.4 × 100 = 106`. The bid is 104 by the same reasoning."
+ },
+ {
+  "id": "betting-and-market-making-games-12",
+  "question": "Continue the last question. The first trader buys, and you update your quotes. Then the **second trader also buys**. What do you now think the share is worth?",
+  "answer": 106.92308,
+  "tolerance": 0.05,
+  "explanation": "Each buy multiplies the odds on 110 by `0.6 / 0.4 = 1.5`. After two, they're `2.25 to 1`, a probability of `9/13 = 0.692`. So the value is `100 + 10 × 0.692 = 106.92`.\n\nThe first buy moved your estimate by 1, from 105 to 106, and the second by 0.92. As you become surer, each trade teaches you less."
+ },
+ {
+  "id": "betting-and-market-making-games-13",
+  "question": "A company is worth `V` to its owner, who knows `V`. You only know that it's equally likely to be anything from 0 to 100. It's worth `1.5 × V` to you. You make one offer, and the owner accepts if it's at least `V`. What is your expected profit from offering 60?",
+  "answer": -9,
+  "explanation": "The owner accepts with probability 0.6. But **given that they accept**, `V` is between 0 and 60, and averages 30. It's then worth `1.5 × 30 = 45` to you, and you paid 60. So the profit is `0.6 × (45 - 60) = -9`.\n\nAny offer `b` gives `b/100 × (0.75b - b)`, which is negative. The best offer is zero, even though the company is always worth more to you than to its owner."
+ },
+ {
+  "id": "betting-and-market-making-games-14",
+  "question": "Three bidders each value an item independently, at an amount equally likely to be anything from 0 to 100. The highest sealed bid wins and pays **their own bid**. You value it at 80. Your two rivals each bid two thirds of their own value. What should you bid?",
+  "answer": 53.333333,
+  "tolerance": 0.4,
+  "explanation": "A rival's bid is uniform from 0 to 66.7, so you beat one with a bid of `b` with probability `b/66.7`, and both with `(b/66.7)²`. Maximise `(80 - b) × b²`. The derivative is `160b - 3b²`, which is zero at `b = 160/3 = 53.3`.\n\nThat's two thirds of your value too, so if everyone bids like this, nobody wants to change. With `n` bidders, the fraction is `(n - 1)/n`: more rivals mean higher bids."
+ }
+]

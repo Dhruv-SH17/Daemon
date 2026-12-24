@@ -1,0 +1,72 @@
+[
+ {
+  "id": "stl-internals-1",
+  "question": "`v` is a `std::vector<int>` with size 3 and capacity 8, and `it` points at `v[1]`. Which call leaves `it` valid?",
+  "options": [
+   {
+    "text": "`v.push_back(7)`",
+    "correct": true,
+    "why": "There's spare capacity, and nothing before the end moves."
+   },
+   {
+    "text": "`v.erase(v.begin())`",
+    "why": "Erasing invalidates everything from the erased element on."
+   },
+   {
+    "text": "`v.reserve(100)`",
+    "why": "This reallocates."
+   },
+   {
+    "text": "`v.insert(v.begin(), 7)`",
+    "why": "Everything from the insertion point on is invalidated."
+   }
+  ],
+  "explanation": "A `push_back` only invalidates other iterators when it reallocates. The old `end()` is always invalidated."
+ },
+ {
+  "id": "stl-internals-2",
+  "question": "With libstdc++, `v` is an empty `std::vector<int>`. You push 100 elements with no `reserve`. What is its final capacity?",
+  "answer": 128,
+  "explanation": "The capacity doubles: 1, 2, 4, 8, 16, 32, 64, 128."
+ },
+ {
+  "id": "stl-internals-3",
+  "question": "You need stable pointers to elements of a hash map while other keys are inserted. Which works?",
+  "options": [
+   {
+    "text": "An open-addressing map that stores elements in its array",
+    "why": "Growing moves every element."
+   },
+   {
+    "text": "`std::unordered_map`",
+    "correct": true,
+    "why": "A rehash relinks the nodes but doesn't move them."
+   },
+   {
+    "text": "A sorted `std::vector` of pairs",
+    "why": "Inserting shifts elements, and growing moves them all."
+   }
+  ],
+  "explanation": "Iterators are invalidated by a rehash, but pointers and references to elements aren't."
+ },
+ {
+  "id": "stl-internals-4",
+  "question": "After `auto end = std::remove_if(v.begin(), v.end(), pred);`, what is `v.size()`?",
+  "options": [
+   {
+    "text": "The same as before",
+    "correct": true,
+    "why": "The algorithm only has iterators, so it can't resize the container."
+   },
+   {
+    "text": "Smaller by the number of matches",
+    "why": "You still have to call `v.erase(end, v.end())`."
+   },
+   {
+    "text": "Zero, until `erase` is called",
+    "why": "The survivors are at the front, and the size doesn't change."
+   }
+  ],
+  "explanation": "`remove_if` moves the survivors to the front. `erase` drops the leftovers."
+ }
+]

@@ -1,0 +1,16 @@
+{
+  "title": "Kernel bypass",
+  "summary": "What happens between the network card and your code, and how trading systems remove most of it.",
+  "minutes": 14,
+  "drills": [
+    "rx-descriptor-ring",
+    "rss-hash"
+  ],
+  "problems": [
+    "spsc-queue",
+    "ring-buffer"
+  ],
+  "questions": [
+    "networking-03"
+  ]
+}

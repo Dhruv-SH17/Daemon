@@ -1,0 +1,19 @@
+{
+  "title": "Type Traits from Scratch",
+  "difficulty": "medium",
+  "topics": [
+    "templates"
+  ],
+  "summary": "Write six small type traits with partial specialisation, and no help from the standard library.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Write the general case first. Then add a specialisation that matches a more specific pattern, such as `T&`.",
+    "For `is_specialisation_of`, match the pattern `Template<Args...>`, where `Template` is itself a parameter."
+  ],
+  "forbidden": [
+    {
+      "pattern": "(\\bstd\\s*::\\s*(is_|remove_|conditional|true_type|false_type|integral_constant|decay|same_as|type_identity)|__is_|__remove_|<\\s*(type_traits|concepts)\\s*>)",
+      "message": "Don't use the standard traits or compiler built-ins: write your own."
+    }
+  ]
+}

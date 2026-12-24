@@ -1,0 +1,14 @@
+{
+  "title": "Perfect Forwarding Wrapper",
+  "difficulty": "medium",
+  "topics": [
+    "templates",
+    "language"
+  ],
+  "summary": "Wrap any function call without changing what it receives or returns.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "`Args&&` with a deduced `Args` accepts both lvalues and rvalues. What turns each one back into what it was?",
+    "A return type of `auto` drops references. Which return type keeps them?"
+  ]
+}

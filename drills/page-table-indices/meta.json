@@ -1,0 +1,12 @@
+{
+  "title": "Split a Virtual Address",
+  "difficulty": "easy",
+  "topics": ["os", "cpu"],
+  "summary": "Pull the four page-table indices out of an x86-64 address, and put them back.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "A table is one 4 KiB page of 8-byte entries. How many entries is that, and how many bits choose one?",
+    "The shifts are 12, 21, 30 and 39.",
+    "Bits 48 to 63 must all be copies of bit 47. Which arithmetic shift would check or restore that?"
+  ]
+}

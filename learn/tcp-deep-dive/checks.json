@@ -1,0 +1,71 @@
+[
+ {
+  "id": "tcp-deep-dive-1",
+  "question": "A 25 Gbit/s link has a round trip time of 400 µs. How many megabytes (10^6 bytes) must be in flight to keep it full?",
+  "answer": 1.25,
+  "tolerance": 0.01,
+  "unit": "MB",
+  "explanation": "25 * 10^9 * 400 * 10^-6 = 10^7 bits, which is 1.25 * 10^6 bytes."
+ },
+ {
+  "id": "tcp-deep-dive-2",
+  "question": "Window scaling is off, so at most 65,535 bytes can be unacknowledged. The round trip time is 10 ms and the link is 10 Gbit/s. What's the highest possible throughput, in Mbit/s?",
+  "answer": 52.4,
+  "tolerance": 0.5,
+  "unit": "Mbit/s",
+  "explanation": "At most one window per round trip: 65,535 * 8 bits / 0.01 s = 52.4 Mbit/s. That's about 0.5% of the link."
+ },
+ {
+  "id": "tcp-deep-dive-3",
+  "question": "A new connection sends 100,000 bytes in segments of 1,460. The first window is 10 segments, it doubles every round trip, and nothing is lost. How many round trips, not counting the handshake, until the last byte has been sent and acknowledged? Ignore serialisation.",
+  "answer": 3,
+  "unit": "round trips",
+  "explanation": "It needs 69 segments. The windows are 10, 20 and 40, which adds up to 70, so three rounds are enough. Slow start, not bandwidth, sets the time for short transfers."
+ },
+ {
+  "id": "tcp-deep-dive-4",
+  "question": "A client's SYN has sequence number 5000. It then sends 300 bytes of data in two segments, and both arrive. What acknowledgement number does the server send?",
+  "answer": 5301,
+  "explanation": "SYN uses one number, so the data is bytes 5001 to 5300. The ACK names the next byte expected, which is 5301."
+ },
+ {
+  "id": "tcp-deep-dive-5",
+  "question": "Segments 1 to 10 are sent together, and only segment 10 is lost. The connection then goes quiet. Without any probing beyond classic TCP, how is the loss repaired?",
+  "options": [
+   {
+    "text": "Fast retransmit, after three duplicate ACKs",
+    "why": "Duplicates are caused by segments that arrive after the gap. Here there are none."
+   },
+   {
+    "text": "The receiver asks for segment 10",
+    "why": "It doesn't know that segment 10 exists. TCP receivers acknowledge what they have, they don't request what's missing."
+   },
+   {
+    "text": "The retransmission timer expires",
+    "correct": true,
+    "why": "It's the only signal the sender gets."
+   }
+  ],
+  "explanation": "Fast retransmit needs later segments to arrive and cause duplicate ACKs. Nothing follows segment 10, so only the timer is left: at least 200 ms on Linux by default. Modern Linux softens this with a tail loss probe, which resends the last segment after about two round trips."
+ },
+ {
+  "id": "tcp-deep-dive-6",
+  "question": "`ss` on your server shows thousands of connections in CLOSE_WAIT, and the number keeps growing. What's the likely cause?",
+  "options": [
+   {
+    "text": "Clients open too many short connections, and the 60-second timer hasn't expired",
+    "why": "That describes TIME_WAIT, which clears itself."
+   },
+   {
+    "text": "Your program doesn't close its sockets after the peer has closed",
+    "correct": true,
+    "why": "Often `recv` returned 0 and the code ignored it, or an error path skipped `close`."
+   },
+   {
+    "text": "A firewall is dropping the final ACKs",
+    "why": "The peer's FIN has arrived and been acknowledged. The next step belongs to the local program."
+   }
+  ],
+  "explanation": "CLOSE_WAIT means that the peer's FIN has arrived, and the kernel is waiting for the local program to call `close`. No timer clears it."
+ }
+]

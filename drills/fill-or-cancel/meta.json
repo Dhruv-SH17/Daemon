@@ -1,0 +1,15 @@
+{
+  "title": "Fill or Cancel",
+  "difficulty": "medium",
+  "topics": ["concurrency", "memory-ordering", "trading"],
+  "summary": "Let fills and a cancel race on one order, with both facts packed into a single atomic.",
+  "estimatedMinutes": 14,
+  "forbidden": [
+    { "pattern": "\\b(mutex|(counting|binary)_semaphore|atomic_flag)\\b", "message": "No locks: use one std::atomic and compare_exchange." }
+  ],
+  "hints": [
+    "If the quantity and the cancelled flag are two atomics, what can happen between the two operations?",
+    "Keep the remaining quantity in the low 31 bits of a uint32_t, and the cancelled flag in the top bit.",
+    "Each operation is the same loop: load, decide, work out the new value, compare_exchange_weak, and decide again if it failed."
+  ]
+}

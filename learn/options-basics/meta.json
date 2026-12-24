@@ -1,0 +1,8 @@
+{
+  "title": "Options basics",
+  "summary": "Calls, puts and payoffs, put-call parity, and why an option can be priced without a forecast.",
+  "minutes": 14,
+  "drills": ["parity-check", "strategy-extremes", "binomial-option"],
+  "problems": ["payoff-hierarchy", "monte-carlo"],
+  "questions": []
+}

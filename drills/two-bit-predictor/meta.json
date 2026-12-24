@@ -1,0 +1,12 @@
+{
+  "title": "Two-Bit Branch Predictor",
+  "difficulty": "easy",
+  "topics": ["cpu", "algorithms"],
+  "summary": "Simulate a table of two-bit counters and count its wrong guesses.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Predict taken when the counter is 2 or 3. Then move it one step towards what happened.",
+    "The counter saturates: it stops at 0 and at 3, and never wraps.",
+    "Two branches can share a counter, if their addresses map to the same entry. That's intended."
+  ]
+}

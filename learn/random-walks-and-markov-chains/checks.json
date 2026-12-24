@@ -1,0 +1,88 @@
+[
+ {
+  "id": "random-walks-and-markov-chains-1",
+  "question": "You have £3 and bet £1 at a time on a fair coin. You stop at £0 or £10. What is the probability that you reach £10?",
+  "answer": 0.3,
+  "tolerance": 0.005,
+  "explanation": "In a fair game, the chance is `i/N = 3/10`. As a check, the expected final wealth is `0.3 × 10 = £3`, which is what you began with."
+ },
+ {
+  "id": "random-walks-and-markov-chains-2",
+  "question": "In the same game, how many bets do you make on average before stopping?",
+  "answer": 21,
+  "explanation": "`i × (N - i) = 3 × 7 = 21`."
+ },
+ {
+  "id": "random-walks-and-markov-chains-3",
+  "question": "A price starts at 100 and moves up or down by 1 with equal probability. What is the probability that it's back at 100 after exactly 4 moves?",
+  "answer": 0.375,
+  "tolerance": 0.005,
+  "explanation": "It needs 2 ups and 2 downs in some order: `C(4, 2) / 2^4 = 6/16 = 3/8`."
+ },
+ {
+  "id": "random-walks-and-markov-chains-4",
+  "question": "A server is healthy or degraded. Each minute, a healthy one degrades with probability 0.1, and a degraded one recovers with probability 0.5. In the long run, what fraction of the time is it healthy?",
+  "answer": 0.83333333,
+  "tolerance": 0.0083,
+  "explanation": "Balance the flows. If `h` is the healthy share, `h × 0.1 = (1 - h) × 0.5`, so `0.6h = 0.5` and `h = 5/6`.\n\nAnother way: healthy spells last 10 minutes on average and degraded ones 2, so it's `10/12`."
+ },
+ {
+  "id": "random-walks-and-markov-chains-5",
+  "question": "How many flips of a fair coin does it take, on average, to see **HHH**?",
+  "answer": 14,
+  "explanation": "Use the overlap rule. The first and last letters match (2), the first two and last two match (4), and the whole counts (8): `2 + 4 + 8 = 14`.\n\nWith equations: to extend a run you need the shorter run first, then one more flip that fails half the time. So `E(n) = 2 × (E(n - 1) + 1)`, which gives 2, 6, 14, 30."
+ },
+ {
+  "id": "random-walks-and-markov-chains-6",
+  "question": "How many flips does it take, on average, to see **HTH**?",
+  "answer": 10,
+  "explanation": "The first letter equals the last, so add 2. The first two (HT) and the last two (TH) differ, so nothing there. The whole gives 8. The total is `10`, between HTT, which has no overlaps and takes 8, and HHH, which takes 14."
+ },
+ {
+  "id": "random-walks-and-markov-chains-7",
+  "question": "A game is in your favour: you win each £1 bet with probability 0.6. You start with £2 and stop at £0 or £5. What is the probability that you reach £5?",
+  "answer": 0.63981043,
+  "tolerance": 0.0064,
+  "explanation": "`q/p = 2/3`. So the chance is `(1 - (2/3)²) / (1 - (2/3)^5) = (5/9) / (211/243) = 135/211 = 0.64`. In a fair game it would be 0.4."
+ },
+ {
+  "id": "random-walks-and-markov-chains-8",
+  "question": "With the same edge of 0.6 and a start of £2, you now play **for ever** unless you go broke. What is the probability that you ever go broke?",
+  "answer": 0.44444444,
+  "tolerance": 0.005,
+  "explanation": "`(q/p)^i = (2/3)² = 4/9`. To lose £2, you must first fall by £1, and then fall by £1 again. Each has probability `r = 2/3`, because `r = 0.4 + 0.6 × r²` has the roots 2/3 and 1, and the upward drift picks the smaller.\n\nEven a large edge doesn't protect a tiny bankroll."
+ },
+ {
+  "id": "random-walks-and-markov-chains-9",
+  "question": "How many rolls of a fair die does it take, on average, to get **two sixes in a row**?",
+  "answer": 42,
+  "explanation": "Let `A` be the wait from the start, and `B` the wait when the last roll was a six.\n\n- `A = 1 + 1/6 × B + 5/6 × A`, so `A = 6 + B`\n- `B = 1 + 5/6 × A`\n\nThen `A = 7 + 5/6 × A`, so `A = 42`. The general form is `1/p + 1/p²`, here `6 + 36`."
+ },
+ {
+  "id": "random-walks-and-markov-chains-10",
+  "question": "A fair coin is flipped until either HH or TH appears. What is the probability that **HH** appears first?",
+  "answer": 0.25,
+  "tolerance": 0.005,
+  "explanation": "If the first two flips are HH, HH wins at once. Otherwise a T has appeared before any HH. From then on, the next H completes TH, so HH can never come first. The chance is `1/2 × 1/2 = 1/4`."
+ },
+ {
+  "id": "random-walks-and-markov-chains-11",
+  "question": "A fair coin is flipped until either HHT or HTT appears. What is the probability that **HHT** appears first?",
+  "answer": 0.66666667,
+  "tolerance": 0.0067,
+  "explanation": "Nothing happens until the first H. Let `x` be the chance of HHT from there.\n\n- Next flip H: you have HH, and HHT is now certain, because more heads change nothing and the first T completes it.\n- Next flip T: you have HT. Then T loses, and H puts you back at a single H.\n\nSo `x = 1/2 + 1/2 × 1/2 × x`, giving `3/4 × x = 1/2` and `x = 2/3`.\n\nBoth patterns take 8 flips on average on their own, but one still tends to beat the other."
+ },
+ {
+  "id": "random-walks-and-markov-chains-12",
+  "question": "An ant starts at one corner of a cube, and each minute walks along a random edge to a neighbouring corner. How many minutes does it take, on average, to reach the **opposite** corner?",
+  "answer": 10,
+  "explanation": "Group the corners by their distance from the target. From distance 3, every move leads to 2. From 2, two of three edges lead closer. From 1, one of three does.\n\n- `T3 = 1 + T2`\n- `T2 = 1 + 2/3 × T1 + 1/3 × T3`\n- `T1 = 1 + 2/3 × T2`\n\nPut the first and third into the second: `T2 = 1 + 2/3 + 4/9 × T2 + 1/3 + 1/3 × T2`, so `2/9 × T2 = 2` and `T2 = 9`. Then `T3 = 10`."
+ },
+ {
+  "id": "random-walks-and-markov-chains-13",
+  "question": "Ten seats stand in a circle, numbered 0 to 9. A token starts on seat 0 and moves to either neighbour with equal probability. What is the probability that seat 3 is the **last** seat to be visited?",
+  "answer": 0.11111111,
+  "tolerance": 0.005,
+  "explanation": "It's the same for every seat except 0, so it's `1/9`. Surprisingly, distance from the start doesn't matter.\n\nTo see why, wait until the token first stands next to seat 3. For seat 3 to be last, it must now go all the way round to the other neighbour of seat 3 without stepping on 3. The chance of that is the same whichever seat you picked, because the picture from there is always the same. As all 9 chances are equal and add up to 1, each is `1/9`."
+ }
+]

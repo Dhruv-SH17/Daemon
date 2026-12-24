@@ -1,0 +1,114 @@
+[
+ {
+  "id": "python-essentials-1",
+  "question": "What does this print?\n\n```python\na = [1, 2, 3]\nb = a\nb += [4]\nb = b + [5]\nprint(a)\n```",
+  "options": [
+   {
+    "text": "`[1, 2, 3]`",
+    "why": "`b += [4]` changes the list in place, and `a` is another name for that list."
+   },
+   {
+    "text": "`[1, 2, 3, 4]`",
+    "correct": true,
+    "why": "`+=` extends the shared list. `b + [5]` then makes a new list, and only `b` moves to it."
+   },
+   {
+    "text": "`[1, 2, 3, 4, 5]`",
+    "why": "The last assignment builds a new list, so `a` doesn't see the 5."
+   }
+  ],
+  "explanation": "For a list, `b += x` and `b = b + x` differ. The first changes the object, and the second creates one."
+ },
+ {
+  "id": "python-essentials-2",
+  "question": "What is the value of `len(xs)` at the end?\n\n```python\nxs = [2, 2, 3, 4]\nfor x in xs:\n    if x % 2 == 0:\n        xs.remove(x)\n```",
+  "answer": 2,
+  "explanation": "The result is `[2, 3]`. The loop keeps a position. Removing the item at 0 moves everything down, so the second 2 is never looked at. The 4 is removed as intended. Use `xs = [x for x in xs if x % 2]`."
+ },
+ {
+  "id": "python-essentials-3",
+  "question": "What does this print?\n\n```python\nimport numpy as np\na = np.arange(6)\nb = a[1:4]\nb[0] = 99\nxs = list(range(6))\nys = xs[1:4]\nys[0] = 99\nprint(a[1], xs[1])\n```",
+  "options": [
+   {
+    "text": "`1 1`",
+    "why": "A NumPy slice is a view, so writing to `b` changes `a`."
+   },
+   {
+    "text": "`99 99`",
+    "why": "A list slice is a copy, so writing to `ys` leaves `xs` alone."
+   },
+   {
+    "text": "`99 1`",
+    "correct": true,
+    "why": "NumPy slices share memory with the array. List slices don't."
+   }
+  ],
+  "explanation": "Views make NumPy slicing O(1), whatever the size. Call `.copy()` when you need an independent array."
+ },
+ {
+  "id": "python-essentials-4",
+  "question": "What does this print?\n\n```python\ng = (x * x for x in range(4))\nprint(sum(g), sum(g))\n```",
+  "options": [
+   {
+    "text": "`14 14`",
+    "why": "A generator can't be restarted. The first `sum` used it up."
+   },
+   {
+    "text": "`14 0`",
+    "correct": true,
+    "why": "The second `sum` gets an exhausted generator, and the sum of nothing is 0."
+   },
+   {
+    "text": "It raises `StopIteration`",
+    "why": "`sum` handles that internally. An empty input isn't an error."
+   }
+  ],
+  "explanation": "0 + 1 + 4 + 9 = 14. If you need the values twice, keep them in a list."
+ },
+ {
+  "id": "python-essentials-5",
+  "question": "A function removes duplicates from `n` items like this. What is its time complexity when all the items are different?\n\n```python\ndef unique(items):\n    out = []\n    for x in items:\n        if x not in out:\n            out.append(x)\n    return out\n```",
+  "options": [
+   {
+    "text": "O(n)",
+    "why": "`x not in out` looks like one step, but it searches the list."
+   },
+   {
+    "text": "O(n log n)",
+    "why": "Nothing is sorted or halved here."
+   },
+   {
+    "text": "O(n²)",
+    "correct": true,
+    "why": "Each search looks through everything kept so far: 0 + 1 + ... + (n - 1) comparisons."
+   }
+  ],
+  "explanation": "Keep a set beside the list for the lookup, or use `list(dict.fromkeys(items))`, which keeps the order. Both are O(n) on average."
+ },
+ {
+  "id": "python-essentials-6",
+  "question": "A pure Python function that adds up numbers takes 1 second. You run it in four threads at once on an 8-core machine, with the standard build of Python 3.13. Roughly how long do they take in total?",
+  "options": [
+   {
+    "text": "0.25 seconds",
+    "why": "Each thread does the whole job, so even with perfect scaling it would be 1 second."
+   },
+   {
+    "text": "1 second",
+    "why": "That needs the threads to run at the same time, which the GIL prevents."
+   },
+   {
+    "text": "4 seconds or a little more",
+    "correct": true,
+    "why": "Only one thread can run Python code at a time, so the work is done in turns."
+   }
+  ],
+  "explanation": "Measured on one laptop, 1 thread took 0.47 seconds and 4 threads took 2.4. Four processes would take about 1 second on this machine, plus start-up."
+ },
+ {
+  "id": "python-essentials-7",
+  "question": "What does `-7 // 2` give in Python?",
+  "answer": -4,
+  "explanation": "`//` rounds down, towards minus infinity. C++ rounds towards zero, so `-7 / 2` is -3 there. This matters when you group negative numbers into buckets."
+ }
+]

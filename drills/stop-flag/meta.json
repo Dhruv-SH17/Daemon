@@ -1,0 +1,12 @@
+{
+  "title": "Shut Down on SIGTERM",
+  "difficulty": "easy",
+  "topics": ["os"],
+  "summary": "Catch a signal with a handler that only sets a flag, and make sure that blocked calls notice.",
+  "estimatedMinutes": 10,
+  "timeoutSec": 4,
+  "hints": [
+    "What may a handler safely touch? A lock-free atomic, or a `volatile std::sig_atomic_t`.",
+    "Install it with `sigaction`, which also gives you the old action to restore. `signal` in glibc turns on `SA_RESTART`. What does that do to a thread that's blocked in `read`?"
+  ]
+}

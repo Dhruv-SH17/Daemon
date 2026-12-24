@@ -1,0 +1,14 @@
+{
+  "title": "Parallel Sum",
+  "difficulty": "easy",
+  "topics": ["concurrency"],
+  "summary": "Split a sum across several threads that share nothing until they're joined.",
+  "estimatedMinutes": 10,
+  "forbidden": [
+    { "pattern": "\\b(mutex|atomic\\w*|async|execution)\\b", "message": "No locks, atomics, std::async or parallel algorithms: give each thread its own result." }
+  ],
+  "hints": [
+    "Give each thread its own range of indices, and its own place to put its answer.",
+    "Part t can cover the indices from n * t / threads up to n * (t + 1) / threads. That handles remainders with no special case."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Conditional probability and Bayes",
+  "summary": "How to update a probability when you learn something, quickly and without being fooled.",
+  "minutes": 15,
+  "drills": [
+    "fair-coin-from-biased",
+    "reservoir-sampling"
+  ],
+  "problems": [],
+  "questions": []
+}

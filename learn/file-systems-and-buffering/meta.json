@@ -1,0 +1,15 @@
+{
+  "title": "File systems and buffering",
+  "summary": "Where your bytes are after a write, what fsync adds, and why a log line can stall a thread.",
+  "minutes": 11,
+  "drills": [
+    "buffered-writer",
+    "mapped-file",
+    "replace-a-file-safely"
+  ],
+  "problems": [
+    "async-logger",
+    "raii-fd"
+  ],
+  "questions": []
+}

@@ -1,0 +1,48 @@
+[
+ {
+  "id": "graphs-1",
+  "question": "Links have latencies of 0 or more, and you need the lowest total latency. Why isn't BFS enough?",
+  "options": [
+   {
+    "text": "It finds the fewest links, not the lowest total",
+    "correct": true,
+    "why": "It treats every edge as equal."
+   },
+   {
+    "text": "It can't handle cycles",
+    "why": "Marking nodes as seen handles cycles."
+   },
+   {
+    "text": "It only works on trees",
+    "why": "It works on any graph."
+   }
+  ],
+  "explanation": "BFS finds the fewest links. A route with more links can still be faster."
+ },
+ {
+  "id": "graphs-2",
+  "question": "A topological sort of 10 nodes outputs only 7. At least how many nodes are in a cycle, if no node depends on itself?",
+  "answer": 2,
+  "explanation": "Three nodes were never released. Some may only be waiting behind a cycle, but a cycle without self-loops has at least 2 nodes."
+ },
+ {
+  "id": "graphs-3",
+  "question": "Connections are only ever added, and you must answer \"are a and b connected?\" after each one. What fits best?",
+  "options": [
+   {
+    "text": "Union-find",
+    "correct": true,
+    "why": "Groups only merge, which is exactly what it supports."
+   },
+   {
+    "text": "A BFS for each question",
+    "why": "It's correct, but O(V + E) every time."
+   },
+   {
+    "text": "Dijkstra",
+    "why": "It finds costs, which nobody asked for."
+   }
+  ],
+  "explanation": "Union-find handles each addition and question in nearly constant time."
+ }
+]

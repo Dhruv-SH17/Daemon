@@ -1,0 +1,12 @@
+{
+  "title": "Markouts and Adverse Selection",
+  "difficulty": "medium",
+  "topics": ["trading", "algorithms", "numerics"],
+  "summary": "Measure whether the price moves for you or against you after each fill.",
+  "estimatedMinutes": 14,
+  "hints": [
+    "Both lists are in time order, so the mid that you need never moves backwards from one fill to the next.",
+    "Keep an index into `mids`. For each fill, move it on while the next entry is still at or before the target time.",
+    "Compare the target with the last mid's time to decide whether the result is known yet."
+  ]
+}

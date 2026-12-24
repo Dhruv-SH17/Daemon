@@ -1,0 +1,62 @@
+[
+ {
+  "id": "interview-technique-1",
+  "question": "You've written a solution and it looks right. There are ten minutes left. What do you do first?",
+  "options": [
+   {
+    "text": "Say that you're finished, and wait for questions",
+    "why": "You'd be leaving the interviewer to find your bugs."
+   },
+   {
+    "text": "Trace the example through the code, then try an empty input and a boundary",
+    "correct": true,
+    "why": "It takes two minutes, and finding your own bug counts in your favour."
+   },
+   {
+    "text": "Start on optimising it",
+    "why": "Check that it's correct first. Faster code with a bug is still wrong."
+   }
+  ],
+  "explanation": "Test before you're asked. Trace what the code says, not what you meant it to say."
+ },
+ {
+  "id": "interview-technique-2",
+  "question": "The interviewer asks: \"Are you sure about that loop condition?\" You think it's right. What's the best reply?",
+  "options": [
+   {
+    "text": "\"Yes, I'm sure.\"",
+    "why": "It may be true, but it shows nothing. The question is often a hint."
+   },
+   {
+    "text": "Change it at once to the other condition",
+    "why": "Changing code without knowing why is guessing."
+   },
+   {
+    "text": "\"Let me check it with a list of one item,\" and then trace it",
+    "correct": true,
+    "why": "This tests the claim, and shows how you deal with doubt."
+   }
+  ],
+  "explanation": "Whether you were right or wrong, a quick check settles it."
+ },
+ {
+  "id": "interview-technique-3",
+  "question": "Which opening question is best for \"write a function that merges overlapping time ranges\"?",
+  "options": [
+   {
+    "text": "\"Is the input sorted, and do 1 to 3 and 3 to 5 count as overlapping?\"",
+    "correct": true,
+    "why": "Both answers change the code: whether to sort, and `<` or `<=`."
+   },
+   {
+    "text": "\"What time zone are they in?\"",
+    "why": "It can't change the algorithm, if all the times are on the same scale."
+   },
+   {
+    "text": "\"Can I start coding?\"",
+    "why": "You don't yet know what counts as an overlap."
+   }
+  ],
+  "explanation": "Ask what would change your code. Then say what you'll assume about the rest."
+ }
+]

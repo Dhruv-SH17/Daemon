@@ -1,0 +1,104 @@
+[
+ {
+  "id": "context-switching-1",
+  "question": "A thread calls `getppid()`, which returns straight away. How many context switches took place because of the call?",
+  "answer": 0,
+  "explanation": "The core entered the kernel and came back to the same thread. That's a mode switch, which costs around 100 ns. A context switch needs a different thread to be put on the core."
+ },
+ {
+  "id": "context-switching-2",
+  "question": "On a pinned, spinning thread, `nonvoluntary_ctxt_switches` rises by about 250 a second, and `voluntary_ctxt_switches` stays the same. What does that tell you?",
+  "options": [
+   {
+    "text": "The thread is waiting for a contended mutex",
+    "why": "Blocking on a mutex gives the CPU up, so it counts as voluntary."
+   },
+   {
+    "text": "Another runnable thread is sharing the core",
+    "correct": true,
+    "why": "Right. The scheduler keeps taking the core away to run something else."
+   },
+   {
+    "text": "The thread makes too many system calls",
+    "why": "System calls that don't block cause no switches at all."
+   },
+   {
+    "text": "The thread is being moved between cores",
+    "why": "It's pinned, so it can't be."
+   }
+  ],
+  "explanation": "Involuntary means pre-empted. Pinning limits where your thread may run, but it doesn't keep others off that core. Find the other thread, then isolate the core."
+ },
+ {
+  "id": "context-switching-3",
+  "question": "You have a lock that is held for 50 ns at a time. A context switch costs about 2 µs. Both threads have their own cores. What should a thread do when it finds the lock taken?",
+  "options": [
+   {
+    "text": "Spin, at least for a short time",
+    "correct": true,
+    "why": "Right. The lock will almost certainly be free long before a sleep and a wake-up would finish."
+   },
+   {
+    "text": "Block at once, so that no CPU time is wasted",
+    "why": "You'd pay microseconds, twice, to avoid a wait of about 50 ns."
+   },
+   {
+    "text": "Call `sleep` for 50 ns and try again",
+    "why": "The shortest real sleep is far longer than that, since it needs a timer interrupt and a wake-up."
+   }
+  ],
+  "explanation": "Compare the expected wait with the cost of a switch. The usual design spins for a bounded time and then blocks, which covers the rare case where the holder has itself lost its core."
+ },
+ {
+  "id": "context-switching-4",
+  "question": "A service has one thread for each of 2,000 connections, on 16 cores. All the threads are busy. Compared with 16 threads that share the same work, what's the main loss?",
+  "options": [
+   {
+    "text": "Memory bandwidth used by the 2,000 stacks",
+    "why": "Stacks take address space, and a few pages each. They aren't streamed through memory."
+   },
+   {
+    "text": "Kernel time spent creating the threads",
+    "why": "They're created once."
+   },
+   {
+    "text": "Time in switches, and in refilling the caches after each one",
+    "correct": true,
+    "why": "Right. With 125 busy threads for each core, each one keeps coming back to cold caches."
+   },
+   {
+    "text": "Lost precision in the scheduler's counters",
+    "why": "The scheduler handles thousands of threads correctly."
+   }
+  ],
+  "explanation": "The scheduler gives everybody a fair share, but each switch costs a microsecond or two plus the cache misses that follow. A small number of threads with an event loop avoids both."
+ },
+ {
+  "id": "context-switching-5",
+  "question": "An application makes 50,000 context switches a second on one core. Take 2 µs as the direct cost and 6 µs for the cache misses that follow. What percentage of the core is lost?",
+  "answer": 40,
+  "tolerance": 0.01,
+  "unit": "%",
+  "explanation": "50,000 x 8 µs = 400,000 µs, which is 0.4 s out of every second. The kernel's own accounting would show only part of it, because the cache misses look like your code being slow."
+ },
+ {
+  "id": "context-switching-6",
+  "question": "Two threads of the same process alternate on one core, and in a second test two processes do. Which statement is right for a modern x86-64 server?",
+  "options": [
+   {
+    "text": "Only the process switch has to save registers",
+    "why": "Every switch saves and restores registers."
+   },
+   {
+    "text": "The thread switch keeps the same page tables, so its TLB entries remain useful",
+    "correct": true,
+    "why": "Right. The process switch loads another set of page tables."
+   },
+   {
+    "text": "The process switch is slower because it copies the process's memory",
+    "why": "Nothing is copied. The kernel only loads a different page table address."
+   }
+  ],
+  "explanation": "With PCID, even the process switch needn't empty the TLB, so the direct costs are close. What differs is how much cached state the next thread can use."
+ }
+]

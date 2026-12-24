@@ -1,0 +1,14 @@
+{
+  "title": "Scope Guard",
+  "difficulty": "easy",
+  "topics": [
+    "language",
+    "memory-management"
+  ],
+  "summary": "Run a piece of cleanup when a scope ends, however it ends.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "The destructor runs on every way out of the scope. A `bool` decides whether it has anything to do.",
+    "After a move, exactly one of the two guards may run the callable."
+  ]
+}

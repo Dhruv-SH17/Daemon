@@ -1,0 +1,54 @@
+[
+ {
+  "id": "markets-and-orders-1",
+  "question": "The best bid is 49.95 and the best ask is 50.05. You buy 200 shares with a market order, then sell them straight away with another. Prices and sizes don't change, there's plenty of size, and there are no fees. How much do you lose in total?",
+  "answer": 20,
+  "explanation": "You buy at the ask and sell at the bid, so you lose the whole spread of 0.10 on each of 200 shares: 20.00."
+ },
+ {
+  "id": "markets-and-orders-2",
+  "question": "The asks are 100 at 20.00, 300 at 20.01 and 600 at 20.05. You send a market order to buy 500. What average price do you pay?",
+  "answer": 20.016,
+  "tolerance": 0.0002,
+  "explanation": "You get 100 at 20.00, 300 at 20.01 and 100 at 20.05. That's 2,000 + 6,003 + 2,005 = 10,008, and 10,008 / 500 = 20.016."
+ },
+ {
+  "id": "markets-and-orders-3",
+  "question": "With the same asks (100 at 20.00, 300 at 20.01, 600 at 20.05), you send a buy for 500 with a limit of 20.02, marked IOC. How many shares are cancelled?",
+  "answer": 100,
+  "unit": "shares",
+  "explanation": "The limit allows 20.00 and 20.01, so 400 trade. Nothing else is on offer at 20.02 or below, and an IOC order never rests, so the last 100 are cancelled."
+ },
+ {
+  "id": "markets-and-orders-4",
+  "question": "You sell short 300 shares at 40.00. Later you buy back 100 at 38.00. The price is now 41.00. What's your total P&L, realised plus unrealised?",
+  "answer": 0,
+  "explanation": "Realised: 100 x (40 - 38) = +200. Unrealised: you're still short 200, and the price is 1.00 above where you sold, so -200. The total is 0. Check it with cash: 12,000 - 3,800 = 8,200, and -200 x 41 = -8,200."
+ },
+ {
+  "id": "markets-and-orders-5",
+  "question": "A stock trades three times: 100 at 10.00, 100 at 10.20 and 800 at 10.40. What is the VWAP?",
+  "answer": 10.34,
+  "tolerance": 0.001,
+  "explanation": "(1,000 + 1,020 + 8,320) / 1,000 = 10.34. The plain average of the three prices is 10.20, which ignores that most of the volume traded at 10.40."
+ },
+ {
+  "id": "markets-and-orders-6",
+  "question": "A stock's mid price is 80.00, and you buy at 80.06. How many basis points worse than the mid is that?",
+  "answer": 7.5,
+  "tolerance": 0.01,
+  "unit": "bp",
+  "explanation": "0.06 / 80 = 0.00075 = 0.075%. One basis point is 0.01%, so that's 7.5 bp."
+ },
+ {
+  "id": "markets-and-orders-7",
+  "question": "The best bid is 10.00 and the best ask is 10.02. You want to buy, and care more about price than about certainty. What does a limit order to buy at 10.01 do?",
+  "options": [
+   { "text": "It trades at once at 10.01, halfway between the two", "why": "Nobody has agreed to sell at 10.01. The cheapest seller wants 10.02." },
+   { "text": "It rests in the book and becomes the new best bid", "correct": true, "why": "It's better than every other bid, so the next seller to cross the spread trades with you first." },
+   { "text": "It's rejected, because it's inside the spread", "why": "Orders inside the spread are normal, as long as the price is a whole number of ticks." },
+   { "text": "It joins the queue behind the orders at 10.00", "why": "A higher bid has priority over a lower one, whenever it arrived." }
+  ],
+  "explanation": "The spread is now 0.01. You save a cent compared with paying the ask, but you may never trade. That's the basic choice between making and taking."
+ }
+]

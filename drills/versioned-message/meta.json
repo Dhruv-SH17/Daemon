@@ -1,0 +1,12 @@
+{
+  "title": "Decode a Message That Grows",
+  "difficulty": "medium",
+  "topics": ["networking", "language"],
+  "summary": "Use a header's block length to read old and future versions of a message.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Write a small `load<T>(pointer)` with `std::memcpy`. Little-endian matches x86-64, so there's nothing to swap.",
+    "`sizeof(Trade)` has nothing to do with the size on the wire. Work from the offsets in the table.",
+    "To see whether a field is present, compare its end (offset plus size) with `block_length`. The version number isn't needed."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Small LSM Tree",
+  "difficulty": "medium",
+  "topics": ["data-structures", "algorithms"],
+  "summary": "Build the write-friendly index behind many databases: a sorted buffer, immutable runs and a merge.",
+  "estimatedMinutes": 25,
+  "hints": [
+    "A key can be in the memory table and in several runs. Which copy is the truth, and so in which order should `get` look?",
+    "Erasing can't remove a key from a run, since runs never change. What can you write instead?",
+    "Merge the runs into one map, from the oldest to the newest, so that newer entries overwrite older ones. Then drop the erased ones."
+  ]
+}

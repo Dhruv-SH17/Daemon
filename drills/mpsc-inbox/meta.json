@@ -1,0 +1,16 @@
+{
+  "title": "Many-Producer Inbox",
+  "difficulty": "medium",
+  "topics": ["concurrency", "memory-ordering"],
+  "summary": "Collect messages from many threads, and let one consumer take them all with a single exchange.",
+  "estimatedMinutes": 15,
+  "forbidden": [
+    { "pattern": "\\b(mutex|(counting|binary)_semaphore|atomic_flag)\\b", "message": "No locks: use one atomic head pointer." },
+    { "pattern": "\\bmemory_order(_|::)seq_cst\\b", "message": "Use the weakest orders that are correct, not seq_cst." }
+  ],
+  "hints": [
+    "Producers push onto a linked list, as in a Treiber stack.",
+    "The consumer can detach the whole list in one step by exchanging the head with nullptr. After that, the nodes belong to it alone.",
+    "The list comes out newest first. Reverse it before you return it."
+  ]
+}

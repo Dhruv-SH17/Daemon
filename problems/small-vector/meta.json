@@ -1,0 +1,33 @@
+{
+  "title": "Vector with Inline Storage",
+  "difficulty": "medium",
+  "order": 42,
+  "topics": [
+    "memory-management",
+    "data-structures",
+    "cache"
+  ],
+  "summary": "Keep the first few elements inside the object, and only move to the heap when they no longer fit.",
+  "estimatedMinutes": 45,
+  "hints": [
+    "Keep a `T*` that points either to the inline buffer or to the heap. Most functions then don't care which it is.",
+    "When moving from a vector on the heap, take its pointer. When it's inline, the elements have to move one by one. Why can't you take that pointer?",
+    "In a push that grows, construct the new element in the new array before touching the old elements. That handles both an argument that refers to an old element and a constructor that throws."
+  ],
+  "related": [
+    {
+      "title": "cppreference: std::vector",
+      "url": "https://en.cppreference.com/w/cpp/container/vector"
+    },
+    {
+      "title": "cppreference: Placement new",
+      "url": "https://en.cppreference.com/w/cpp/language/new#Placement_new"
+    }
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\bstd\\s*::\\s*(vector|deque|list|optional|variant|pmr|string|unique_ptr|shared_ptr)\\b",
+      "message": "Manage the storage yourself: no standard containers or smart pointers."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Reverse a List in Place",
+  "difficulty": "easy",
+  "topics": [
+    "data-structures",
+    "algorithms"
+  ],
+  "summary": "Reverse a linked list by rewiring its pointers.",
+  "estimatedMinutes": 5,
+  "hints": [
+    "At each node, you need three pointers: the previous node, this one, and the next one.",
+    "Save the next pointer before you overwrite it."
+  ]
+}

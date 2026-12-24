@@ -1,0 +1,16 @@
+{
+  "title": "Context switching",
+  "summary": "What happens when a core changes from one thread to another, what it costs, and how fast systems avoid it.",
+  "minutes": 9,
+  "drills": [
+    "switch-meter",
+    "affinity-guard"
+  ],
+  "problems": [
+    "spinlock",
+    "async-logger"
+  ],
+  "questions": [
+    "os-linux-03"
+  ]
+}

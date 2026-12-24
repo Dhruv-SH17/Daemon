@@ -1,0 +1,15 @@
+{
+  "title": "Spawn a Program and Report exec Failures",
+  "difficulty": "medium",
+  "topics": ["os"],
+  "summary": "Fork and exec a program, and tell 'it failed to start' apart from 'it ran and failed'.",
+  "estimatedMinutes": 20,
+  "forbidden": [
+    { "pattern": "\\b(system|popen|posix_spawnp?)\\s*\\(", "message": "Use fork and exec yourself: system, popen and posix_spawn do the exercise for you." }
+  ],
+  "hints": [
+    "After a successful `execvp`, none of your code is left in the child. Only a failure returns. How can the child send `errno` to the parent?",
+    "Make a pipe with `pipe2(fds, O_CLOEXEC)`. The kernel closes the child's write end when the exec succeeds, so what does the parent's `read` return in each case?",
+    "The parent must close its own copy of the write end before it reads, or it will never see end of file."
+  ]
+}

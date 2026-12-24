@@ -1,0 +1,84 @@
+[
+ {
+  "id": "socket-programming-1",
+  "question": "A client calls `send` once with 100 bytes, then once with 50. Both succeed. What can the server's first `recv(fd, buf, 1000, 0)` return, if the connection stays healthy?",
+  "options": [
+   {
+    "text": "Exactly 100",
+    "why": "The boundary between the two sends isn't kept."
+   },
+   {
+    "text": "Either 100 or 150",
+    "why": "Those are the most likely values, but segments can be split anywhere, so others are possible too."
+   },
+   {
+    "text": "Any number from 1 to 150",
+    "correct": true,
+    "why": "Only the order of the bytes is guaranteed."
+   },
+   {
+    "text": "Exactly 150, because the buffer is large enough",
+    "why": "`recv` doesn't wait to fill the buffer unless you pass `MSG_WAITALL`."
+   }
+  ],
+  "explanation": "TCP is a stream of 150 bytes. The kernel returns whatever has arrived, which depends on timing and segments, not on how the sender divided its calls."
+ },
+ {
+  "id": "socket-programming-2",
+  "question": "A server binds to port 8080 but forgets `htons`, on a little-endian machine. Which port does it really listen on?",
+  "answer": 36895,
+  "explanation": "8080 is 0x1F90. Swapping the bytes gives 0x901F, which is 36,895."
+ },
+ {
+  "id": "socket-programming-3",
+  "question": "A non-blocking `connect` returned `EINPROGRESS`. Later, `poll` reports the socket as writable. What now?",
+  "options": [
+   {
+    "text": "Start sending, because a writable socket is connected",
+    "why": "A failed attempt is reported as writable as well."
+   },
+   {
+    "text": "Read `SO_ERROR` with `getsockopt`",
+    "correct": true,
+    "why": "It gives the result of the attempt."
+   },
+   {
+    "text": "Call `accept` to complete the connection",
+    "why": "`accept` is for the listening side."
+   }
+  ],
+  "explanation": "The attempt has finished, one way or the other. A refused or timed-out attempt also makes the socket writable. `SO_ERROR` holds the result: 0 means connected."
+ },
+ {
+  "id": "socket-programming-4",
+  "question": "An event loop uses non-blocking sockets. A 1 MB message is being sent, and `send` returns 200,000. What should the program do with the rest?",
+  "options": [
+   {
+    "text": "Send the whole message again when the socket is writable",
+    "why": "The first 200,000 bytes are already on their way, so the peer would receive them twice."
+   },
+   {
+    "text": "Keep the last 800,000 bytes, and send them when the socket is writable",
+    "correct": true,
+    "why": "The bytes stay in order and the loop can serve other connections."
+   },
+   {
+    "text": "Loop on `send` until it has all gone",
+    "why": "It would spin, and block every other connection, for as long as the peer is slow."
+   },
+   {
+    "text": "Nothing, because the kernel has remembered the whole message",
+    "why": "It took only the bytes it reported."
+   }
+  ],
+  "explanation": "The kernel's buffer is full. It will drain as the peer acknowledges data, and `EPOLLOUT` or `POLLOUT` tells you when there's room. Until then, any new message has to join the queue behind the rest."
+ },
+ {
+  "id": "socket-programming-5",
+  "question": "A server accepts a connection, but its program is busy and doesn't call `recv`. The receive buffer has room for 128,000 bytes and the client's send buffer for 64,000. The client uses a non-blocking socket and sends as fast as it can. About how many bytes will its `send` calls accept in total before `EAGAIN`?",
+  "answer": 192000,
+  "tolerance": 0,
+  "unit": "bytes",
+  "explanation": "The kernels keep moving data until the receiver's window closes. So the receive buffer fills with 128,000, then the send buffer with 64,000. The client has had no error, though the server's program has read nothing. That's why a successful `send` proves so little."
+ }
+]

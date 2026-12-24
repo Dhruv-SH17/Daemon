@@ -1,0 +1,16 @@
+{
+  "title": "Capture a Program's Output",
+  "difficulty": "medium",
+  "topics": ["os"],
+  "summary": "Connect a child's stdout to a pipe, read it to the end, and collect the exit status.",
+  "estimatedMinutes": 15,
+  "timeoutSec": 4,
+  "forbidden": [
+    { "pattern": "\\b(system|popen|posix_spawnp?)\\s*\\(", "message": "Use fork, pipe, dup2 and exec yourself: system, popen and posix_spawn do the exercise for you." }
+  ],
+  "hints": [
+    "In the child, `dup2(fds[1], STDOUT_FILENO)` makes standard output the write end. Then close both original descriptors.",
+    "A reader sees end of file only when every copy of the write end is closed. How many copies are there after the fork?",
+    "A pipe holds 64 KiB by default. If you wait for the child before you read, who is waiting for whom?"
+  ]
+}

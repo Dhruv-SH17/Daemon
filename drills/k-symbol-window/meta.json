@@ -1,0 +1,14 @@
+{
+  "title": "Longest Stretch with K Symbols",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Find the longest stretch of messages that touches at most k symbols.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Extend the window to the right. When it has too many symbols, what do you do on the left?",
+    "Keep a count per symbol. A symbol has only left the window when its count reaches zero."
+  ]
+}

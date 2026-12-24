@@ -1,0 +1,12 @@
+{
+  "title": "Buffer Small Writes",
+  "difficulty": "medium",
+  "topics": ["os"],
+  "summary": "Collect small writes in memory so that thousands of them cost a handful of system calls.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "If the new data doesn't fit in what's left of the buffer, flush first. If it's bigger than the whole buffer, write it directly.",
+    "`write` may accept only part of the data. Put the loop in one private function that both paths use.",
+    "After a failure, what should `append` and the destructor do? Remember the error, and don't try again."
+  ]
+}

@@ -1,0 +1,92 @@
+[
+ {
+  "id": "cache-coherency-1",
+  "question": "A line starts Invalid in both cores. Core 0 reads it, core 1 reads it, then core 0 writes to it. Under MESI, what are the states now?",
+  "options": [
+   {
+    "text": "Core 0 Modified, core 1 Shared",
+    "why": "A Modified line is the only copy. Core 1's copy would hold old data."
+   },
+   {
+    "text": "Core 0 Modified, core 1 Invalid",
+    "correct": true,
+    "why": "The two reads leave both Shared. Core 0 must invalidate core 1's copy before it can write."
+   },
+   {
+    "text": "Core 0 Exclusive, core 1 Invalid",
+    "why": "Exclusive means that the line still matches memory. Core 0 has just changed it."
+   },
+   {
+    "text": "Both Shared, with the new value",
+    "why": "Ordinary x86 and ARM protocols invalidate other copies. They don't send them the new value."
+   }
+  ],
+  "explanation": "Read by core 0: Exclusive. Read by core 1: both Shared. Write by core 0: it sends an invalidation, then becomes Modified."
+ },
+ {
+  "id": "cache-coherency-2",
+  "question": "Four cores take turns to write to one variable, in the order 0, 1, 2, 3, 0, 1, ... for 40 writes in total. The line starts Invalid everywhere. How many of the writes have to invalidate a copy in another core?",
+  "answer": 39,
+  "unit": "writes",
+  "explanation": "After each write, exactly one core has the line, as Modified. The next writer is always a different core, so it must invalidate that copy. Only the very first write finds no other copy."
+ },
+ {
+  "id": "cache-coherency-3",
+  "question": "A shared counter is updated by many cores, and each update has to bring the line over from another core, which takes 80 ns. Roughly how many million updates per second can all the cores manage in total?",
+  "answer": 12.5,
+  "tolerance": 0.1,
+  "unit": "million",
+  "explanation": "Only one core can own the line at a time, so the updates happen one after another. 1 second / 80 ns = 12.5 million, however many cores you add. Sharding the counter removes the limit."
+ },
+ {
+  "id": "cache-coherency-4",
+  "question": "What's `sizeof(Q)` on x86-64?\n\n```cpp\nstruct Q {\n    alignas(64) std::atomic<std::uint64_t> head;\n    alignas(64) std::atomic<std::uint64_t> tail;\n    std::uint32_t capacity;\n};\n```",
+  "answer": 128,
+  "unit": "bytes",
+  "explanation": "`head` is at 0, `tail` at 64 and `capacity` at 72. The size is rounded up to a multiple of the alignment, 64, which gives 128. Note that `capacity` shares a line with `tail`, so each write to `tail` evicts it from the cache of the thread that owns `head`."
+ },
+ {
+  "id": "cache-coherency-5",
+  "question": "Eight threads each add to their own element of `long totals[8]`, inside a hot loop at `-O0`. It's slower than one thread doing all of the work. Which change fixes the cause with the least cost?",
+  "options": [
+   {
+    "text": "Make the elements `std::atomic<long>`",
+    "why": "There's no race to fix, as each thread has its own element. The line would still bounce."
+   },
+   {
+    "text": "Add up in a local variable, and write it to `totals` once at the end",
+    "correct": true,
+    "why": "The hot loop then touches only the thread's own stack, and the shared line is written 8 times in total."
+   },
+   {
+    "text": "Protect `totals` with a mutex",
+    "why": "This adds a second contested line, and makes the threads wait for each other."
+   },
+   {
+    "text": "Declare `totals` as `volatile`",
+    "why": "This forces every update out to memory, which is exactly what you don't want."
+   }
+  ],
+  "explanation": "The eight `long`s fill one or two lines, so this is false sharing. Padding each element to 64 bytes would also work, but a local variable needs no extra memory. An optimising compiler often does this by itself, which is why the bug can come and go with compiler flags."
+ },
+ {
+  "id": "cache-coherency-6",
+  "question": "The caches are coherent, so why can two threads that both run `count++` on a plain `int` still lose updates?",
+  "options": [
+   {
+    "text": "Coherency only applies to `std::atomic` variables",
+    "why": "It applies to every line of ordinary memory. The hardware doesn't know what type a variable has."
+   },
+   {
+    "text": "`count++` is a read, an add and a write, and the other thread can write in between",
+    "correct": true,
+    "why": "Both can read 5, and both then write 6. Each access was coherent, but the pair wasn't atomic."
+   },
+   {
+    "text": "The two copies of the line drift apart, and are merged later",
+    "why": "That's what coherency prevents. Two cores never hold different current values of a line."
+   }
+  ],
+  "explanation": "Coherency covers single reads and writes. An atomic read-modify-write also holds on to the line for the whole operation. The plain version is a data race as well, so the behaviour is undefined."
+ }
+]

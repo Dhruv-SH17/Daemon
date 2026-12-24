@@ -1,0 +1,16 @@
+{
+  "title": "Semaphore from Scratch",
+  "difficulty": "easy",
+  "topics": ["concurrency"],
+  "summary": "Build a counting semaphore, with a timed acquire, from a mutex and a condition variable.",
+  "estimatedMinutes": 12,
+  "timeoutSec": 8,
+  "forbidden": [
+    { "pattern": "\\b(counting_semaphore|binary_semaphore|sem_\\w+)\\b", "message": "Build the semaphore yourself, from a mutex and a condition variable." }
+  ],
+  "hints": [
+    "The state is one integer guarded by the mutex: how many permits are left.",
+    "If release adds three permits, how many sleeping threads can now continue?",
+    "wait_for with a predicate returns the predicate's value, and doesn't restart the timeout after a spurious wake-up."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Quotes with Inventory Skew",
+  "difficulty": "medium",
+  "topics": ["trading", "numerics"],
+  "summary": "Turn a fair price and a position into a bid and an offer that manage risk.",
+  "estimatedMinutes": 14,
+  "hints": [
+    "Follow the four rules in order, one line each.",
+    "A cast to an integer rounds towards zero, which is the wrong way for an ask above zero and for a bid below it. Use `std::floor` and `std::ceil`.",
+    "`std::clamp(p.max_position - position, 0, p.size)` gives the bid quantity. What's the version for the ask?"
+  ]
+}

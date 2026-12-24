@@ -1,0 +1,23 @@
+{
+  "title": "Shell Pipeline Runner",
+  "difficulty": "hard",
+  "order": 49,
+  "topics": ["os"],
+  "summary": "Run programs connected by pipes, feed the first and drain the last without deadlock, and collect every exit status.",
+  "estimatedMinutes": 60,
+  "timeoutSec": 5,
+  "forbidden": [
+    { "pattern": "\\b(system|popen|posix_spawnp?)\\s*\\(", "message": "Use fork, pipe, dup2 and exec yourself: system, popen and posix_spawn do the exercise for you." }
+  ],
+  "hints": [
+    "With n programs there are n + 1 pipes: yours into the first, one between each pair, and one from the last back to you. A read on a pipe ends only when every copy of its write end is closed. Which processes hold copies after the forks?",
+    "Mark every descriptor close-on-exec with `pipe2`. `dup2` clears the flag on the copy it makes, so each program keeps only its standard streams.",
+    "If you write all the input before you read any output, both sides can block on a full pipe. Make your ends non-blocking, and use `poll` to do whichever of the two is possible.",
+    "A program such as `head` may exit before it has read its input. Your next write then raises `SIGPIPE`, whose default action kills your process. How can you block it, notice `EPIPE`, and leave no trace of the signal?"
+  ],
+  "related": [
+    { "title": "Linux manual: pipe(7)", "url": "https://man7.org/linux/man-pages/man7/pipe.7.html" },
+    { "title": "Linux manual: dup2(2)", "url": "https://man7.org/linux/man-pages/man2/dup.2.html" },
+    { "title": "Linux manual: poll(2)", "url": "https://man7.org/linux/man-pages/man2/poll.2.html" }
+  ]
+}

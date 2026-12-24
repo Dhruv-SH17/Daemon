@@ -1,0 +1,12 @@
+{
+  "title": "Simulate Copy-on-Write",
+  "difficulty": "medium",
+  "topics": ["os", "memory-management"],
+  "summary": "Model what fork does to memory: share every page, and copy one only when it's written.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "A page table is an array of frame numbers. After a fork, two tables hold the same numbers. What does each frame need to know?",
+    "Give every frame a reference count. A write needs a copy only when the count is above 1.",
+    "After the copy, the writer has let go of the old frame. If you forget to lower its count, the other process will copy a page that it owns alone."
+  ]
+}

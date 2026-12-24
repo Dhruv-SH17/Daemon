@@ -1,0 +1,12 @@
+{
+  "title": "Run a Function in a Child Process",
+  "difficulty": "easy",
+  "topics": ["os"],
+  "summary": "Fork, run a function in the child, and decode how it ended.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "`fork` returns twice. What must the child do after `f` returns, so that it never runs the caller's code?",
+    "`exit` flushes stdio buffers and runs exit handlers that the child inherited from the parent. `_exit` does neither.",
+    "The status from `waitpid` isn't the exit code. Test it with `WIFEXITED` and `WIFSIGNALED` first."
+  ]
+}

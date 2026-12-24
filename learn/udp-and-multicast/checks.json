@@ -1,0 +1,89 @@
+[
+ {
+  "id": "udp-and-multicast-1",
+  "question": "Line A loses 0.2% of packets, and line B loses 0.5%, independently. Out of 10 million packets, how many do you expect to be missing from both?",
+  "answer": 100,
+  "tolerance": 0.5,
+  "unit": "packets",
+  "explanation": "0.002 * 0.005 = 0.00001, and 10 million times that is 100. In practice losses aren't fully independent: one burst can hit both lines, or your own slow reader can drop both."
+ },
+ {
+  "id": "udp-and-multicast-2",
+  "question": "A socket's receive buffer can hold 500 packets. A burst arrives at 800,000 packets per second while your program is paused. After how many microseconds is the first packet dropped?",
+  "answer": 625,
+  "tolerance": 5,
+  "unit": "µs",
+  "explanation": "500 / 800,000 s = 625 µs. A single unlucky scheduling delay or page fault storm can take that long."
+ },
+ {
+  "id": "udp-and-multicast-3",
+  "question": "An exchange sends 40,000 packets per second to 300 clients. With TCP, how many million packets per second would it have to send in total, not counting acknowledgements?",
+  "answer": 12,
+  "unit": "million packets/s",
+  "explanation": "40,000 * 300 = 12 million. With multicast it sends 40,000, and the switches make the copies. The clients would also be served one after another, so somebody would always be first."
+ },
+ {
+  "id": "udp-and-multicast-4",
+  "question": "A multicast feed works after your program starts, then stops a few minutes later. Restarting the program fixes it for a few more minutes. What's the best first guess?",
+  "options": [
+   {
+    "text": "The socket's receive buffer is too small",
+    "why": "That loses packets during bursts. It doesn't stop the feed for good, and a restart wouldn't give it minutes of life."
+   },
+   {
+    "text": "The network has no IGMP querier, so the switch forgets the membership",
+    "correct": true,
+    "why": "The join is only refreshed when somebody asks."
+   },
+   {
+    "text": "The multicast TTL is too low",
+    "why": "Then the packets would never have arrived at all."
+   },
+   {
+    "text": "The A line has failed, and the program doesn't use B",
+    "why": "It's possible, but a restart wouldn't repair a failed line."
+   }
+  ],
+  "explanation": "Switches with IGMP snooping forget a membership unless it's refreshed. Hosts send a report on joining, and after that only in answer to a query. Without a querier, the entry expires. A restart sends a new join, which explains the pattern."
+ },
+ {
+  "id": "udp-and-multicast-5",
+  "question": "Your handler has processed messages up to 500. A heartbeat arrives, saying that the next message will be 503. No other packets come. What do you know?",
+  "options": [
+   {
+    "text": "Nothing is wrong, as the heartbeat contains no data",
+    "why": "It contains no messages, but its number tells you what has been sent."
+   },
+   {
+    "text": "Message 503 has been lost",
+    "why": "503 is the number that the next message will have. It hasn't been sent yet."
+   },
+   {
+    "text": "Messages 501 and 502 have been lost or are late",
+    "correct": true,
+    "why": "They were sent before the heartbeat and haven't reached you."
+   }
+  ],
+  "explanation": "Messages 501 and 502 were sent, and you don't have them. Without the heartbeat you'd find out only when 503 arrived, which could take a while on a quiet instrument."
+ },
+ {
+  "id": "udp-and-multicast-6",
+  "question": "Which of these can multicast UDP **not** give you, even on a perfect network that never drops packets?",
+  "options": [
+   {
+    "text": "Message boundaries",
+    "why": "UDP keeps these: each datagram arrives whole, or not at all."
+   },
+   {
+    "text": "One send that reaches many receivers",
+    "why": "That's what multicast is for."
+   },
+   {
+    "text": "Protection for a receiver that reads too slowly",
+    "correct": true,
+    "why": "There's no flow control, so its buffer overflows."
+   }
+  ],
+  "explanation": "Flow control would mean the sender slowing down for a receiver, and a multicast sender doesn't know its receivers. On a perfect network, a slow reader still loses packets from its own socket buffer."
+ }
+]

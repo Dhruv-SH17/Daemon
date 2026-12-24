@@ -1,0 +1,8 @@
+{
+  "title": "Market data pipelines",
+  "summary": "How prices travel from the exchange to a strategy, and how to notice and repair what gets lost.",
+  "minutes": 13,
+  "drills": ["gap-detector", "conflating-queue", "replay-after-snapshot", "book-checksum"],
+  "problems": ["feed-arbitration", "itch-parser", "seqlock"],
+  "questions": ["networking-01", "networking-05", "networking-06"]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Cache coherency and false sharing",
+  "summary": "How cores agree on the contents of memory, and why two unrelated variables can slow each other down.",
+  "minutes": 11,
+  "drills": ["mesi-line", "padded-counters"],
+  "problems": ["spinlock", "spsc-queue"],
+  "questions": ["cpu-02"]
+}

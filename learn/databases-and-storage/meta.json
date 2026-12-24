@@ -1,0 +1,15 @@
+{
+  "title": "Databases and storage",
+  "summary": "Write-ahead logs, B-trees and LSM trees, isolation levels, and why tick databases store data by column.",
+  "drills": [
+    "asof-join",
+    "wal-recovery",
+    "mini-lsm"
+  ],
+  "problems": [
+    "wal-kv-store",
+    "flat-hash-map"
+  ],
+  "questions": [],
+  "minutes": 10
+}

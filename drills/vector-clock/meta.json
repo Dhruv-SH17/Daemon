@@ -1,0 +1,11 @@
+{
+  "title": "Vector Clock",
+  "difficulty": "easy",
+  "topics": ["data-structures", "concurrency"],
+  "summary": "Tell whether one event could have caused another when machines don't share a clock.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "After receiving a message, a node knows everything it knew before and everything the sender knew. What combines two lists of counters that way?",
+    "To compare, look at every position. If each stamp is ahead somewhere, neither event could have caused the other."
+  ]
+}

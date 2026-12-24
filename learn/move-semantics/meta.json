@@ -1,0 +1,24 @@
+{
+  "title": "Move semantics and forwarding",
+  "summary": "How ownership is handed over instead of copied, and why some moves quietly turn into copies.",
+  "minutes": 9,
+  "drills": [
+    "rule-of-five",
+    "moves-that-copy",
+    "forwarding-wrapper"
+  ],
+  "problems": [
+    "unique-ptr",
+    "vector-exception-safety",
+    "small-vector"
+  ],
+  "questions": [
+    "language-01",
+    "language-02",
+    "language-05",
+    "language-06",
+    "language-08",
+    "templates-02",
+    "templates-03"
+  ]
+}

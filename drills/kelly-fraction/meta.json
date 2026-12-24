@@ -1,0 +1,16 @@
+{
+  "title": "The Kelly Fraction",
+  "difficulty": "medium",
+  "topics": [
+    "numerics",
+    "algorithms",
+    "trading"
+  ],
+  "summary": "Find the bet size that makes wealth grow fastest, for any set of outcomes.",
+  "estimatedMinutes": 14,
+  "hints": [
+    "Staking a fraction f turns wealth W into W × (1 + f × profit). What is the average of the logarithm?",
+    "The slope of the growth rate, sum of p × x / (1 + f × x), only ever falls as f rises.",
+    "Look at the slope at 0 first. If it isn't positive, there's nothing to bet on. Otherwise, bisect to find where it reaches zero."
+  ]
+}

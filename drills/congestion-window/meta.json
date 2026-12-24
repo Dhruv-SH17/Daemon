@@ -1,0 +1,14 @@
+{
+  "title": "Simulate a Congestion Window",
+  "difficulty": "medium",
+  "topics": [
+    "networking"
+  ],
+  "summary": "Implement the rules that decide how fast TCP Reno may send.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "Write down the state first: `cwnd`, `ssthresh`, a count of duplicate acknowledgements, a recovery flag, and bytes acknowledged since the last increase.",
+    "In congestion avoidance the window grows by one segment per *window* of acknowledged data, not per acknowledgement.",
+    "Only the third duplicate starts recovery. What do the fourth and later ones mean?"
+  ]
+}

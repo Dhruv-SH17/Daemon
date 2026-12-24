@@ -1,0 +1,13 @@
+{
+  "title": "Registry That Works Before main",
+  "difficulty": "medium",
+  "topics": [
+    "language"
+  ],
+  "summary": "Let handlers register themselves from global constructors, whatever order the files are initialised in.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Globals in different source files are initialised in an unspecified order. A registration can run before your map's constructor.",
+    "A `static` variable inside a function is initialised the first time control reaches it."
+  ]
+}

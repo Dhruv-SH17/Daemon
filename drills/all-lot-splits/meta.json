@@ -1,0 +1,15 @@
+{
+  "title": "Every Way to Split an Order",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "trading"
+  ],
+  "summary": "List every combination of lot sizes that adds up to a quantity, by backtracking.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Build a split one lot at a time. After each choice, what is the remaining quantity?",
+    "{50, 100} and {100, 50} are the same split. How do you make sure that only one is built?",
+    "Never go back to a smaller size than the last one you chose."
+  ]
+}

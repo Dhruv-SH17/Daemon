@@ -1,0 +1,14 @@
+{
+  "title": "Signals",
+  "summary": "Asynchronous interruptions of your program: what a handler may do, and how to avoid needing one.",
+  "minutes": 11,
+  "drills": [
+    "stop-flag",
+    "signalfd-reader",
+    "run-with-timeout"
+  ],
+  "problems": [
+    "pipeline-runner"
+  ],
+  "questions": []
+}

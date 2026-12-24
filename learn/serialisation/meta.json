@@ -1,0 +1,8 @@
+{
+  "title": "Serialisation and wire formats",
+  "summary": "Turning structures into bytes and back: byte order, padding, versions, and the cost of each format.",
+  "minutes": 12,
+  "drills": ["wire-writer", "versioned-message", "varint-codec"],
+  "problems": ["endian-reader", "itch-parser", "simd-fix-parser", "price-parser"],
+  "questions": ["networking-04", "undefined-behaviour-03", "undefined-behaviour-07"]
+}

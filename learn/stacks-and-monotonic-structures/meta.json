@@ -1,0 +1,16 @@
+{
+  "title": "Stacks and monotonic structures",
+  "summary": "Use a stack for nesting and undo, and a sorted one to find the next larger or smaller item in O(n).",
+  "minutes": 8,
+  "drills": [
+    "matched-brackets",
+    "undo-with-minimum",
+    "wait-for-a-better-price",
+    "steady-size"
+  ],
+  "problems": [
+    "sliding-window-max",
+    "formula-evaluator"
+  ],
+  "questions": []
+}

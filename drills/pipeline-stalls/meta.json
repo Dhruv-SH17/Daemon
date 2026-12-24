@@ -1,0 +1,12 @@
+{
+  "title": "Count the Pipeline Stalls",
+  "difficulty": "medium",
+  "topics": ["cpu", "algorithms"],
+  "summary": "Time a program on the classic five-stage pipeline, with and without forwarding.",
+  "estimatedMinutes": 18,
+  "hints": [
+    "Follow one number per instruction: the cycle in which it's in the execute stage.",
+    "An instruction executes at least one cycle after the one before it, and late enough after each producer. Take the maximum.",
+    "Without forwarding, the consumer executes at least 3 cycles after its producer. With forwarding, it's 1 cycle after an ALU instruction and 2 after a load."
+  ]
+}

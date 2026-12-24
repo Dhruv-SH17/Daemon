@@ -1,0 +1,14 @@
+{
+  "title": "Map a Multicast Group to a MAC Address",
+  "difficulty": "easy",
+  "topics": [
+    "networking"
+  ],
+  "summary": "Work out which Ethernet address carries a multicast group, and which groups share it.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "Multicast addresses start with the bits `1110`. Check only those four.",
+    "Only the low 23 bits of the group go into the MAC address. The bit above them is lost.",
+    "Four bits are fixed and 23 are kept, so 5 bits are lost. Loop over their 32 values."
+  ]
+}

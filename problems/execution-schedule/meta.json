@@ -1,0 +1,31 @@
+{
+  "title": "Cheapest Execution Schedule",
+  "difficulty": "hard",
+  "order": 58,
+  "topics": [
+    "algorithms",
+    "trading"
+  ],
+  "summary": "Sell a position over several time slots, balancing market impact, fees and risk.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "Suppose some slots have passed. What do you need to know about the past to plan the rest?",
+    "Only how many lots are left. So let best[t][left] be the lowest cost of getting through the first t slots with that many lots left.",
+    "For each state, try every number of lots that could be sold in the slot. Leave out the states that can't be reached.",
+    "To recover the plan, store how many lots gave each minimum, and walk back from the end."
+  ],
+  "related": [
+    {
+      "title": "LeetCode 188: Best Time to Buy and Sell Stock IV",
+      "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/"
+    },
+    {
+      "title": "LeetCode 322: Coin Change",
+      "url": "https://leetcode.com/problems/coin-change/"
+    },
+    {
+      "title": "LeetCode 1155: Number of Dice Rolls With Target Sum",
+      "url": "https://leetcode.com/problems/number-of-dice-rolls-with-target-sum/"
+    }
+  ]
+}

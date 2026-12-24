@@ -1,0 +1,19 @@
+{
+  "title": "A Memory Resource over a Fixed Buffer",
+  "difficulty": "medium",
+  "topics": [
+    "memory-management"
+  ],
+  "summary": "Give std::pmr containers a fixed buffer, and take the last block back when it's freed.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Derive from `std::pmr::memory_resource` and override `do_allocate`, `do_deallocate` and `do_is_equal`.",
+    "A block is the most recent one if it ends exactly where the cursor is now."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\b(monotonic_buffer_resource|(un)?synchronized_pool_resource|new_delete_resource|malloc)\\b",
+      "message": "Write the resource yourself: no standard resources and no heap."
+    }
+  ]
+}

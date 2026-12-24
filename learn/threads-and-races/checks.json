@@ -1,0 +1,49 @@
+[
+ {
+  "id": "threads-and-races-1",
+  "question": "Two threads each run `++count` 1,000 times on a plain `int` that starts at 0. In practice, on x86-64, each `++` turns out to be a separate load, add and store. What's the **smallest** total this interleaving can leave?",
+  "answer": 2,
+  "explanation": "Thread A loads 0 and pauses. B does 999 increments. A stores 1. B loads that 1 for its last increment and pauses. A finishes its other 999. B stores 2. So 2 is possible, not 1,000. In C++ terms it's a data race, so the standard promises nothing at all."
+ },
+ {
+  "id": "threads-and-races-2",
+  "question": "Every access to `queue` is made through functions that lock a mutex. Two consumers run this:\n\n```cpp\nif (!queue.empty()) process(queue.pop_front());\n```\n\nWhat's wrong?",
+  "options": [
+   { "text": "It has a data race on the queue", "why": "Every access takes the lock, so all of them are ordered." },
+   { "text": "It has a race condition, but no data race", "correct": true, "why": "The queue can become empty between the two calls. Each call is safe, but the pair isn't." },
+   { "text": "Nothing, because both functions lock", "why": "The lock is released between the calls, and the other consumer can take the last item." }
+  ],
+  "explanation": "This is check-then-act. The fix is one function, such as `try_pop`, that checks and removes under a single lock. ThreadSanitizer won't report this one."
+ },
+ {
+  "id": "threads-and-races-3",
+  "question": "Which of these is a data race?",
+  "options": [
+   { "text": "Two threads read the same `std::string` at the same time, and nobody writes it", "why": "A race needs at least one write." },
+   { "text": "Thread 1 writes `v[0]` while thread 2 writes `v[1]`, in one `std::vector<int>`", "why": "They're different memory locations. It may be slow, because of false sharing, but it's well defined." },
+   { "text": "Two threads call `fetch_add(1, relaxed)` on one `std::atomic<int>`", "why": "Atomic operations never race with each other, whatever the memory order." },
+   { "text": "Thread 1 writes a plain `int` under a mutex while thread 2 reads it without the mutex", "correct": true, "why": "A mutex orders only the threads that take it. The reader isn't ordered with the write." }
+  ],
+  "explanation": "Check the four conditions: same location, at least one write, not all atomic, and nothing ordering them."
+ },
+ {
+  "id": "threads-and-races-4",
+  "question": "What does this print?\n\n```cpp\nauto start = now();\nstd::async(std::launch::async, [] { sleep_for(1s); });\nstd::async(std::launch::async, [] { sleep_for(1s); });\nstd::cout << seconds_since(start);\n```",
+  "options": [
+   { "text": "About 0", "why": "That would need futures that don't wait when they're destroyed. The ones from `std::async` do." },
+   { "text": "About 1", "why": "The two tasks don't overlap. Each temporary future is destroyed at the end of its own statement." },
+   { "text": "About 2", "correct": true, "why": "Each unused future is destroyed at once, and its destructor waits for the task." }
+  ],
+  "explanation": "The future returned by `std::async` waits in its destructor. If you keep both futures in variables, the tasks overlap and the total is about 1 second. GCC warns about the ignored result."
+ },
+ {
+  "id": "threads-and-races-5",
+  "question": "A plain `bool stop = false;` is set to `true` by one thread. Another runs `while (!stop) {}`. With optimisation on, the loop never ends. Why is the compiler allowed to do that?",
+  "options": [
+   { "text": "The write stays in the other core's cache for ever", "why": "Caches are coherent. A store reaches the other cores within a fraction of a microsecond." },
+   { "text": "Without synchronisation, it can assume that no other thread changes `stop`", "correct": true, "why": "A concurrent write would be a data race, which the compiler may assume never happens. So it loads `stop` once." },
+   { "text": "It's a compiler bug, because `stop` isn't `const`", "why": "Not being `const` says that this thread might change it. It says nothing about other threads." }
+  ],
+  "explanation": "Make it `std::atomic<bool>`. Then every iteration has to load it, and there's no data race."
+ }
+]

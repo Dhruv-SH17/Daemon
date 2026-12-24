@@ -1,0 +1,48 @@
+[
+ {
+  "id": "complexity-and-hashing-1",
+  "question": "Count the contiguous stretches of `{2, -2, 2, -2}` that add up to 0.",
+  "answer": 4,
+  "explanation": "The prefix sums are 0, 2, 0, 2, 0. Each pair of equal prefixes marks a stretch: three zeros make 3 pairs, and two 2s make 1."
+ },
+ {
+  "id": "complexity-and-hashing-2",
+  "question": "What does this print?\n\n```cpp\nstd::unordered_map<int, int> m;\nif (m[5] == 0) std::cout << m.size();\n```",
+  "options": [
+   {
+    "text": "`1`",
+    "correct": true,
+    "why": "Reading `m[5]` inserted the key."
+   },
+   {
+    "text": "`0`",
+    "why": "True for `contains`, but `operator[]` inserts."
+   },
+   {
+    "text": "Nothing",
+    "why": "The new value is 0, so the condition is true."
+   }
+  ],
+  "explanation": "`operator[]` inserts a zero when the key is missing."
+ },
+ {
+  "id": "complexity-and-hashing-3",
+  "question": "A loop does `result = result + s` for n strings of 10 characters. How does the total work grow?",
+  "options": [
+   {
+    "text": "O(n^2)",
+    "correct": true,
+    "why": "Each step copies everything built so far."
+   },
+   {
+    "text": "O(n)",
+    "why": "That's the cost of `+=`."
+   },
+   {
+    "text": "O(n log n)",
+    "why": "Nothing is halved here."
+   }
+  ],
+  "explanation": "Step i copies about 10i characters, which adds up to about 5n^2. `result += s` would be O(n)."
+ }
+]

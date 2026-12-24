@@ -1,0 +1,88 @@
+[
+ {
+  "id": "build-systems-and-scripting-1",
+  "question": "You run this on a log where the symbols are AAPL, MSFT, AAPL, AAPL, in that order. How many lines does it print?\n\n```\ncut -d' ' -f2 t.log | uniq -c\n```",
+  "answer": 3,
+  "explanation": "`uniq` only merges neighbouring lines. It prints 1 AAPL, 1 MSFT, 2 AAPL. Put `sort` before it to get one line for each symbol."
+ },
+ {
+  "id": "build-systems-and-scripting-2",
+  "question": "What does this script print?\n\n```bash\n#!/usr/bin/env bash\nset -e\nfalse | cat\necho done\n```",
+  "options": [
+   {
+    "text": "`done`",
+    "correct": true,
+    "why": "A pipeline's status is that of its last command. `cat` succeeded, so `-e` has nothing to act on."
+   },
+   {
+    "text": "Nothing, because `false` failed",
+    "why": "That would need `set -o pipefail`."
+   },
+   {
+    "text": "An error message from `false`",
+    "why": "`false` prints nothing. It only returns a failure status."
+   }
+  ],
+  "explanation": "This is why scripts use `set -euo pipefail`. Without `pipefail`, a failed download at the start of a pipeline goes unnoticed."
+ },
+ {
+  "id": "build-systems-and-scripting-3",
+  "question": "This CMake file is configured with `-DSANITIZE=ON`. The program contains a heap overflow, but nothing is reported. Why?\n\n```cmake\nadd_executable(app main.cpp)\noption(SANITIZE \"Use ASan\" OFF)\nif(SANITIZE)\n  add_compile_options(-fsanitize=address)\n  add_link_options(-fsanitize=address)\nendif()\n```",
+  "options": [
+   {
+    "text": "`option` always resets the variable to `OFF`",
+    "why": "`OFF` is only the default. A value from the command line wins."
+   },
+   {
+    "text": "ASan needs a `Debug` build",
+    "why": "It works with any build type. `-g` only improves the report."
+   },
+   {
+    "text": "The options are added after the target was created, so `app` doesn't get them",
+    "correct": true,
+    "why": "Directory-wide options only affect targets that are created later in the file."
+   }
+  ],
+  "explanation": "Move the block above `add_executable`, or better, use `target_compile_options(app PRIVATE ...)` and `target_link_options(app PRIVATE ...)`, which don't depend on the order."
+ },
+ {
+  "id": "build-systems-and-scripting-4",
+  "question": "A library `net` includes OpenSSL's headers only in its `.cpp` files. Its own public headers don't mention OpenSSL. How should its OpenSSL **include folder** be declared?",
+  "options": [
+   {
+    "text": "`PRIVATE`",
+    "correct": true,
+    "why": "Only the building of `net` itself needs it. Users of `net` never see those headers."
+   },
+   {
+    "text": "`PUBLIC`",
+    "why": "That would add the folder to every program that uses `net`, and hide missing dependencies in them."
+   },
+   {
+    "text": "`INTERFACE`",
+    "why": "That gives it to the users but not to `net` itself, which wouldn't compile."
+   }
+  ],
+  "explanation": "Ask who needs it. The library alone: `PRIVATE`. Only its users, as with a header-only library: `INTERFACE`. Both: `PUBLIC`."
+ },
+ {
+  "id": "build-systems-and-scripting-5",
+  "question": "A struct in `order.h` gains a field. After a normal rebuild the program crashes strangely. After deleting the build folder and rebuilding, it works. What is the most likely cause?",
+  "options": [
+   {
+    "text": "The compiler has a bug in its incremental mode",
+    "why": "C++ compilers have no such mode here. Each file is compiled from the beginning."
+   },
+   {
+    "text": "Some object file wasn't rebuilt, because the build doesn't know that it uses `order.h`",
+    "correct": true,
+    "why": "Two files then disagree about the size and layout of the struct, which is undefined behaviour."
+   },
+   {
+    "text": "The linker merged two versions of the struct",
+    "why": "Linkers work with symbols and don't know about struct layouts. That's why nothing warned you."
+   }
+  ],
+  "explanation": "The dependency graph has a hole. Let the compiler write the header dependencies (`-MMD`), which CMake arranges for you."
+ }
+]

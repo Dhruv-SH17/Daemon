@@ -1,0 +1,18 @@
+{
+  "title": "Graphs",
+  "summary": "Pick the right graph algorithm from the question, and write each one from memory.",
+  "minutes": 8,
+  "drills": [
+    "fewest-steps",
+    "network-groups",
+    "start-up-order",
+    "fastest-routes"
+  ],
+  "problems": [
+    "critical-path",
+    "spread-network",
+    "currency-arbitrage",
+    "route-within-budget"
+  ],
+  "questions": []
+}

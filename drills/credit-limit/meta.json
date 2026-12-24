@@ -1,0 +1,14 @@
+{
+  "title": "Credit Limit",
+  "difficulty": "easy",
+  "topics": ["concurrency", "trading"],
+  "summary": "Reserve credit from a shared limit without locks, and never refuse a request that fits.",
+  "estimatedMinutes": 8,
+  "forbidden": [
+    { "pattern": "\\b(mutex|(counting|binary)_semaphore|atomic_flag)\\b", "message": "No locks: use one std::atomic." }
+  ],
+  "hints": [
+    "Subtracting first and giving it back if the result is negative looks tempting. What do other threads see in between?",
+    "Decide first, then try to swap in the new amount. If the swap fails, decide again with the refreshed value."
+  ]
+}

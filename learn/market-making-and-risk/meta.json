@@ -1,0 +1,8 @@
+{
+  "title": "Market making and risk",
+  "summary": "How a market maker earns the spread, what takes it away again, and the checks that keep a mistake small.",
+  "minutes": 13,
+  "drills": ["imbalance-and-microprice", "order-rate-limit", "skewed-quotes", "markouts"],
+  "problems": ["running-stats", "sliding-window-max"],
+  "questions": ["trading-quant-04"]
+}

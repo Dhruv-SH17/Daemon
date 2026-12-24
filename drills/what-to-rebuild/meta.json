@@ -1,0 +1,12 @@
+{
+  "title": "What Needs Rebuilding?",
+  "difficulty": "medium",
+  "topics": ["algorithms", "data-structures"],
+  "summary": "Do a build system's main job: find the stale targets and put them in a valid order.",
+  "estimatedMinutes": 18,
+  "hints": [
+    "Decide about a target only after deciding about everything it depends on. What kind of traversal does that?",
+    "A target is also stale if something it depends on is about to be rebuilt, whatever the timestamps say.",
+    "Use three states for each target: not visited, in progress and done. Meeting one that's in progress means there's a cycle."
+  ]
+}

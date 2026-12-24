@@ -1,0 +1,48 @@
+[
+ {
+  "id": "dynamic-programming-1",
+  "question": "Using lot sizes {1, 5, 6, 9}, what is the fewest lots that add up to 11?",
+  "answer": 2,
+  "explanation": "5 + 6. Taking the largest first gives 9 + 1 + 1, which is 3."
+ },
+ {
+  "id": "dynamic-programming-2",
+  "question": "In the knapsack loop, what happens if the budget goes **upwards** instead?",
+  "options": [
+   {
+    "text": "An item can be used more than once",
+    "correct": true,
+    "why": "That solves a different problem, with unlimited copies."
+   },
+   {
+    "text": "Nothing, since the order doesn't matter",
+    "why": "It matters because one row is being updated in place."
+   },
+   {
+    "text": "The last item is never used",
+    "why": "Every item is still considered."
+   }
+  ],
+  "explanation": "`best[b - cost]` has then already been updated for this item, so the item can be counted again."
+ },
+ {
+  "id": "dynamic-programming-3",
+  "question": "You must sell a position over several time slots, and each slot's cost depends on how much you sell and what's left. Which state is enough?",
+  "options": [
+   {
+    "text": "The slot, and the lots still to sell",
+    "correct": true,
+    "why": "How you got there doesn't affect the remaining costs."
+   },
+   {
+    "text": "Only the slot",
+    "why": "The future depends on how much is left."
+   },
+   {
+    "text": "The lots sold in every earlier slot",
+    "why": "It's correct, but there are exponentially many such states."
+   }
+  ],
+  "explanation": "Two histories with the same slot and the same amount left have identical futures."
+ }
+]

@@ -1,0 +1,75 @@
+[
+ {
+  "id": "tcp-ip-stack-1",
+  "question": "A 1,000-byte UDP payload is sent over a 10 Gbit/s link. Count every byte on the wire: UDP 8, IP 20, Ethernet header and check 18, preamble and gap 20. What is the serialisation delay in nanoseconds?",
+  "answer": 852.8,
+  "tolerance": 5,
+  "unit": "ns",
+  "explanation": "The total is 1000 + 8 + 20 + 18 + 20 = 1,066 bytes, or 8,528 bits. At 10 bits per nanosecond that's 852.8 ns."
+ },
+ {
+  "id": "tcp-ip-stack-2",
+  "question": "A program sends a 1-byte UDP payload. How many bytes, including the headers and the check but not the preamble and gap, is the Ethernet frame?",
+  "answer": 64,
+  "unit": "bytes",
+  "explanation": "Headers and payload come to 14 + 20 + 8 + 1 = 43 bytes, plus the 4-byte check is 47. The smallest Ethernet frame is 64 bytes, so 17 bytes of padding are added. A parser must use the IP and UDP lengths to ignore them."
+ },
+ {
+  "id": "tcp-ip-stack-3",
+  "question": "How many addresses, including the first and last, does the subnet `10.4.0.0/22` contain?",
+  "answer": 1024,
+  "explanation": "32 - 22 = 10 bits are free, and 2^10 = 1,024. It runs from 10.4.0.0 to 10.4.3.255."
+ },
+ {
+  "id": "tcp-ip-stack-4",
+  "question": "A router has these routes. Where does it send a packet for 10.1.2.200?\n\n```\n0.0.0.0/0      -> port 1\n10.0.0.0/8     -> port 2\n10.1.2.0/25    -> port 3\n10.1.0.0/16    -> port 4\n```",
+  "options": [
+   {
+    "text": "Port 1",
+    "why": "The default route matches everything, but it's the least specific."
+   },
+   {
+    "text": "Port 2",
+    "why": "It matches, but another matching route has a longer prefix."
+   },
+   {
+    "text": "Port 3",
+    "why": "Its prefix is the longest, but with 25 bits the last byte only goes up to 127. The route doesn't match."
+   },
+   {
+    "text": "Port 4",
+    "correct": true,
+    "why": "Of the routes that contain the address, this has the longest prefix."
+   }
+  ],
+  "explanation": "The `/25` covers only 10.1.2.0 to 10.1.2.127, so it doesn't contain .200. Of the three routes that do, the `/16` is the longest."
+ },
+ {
+  "id": "tcp-ip-stack-5",
+  "question": "A host sends an IP packet to a server on another network, through one router. What does the frame contain as it leaves the host?",
+  "options": [
+   {
+    "text": "The server's MAC address and the server's IP address",
+    "why": "The host can't learn the server's MAC address. ARP only works on the local network."
+   },
+   {
+    "text": "The router's MAC address and the server's IP address",
+    "correct": true,
+    "why": "The frame goes to the next hop, and the packet inside it goes to the server."
+   },
+   {
+    "text": "The router's MAC address and the router's IP address",
+    "why": "The IP destination is the final machine. If it were the router's, the router would think the packet was for itself."
+   }
+  ],
+  "explanation": "The IP header names the final destination, and the Ethernet header names the next hop. The router then builds a new Ethernet header for the next network."
+ },
+ {
+  "id": "tcp-ip-stack-6",
+  "question": "Two buildings are joined by 40 km of fibre. A 1,250-byte frame (counting everything on the wire) is sent over it at 10 Gbit/s. How long is it, in microseconds, from the first bit leaving to the last bit arriving? Use 5 ns per metre.",
+  "answer": 201,
+  "tolerance": 0.5,
+  "unit": "µs",
+  "explanation": "Propagation is 40,000 m * 5 ns = 200 µs. Serialisation is 10,000 bits at 10 Gbit/s = 1 µs. A faster link could save less than 1 µs of the 201."
+ }
+]

@@ -1,0 +1,11 @@
+{
+  "title": "Map a File into Memory",
+  "difficulty": "easy",
+  "topics": ["os", "memory-management"],
+  "summary": "Write a move-only owner of a read-only file mapping, including the empty file that mmap refuses.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Open, `fstat` for the size, `mmap`, then close. The mapping keeps the file alive, so you don't need the descriptor any more.",
+    "`mmap` fails with `EINVAL` if the length is 0. An empty file is still a valid file."
+  ]
+}

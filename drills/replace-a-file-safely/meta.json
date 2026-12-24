@@ -1,0 +1,12 @@
+{
+  "title": "Replace a File Without Losing It",
+  "difficulty": "medium",
+  "topics": ["os"],
+  "summary": "Save a file so that a crash or power cut leaves either the old contents or the new, never a mixture.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "`rename` swaps the name in one step. So write the new contents under another name first. Why must it be in the same directory?",
+    "`rename` is atomic, but it says nothing about when the data reaches the disk. What has to be flushed before it?",
+    "The new name is itself data, and it lives in the directory. Open the directory with `O_RDONLY | O_DIRECTORY` and `fsync` that too."
+  ]
+}

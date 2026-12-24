@@ -1,0 +1,14 @@
+{
+  "title": "Fewest Child Orders",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "trading"
+  ],
+  "summary": "Split a quantity into the fewest lots of allowed sizes.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Try taking the largest lot first with sizes {1, 3, 4} and a quantity of 6. What goes wrong?",
+    "If you knew the answer for every smaller quantity, how would you get this one?"
+  ]
+}

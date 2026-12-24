@@ -1,0 +1,14 @@
+{
+  "title": "Processes and threads",
+  "summary": "What a process owns, what threads share, and what fork, exec and wait really do.",
+  "minutes": 11,
+  "drills": [
+    "fork-and-collect",
+    "run-a-program"
+  ],
+  "problems": [
+    "pipeline-runner",
+    "thread-pool"
+  ],
+  "questions": []
+}

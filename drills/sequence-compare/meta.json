@@ -1,0 +1,15 @@
+{
+  "title": "Compare Wrapping Sequence Numbers",
+  "difficulty": "easy",
+  "topics": [
+    "networking",
+    "numerics"
+  ],
+  "summary": "Order 32-bit sequence numbers that wrap round, and widen them to 64 bits.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Unsigned subtraction wraps round too. What is `a - b` when `a` is a little after `b`, even across the wrap?",
+    "Read as a signed number, that difference is small and positive if `a` is after `b`, and small and negative if it's before.",
+    "To widen, add the signed difference to the 64-bit reference."
+  ]
+}

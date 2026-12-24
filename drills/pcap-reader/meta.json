@@ -1,0 +1,14 @@
+{
+  "title": "Read a Packet Capture File",
+  "difficulty": "medium",
+  "topics": [
+    "networking"
+  ],
+  "summary": "Read the pcap format that tcpdump writes, in either byte order and either time unit.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "Read the first 4 bytes as a little-endian number. There are four values it can validly have.",
+    "Those four values tell you two things: whether to swap the other fields, and whether the fraction is in microseconds or nanoseconds.",
+    "A record holds two lengths. Which one says how many bytes are in the file?"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Choose an Overload by Concept",
+  "difficulty": "medium",
+  "topics": [
+    "templates",
+    "language"
+  ],
+  "summary": "Define small concepts, use them to pick an overload, and reject everything else cleanly.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "`bool` and `char` are integral types, so they'd match a general integer overload. Give them their own.",
+    "A string is also a range of characters. Decide which one wins, and exclude the other.",
+    "Define a `Scalar` concept for the single values first. A list is then a range whose elements are `Scalar`."
+  ]
+}

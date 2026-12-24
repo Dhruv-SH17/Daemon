@@ -1,0 +1,32 @@
+{
+  "title": "Symbol Search by Volume",
+  "difficulty": "medium",
+  "order": 54,
+  "topics": [
+    "data-structures",
+    "algorithms",
+    "trading"
+  ],
+  "summary": "Suggest the three most traded symbols for a prefix, while volumes keep changing.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "Every symbol that starts with the prefix lies below one node of a trie. How do you avoid visiting them all?",
+    "Keep the three best symbols in each node. When a trade arrives, which nodes could need to change?",
+    "Volumes only go up. So the only symbol that can enter a node's top three is the one that just traded.",
+    "If the symbol is already in the list, just move it up. Otherwise it only has to beat the last one."
+  ],
+  "related": [
+    {
+      "title": "LeetCode 208: Implement Trie (Prefix Tree)",
+      "url": "https://leetcode.com/problems/implement-trie-prefix-tree/"
+    },
+    {
+      "title": "LeetCode 1268: Search Suggestions System",
+      "url": "https://leetcode.com/problems/search-suggestions-system/"
+    },
+    {
+      "title": "LeetCode 642: Design Search Autocomplete System",
+      "url": "https://leetcode.com/problems/design-search-autocomplete-system/"
+    }
+  ]
+}

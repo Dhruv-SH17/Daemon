@@ -1,0 +1,12 @@
+{
+  "title": "Put-Call Parity Check",
+  "difficulty": "easy",
+  "topics": ["trading", "numerics"],
+  "summary": "Find a riskless profit between a call, a put and the stock, after paying the spreads.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "For each trade, write down the cash that leaves or arrives today for each of the three instruments.",
+    "A conversion pays the stock's ask and the put's ask, and receives the call's bid. It gets `K` later.",
+    "A reversal is the mirror image: swap every bid and ask, and change the sign of everything."
+  ]
+}

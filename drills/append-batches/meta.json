@@ -1,0 +1,14 @@
+{
+  "title": "Append Batches to a Vector",
+  "difficulty": "medium",
+  "topics": [
+    "data-structures",
+    "memory-management"
+  ],
+  "summary": "Add many small batches to a vector without quadratic copying or dangling references.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "`reserve(size() + batch.size())` allocates exactly that much. What happens on the next batch?",
+    "If the batch lies inside the vector, growing the vector frees the batch. Build the new array before you let go of the old one."
+  ]
+}

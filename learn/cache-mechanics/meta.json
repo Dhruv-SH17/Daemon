@@ -1,0 +1,8 @@
+{
+  "title": "How a cache works",
+  "summary": "Sets, ways and tags: how the hardware finds a line, and why some strides are unexpectedly slow.",
+  "minutes": 11,
+  "drills": ["split-an-address", "direct-mapped-cache", "set-associative-cache"],
+  "problems": ["cache-blocking", "lru-cache"],
+  "questions": ["cpu-03"]
+}

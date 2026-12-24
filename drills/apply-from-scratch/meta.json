@@ -1,0 +1,19 @@
+{
+  "title": "Unpack a Tuple",
+  "difficulty": "medium",
+  "topics": [
+    "templates"
+  ],
+  "summary": "Write std::apply and a for-each over a tuple, using an index sequence.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "A pack of indices `I...` lets you write `std::get<I>(t)...`. `std::make_index_sequence<N>` creates one.",
+    "Forward the tuple inside `std::get`, so that the elements of an rvalue tuple come out as rvalues."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\bstd\\s*::\\s*(apply|invoke_r|make_from_tuple)\\b",
+      "message": "Don't use std::apply: write it."
+    }
+  ]
+}

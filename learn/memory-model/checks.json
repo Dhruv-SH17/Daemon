@@ -1,0 +1,49 @@
+[
+ {
+  "id": "memory-model-1",
+  "question": "`data` and `flag` are `std::atomic<int>`, both 0. All operations are `relaxed`, and the compiler keeps them in the order shown.\n\n```\nthread 1        thread 2\ndata = 1        r1 = flag\nflag = 1        r2 = data\n```\n\nWhere can `r1 == 1 && r2 == 0` happen?",
+  "options": [
+   { "text": "On neither", "why": "ARM can make the stores visible in the other order, or run the loads in the other order." },
+   { "text": "On ARM, but not on x86-64", "correct": true, "why": "x86-64 keeps stores in order and loads in order. ARM keeps neither without help." },
+   { "text": "On both", "why": "On x86-64, only a store followed by a load can be reordered. This needs store-store or load-load." }
+  ],
+  "explanation": "This pattern is called message passing. Release on the store of `flag` and acquire on its load make it correct everywhere."
+ },
+ {
+  "id": "memory-model-2",
+  "question": "`x`, `y`, `r1` and `r2` start at 0. All operations are `seq_cst`.\n\n```\nthread 1        thread 2\nx = 1           y = 1\nr1 = y          r2 = x\n```\n\nHow many different results `(r1, r2)` are possible?",
+  "answer": 3,
+  "explanation": "(0, 1), (1, 0) and (1, 1). With one single order, the later of the two stores comes before its own thread's load, which must then see the other store. So (0, 0) is impossible. With release and acquire there would be four."
+ },
+ {
+  "id": "memory-model-3",
+  "question": "Thread 1 writes a plain `int`, then locks and unlocks a mutex. By the wall clock, a second later, thread 2 locks and unlocks a **different** mutex, then reads the `int`. Is that a data race?",
+  "options": [
+   { "text": "No, because a second is far longer than any store buffer delay", "why": "Happens-before isn't about time. The standard still calls this a race." },
+   { "text": "No, because both threads went through a lock", "why": "Only an unlock and a later lock of the **same** mutex synchronise." },
+   { "text": "Yes, because nothing connects the two threads", "correct": true, "why": "There's no happens-before chain, however much time has passed." }
+  ],
+  "explanation": "ThreadSanitizer would report it, because it follows chains and not clocks."
+ },
+ {
+  "id": "memory-model-4",
+  "question": "Thread A writes `data` and does `f.store(1, release)`. Thread B sees that with an acquire load, then does `g.store(1, release)`. Thread C sees `g == 1` with an acquire load, then reads `data`, and never looks at `f`. Is C guaranteed to see A's write?",
+  "options": [
+   { "text": "Yes, because happens-before is a chain through B", "correct": true, "why": "A's write happens before B's load, which happens before B's store, which synchronises with C's load." },
+   { "text": "No, because C never acquired from A", "why": "It doesn't have to. The relation is transitive." },
+   { "text": "Only if `g` is `seq_cst`", "why": "Release and acquire are enough for a chain like this one." }
+  ],
+  "explanation": "This is transitivity, and it's what lets you reason about pipelines of threads one hand-over at a time."
+ },
+ {
+  "id": "memory-model-5",
+  "question": "Which algorithm needs `seq_cst` (or a full barrier), because release and acquire aren't enough?",
+  "options": [
+   { "text": "A producer fills a slot, then advances an index that the consumer reads", "why": "This is message passing: a release store and an acquire load cover it." },
+   { "text": "A thread drops its reference and deletes the object if it was the last", "why": "An `acq_rel` decrement is enough." },
+   { "text": "Each thread raises its own flag, then checks that the other's flag is down", "correct": true, "why": "A store and then a load of a different variable is the one pattern that release and acquire leave open." },
+   { "text": "Several threads add to a counter that's read after they're joined", "why": "Relaxed is enough here, because `join` does the ordering." }
+  ],
+  "explanation": "Look for \"write mine, then read yours\" on both sides. You'll meet it in Peterson's lock and in hazard pointers."
+ }
+]

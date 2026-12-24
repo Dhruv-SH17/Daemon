@@ -1,0 +1,75 @@
+[
+ {
+  "id": "benchmarking-1",
+  "question": "A page is built from 10 independent backend calls. Each has a 1% chance of being slower than 5 ms. What is the probability that at least one of them is? Answer to the nearest percent or better.",
+  "answer": 0.0956,
+  "tolerance": 0.005,
+  "explanation": "`1 - 0.99^10 = 0.0956`, about 9.6%. A rare event for one call is common for a page. This is why services with many dependencies care about p99.9."
+ },
+ {
+  "id": "benchmarking-2",
+  "question": "Server A reports a p99 of 2 ms and server B reports 10 ms. Each handled the same number of requests. What is the p99 of all the requests together?",
+  "options": [
+   {
+    "text": "6 ms",
+    "why": "Averaging percentiles has no meaning. The answer depends on the shape of both distributions."
+   },
+   {
+    "text": "10 ms",
+    "why": "It can be lower. If almost all of B's requests are fast, the combined p99 may be well below 10 ms."
+   },
+   {
+    "text": "Somewhere from 2 to 10 ms, but you need the counts to say where",
+    "correct": true,
+    "why": "Those are the limits. Where it falls between them depends on how many of B's requests are slow."
+   }
+  ],
+  "explanation": "At 10 ms, at least 99% of both sets are covered, so the combined p99 can't be higher. By the same reasoning it can't be lower than 2 ms. To find it, merge the two histograms."
+ },
+ {
+  "id": "benchmarking-3",
+  "question": "A load generator sends a request every 1 ms and waits for each reply. The server normally replies in 0.1 ms, but freezes once for 100 ms during a 10-second test. Roughly what does the generator report as p99.9, and what would clients sending on schedule have seen?",
+  "options": [
+   {
+    "text": "It reports about 0.1 ms. Clients would have seen a p99.9 of about 90 ms",
+    "correct": true,
+    "why": "Only one of about 9,900 samples is slow. On schedule, about 100 of 10,000 requests are delayed, by up to 100 ms, so 10 in 10,000 wait longer than about 90 ms."
+   },
+   {
+    "text": "It reports about 90 ms, and so would the clients",
+    "why": "The generator has only one slow sample in nearly 10,000, which is beyond p99.9."
+   },
+   {
+    "text": "It reports about 100 ms, while clients would have seen 0.1 ms",
+    "why": "It's the other way round. The generator hides the stall."
+   }
+  ],
+  "explanation": "This is coordinated omission. The delayed requests wait 100, 99, 98 ms and so on, evenly spread. The slowest 0.1% of 10,000 requests is 10 requests, and the tenth slowest waited about 91 ms."
+ },
+ {
+  "id": "benchmarking-4",
+  "question": "Messages arrive at 500,000 a second, and each spends 20 µs in your process on average. How many are in the process at a typical moment?",
+  "answer": 10,
+  "explanation": "Little's law: 500,000 × 0.000020 = 10. It holds for any stable system, whatever the arrival pattern."
+ },
+ {
+  "id": "benchmarking-5",
+  "question": "You benchmark a branchy parser by parsing the same message a million times, and it takes 40 ns. With recorded traffic it takes 90 ns per message. The code, flags and machine are the same, and all the data fits in L1. What is the most likely reason?",
+  "options": [
+   {
+    "text": "The clock is more expensive to read with recorded traffic",
+    "why": "The cost of reading the clock doesn't depend on the data."
+   },
+   {
+    "text": "The compiler removed part of the work in the first test",
+    "why": "Possible in general, but the second test uses the same compiled code."
+   },
+   {
+    "text": "With one repeated message, the branch predictor learns every branch",
+    "correct": true,
+    "why": "Real messages vary, so some branches are mispredicted, at roughly 10 to 20 cycles each."
+   }
+  ],
+  "explanation": "Repeating one input is the most common way to get a flattering figure. A modern predictor can memorise a long, repeated sequence of branches."
+ }
+]

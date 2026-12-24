@@ -1,0 +1,13 @@
+{
+  "title": "Sum with AVX2",
+  "difficulty": "easy",
+  "topics": ["cpu"],
+  "summary": "Add up 32-bit values eight at a time, without overflowing the lanes.",
+  "estimatedMinutes": 12,
+  "flags": ["-mavx2"],
+  "hints": [
+    "Eight 32-bit lanes would overflow. Widen each group of four values to 64 bits before adding, with _mm256_cvtepi32_epi64.",
+    "That intrinsic takes a 128-bit register: load four values with _mm_loadu_si128.",
+    "At the end, store the four 64-bit totals into an array and add them, then finish the last few values with a plain loop."
+  ]
+}

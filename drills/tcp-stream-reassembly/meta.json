@@ -1,0 +1,15 @@
+{
+  "title": "Reassemble a TCP Stream",
+  "difficulty": "medium",
+  "topics": [
+    "networking",
+    "data-structures"
+  ],
+  "summary": "Turn segments that arrive late, twice or overlapping into one ordered stream of bytes.",
+  "estimatedMinutes": 25,
+  "hints": [
+    "Convert every sequence number to a 64-bit stream offset first. The rest is then ordinary arithmetic.",
+    "Keep the bytes you can't deliver yet in a `std::map` from offset to text, with no overlaps between entries.",
+    "When a segment arrives, cut off what's already delivered, then store only the parts that fall in the holes between entries."
+  ]
+}

@@ -1,0 +1,49 @@
+[
+ {
+  "id": "mutexes-and-condition-variables-1",
+  "question": "Three consumers are asleep on `not_empty`, waiting with a predicate. A producer pushes **two** items under one lock, then calls `notify_one` once. No more items arrive. What's the worst that can happen?",
+  "options": [
+   { "text": "Nothing: the consumer that wakes will wake the others", "why": "A thread that returns from `wait` doesn't notify anyone unless you write that." },
+   { "text": "One item stays in the queue while two consumers sleep", "correct": true, "why": "Only one consumer has to wake, and it takes one item. Nobody tells the others about the second." },
+   { "text": "Two consumers wake, and one finds the queue empty", "why": "That would need a spurious wakeup, and with two items the second would find one anyway." }
+  ],
+  "explanation": "Notify once for each item, or call `notify_all` when one change lets several threads continue."
+ },
+ {
+  "id": "mutexes-and-condition-variables-2",
+  "question": "In `pop`, the predicate is correct and the queue has items. Why must the call still be `std::unique_lock` and not `std::lock_guard`?",
+  "options": [
+   { "text": "`unique_lock` is faster when there's contention", "why": "It isn't. It stores one more flag, and it locks the same mutex." },
+   { "text": "`wait` has to unlock the mutex while it sleeps, then lock it again", "correct": true, "why": "`lock_guard` offers no way to unlock before the end of the scope." },
+   { "text": "`lock_guard` doesn't unlock if the predicate throws", "why": "It does. Its destructor always unlocks." }
+  ],
+  "explanation": "If the mutex stayed locked during the sleep, no producer could ever push the item that the consumer is waiting for."
+ },
+ {
+  "id": "mutexes-and-condition-variables-3",
+  "question": "A gateway allows 3 requests in flight, using a semaphore with 3 permits. Ten threads each call `acquire`, send a request that takes 20 ms, then `release`. Ignoring overheads, how many milliseconds does it take for all ten to finish?",
+  "answer": 80,
+  "unit": "ms",
+  "explanation": "At most three run at once, so ten requests need four rounds: 3 + 3 + 3 + 1. That's 4 × 20 = 80 ms."
+ },
+ {
+  "id": "mutexes-and-condition-variables-4",
+  "question": "A thread that never locked it needs to wake a thread that's waiting. Which tool allows that directly?",
+  "options": [
+   { "text": "A `std::mutex`: lock it in the waiter, unlock it in the other thread", "why": "Only the thread that locked a mutex may unlock it. Anything else is undefined behaviour." },
+   { "text": "A semaphore that starts with 0 permits", "correct": true, "why": "A semaphore has no owner. The waiter acquires, and any thread can release." },
+   { "text": "A `std::shared_mutex` in shared mode", "why": "This has owners too. A thread may only release what it holds." }
+  ],
+  "explanation": "This is the practical difference between a binary semaphore and a mutex. The semaphore can signal. The mutex protects, and because the kernel can know its owner, some mutexes also support priority inheritance."
+ },
+ {
+  "id": "mutexes-and-condition-variables-5",
+  "question": "A barrier for 4 threads waits with the predicate `arrived == 4`. The last thread to arrive sets `arrived` to 4, calls `notify_all`, then sets it back to 0 for the next round, all under the mutex. What happens?",
+  "options": [
+   { "text": "It works, because `notify_all` has already woken everyone", "why": "The woken threads still have to lock the mutex and check the predicate. By then, it's false." },
+   { "text": "The three waiting threads go back to sleep, and the program hangs", "correct": true, "why": "They only get the mutex after the reset, see 0, and sleep again." },
+   { "text": "It works for the first round, and fails in the second", "why": "The reset happens in the first round, before any waiter can check." }
+  ],
+  "explanation": "Wait for something that stays true. A round number that only goes up works: each thread waits for it to differ from the value it saw when it arrived."
+ }
+]

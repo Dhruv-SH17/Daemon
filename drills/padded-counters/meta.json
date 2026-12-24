@@ -1,0 +1,12 @@
+{
+  "title": "Counters Without False Sharing",
+  "difficulty": "easy",
+  "topics": ["cache", "concurrency"],
+  "summary": "Give each thread a counter on a cache line of its own, and add them up on demand.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "A 64-byte struct isn't enough: it must also start on a 64-byte boundary.",
+    "`alignas(64)` on a struct rounds its size up to a multiple of 64 as well.",
+    "The reader may run at the same time as the writers, so the counters must be atomic."
+  ]
+}

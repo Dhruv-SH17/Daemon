@@ -1,0 +1,14 @@
+{
+  "title": "Match an Address to a Subnet",
+  "difficulty": "easy",
+  "topics": [
+    "networking"
+  ],
+  "summary": "Parse CIDR notation and test whether an address belongs to a subnet.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "A `/24` mask has 24 ones at the top. Build it with one shift.",
+    "Shifting a 32-bit value by 32 is undefined behaviour. Which prefix length would do that?",
+    "Write one function that reads a number of 1 to 3 digits, and use it for the octets and the prefix."
+  ]
+}

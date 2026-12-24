@@ -1,0 +1,18 @@
+{
+  "title": "Compilation, linking and LTO",
+  "summary": "How source files become a program, what the one definition rule asks of you, and what the optimiser can see.",
+  "minutes": 9,
+  "drills": [
+    "registry-before-main",
+    "pimpl"
+  ],
+  "problems": [
+    "static-dispatch"
+  ],
+  "questions": [
+    "language-12",
+    "templates-05",
+    "object-model-06",
+    "object-model-09"
+  ]
+}

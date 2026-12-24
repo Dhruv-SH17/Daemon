@@ -1,0 +1,15 @@
+{
+  "title": "Longest Prefix Match",
+  "difficulty": "medium",
+  "topics": [
+    "networking",
+    "data-structures"
+  ],
+  "summary": "Build the lookup at the heart of every router.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "There are only 33 possible prefix lengths. What could you store for each?",
+    "Try the longest length first: mask the address, look it up, and stop at the first hit.",
+    "A binary trie also works: walk one bit at a time, and remember the last route you passed."
+  ]
+}

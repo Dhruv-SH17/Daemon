@@ -1,0 +1,48 @@
+[
+ {
+  "id": "aba-and-reclamation-1",
+  "question": "A stack is A, B, C, with A at the head. Thread 1 loads `old = A` and `next = B`, then is paused. Thread 2 pops A, pops B, then pushes A back. Thread 1's CAS from A to B succeeds. How many nodes can now be reached from the head, if thread 2 hasn't changed B's `next` pointer?",
+  "options": [
+   { "text": "One: B", "why": "B's `next` still points to C, because nobody has written to it." },
+   { "text": "Two: B and C", "correct": true, "why": "The head is B, and B still points to C. But thread 2 thinks that it owns B." },
+   { "text": "Three: A, B and C", "why": "Thread 1's CAS has just removed A." }
+  ],
+  "explanation": "The list can look perfectly healthy for a while, which makes the bug hard to find. As soon as thread 2 reuses B, for example by pushing it elsewhere, C is lost or two structures share nodes."
+ },
+ {
+  "id": "aba-and-reclamation-2",
+  "question": "A Treiber stack packs a version with its head pointer, and `pop` deletes the node after a successful CAS. Is it safe?",
+  "options": [
+   { "text": "Yes, because the version makes stale operations fail", "why": "The stale CAS does fail. But the thread has already read `old->next` from freed memory." },
+   { "text": "No, because another thread may be about to read `next` from the deleted node", "correct": true, "why": "The version is checked only at the CAS, which comes after that read." },
+   { "text": "Yes, as long as the version has at least 32 bits", "why": "More bits make a wrap less likely. They don't keep the memory valid." }
+  ],
+  "explanation": "ABA and use after free are separate bugs. Keep nodes in a pool, or delay the delete with hazard pointers, epochs or RCU."
+ },
+ {
+  "id": "aba-and-reclamation-3",
+  "question": "With epochs, a node is retired when the global epoch is 7. One reader announced epoch 7 and is still active. What's the highest value the global epoch can reach before that reader leaves?",
+  "answer": 8,
+  "explanation": "The step from 7 to 8 is allowed, because the reader has announced 7, the current value. The step from 8 to 9 needs everyone active to have announced 8, and this reader hasn't. The node is freed at 9, so it's safe."
+ },
+ {
+  "id": "aba-and-reclamation-4",
+  "question": "A reader loads pointer `p`, stores it in its hazard slot, and uses it straight away. What can go wrong?",
+  "options": [
+   { "text": "Another reader may overwrite the slot", "why": "Each thread has its own slot." },
+   { "text": "`p` may have been freed after the load and before the store to the slot", "correct": true, "why": "The writer scanned the slots before the announcement appeared, so nothing protected `p`." },
+   { "text": "Nothing: a slot protects a node from the moment that it was loaded", "why": "It protects from the moment that the announcement is visible, which is later." }
+  ],
+  "explanation": "Load the source again after announcing. If it still holds `p`, then `p` hadn't been removed when the announcement became visible."
+ },
+ {
+  "id": "aba-and-reclamation-5",
+  "question": "A monitoring thread holds a pointer inside a read section and then gets stuck on a slow disk for a minute. Meanwhile, a writer retires 10,000 nodes a second. With which scheme does memory grow the most?",
+  "options": [
+   { "text": "Hazard pointers", "why": "Only the node that the stuck thread names has to wait. The others are freed as usual." },
+   { "text": "Epochs", "correct": true, "why": "The stuck reader stops the epoch, so nothing retired after it can be freed: about 600,000 nodes." },
+   { "text": "Reference counts", "why": "Only the object that the thread holds stays alive, and whatever that object owns." }
+  ],
+  "explanation": "It's the main weakness of epochs and RCU: they don't know which nodes a reader is using, so they must assume all of them. Never block inside a read section."
+ }
+]

@@ -1,0 +1,59 @@
+[
+ {
+  "id": "cpu-pipeline-1",
+  "question": "A five-stage pipeline fetches one instruction per cycle and never stalls. How many cycles do 1,000 instructions take, from the first fetch to the last write-back?",
+  "answer": 1004,
+  "unit": "cycles",
+  "explanation": "The first instruction takes 5 cycles, and each of the other 999 finishes one cycle after the one before: 5 + 999 = 1,004."
+ },
+ {
+  "id": "cpu-pipeline-2",
+  "question": "Floating point addition has a latency of 4 cycles, and the core can start 2 per cycle. You're summing an array that's in L1. What's the smallest number of separate running totals that can keep both adders busy all the time?",
+  "answer": 8,
+  "explanation": "Latency times throughput: 4 * 2 = 8 additions must be in flight, and they must not depend on each other. With fewer totals, the adders wait."
+ },
+ {
+  "id": "cpu-pipeline-3",
+  "question": "A loop computes `x = x * a + b` with `double`s, 1,000 times. Multiplication and addition each have a latency of 4 cycles, and the compiler doesn't combine them. About how many cycles does it take?",
+  "answer": 8000,
+  "tolerance": 100,
+  "unit": "cycles",
+  "explanation": "Each iteration needs the `x` from the last one, and passes it through a multiplication and then an addition: 8 cycles. Nothing overlaps, so it's 8 * 1,000. A fused multiply-add would do both in one operation, and roughly halve it."
+ },
+ {
+  "id": "cpu-pipeline-4",
+  "question": "A program runs 1 billion instructions at 4 GHz, with an IPC of 2.5. How long does it take, in milliseconds?",
+  "answer": 100,
+  "tolerance": 0.5,
+  "unit": "ms",
+  "explanation": "1,000,000,000 / 2.5 = 400 million cycles. At 4 billion cycles per second, that's 0.1 s."
+ },
+ {
+  "id": "cpu-pipeline-5",
+  "question": "A load misses every cache and takes 400 cycles. The core brings in 4 new instructions per cycle, and its reorder buffer holds 512. The load is the oldest instruction, so nothing can retire until it finishes. For how many of the 400 cycles is the core unable to take in new instructions?",
+  "answer": 272,
+  "tolerance": 1,
+  "unit": "cycles",
+  "explanation": "The buffer fills after 512 / 4 = 128 cycles. The remaining 400 - 128 = 272 cycles are lost. Out-of-order execution can hide an L2 hit, but not a trip to memory."
+ },
+ {
+  "id": "cpu-pipeline-6",
+  "question": "A colleague unrolls a loop so that each iteration does `s += p[i]; s += p[i+1]; s += p[i+2]; s += p[i+3];` with `double`s. It's no faster. Why?",
+  "options": [
+   {
+    "text": "The loop counter was the bottleneck, and it's still there",
+    "why": "The counter's own chain takes one cycle per iteration, which is less than the additions need."
+   },
+   {
+    "text": "All four additions still form one chain through `s`",
+    "correct": true,
+    "why": "Each one waits for the one before, so the time per element is still the latency of an addition."
+   },
+   {
+    "text": "The core can only do one load per cycle",
+    "why": "Current x86-64 cores can do at least two. And one load per cycle would still be faster than this loop."
+   }
+  ],
+  "explanation": "Unrolling removes loop overhead, which the core was already hiding. To go faster, break the dependency: use `s0`, `s1`, `s2` and `s3`, and add them at the end."
+ }
+]

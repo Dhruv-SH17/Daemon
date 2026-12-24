@@ -1,0 +1,20 @@
+{
+  "title": "Construct a Range in Raw Memory",
+  "difficulty": "medium",
+  "topics": [
+    "memory-management",
+    "language"
+  ],
+  "summary": "Copy objects into raw memory, and undo the work if one of the copies throws.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "`*out = *first` assigns to an object that must already exist. Raw memory has no object, so you need placement new.",
+    "Keep a pointer to the next slot to fill. In the `catch` block, everything before it is alive."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\b(uninitialized_\\w+|destroy(_at|_n)?\\s*\\(|vector|unique_ptr)",
+      "message": "Write the loops yourself: no std::uninitialized_*, std::destroy*, vector or unique_ptr."
+    }
+  ]
+}

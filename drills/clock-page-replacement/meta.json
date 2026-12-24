@@ -1,0 +1,11 @@
+{
+  "title": "Page Replacement with the Clock Algorithm",
+  "difficulty": "easy",
+  "topics": ["os", "algorithms"],
+  "summary": "Approximate LRU with one bit per page and a hand that goes round.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "A hit only sets the page's referenced bit. It doesn't move the hand.",
+    "On a miss, the hand gives each referenced page a second chance: clear the bit and move on. It stops at the first page whose bit is already clear."
+  ]
+}

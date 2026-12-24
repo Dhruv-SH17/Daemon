@@ -1,0 +1,18 @@
+{
+  "title": "Heaps and intervals",
+  "summary": "Keep the best item at hand while data changes, and turn overlapping times into sorted events.",
+  "minutes": 8,
+  "drills": [
+    "merge-outages",
+    "largest-trades",
+    "peak-sessions",
+    "merge-k-feeds"
+  ],
+  "problems": [
+    "rolling-median",
+    "strategy-windows"
+  ],
+  "questions": [
+    "data-structures-05"
+  ]
+}

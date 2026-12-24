@@ -1,0 +1,14 @@
+{
+  "title": "CRC Table at Compile Time",
+  "difficulty": "medium",
+  "topics": [
+    "templates",
+    "algorithms"
+  ],
+  "summary": "Generate a lookup table while compiling, then use it in a function that works at both compile time and run time.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "A `constexpr` function can use ordinary loops and local variables. Fill a `std::array` and return it.",
+    "`char` may be signed. Convert each byte to `unsigned char` before you use it as an index."
+  ]
+}

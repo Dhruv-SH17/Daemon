@@ -1,0 +1,15 @@
+{
+  "title": "Largest Steady Size",
+  "difficulty": "hard",
+  "topics": [
+    "algorithms",
+    "trading"
+  ],
+  "summary": "Find the best size-times-duration rectangle under a chart of quoted depth.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "Take one second as the limiting depth. How far can the rectangle stretch each way?",
+    "It stops at the first smaller depth on each side. Which structure finds the nearest smaller element?",
+    "When a depth is popped, the new depth is the first smaller one on its right, and the new top of the stack is on its left."
+  ]
+}

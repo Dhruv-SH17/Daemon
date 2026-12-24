@@ -1,0 +1,12 @@
+{
+  "title": "Book Imbalance and Microprice",
+  "difficulty": "easy",
+  "topics": ["trading", "numerics"],
+  "summary": "Turn the quantities in the book into a better estimate of the price than the mid.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "`B - A` is negative half the time. What does that do to unsigned integers?",
+    "Add up quantities in 64 bits, then convert to `double` before you subtract.",
+    "A big bid quantity should pull the microprice towards the ask. Check which price each quantity multiplies."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Walk the Page Tables",
+  "difficulty": "medium",
+  "topics": ["os", "cpu"],
+  "summary": "Translate a virtual address the way the hardware does, huge pages included.",
+  "estimatedMinutes": 18,
+  "hints": [
+    "Each step reads the entry at `table + index * 8`. The entry gives the address of the next table.",
+    "Loop over the shifts 39, 30, 21 and 12, and stop early when you meet a huge page.",
+    "An entry maps a page of 1 << shift bytes. The offset is the lowest `shift` bits of the virtual address, and the page address is the entry without its flag bits."
+  ]
+}

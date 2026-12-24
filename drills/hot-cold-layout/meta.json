@@ -1,0 +1,14 @@
+{
+  "title": "Hot Fields on One Line",
+  "difficulty": "easy",
+  "topics": ["cache", "cpu", "trading"],
+  "summary": "Reorder a struct so that everything the fast path reads is on a single cache line.",
+  "estimatedMinutes": 8,
+  "forbidden": [
+    { "pattern": "\\b(__)?packed(__)?\\b|\\bpragma\\s+pack\\b|\\b_Pragma\\b", "message": "Packing isn't allowed: choose the order of the members instead." }
+  ],
+  "hints": [
+    "Put the hot members first. Within them, go from the largest alignment to the smallest to avoid padding.",
+    "Being in the first 64 bytes only helps if the object starts on a line boundary."
+  ]
+}

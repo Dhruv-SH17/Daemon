@@ -1,0 +1,12 @@
+{
+  "title": "The Five Greeks",
+  "difficulty": "medium",
+  "topics": ["trading", "numerics"],
+  "summary": "Compute delta, gamma, vega, theta and rho in closed form, for calls and puts.",
+  "estimatedMinutes": 14,
+  "hints": [
+    "Gamma and vega are the same for a call and a put. Put-call parity tells you why.",
+    "Differentiate parity, C - P = S - K * exp(-r * T), by each input. It gives you each put Greek from the call's.",
+    "Theta has two parts: time decay, `-S * n(d1) * sigma / (2 * sqrt(T))`, which is the same for both, and an interest part whose sign differs."
+  ]
+}

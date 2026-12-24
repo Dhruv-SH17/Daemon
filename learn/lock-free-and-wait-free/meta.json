@@ -1,0 +1,8 @@
+{
+  "title": "Lock-free and wait-free",
+  "summary": "What the progress guarantees really promise, and how to build with compare-and-swap.",
+  "minutes": 12,
+  "drills": ["credit-limit", "treiber-push", "mpsc-inbox", "triple-buffer"],
+  "problems": ["spsc-queue", "mpmc-queue", "lock-free-stack", "seqlock"],
+  "questions": ["concurrency-06", "concurrency-11", "concurrency-08", "cpu-02"]
+}

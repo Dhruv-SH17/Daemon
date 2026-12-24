@@ -1,0 +1,22 @@
+#pragma once
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <stdexcept>
+#include <vector>
+
+struct LatencySummary {
+    std::int64_t p50, p99, p999, max;
+};
+
+inline std::int64_t percentile(const std::vector<std::int64_t>& sorted, int permille) {
+    if (sorted.empty()) throw std::invalid_argument("no samples");
+    // Nearest rank, counted from 1 and rounded up. Integers keep it exact.
+    const std::size_t index = sorted.size() * static_cast<std::size_t>(permille) / 1000;
+    return sorted[std::min(index, sorted.size() - 1)];
+}
+
+inline LatencySummary summarise(std::vector<std::int64_t> samples) {
+    std::sort(samples.begin(), samples.end());
+    return {percentile(samples, 500), percentile(samples, 990), percentile(samples, 999), percentile(samples, 1000)};
+}

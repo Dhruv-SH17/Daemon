@@ -1,0 +1,60 @@
+[
+ {
+  "id": "market-making-and-risk-1",
+  "question": "You quote 24.98 bid and 25.02 ask, and fair value stays at 25.00. In a day you buy 40,000 shares and sell 40,000 at your quotes. Fees are 0.005 per share traded. What is your profit?",
+  "answer": 1200,
+  "explanation": "You earn 0.02 from fair on each of 80,000 shares: 1,600. Fees are 80,000 x 0.005 = 400. That leaves 1,200."
+ },
+ {
+  "id": "market-making-and-risk-2",
+  "question": "A quarter of your trades are with people who know that the price is about to move 0.08 against you. The rest cause no move on average. What is the smallest half-spread that breaks even?",
+  "answer": 0.02,
+  "tolerance": 0.0001,
+  "explanation": "The average loss to informed traders is 0.25 x 0.08 = 0.02 per share, so you must earn at least 0.02 per share on every trade. The full spread is 0.04."
+ },
+ {
+  "id": "market-making-and-risk-3",
+  "question": "The best bid is 50.00 for 300 shares, and the best ask is 50.04 for 100. What is the microprice?",
+  "answer": 50.03,
+  "tolerance": 0.0005,
+  "explanation": "(50.00 x 100 + 50.04 x 300) / 400 = 50.03. There are more buyers, so it leans towards the ask."
+ },
+ {
+  "id": "market-making-and-risk-4",
+  "question": "Your position limit is 1,000 long. You hold 250, and have open buy orders for 400 and open sell orders for 300. What is the largest new buy order that a correct check allows?",
+  "answer": 350,
+  "unit": "shares",
+  "explanation": "In the worst case every buy fills and no sell does: 250 + 400 = 650. That leaves 350. The open sells don't help, because they may never trade."
+ },
+ {
+  "id": "market-making-and-risk-5",
+  "question": "You're long 500 shares, and the limit is 1,000. What should you do to your quotes?",
+  "options": [
+   { "text": "Raise both, to sell at a better price", "why": "A higher bid makes you more likely to buy even more, and a higher ask makes you less likely to sell." },
+   { "text": "Lower both", "correct": true, "why": "You become more likely to sell and less likely to buy, so the position shrinks." },
+   { "text": "Widen both sides equally", "why": "This reduces all trading. It doesn't favour the trades that would shrink the position." },
+   { "text": "Remove the ask, and keep the bid", "why": "This stops you from selling, which is the one thing you want to do." }
+  ],
+  "explanation": "This is inventory skew. You accept a slightly worse price to get rid of risk, as anyone who sells in a hurry does."
+ },
+ {
+  "id": "market-making-and-risk-6",
+  "question": "A strategy makes 2,000 a day on average, and the standard deviation of its daily P&L is 8,000. Assume independent days, 256 trading days a year, and ignore the riskless rate. What is its yearly Sharpe ratio?",
+  "answer": 4,
+  "tolerance": 0.01,
+  "explanation": "The daily ratio is 2,000 / 8,000 = 0.25. The yearly mean is 256 times larger and the standard deviation 16 times larger, so the ratio is 0.25 x 16 = 4."
+ },
+ {
+  "id": "market-making-and-risk-7",
+  "question": "Two independent strategies have daily standard deviations of 30,000 and 40,000. What is the daily standard deviation when you run both?",
+  "answer": 50000,
+  "explanation": "Variances add when the risks are independent: 30² + 40² = 50². The total is 50,000, less than the 70,000 that you'd get by adding them up."
+ },
+ {
+  "id": "market-making-and-risk-8",
+  "question": "You sold 100 shares at 20.02, when the mid was 20.00. One second later the mid is 20.05. What is the one-second markout, per share?",
+  "answer": -0.03,
+  "tolerance": 0.0001,
+  "explanation": "You sold at 20.02, and it's now worth 20.05, so you're 0.03 worse off per share. At the moment of the trade, the markout was +0.02. The price moved 0.05 against you afterwards."
+ }
+]

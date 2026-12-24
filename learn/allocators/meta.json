@@ -1,0 +1,22 @@
+{
+  "title": "Allocators and memory pools",
+  "summary": "Why malloc is a problem on a hot path, and how arenas, pools and std::pmr replace it.",
+  "minutes": 9,
+  "drills": [
+    "carve-aligned",
+    "tracking-allocator",
+    "fixed-memory-resource"
+  ],
+  "problems": [
+    "arena-allocator",
+    "object-pool",
+    "small-string",
+    "small-vector"
+  ],
+  "questions": [
+    "memory-management-06",
+    "memory-management-07",
+    "memory-management-09",
+    "memory-management-10"
+  ]
+}

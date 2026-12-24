@@ -1,0 +1,12 @@
+{
+  "title": "Slot Map with Generations",
+  "difficulty": "medium",
+  "topics": ["data-structures", "cache", "memory-management"],
+  "summary": "Store values contiguously, and give out handles that detect use after erase.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "You need two arrays: the packed values, and a table of slots. A handle's index names a slot, and the slot says where its value is now.",
+    "To erase, move the last value into the hole. Something must then tell that value's slot that it moved, so store each value's slot number beside it.",
+    "Give each slot a generation number that goes up when its value is erased. A handle is valid only if its generation matches."
+  ]
+}

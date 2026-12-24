@@ -1,0 +1,15 @@
+{
+  "title": "Estimate the Retransmission Timeout",
+  "difficulty": "medium",
+  "topics": [
+    "networking",
+    "numerics"
+  ],
+  "summary": "Compute how long TCP should wait before it sends a segment again.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "The first sample is special: it sets both the average and the variation.",
+    "In later updates, the variation uses the old average. Which line has to come first?",
+    "Keep the timeout itself as a member. A sample recalculates it, and a timeout doubles it."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Branch prediction and branchless code",
+  "summary": "How the CPU guesses which way your code will go, what a wrong guess costs, and how to stop asking.",
+  "minutes": 12,
+  "drills": ["two-bit-predictor", "gshare-predictor", "branchless-basics", "branchless-filter"],
+  "problems": ["soa-filter", "bit-toolkit", "static-dispatch"],
+  "questions": ["cpu-04", "object-model-07"]
+}

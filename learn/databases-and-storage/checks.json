@@ -1,0 +1,95 @@
+[
+ {
+  "id": "databases-and-storage-1",
+  "question": "A log file can be synced 200 times a second. Each commit must be durable before the reply. With group commit, each sync covers all the commits that are waiting, 50 on average. How many commits a second can you do?",
+  "answer": 10000,
+  "explanation": "200 × 50 = 10,000. Without group commit, the limit is 200. Each commit still waits for a sync, so latency doesn't improve, but throughput does."
+ },
+ {
+  "id": "databases-and-storage-2",
+  "question": "A table has an index on `(symbol, time)`. Which query does it help least?",
+  "options": [
+   {
+    "text": "`WHERE symbol = 'AAPL' AND time > 9:30`",
+    "why": "An ideal match. All these rows are next to each other in the index."
+   },
+   {
+    "text": "`WHERE symbol = 'AAPL'`",
+    "why": "The symbol comes first in the index, so this is one continuous range."
+   },
+   {
+    "text": "`WHERE time BETWEEN 9:30 AND 9:31`",
+    "correct": true,
+    "why": "Matching rows are scattered over every symbol's part of the index."
+   }
+  ],
+  "explanation": "An index is sorted by its first column, then by its second within equal values of the first. Without the first column, the order doesn't help much."
+ },
+ {
+  "id": "databases-and-storage-3",
+  "question": "Two transactions run at the same time under snapshot isolation. The rule is that at least one of two risk officers must be on duty. Each transaction checks that both are on duty, then takes a different one off. Both commit. What is this?",
+  "options": [
+   {
+    "text": "A dirty read",
+    "why": "Neither saw uncommitted data."
+   },
+   {
+    "text": "A lost update",
+    "why": "Neither overwrote the other's change. They wrote different rows."
+   },
+   {
+    "text": "Write skew",
+    "correct": true,
+    "why": "Each decision was based on data that the other changed. Only serialisable isolation, or an explicit lock, prevents it."
+   }
+  ],
+  "explanation": "Snapshot isolation detects two writes to the same row, but not a read that has gone out of date. Lock both rows with `SELECT ... FOR UPDATE`, or use the serialisable level."
+ },
+ {
+  "id": "databases-and-storage-4",
+  "question": "A trades table has 1 billion rows and 40 columns of 8 bytes each. A query needs 2 of the columns, for all rows. How many GB does a column store read, before compression? Use 1 GB = 10^9 bytes.",
+  "answer": 16,
+  "unit": "GB",
+  "explanation": "10^9 × 2 × 8 bytes = 16 GB. A row store would read all 40 columns: 320 GB. Compression usually widens the gap, since similar values are stored together."
+ },
+ {
+  "id": "databases-and-storage-5",
+  "question": "During recovery, record 57 of a write-ahead log fails its checksum. Records 58 to 60 look fine. What should recovery do?",
+  "options": [
+   {
+    "text": "Skip 57 and apply 58 to 60",
+    "why": "Later changes may depend on 57. The result could be a state that never existed."
+   },
+   {
+    "text": "Apply 1 to 56, then stop",
+    "correct": true,
+    "why": "Everything before the damage is known to be good, and its order is complete."
+   },
+   {
+    "text": "Refuse to open the database",
+    "why": "That's too strict for the normal case, a torn write at the end. Damage in the middle does deserve an alarm, though."
+   }
+  ],
+  "explanation": "A log means \"these changes, in this order\". A prefix of it is always a state that really existed. If valid records follow a bad one, the disk may be failing, so a careful system reports that as well."
+ },
+ {
+  "id": "databases-and-storage-6",
+  "question": "Why does an LSM tree write a tombstone when you delete a key, instead of removing it?",
+  "options": [
+   {
+    "text": "To keep a history for auditing",
+    "why": "Compaction removes tombstones in the end, so they don't serve as a history."
+   },
+   {
+    "text": "Because removing it would need a lock on the whole tree",
+    "why": "Locks aren't the reason."
+   },
+   {
+    "text": "Older files may still hold the key, and they're never changed",
+    "correct": true,
+    "why": "The tombstone is found first and hides the older value."
+   }
+  ],
+  "explanation": "Files on disk are immutable. A tombstone can be dropped only when compaction knows that no older file has the key. Until then, deleting data uses more space, not less."
+ }
+]

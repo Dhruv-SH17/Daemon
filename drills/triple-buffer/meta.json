@@ -1,0 +1,16 @@
+{
+  "title": "Triple Buffer",
+  "difficulty": "hard",
+  "topics": ["concurrency", "memory-ordering"],
+  "summary": "Publish the latest value from one thread to another, with neither ever waiting or retrying.",
+  "estimatedMinutes": 20,
+  "forbidden": [
+    { "pattern": "\\b(mutex|(counting|binary)_semaphore|atomic_flag|compare_exchange\\w*)\\b", "message": "No locks and no retry loops: use atomic exchange." },
+    { "pattern": "\\bmemory_order(_|::)seq_cst\\b", "message": "Use the weakest orders that are correct, not seq_cst." }
+  ],
+  "hints": [
+    "Three buffers: the writer owns one, the reader owns one, and the third is in the middle.",
+    "To publish, the writer swaps the buffer it has just filled with the middle one. To read, the reader swaps its old buffer with the middle one.",
+    "The only shared state is which buffer is in the middle, and whether it's new. That's two bits of index and one flag, in a single atomic."
+  ]
+}

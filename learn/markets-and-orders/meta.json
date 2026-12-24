@@ -1,0 +1,8 @@
+{
+  "title": "Markets and orders",
+  "summary": "Bids, asks, spreads and order types, from nothing, plus how a position makes or loses money.",
+  "minutes": 14,
+  "drills": ["sweep-the-book", "trade-bars", "position-and-pnl"],
+  "problems": ["order-book", "matching-engine", "price-parser"],
+  "questions": ["trading-quant-01", "trading-quant-02", "trading-quant-03"]
+}

@@ -1,0 +1,77 @@
+[
+ {
+  "id": "system-design-method-1",
+  "question": "A service receives 40,000 messages a second on average, 250 bytes each, for a 24-hour day. About how many GB does it store in a day, uncompressed? Use 1 GB = 10^9 bytes.",
+  "answer": 864,
+  "tolerance": 140.0,
+  "unit": "GB",
+  "explanation": "40,000 × 250 = 10 MB/s. Times 86,400 seconds is 864 GB. Rounding the day to 100,000 seconds gives 1,000 GB, which is close enough for a design."
+ },
+ {
+  "id": "system-design-method-2",
+  "question": "A single-threaded consumer must keep up with 800,000 messages a second at peak. What is its time budget for each message, in nanoseconds?",
+  "answer": 1250,
+  "unit": "ns",
+  "explanation": "1 s / 800,000 = 1,250 ns. Aim well below that. A consumer that's nearly 100% busy builds long queues, so many designs aim for 50% or less at the peak."
+ },
+ {
+  "id": "system-design-method-3",
+  "question": "A consumer sometimes can't keep up, so a colleague makes the queue in front of it unbounded. What happens during a long overload?",
+  "options": [
+   {
+    "text": "Nothing is lost, and the system catches up later at no cost",
+    "why": "Memory may run out first. Until it catches up, every message waits behind the whole backlog."
+   },
+   {
+    "text": "Latency grows without limit, and in the end memory runs out",
+    "correct": true,
+    "why": "The overload turns into old data and then a crash, which is harder to notice and to recover from."
+   },
+   {
+    "text": "The producer slows down to match",
+    "why": "That's what a bounded, blocking queue does. This one gives the producer no signal."
+   }
+  ],
+  "explanation": "Bound every queue, and decide what happens when it's full. Quotes can be conflated. Orders should be refused quickly, with a clear error."
+ },
+ {
+  "id": "system-design-method-4",
+  "question": "A service goes down for 10 seconds. When it comes back, it's overwhelmed at once and goes down again. This repeats. What is the best first fix, on the client side?",
+  "options": [
+   {
+    "text": "Shorten the timeout, so that clients give up sooner",
+    "why": "That usually makes them retry sooner, and adds load."
+   },
+   {
+    "text": "Retry straight away, but only three times",
+    "why": "Every client still retries at the same moment, with up to three times the load."
+   },
+   {
+    "text": "Wait longer after each failure, with a random part, and limit the total number of retries",
+    "correct": true,
+    "why": "This spreads the returning load out over time."
+   }
+  ],
+  "explanation": "It's called a retry storm. The random part (jitter) matters as much as the growing delay, or all the clients come back together. The server can help by refusing excess work early."
+ },
+ {
+  "id": "system-design-method-5",
+  "question": "You're asked to design a price alert system, and told nothing else. Which first question changes the design most?",
+  "options": [
+   {
+    "text": "Which language should I use?",
+    "why": "It rarely matters at this level, and you can choose."
+   },
+   {
+    "text": "Should I use a relational database?",
+    "why": "That's your decision to justify, after you know the requirements."
+   },
+   {
+    "text": "How soon after the price moves must the alert arrive, and can one ever be missed?",
+    "correct": true,
+    "why": "Microseconds or a minute, and \"never miss\" or \"best effort\", lead to completely different systems."
+   }
+  ],
+  "explanation": "Latency and loss decide between polling and streaming, and between memory and durable storage. Ask about the numbers that would change your drawing."
+ }
+]

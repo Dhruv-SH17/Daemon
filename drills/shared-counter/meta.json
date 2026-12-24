@@ -1,0 +1,12 @@
+{
+  "title": "A Counter Shared Between Processes",
+  "difficulty": "easy",
+  "topics": ["os", "concurrency"],
+  "summary": "Put one atomic in memory that parent and child processes can both see.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "After `fork`, ordinary memory is copy-on-write, so a child's writes are private. Which `mmap` flag makes a page stay shared?",
+    "`MAP_SHARED | MAP_ANONYMOUS` needs no file. Construct a `std::atomic` in it with placement new.",
+    "Sharing the memory doesn't make `+=` atomic. Two processes race exactly as two threads do."
+  ]
+}

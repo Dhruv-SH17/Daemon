@@ -1,0 +1,12 @@
+{
+  "title": "Pre-Trade Risk Checks",
+  "difficulty": "medium",
+  "topics": ["trading", "data-structures"],
+  "summary": "Refuse orders that could break a limit, counting the orders that are still working.",
+  "estimatedMinutes": 25,
+  "hints": [
+    "Position limits must hold in the worst case. What's the largest position you could end up with if every open buy filled?",
+    "Keep three running numbers: position, open buy quantity and open sell quantity. Which of them does a fill change?",
+    "Store the remaining quantity of each live order. A cancel releases that, not the original size."
+  ]
+}

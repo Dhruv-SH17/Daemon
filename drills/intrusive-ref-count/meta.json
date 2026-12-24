@@ -1,0 +1,22 @@
+{
+  "title": "Intrusive Reference Count",
+  "difficulty": "medium",
+  "topics": [
+    "memory-management",
+    "concurrency",
+    "memory-ordering"
+  ],
+  "summary": "Keep an atomic reference count inside the object, and write the pointer that manages it.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Taking a reference needs no ordering. You already hold one, so the object can't disappear.",
+    "The thread that drops the last reference must see every write that the other owners made before they let go.",
+    "For assignment, take the new reference before dropping the old one. Taking the parameter by value does this for you."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\b(shared_ptr|unique_ptr|mutex|atomic_thread_fence)\\b",
+      "message": "Use a std::atomic count in the object: no standard smart pointers, locks or fences."
+    }
+  ]
+}

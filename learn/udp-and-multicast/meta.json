@@ -1,0 +1,18 @@
+{
+  "title": "UDP and multicast",
+  "summary": "How exchanges reach every client at once, and what a receiver must do to survive loss.",
+  "minutes": 14,
+  "drills": [
+    "multicast-mac",
+    "fix-a-sequence-tracker",
+    "build-nak-requests"
+  ],
+  "problems": [
+    "feed-arbitration",
+    "nak-receiver"
+  ],
+  "questions": [
+    "networking-01",
+    "networking-05"
+  ]
+}

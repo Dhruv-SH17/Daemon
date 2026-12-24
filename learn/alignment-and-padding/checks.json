@@ -1,0 +1,60 @@
+[
+ {
+  "id": "alignment-and-padding-1",
+  "question": "What's `sizeof(S)` on x86-64 Linux?\n\n```cpp\nstruct S {\n    char a;\n    int b;\n    char c;\n    double d;\n    short e;\n};\n```",
+  "answer": 32,
+  "unit": "bytes",
+  "explanation": "`a` is at 0, `b` at 4, `c` at 8, `d` at 16 and `e` at 24. That ends at 26, which rounds up to a multiple of 8: 32. Only 16 of the bytes hold data."
+ },
+ {
+  "id": "alignment-and-padding-2",
+  "question": "What's the smallest `sizeof` that you can get by reordering these members on x86-64 Linux: `char a; int b; char c; double d; short e;`?",
+  "answer": 16,
+  "unit": "bytes",
+  "explanation": "`double`, `int`, `short`, `char`, `char` gives 8 + 4 + 2 + 1 + 1 = 16, with no padding at all. That's half the size of the original order."
+ },
+ {
+  "id": "alignment-and-padding-3",
+  "question": "What's `sizeof(Outer)` on x86-64 Linux?\n\n```cpp\nstruct Inner { double d; char c; };\nstruct Outer { Inner in; char x; };\n```",
+  "answer": 24,
+  "unit": "bytes",
+  "explanation": "`Inner` is 16 bytes, including 7 of padding, and `x` can't go in that padding. So `x` is at 16, and the size rounds up to a multiple of 8: 24."
+ },
+ {
+  "id": "alignment-and-padding-4",
+  "question": "An array of 100 objects of 48 bytes starts on a 64-byte boundary. How many of the objects cross from one cache line to the next?",
+  "answer": 50,
+  "explanation": "The pattern repeats every 192 bytes, or 4 objects. They start at 0, 48, 96 and 144. The one at 48 crosses 64, and the one at 96 crosses 128. The other two don't cross. That's half of them."
+ },
+ {
+  "id": "alignment-and-padding-5",
+  "question": "How much memory do the elements of a `std::vector<Slot>` with 1,000 elements take up?\n\n```cpp\nstruct alignas(64) Slot {\n    std::uint64_t seq;\n    std::uint32_t qty;\n};\n```",
+  "answer": 64000,
+  "unit": "bytes",
+  "explanation": "`sizeof` is always a multiple of the alignment, so each `Slot` takes 64 bytes, although only 12 are used. That's a good trade when different threads write to neighbouring slots, and a waste when one thread scans them all."
+ },
+ {
+  "id": "alignment-and-padding-6",
+  "question": "Two objects of the type below have equal members, but `memcmp(&x, &y, sizeof x)` says that they differ. Why?\n\n```cpp\nstruct Fill { char side; double price; };\n```",
+  "options": [
+   {
+    "text": "`memcmp` can't compare floating point values",
+    "why": "It compares bytes, and equal ordinary prices have equal bytes. (The exceptions are cases such as 0.0 and -0.0.)"
+   },
+   {
+    "text": "The 7 bytes between `side` and `price` can hold anything",
+    "correct": true,
+    "why": "They're padding. Setting the members doesn't set them, so they can hold leftovers from earlier use of that memory."
+   },
+   {
+    "text": "The compiler may order the members differently in each object",
+    "why": "The layout belongs to the type, so it's the same for every object."
+   },
+   {
+    "text": "The two objects are at different addresses, so their alignment differs",
+    "why": "Both are aligned to 8. The address has no effect on the contents."
+   }
+  ],
+  "explanation": "Compare members, for example with `bool operator==(const Fill&) const = default;`. The same trap catches people who hash the raw bytes of a struct."
+ }
+]

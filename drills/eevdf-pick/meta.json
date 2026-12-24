@@ -1,0 +1,12 @@
+{
+  "title": "Pick the Next Task Like Linux",
+  "difficulty": "medium",
+  "topics": ["os", "algorithms"],
+  "summary": "Implement the choice at the heart of EEVDF: eligible tasks only, earliest virtual deadline first.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "A task is eligible if its `vruntime` is not above the weighted average. Multiply both sides by the total weight, and there's no division to round.",
+    "`weight * vruntime` overflows for a large `vruntime`. Only differences matter, so subtract the smallest `vruntime` first.",
+    "`charge` moves `vruntime` on by the time that the task ran, scaled by 1024 over its weight. Heavier tasks therefore age more slowly."
+  ]
+}

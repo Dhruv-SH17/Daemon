@@ -1,0 +1,11 @@
+{
+  "title": "Check, Then Reserve",
+  "difficulty": "easy",
+  "topics": ["concurrency"],
+  "summary": "Fix a race that remains even though every access is locked.",
+  "estimatedMinutes": 7,
+  "hints": [
+    "ThreadSanitizer finds nothing wrong with the original code. What can another thread do between the two calls?",
+    "The check and the update have to happen under one lock. std::mutex isn't recursive, so reserve can't call available while it holds the lock."
+  ]
+}

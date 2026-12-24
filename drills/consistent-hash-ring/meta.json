@@ -1,0 +1,12 @@
+{
+  "title": "Consistent Hash Ring",
+  "difficulty": "medium",
+  "topics": ["data-structures", "algorithms"],
+  "summary": "Assign symbols to servers so that adding or losing one server moves only its share of them.",
+  "estimatedMinutes": 18,
+  "hints": [
+    "Put each server at many points on a circle of hash values. A key belongs to the first point at or after its own hash.",
+    "An ordered map finds that point with `lower_bound`. What if there isn't one?",
+    "Hash the server's name joined to a counter to get its points."
+  ]
+}

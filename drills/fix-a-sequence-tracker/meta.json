@@ -1,0 +1,15 @@
+{
+  "title": "Fix a Sequence Tracker",
+  "difficulty": "easy",
+  "topics": [
+    "networking",
+    "trading"
+  ],
+  "summary": "Repair a feed handler that loses messages when packets overlap.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "A packet covers a range. Compare both ends of it with `next_`, not only its start.",
+    "If the range starts before `next_` but ends after it, only the first part is old.",
+    "A heartbeat has a count of 0. It still says which message comes next."
+  ]
+}

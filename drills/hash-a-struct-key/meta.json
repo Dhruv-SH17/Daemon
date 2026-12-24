@@ -1,0 +1,14 @@
+{
+  "title": "Hash a Struct Key",
+  "difficulty": "medium",
+  "topics": [
+    "data-structures",
+    "numerics"
+  ],
+  "summary": "Make a struct usable as an unordered_map key, with a hash that spreads real market data.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "XOR of the two parts is symmetric, and gives 0 whenever they're equal. What would the bucket numbers look like for account 5 and instrument 5?",
+    "Mix each part before adding the next one. Multiplying by a large odd number, then shifting the high bits down, spreads a change to all the bits."
+  ]
+}

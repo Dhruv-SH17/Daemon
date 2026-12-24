@@ -1,0 +1,8 @@
+{
+  "title": "Designing a limit order book",
+  "summary": "The data structures behind an order book, and how to choose them from the questions it must answer.",
+  "minutes": 14,
+  "drills": ["order-queue", "tick-array-book", "fix-the-book", "depth-by-position"],
+  "problems": ["order-book", "matching-engine", "bit-toolkit", "flat-hash-map"],
+  "questions": ["data-structures-02", "trading-quant-01"]
+}

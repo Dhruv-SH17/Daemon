@@ -1,0 +1,15 @@
+{
+  "title": "Choose a Receive Queue with RSS",
+  "difficulty": "medium",
+  "topics": [
+    "networking",
+    "cpu"
+  ],
+  "summary": "Write the Toeplitz hash that network cards use to spread connections over cores.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Put the 12 input bytes in one array first, in the order given.",
+    "Keep a 32-bit window onto the key. For each input bit, XOR the window into the result if the bit is 1, then slide the window along by one bit.",
+    "The highest bit of each byte comes first, in both the input and the key."
+  ]
+}

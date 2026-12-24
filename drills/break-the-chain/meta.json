@@ -1,0 +1,12 @@
+{
+  "title": "Break the Dependency Chain",
+  "difficulty": "easy",
+  "topics": ["cpu", "numerics"],
+  "summary": "Speed up a dot product by giving the CPU additions that it can overlap.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "In `sum += a[i] * b[i]`, what does each addition have to wait for?",
+    "Keep four or more separate totals, each adding every fourth product, and combine them at the end.",
+    "n may not be a multiple of four. Finish with a simple loop."
+  ]
+}

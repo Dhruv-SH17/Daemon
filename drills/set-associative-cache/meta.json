@@ -1,0 +1,12 @@
+{
+  "title": "Set-Associative LRU Cache",
+  "difficulty": "medium",
+  "topics": ["cache", "data-structures", "algorithms"],
+  "summary": "Simulate a write-back cache with ways, LRU replacement and dirty lines.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "Store the ways of all sets in one vector. Set s starts at index s * ways.",
+    "Give each way the time of its last use, from a counter that goes up on every access. The victim is the way with the smallest time. If an empty way has time 0, it's picked first without a special case.",
+    "A line that has just been loaded by a read is clean, even if the line it replaced was dirty."
+  ]
+}

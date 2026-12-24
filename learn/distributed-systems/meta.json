@@ -1,0 +1,17 @@
+{
+  "title": "Distributed systems",
+  "summary": "Clocks, quorums, consensus and delivery guarantees, and why exchanges solve the same problems with a sequencer.",
+  "drills": [
+    "vector-clock",
+    "quorum-commit",
+    "raft-append-entries",
+    "consistent-hash-ring"
+  ],
+  "problems": [
+    "feed-arbitration"
+  ],
+  "questions": [
+    "networking-05"
+  ],
+  "minutes": 10
+}

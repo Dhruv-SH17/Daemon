@@ -1,0 +1,13 @@
+{
+  "title": "Read Signals from a Descriptor",
+  "difficulty": "medium",
+  "topics": ["os"],
+  "summary": "Block signals and receive them through a signalfd, so that an event loop handles them like any other input.",
+  "estimatedMinutes": 15,
+  "timeoutSec": 4,
+  "hints": [
+    "A `signalfd` only sees signals that stay pending. What must you do first, so that they aren't delivered in the usual way?",
+    "Each `read` fills in a `signalfd_siginfo`. Look at `ssi_signo` and `ssi_pid`.",
+    "A signal that is still pending when you restore the mask is delivered at that moment, and its default action may kill the process."
+  ]
+}

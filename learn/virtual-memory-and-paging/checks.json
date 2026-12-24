@@ -1,0 +1,121 @@
+[
+ {
+  "id": "virtual-memory-and-paging-1",
+  "question": "A process calls `reserve` for 100 MiB in a `std::vector`, on Linux with 4 KiB pages and no huge pages. It then fills all of it with `push_back`. About how many page faults does the filling cause?",
+  "answer": 25600,
+  "tolerance": 100,
+  "explanation": "100 MiB / 4 KiB = 25,600. `reserve` only got address space, so each page faults on its first write. With 2 MiB pages, it would be about 50."
+ },
+ {
+  "id": "virtual-memory-and-paging-2",
+  "question": "To warm up a new 1 GiB anonymous mapping, a program **reads** one byte from every page. The first writes later in the day are still slow. Why?",
+  "options": [
+   {
+    "text": "The kernel swapped the pages out again, because they were only read",
+    "why": "Clean zero pages needn't be swapped. The cause is there even with no memory pressure."
+   },
+   {
+    "text": "Reading mapped the shared zero page, so the first write to each page faults again",
+    "correct": true,
+    "why": "Right. A real frame is given out only on a write."
+   },
+   {
+    "text": "The compiler removed the reads",
+    "why": "That could also happen, but then `volatile` reads would fix it, and they don't."
+   },
+   {
+    "text": "Reads only fill the TLB, not the page table",
+    "why": "The page table is filled in on any fault."
+   }
+  ],
+  "explanation": "In a test, reading 1,000 new pages took 1,000 faults, and writing to them afterwards took 1,000 more. Warm up with writes, or use `MAP_POPULATE`."
+ },
+ {
+  "id": "virtual-memory-and-paging-3",
+  "question": "On a server with 64 GiB of RAM and default settings, a process calls `malloc` for 40 GiB and gets a valid pointer. Another process already uses 50 GiB. What is most likely to happen as the first process fills its buffer?",
+  "options": [
+   {
+    "text": "`malloc` can't have succeeded, because only 14 GiB are free",
+    "why": "By default the kernel refuses only obvious excess, and it checks each request against the total of RAM and swap."
+   },
+   {
+    "text": "The program gets `std::bad_alloc` when memory runs out",
+    "why": "Nothing can throw at a memory access. The allocation has already succeeded."
+   },
+   {
+    "text": "The kernel runs short at a page fault, and the OOM killer ends one of the processes",
+    "correct": true,
+    "why": "Right. It may well be the other one, which uses more memory."
+   },
+   {
+    "text": "The writes fail with `ENOMEM`",
+    "why": "Plain memory writes don't return an error code."
+   }
+  ],
+  "explanation": "Overcommit moves the failure from the allocation to the first touch. Prepare and lock memory at start-up, so that a shortage shows itself then, and set `oom_score_adj` for the processes that matter."
+ },
+ {
+  "id": "virtual-memory-and-paging-4",
+  "question": "A trading process prepares and locks 20 GiB. During the day it calls `fork`, and the child execs `gzip`. Latency jumps for a while, even after `gzip` has ended. What is the best explanation?",
+  "options": [
+   {
+    "text": "`gzip` empties the L1 cache of the hot thread's core",
+    "why": "It runs on another core, and L1 refills in microseconds."
+   },
+   {
+    "text": "`mlockall` is cancelled in the parent when a child exits",
+    "why": "Locks stay in the parent. It's the child that doesn't inherit them."
+   },
+   {
+    "text": "The fork marked the parent's pages read-only, so each one faults on its next write",
+    "correct": true,
+    "why": "Right. The parent pays these faults even though the child never touched the pages."
+   },
+   {
+    "text": "The parent must swap its pages back in",
+    "why": "They're locked, so they never left RAM."
+   }
+  ],
+  "explanation": "The `fork` was slow as well, because it copied the page tables. `posix_spawn` and `vfork` avoid both costs, since the child borrows the parent's memory until it execs. The safest rule is to start helper programs from a small separate process."
+ },
+ {
+  "id": "virtual-memory-and-paging-5",
+  "question": "You need a 4 GiB lookup table with random access, and no latency spikes during the day. Which plan fits best?",
+  "options": [
+   {
+    "text": "Rely on transparent huge pages set to `always`",
+    "why": "You may get small pages if memory is fragmented, and background work can cause stalls."
+   },
+   {
+    "text": "Use 4 KiB pages with `mlock`",
+    "why": "No faults, but nearly every random access would miss the TLB."
+   },
+   {
+    "text": "Reserve 1 GiB or 2 MiB pages at boot, map them with `MAP_HUGETLB`, and write to them at start-up",
+    "correct": true,
+    "why": "Right. They're guaranteed, never swapped, and cover the table with few TLB entries."
+   }
+  ],
+  "explanation": "Explicit huge pages cost flexibility, since reserved memory can't be used for anything else. On a machine with one job, that's an easy trade."
+ },
+ {
+  "id": "virtual-memory-and-paging-6",
+  "question": "`perf stat` shows that a process has 3 major faults and 200,000 minor faults during its run. Which statement is right?",
+  "options": [
+   {
+    "text": "It read from swap 200,000 times",
+    "why": "Reads from swap are major faults."
+   },
+   {
+    "text": "Most faults were settled without any disk access",
+    "correct": true,
+    "why": "Right. That's what makes them minor."
+   },
+   {
+    "text": "200,000 accesses were invalid",
+    "why": "An invalid access ends in `SIGSEGV`, not in a normal fault count."
+   }
+  ],
+  "explanation": "Minor faults are first touches, copy-on-write copies, or file pages that were already cached. They're cheap one at a time, but 200,000 of them at about 1 µs are 0.2 s."
+ }
+]

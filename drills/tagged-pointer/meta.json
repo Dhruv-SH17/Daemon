@@ -1,0 +1,15 @@
+{
+  "title": "Tagged Pointer",
+  "difficulty": "medium",
+  "topics": ["concurrency", "memory-ordering"],
+  "summary": "Pack a pointer and a version into 64 bits, so that a stale compare-and-swap fails.",
+  "estimatedMinutes": 12,
+  "forbidden": [
+    { "pattern": "\\b(mutex|__int128\\w*|cmpxchg16b)\\b", "message": "Use one 64-bit atomic: no locks and no 128-bit operations." }
+  ],
+  "hints": [
+    "User-space addresses here fit in the low 48 bits, with zeros above. That leaves 16 bits for the version.",
+    "Mask off the version before you turn the bits back into a pointer.",
+    "Adding 1 to the top 16 bits wraps round by itself if the version is a std::uint16_t."
+  ]
+}

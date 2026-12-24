@@ -1,0 +1,13 @@
+{
+  "title": "Count a Byte with AVX2",
+  "difficulty": "medium",
+  "topics": ["cpu", "networking"],
+  "summary": "Count how often a byte appears, by comparing 32 bytes at once.",
+  "estimatedMinutes": 12,
+  "flags": ["-mavx2"],
+  "hints": [
+    "Fill a register with the byte you want using _mm256_set1_epi8, then compare 32 bytes at once.",
+    "A comparison gives 0xFF for each match. _mm256_movemask_epi8 turns the 32 results into 32 bits.",
+    "std::popcount counts the set bits. It needs an unsigned value, and movemask returns an int."
+  ]
+}

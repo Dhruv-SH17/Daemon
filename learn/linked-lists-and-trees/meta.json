@@ -1,0 +1,16 @@
+{
+  "title": "Linked lists and trees",
+  "summary": "Rewire pointers without losing nodes, and design tree recursion by deciding what each call returns.",
+  "minutes": 8,
+  "drills": [
+    "reverse-order-queue",
+    "corrupted-free-list",
+    "valid-price-tree",
+    "closest-common-desk"
+  ],
+  "problems": [
+    "symbol-search",
+    "lru-cache"
+  ],
+  "questions": []
+}

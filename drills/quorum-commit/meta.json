@@ -1,0 +1,12 @@
+{
+  "title": "Raft: Advance the Commit Index",
+  "difficulty": "medium",
+  "topics": ["algorithms", "data-structures"],
+  "summary": "Decide how much of a replicated log is safe, as a Raft leader does.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Sort the match indexes. Which position holds an index that a majority has reached?",
+    "With 4 nodes, a majority is 3. Check your position by hand for both 4 and 5 nodes.",
+    "Terms never decrease along a log. If the newest entry held by a majority isn't from the current term, could an earlier one be?"
+  ]
+}

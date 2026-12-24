@@ -1,0 +1,13 @@
+{
+  "title": "Network hardware and time",
+  "summary": "Switches, FPGAs and cables, and how to give every machine the same clock.",
+  "minutes": 14,
+  "drills": [
+    "ptp-clock-offset",
+    "microburst-queue"
+  ],
+  "problems": [],
+  "questions": [
+    "networking-06"
+  ]
+}

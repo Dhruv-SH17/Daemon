@@ -1,0 +1,16 @@
+{
+  "title": "The Reroll Game",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "numerics",
+    "trading"
+  ],
+  "summary": "Value a game that you can stop at any time, by working backwards.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "What is the game worth when only one roll is left? You have no choice there.",
+    "With one more roll allowed, compare each result with the value of carrying on, less the fee.",
+    "You need one number for each stage, not a tree."
+  ]
+}

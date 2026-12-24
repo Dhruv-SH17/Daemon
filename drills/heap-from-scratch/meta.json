@@ -1,0 +1,15 @@
+{
+  "title": "Binary Heap from Scratch",
+  "difficulty": "medium",
+  "topics": ["data-structures", "algorithms"],
+  "summary": "Write sift-up, sift-down and a linear-time build on one array.",
+  "estimatedMinutes": 15,
+  "forbidden": [
+    { "pattern": "\\b(priority_queue|push_heap|pop_heap|make_heap|sort_heap|stable_sort|partial_sort|sort|std::(multi)?(set|map))\\b", "message": "Write the heap operations yourself, without sorting or ordered containers." }
+  ],
+  "hints": [
+    "In an array that starts at 0, the children of `i` are `2i + 1` and `2i + 2`, and its parent is `(i - 1) / 2`.",
+    "To pop, move the last item to the root, then swap it down with its **smaller** child until neither child is smaller.",
+    "To build in linear time, sift down every item that has a child, starting with the last one and working back to the root."
+  ]
+}

@@ -1,0 +1,68 @@
+[
+ {
+  "id": "trading-system-design-1",
+  "question": "A strategy has a position of +300 and a limit of 1,000. Its open buy orders total 500, and its open sell orders total 400. What is the largest buy order that the gateway can accept?",
+  "answer": 200,
+  "explanation": "In the worst case, all the open buys fill and none of the sells do: 300 + 500 = 800. That leaves 200. Counting on the sells to offset the buys would allow a breach."
+ },
+ {
+  "id": "trading-system-design-2",
+  "question": "A client loads a snapshot marked \"up to 5,000\", then subscribes and applies updates from 5,040, the first one it receives. What went wrong?",
+  "options": [
+   {
+    "text": "The snapshot was too old to use",
+    "why": "Its age doesn't matter if the updates continue from exactly where it ends."
+   },
+   {
+    "text": "It missed 5,001 to 5,039. It should subscribe and buffer first, then load the snapshot",
+    "correct": true,
+    "why": "Then the buffer overlaps the snapshot, and nothing falls between them."
+   },
+   {
+    "text": "It should have asked for the updates in reverse",
+    "why": "Updates only make sense in order."
+   }
+  ],
+  "explanation": "Subscribe, buffer, load the snapshot at N, drop everything up to N, and apply the rest. If the first buffered update is later than N + 1, get a newer snapshot."
+ },
+ {
+  "id": "trading-system-design-3",
+  "question": "The gateway's connection drops just after it sent an order, and no acknowledgement came. What is the safest thing to do?",
+  "options": [
+   {
+    "text": "Send the order again with a new id",
+    "why": "If the first one arrived, there are now two."
+   },
+   {
+    "text": "Treat it as rejected and release the limit",
+    "why": "It may be live, or already filled."
+   },
+   {
+    "text": "Keep the reservation, and find out what happened after reconnecting",
+    "correct": true,
+    "why": "Sequence numbers, or an order status request, will tell you."
+   }
+  ],
+  "explanation": "A timeout means \"I don't know\". A risk system must assume the worst until the exchange says otherwise."
+ },
+ {
+  "id": "trading-system-design-4",
+  "question": "Which of these can be dropped for a slow consumer, without its final picture being wrong?",
+  "options": [
+   {
+    "text": "An older best bid and ask, when a newer one for the same symbol is waiting",
+    "correct": true,
+    "why": "Only the latest value matters."
+   },
+   {
+    "text": "A trade report, when a newer trade is waiting",
+    "why": "Volume and trade history would then be wrong."
+   },
+   {
+    "text": "An \"add order\" message in an order-by-order feed",
+    "why": "Later messages refer to that order, so the book would be wrong from then on."
+   }
+  ],
+  "explanation": "Conflation works for messages that replace the state, and not for those that change it."
+ }
+]

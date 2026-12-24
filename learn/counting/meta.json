@@ -1,0 +1,10 @@
+{
+  "title": "Counting",
+  "summary": "How to count outcomes without missing any or counting them twice.",
+  "minutes": 14,
+  "drills": [
+    "fisher-yates-shuffle"
+  ],
+  "problems": [],
+  "questions": []
+}

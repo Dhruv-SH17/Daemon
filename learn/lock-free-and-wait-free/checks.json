@@ -1,0 +1,48 @@
+[
+ {
+  "id": "lock-free-and-wait-free-1",
+  "question": "A counter is protected by a spinlock made from one `std::atomic<bool>`. There are no mutexes and no system calls. What does an increment guarantee?",
+  "options": [
+   { "text": "It's wait-free, because every step is a single instruction", "why": "The wait for the lock has no bound." },
+   { "text": "It's lock-free, because it uses only atomics", "why": "If the thread holding the spinlock is paused, nobody else can finish." },
+   { "text": "It's blocking", "correct": true, "why": "Pause the holder, and every other thread spins until it returns." }
+  ],
+  "explanation": "The guarantee depends on what happens when a thread stops, not on which tools are used. A lock built from atomics is still a lock."
+ },
+ {
+  "id": "lock-free-and-wait-free-2",
+  "question": "Four threads each want to add 1 to a counter with a `compare_exchange_strong` loop. They run in perfect step: all load, all attempt, and in each round one succeeds and drops out. How many attempts are made in total?",
+  "answer": 10,
+  "explanation": "4 + 3 + 2 + 1 = 10 attempts for 4 increments. The waste grows with the square of the number of threads. Four `fetch_add` operations would do the same work with no retries."
+ },
+ {
+  "id": "lock-free-and-wait-free-3",
+  "question": "This is meant to add an order's quantity to a total, but only while the total stays within a limit. What's wrong?\n\n```cpp\nint seen = total.load();\nif (seen + qty > limit) return false;\nwhile (!total.compare_exchange_weak(seen, seen + qty)) {}\nreturn true;\n```",
+  "options": [
+   { "text": "`seen` isn't reloaded after a failure, so it loops for ever", "why": "A failed `compare_exchange` writes the current value into `seen`." },
+   { "text": "The limit isn't checked again after a failed attempt", "correct": true, "why": "Another thread may have used up the room. The retry then goes over the limit." },
+   { "text": "It must use `compare_exchange_strong`", "why": "In a loop, `weak` is right. A spurious failure only costs another attempt." }
+  ],
+  "explanation": "The whole decision has to be inside the loop: `while (seen + qty <= limit) { if (cas) return true; } return false;`"
+ },
+ {
+  "id": "lock-free-and-wait-free-4",
+  "question": "A queue's producer claims a slot with `fetch_add` on the tail, writes the item, then marks the slot as ready. Consumers take slots in order. The producer is descheduled just after the `fetch_add`. What happens?",
+  "options": [
+   { "text": "Consumers skip the slot, and carry on with later ones", "why": "They can't. They take slots in order, and this one was claimed but never marked." },
+   { "text": "Consumers can take everything before that slot, and nothing after it", "correct": true, "why": "The unfinished slot stops them until the producer runs again." },
+   { "text": "Consumers read an uninitialised item", "why": "The ready mark prevents that. They can see that the slot isn't finished." }
+  ],
+  "explanation": "One stopped thread holds up the others, so the queue isn't lock-free in the strict sense, even though it has no locks. It's a trade-off that many fast queues accept."
+ },
+ {
+  "id": "lock-free-and-wait-free-5",
+  "question": "A mutex guards a 20 ns critical section, and only one thread ever uses it. A colleague wants to replace it with a CAS loop \"for speed\". What's the best reply?",
+  "options": [
+   { "text": "Good idea: avoiding the system call will save microseconds", "why": "Locking a free mutex makes no system call. It's an atomic operation in user space." },
+   { "text": "It'll gain little, because an uncontended mutex costs about as much as two atomic operations", "correct": true, "why": "The expensive part of a mutex is contention, and there isn't any here." },
+   { "text": "It'll be slower, because a CAS is slower than a mutex", "why": "A mutex is itself built on a CAS or something similar, so it can't be much cheaper than one." }
+  ],
+  "explanation": "Lock-free code pays off under contention, or when no thread may ever be held up by a descheduled one. Measure first."
+ }
+]

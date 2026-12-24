@@ -1,0 +1,16 @@
+{
+  "title": "Complexity and hashing",
+  "summary": "Work out how fast an answer must be, then use a hash map to get there.",
+  "minutes": 8,
+  "drills": [
+    "offsetting-trades",
+    "same-basket",
+    "longest-id-run",
+    "count-flat-stretches"
+  ],
+  "problems": [
+    "lru-cache",
+    "flat-hash-map"
+  ],
+  "questions": []
+}

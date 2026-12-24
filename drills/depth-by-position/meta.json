@@ -1,0 +1,12 @@
+{
+  "title": "Depth Updates by Position",
+  "difficulty": "medium",
+  "topics": ["data-structures", "trading"],
+  "summary": "Apply insert, change and remove updates to a fixed-depth book, and refuse the ones that can't be right.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Do all the checks before you change anything.",
+    "For an insert, you only need to compare with two neighbours: the level now at `position - 1` and the one now at `position`.",
+    "When the side is full, the insert overwrites the last level. Work out how many levels need to move before you move them."
+  ]
+}

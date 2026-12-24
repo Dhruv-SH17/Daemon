@@ -1,0 +1,19 @@
+{
+  "title": "Write Your Own lower_bound",
+  "difficulty": "easy",
+  "topics": [
+    "algorithms"
+  ],
+  "summary": "Find a time range in a sorted log with a binary search you wrote yourself.",
+  "estimatedMinutes": 8,
+  "forbidden": [
+    {
+      "pattern": "\\b(lower_bound|upper_bound|equal_range|partition_point|binary_search)\\b",
+      "message": "Write the search yourself, without the standard searches."
+    }
+  ],
+  "hints": [
+    "Write one helper: the first index whose value is at least x.",
+    "Keep the answer inside a half-open range [lo, hi], and stop when they meet. What should hi start at?"
+  ]
+}

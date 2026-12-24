@@ -1,0 +1,21 @@
+{
+  "title": "Checked Arithmetic",
+  "difficulty": "medium",
+  "topics": [
+    "language",
+    "numerics"
+  ],
+  "summary": "Add and multiply signed integers, and detect overflow without causing it.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Signed overflow is undefined, so test before you add. If `b > 0`, `a + b` is too big exactly when `a > max - b`.",
+    "For multiplication, compare with `max / b` or `min / b`. Take the four sign combinations one at a time.",
+    "The one division that overflows is `min / -1`."
+  ],
+  "forbidden": [
+    {
+      "pattern": "(__builtin_\\w*overflow\\w*|__int128|_BitInt|\\bckd_\\w+|\\bdouble\\b|\\blong\\s+double\\b|\\bfloat\\b)",
+      "message": "Use plain 64-bit comparisons: no overflow built-ins, wider types or floating point."
+    }
+  ]
+}

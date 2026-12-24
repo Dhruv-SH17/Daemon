@@ -1,0 +1,15 @@
+{
+  "title": "System calls and interrupts",
+  "summary": "The two ways into the kernel, the vDSO shortcut around one of them, and how to find what is disturbing a core.",
+  "minutes": 11,
+  "drills": [
+    "raw-syscall",
+    "interrupt-delta"
+  ],
+  "problems": [
+    "async-logger"
+  ],
+  "questions": [
+    "os-linux-09"
+  ]
+}

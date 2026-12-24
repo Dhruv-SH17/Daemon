@@ -1,0 +1,13 @@
+{
+  "title": "Build systems and shell scripting",
+  "summary": "How CMake describes a build, how a build system decides what to do, and enough shell to answer questions about a log file.",
+  "drills": [
+    "what-to-rebuild"
+  ],
+  "problems": [],
+  "questions": [
+    "templates-05",
+    "language-12"
+  ],
+  "minutes": 8
+}

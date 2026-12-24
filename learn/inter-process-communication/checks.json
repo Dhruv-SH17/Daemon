@@ -1,0 +1,124 @@
+[
+ {
+  "id": "inter-process-communication-1",
+  "question": "A parent runs a child with its output connected to a pipe. The parent calls `waitpid` first and reads the pipe afterwards. It works in tests, but hangs in production. Why?",
+  "options": [
+   {
+    "text": "`waitpid` closes the pipe, so the data is lost",
+    "why": "It doesn't touch descriptors. Data in a pipe also survives the writer."
+   },
+   {
+    "text": "The output is larger than the pipe, so the child blocks in `write` and never exits",
+    "correct": true,
+    "why": "Right. The child waits for a reader, and the reader waits for the child."
+   },
+   {
+    "text": "The child's output is buffered until the parent reads",
+    "why": "That would delay the text, not stop the child from exiting."
+   },
+   {
+    "text": "Production uses more signals, which interrupt `waitpid`",
+    "why": "Then it would return early with an error, not hang."
+   }
+  ],
+  "explanation": "Read to end of file first, then wait. A pipe holds 64 KiB by default, so short outputs hide the bug."
+ },
+ {
+  "id": "inter-process-communication-2",
+  "question": "A program creates a pipe and forks children A and B. A writes to the pipe. B reads from it until end of file. A finishes, and so has the parent's own work, but B never sees end of file. All descriptors were inherited. Which copies of the write end could be the reason?",
+  "options": [
+   {
+    "text": "Only the parent's",
+    "why": "The parent's copy does keep the pipe open, but it isn't the only one."
+   },
+   {
+    "text": "Only A's",
+    "why": "A has exited, so its copy is closed."
+   },
+   {
+    "text": "The parent's and B's own",
+    "correct": true,
+    "why": "Right. B inherited a write end as well, so it can be waiting for itself."
+   },
+   {
+    "text": "None: B must have missed the end of file event",
+    "why": "End of file isn't an event. `read` returns 0 whenever the pipe is empty and has no writers."
+   }
+  ],
+  "explanation": "Every process must close the ends that it doesn't use. Close-on-exec does this for you in programs started with `exec`."
+ },
+ {
+  "id": "inter-process-communication-3",
+  "question": "Which of these can safely be placed in shared memory and used by two separately started processes?",
+  "options": [
+   {
+    "text": "`struct { std::vector<Quote> quotes; }`",
+    "why": "It holds a pointer to one process's heap."
+   },
+   {
+    "text": "`struct { std::mutex m; Quote q; }`",
+    "why": "`std::mutex` isn't guaranteed to work between processes. A pthread mutex with the shared attribute would."
+   },
+   {
+    "text": "`struct { Quote* latest; Quote slots[8]; }`",
+    "why": "The address is only right in the process that stored it."
+   },
+   {
+    "text": "`struct { std::atomic<std::uint32_t> latest; Quote slots[8]; }`",
+    "correct": true,
+    "why": "Right, if `Quote` holds only plain values. The index means the same in every process, and the atomic is lock-free."
+   }
+  ],
+  "explanation": "Store values and indices, never addresses. Also give the block a version number, so that programs built from different code can't misread each other."
+ },
+ {
+  "id": "inter-process-communication-4",
+  "question": "In a futex-based mutex, why does the wait call take the value that the caller expects to find?",
+  "options": [
+   {
+    "text": "So that the kernel can restore it after a crash",
+    "why": "The kernel doesn't restore anything."
+   },
+   {
+    "text": "So that a change made just before the caller falls asleep isn't missed",
+    "correct": true,
+    "why": "Right. The kernel checks the value again while it holds its own lock, and returns at once if it has changed."
+   },
+   {
+    "text": "So that the kernel can set the new value for the caller",
+    "why": "A plain wait never writes to the word."
+   },
+   {
+    "text": "To choose which waiters to wake first",
+    "why": "Waiters are found by address."
+   }
+  ],
+  "explanation": "Without the comparison, the holder could unlock and wake nobody between your check and your sleep. You'd then sleep with nobody left to wake you."
+ },
+ {
+  "id": "inter-process-communication-5",
+  "question": "An uncontended lock and unlock of a `std::mutex` on Linux makes how many system calls?",
+  "answer": 0,
+  "explanation": "Both are a single atomic instruction in user space, together around 10 to 20 ns. The kernel is called only when a thread has to sleep, or when there may be a sleeper to wake."
+ },
+ {
+  "id": "inter-process-communication-6",
+  "question": "A producer in one process writes to a shared memory ring, and a strategy in another process reads it. The producer is killed. How does the strategy find out?",
+  "options": [
+   {
+    "text": "Its next read from the ring raises `SIGBUS`",
+    "why": "The pages stay mapped and valid for the reader."
+   },
+   {
+    "text": "The kernel marks the ring as closed",
+    "why": "The kernel doesn't know that there's a ring in there."
+   },
+   {
+    "text": "It doesn't, unless the design includes something like a heartbeat",
+    "correct": true,
+    "why": "Right. The ring just looks empty, which is the same as a quiet market."
+   }
+  ],
+  "explanation": "Pipes and sockets report a dead peer, and shared memory doesn't. Common answers are a counter that the producer raises regularly, or a Unix socket kept open only to notice the disconnect."
+ }
+]

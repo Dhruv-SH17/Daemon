@@ -1,0 +1,15 @@
+{
+  "title": "Calculate a PTP Clock Offset",
+  "difficulty": "easy",
+  "topics": [
+    "networking",
+    "numerics"
+  ],
+  "summary": "Work out how far a clock is from its master, using four timestamps.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Write both one-way differences as equations. One contains plus the offset, and the other contains minus the offset.",
+    "Subtract the two differences to cancel the delay. Add them to cancel the offset.",
+    "If the outward path is slower by a known amount, that amount appears in the subtraction. Take it away before halving."
+  ]
+}

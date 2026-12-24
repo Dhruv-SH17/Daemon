@@ -1,0 +1,14 @@
+{
+  "title": "Cache with Weak Pointers",
+  "difficulty": "medium",
+  "topics": [
+    "memory-management",
+    "concurrency"
+  ],
+  "summary": "Share loaded objects between callers without keeping them alive for ever.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "The cache must not own the objects. Which smart pointer watches an object without owning it?",
+    "`lock()` either returns an owner or an empty pointer, in one atomic step. Calling `expired()` first adds nothing."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "First Offsetting Trade",
+  "difficulty": "easy",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Find the first trade that exactly cancels an earlier one, in one pass.",
+  "estimatedMinutes": 7,
+  "hints": [
+    "For each trade, what quantity would an earlier trade need to have had?",
+    "Look up the partner before you store the current trade, so that a trade can't match itself."
+  ]
+}

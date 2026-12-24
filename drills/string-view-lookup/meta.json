@@ -1,0 +1,20 @@
+{
+  "title": "Look Up a String Without Allocating",
+  "difficulty": "medium",
+  "topics": [
+    "data-structures",
+    "templates"
+  ],
+  "summary": "Search a hash map of strings with a string_view, and never build a temporary string.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "By default, `find` takes a `const std::string&`. Where does that string come from when you pass a `string_view`?",
+    "C++20 allows other key types in `find` if both the hash and the equality have a member type called `is_transparent`."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\b(vector|array|map)\\s*<",
+      "message": "Keep the symbols in a std::unordered_map."
+    }
+  ]
+}

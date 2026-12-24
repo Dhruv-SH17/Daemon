@@ -1,0 +1,16 @@
+{
+  "title": "CPU scheduling",
+  "summary": "How Linux chooses who runs, and how to keep a core for one thread.",
+  "minutes": 12,
+  "drills": [
+    "round-robin-scheduler",
+    "eevdf-pick"
+  ],
+  "problems": [
+    "spinlock"
+  ],
+  "questions": [
+    "os-linux-04",
+    "os-linux-05"
+  ]
+}

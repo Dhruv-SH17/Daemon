@@ -1,0 +1,12 @@
+{
+  "title": "Which Interrupts Hit My Core?",
+  "difficulty": "medium",
+  "topics": ["os"],
+  "summary": "Compare two snapshots of /proc/interrupts to find what is disturbing one CPU.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "Read the header first. Which column belongs to `CPU3` if `CPU1` is offline?",
+    "Turn each snapshot into a map from the label to its count and description, then compare the maps.",
+    "A row such as `ERR:` has one number for the whole machine. It has fewer counts than the header has CPUs."
+  ]
+}

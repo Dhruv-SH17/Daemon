@@ -1,0 +1,19 @@
+{
+  "title": "The TCP/IP stack",
+  "summary": "How a message is wrapped, addressed and carried from one program to another, and where the first microseconds go.",
+  "minutes": 13,
+  "drills": [
+    "internet-checksum",
+    "parse-ethernet-frame",
+    "parse-ipv4-udp",
+    "subnet-match",
+    "longest-prefix-match"
+  ],
+  "problems": [
+    "endian-reader",
+    "itch-parser"
+  ],
+  "questions": [
+    "networking-04"
+  ]
+}

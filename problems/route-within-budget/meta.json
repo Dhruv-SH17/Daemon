@@ -1,0 +1,31 @@
+{
+  "title": "Fastest Route Within a Budget",
+  "difficulty": "hard",
+  "order": 59,
+  "topics": [
+    "algorithms",
+    "networking"
+  ],
+  "summary": "Find the lowest-latency route whose total fee stays within a budget.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "Plain Dijkstra keeps one best latency per site. Why might a slower, cheaper way of reaching a site still be needed later?",
+    "Make the state a pair: the site, and the fee spent so far. How many states are there?",
+    "States leave the heap in order of latency. If a site has already come out with the same fee or less, is a later visit any use?",
+    "So keep one number per site: the lowest fee with which it has left the heap."
+  ],
+  "related": [
+    {
+      "title": "LeetCode 787: Cheapest Flights Within K Stops",
+      "url": "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
+    },
+    {
+      "title": "LeetCode 1928: Minimum Cost to Reach Destination in Time",
+      "url": "https://leetcode.com/problems/minimum-cost-to-reach-destination-in-time/"
+    },
+    {
+      "title": "LeetCode 743: Network Delay Time",
+      "url": "https://leetcode.com/problems/network-delay-time/"
+    }
+  ]
+}

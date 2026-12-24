@@ -1,0 +1,12 @@
+{
+  "title": "Split an Address",
+  "difficulty": "easy",
+  "topics": ["cache", "cpu"],
+  "summary": "Find the tag, set and offset that a cache takes from an address.",
+  "estimatedMinutes": 6,
+  "hints": [
+    "How many sets are there? Each one holds `ways` lines.",
+    "The line size and the number of sets are powers of two, but the total size need not be: 48 KiB with 12 ways is common.",
+    "Offset is `addr % line`. Then work with the line number, `addr / line`."
+  ]
+}

@@ -1,0 +1,48 @@
+[
+ {
+  "id": "two-pointers-and-windows-1",
+  "question": "You want the longest stretch of a P&L series whose sum is at most L. Values can be negative. Does the standard window work?",
+  "options": [
+   {
+    "text": "No, because extending the window can lower the sum",
+    "correct": true,
+    "why": "You might drop items that a later negative value would have let you keep."
+   },
+   {
+    "text": "Yes, as long as the total is positive",
+    "why": "Any negative value inside breaks the argument."
+   },
+   {
+    "text": "Yes, if you shrink with `while`",
+    "why": "That's needed for non-negative values, but doesn't fix this."
+   }
+  ],
+  "explanation": "A window over the limit may come back under it later, so shrinking can throw away the best answer."
+ },
+ {
+  "id": "two-pointers-and-windows-2",
+  "question": "How many contiguous stretches of `{1, 2, 1, 3}` contain at most 2 different values?",
+  "answer": 8,
+  "explanation": "Count valid starts for each right end: 1, 2, 3, then 2 at the last position, since `{2, 1, 3}` has three values."
+ },
+ {
+  "id": "two-pointers-and-windows-3",
+  "question": "For the **shortest** window that reaches a target, where do you record the length?",
+  "options": [
+   {
+    "text": "Inside the shrinking loop, before removing the left item",
+    "correct": true,
+    "why": "The window is valid at that moment."
+   },
+   {
+    "text": "After the shrinking loop",
+    "why": "By then it no longer reaches the target."
+   },
+   {
+    "text": "Inside the loop, after removing the left item",
+    "why": "It may have just stopped being valid."
+   }
+  ],
+  "explanation": "While the window is valid, each shorter version is a better candidate."
+ }
+]

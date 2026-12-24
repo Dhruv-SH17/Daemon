@@ -1,0 +1,14 @@
+{
+  "title": "Longest Uptrend",
+  "difficulty": "hard",
+  "topics": [
+    "algorithms"
+  ],
+  "summary": "Find the longest strictly rising subsequence in O(n log n).",
+  "estimatedMinutes": 18,
+  "hints": [
+    "Start with O(n^2): the longest rise ending at i extends the best rise ending at an earlier, lower price.",
+    "For each length, only the rise with the lowest final price is worth keeping. What order are those final prices in?",
+    "A new price replaces the first final price that is not below it. Find that by binary search."
+  ]
+}

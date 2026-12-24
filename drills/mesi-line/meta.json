@@ -1,0 +1,12 @@
+{
+  "title": "MESI State Machine",
+  "difficulty": "medium",
+  "topics": ["cache", "concurrency", "cpu"],
+  "summary": "Track one cache line as several cores read, write and evict it.",
+  "estimatedMinutes": 18,
+  "hints": [
+    "Write down the invariant first: if any core has M or E, every other core has I.",
+    "A read or write is a hit unless the core's state is I. Which hits change nothing?",
+    "For both a read miss and a write, loop over the other cores once. Only the new state you give them differs."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Virtual calls and static dispatch",
+  "summary": "How a virtual call works, what it really costs, and the compile-time alternatives.",
+  "minutes": 9,
+  "drills": [
+    "hand-made-vtable",
+    "function-ref",
+    "crtp-hooks"
+  ],
+  "problems": [
+    "payoff-hierarchy",
+    "static-dispatch",
+    "inplace-function",
+    "variant"
+  ],
+  "questions": [
+    "object-model-01",
+    "object-model-02",
+    "object-model-03",
+    "object-model-04",
+    "object-model-05",
+    "object-model-06",
+    "object-model-07",
+    "object-model-10",
+    "templates-04"
+  ]
+}

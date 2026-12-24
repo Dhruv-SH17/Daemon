@@ -1,0 +1,15 @@
+{
+  "title": "Sorted-Vector Price Ladder",
+  "difficulty": "easy",
+  "topics": ["data-structures", "cache", "trading"],
+  "summary": "Keep price levels in a sorted vector, arranged so that changes near the best price are cheap.",
+  "estimatedMinutes": 14,
+  "forbidden": [
+    { "pattern": "\\bstd::(multi)?(map|set)\\b", "message": "Keep the levels in a sorted std::vector." }
+  ],
+  "hints": [
+    "Inserting into a vector moves everything after the position. So which end should the best price be at?",
+    "Sort from worst to best. Bids are then in ascending order and asks in descending order.",
+    "Write one helper, `worse(a, b)`, that compares two prices for this ladder's side. Pass it to `std::lower_bound`, and nothing else needs to know the side."
+  ]
+}

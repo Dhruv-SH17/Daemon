@@ -1,0 +1,12 @@
+{
+  "title": "First-Touch Placement",
+  "difficulty": "medium",
+  "topics": ["os", "cpu"],
+  "summary": "Simulate how Linux chooses a NUMA node for each page, and count the remote accesses.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "What decides a page's node: the call that reserved the memory, or the first access to it?",
+    "Keep a map from page number to node. If the page isn't in it, choose a node now, and never change it.",
+    "When the preferred node is full, try the following nodes in turn, and wrap round."
+  ]
+}

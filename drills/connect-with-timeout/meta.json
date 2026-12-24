@@ -1,0 +1,16 @@
+{
+  "title": "Connect with a Timeout",
+  "difficulty": "medium",
+  "topics": [
+    "networking",
+    "os"
+  ],
+  "summary": "Start a non-blocking connect, wait for it, and find out whether it worked.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "`connect` on a non-blocking socket normally fails with `EINPROGRESS`. That means it has started.",
+    "Wait with `poll` for `POLLOUT`. The socket also becomes writable when the connection fails.",
+    "`getsockopt` with `SO_ERROR` gives the real result.",
+    "Work out a deadline once. After each `EINTR`, wait only for the time that's left."
+  ]
+}

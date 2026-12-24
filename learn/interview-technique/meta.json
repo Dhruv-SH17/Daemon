@@ -1,0 +1,14 @@
+{
+  "title": "Interview technique",
+  "summary": "How to think aloud, test your own code and recover when stuck, with an eight-week plan for using this site.",
+  "drills": [
+    "review-your-own-code"
+  ],
+  "problems": [
+    "order-book",
+    "lru-cache",
+    "price-parser"
+  ],
+  "questions": [],
+  "minutes": 8
+}

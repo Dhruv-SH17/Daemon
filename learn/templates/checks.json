@@ -1,0 +1,68 @@
+[
+ {
+  "id": "templates-1",
+  "question": "`template <class T> void f(T&& x);` is called with an lvalue of type `const int`. What is `T`?",
+  "options": [
+   {
+    "text": "`int`",
+    "why": "That would drop both the `const` and the fact that it's an lvalue."
+   },
+   {
+    "text": "`const int`",
+    "why": "This is what an rvalue `const int` would give."
+   },
+   {
+    "text": "`const int&`",
+    "correct": true,
+    "why": "For an lvalue, a forwarding reference deduces a reference type."
+   }
+  ],
+  "explanation": "`const int& &&` collapses to `const int&`, so the parameter binds to the lvalue."
+ },
+ {
+  "id": "templates-2",
+  "question": "`template <class T> auto len(const T& t) { return t.size(); }` competes with `int len(...)`. What does `len(42)` do?",
+  "options": [
+   {
+    "text": "Calls `len(...)`, because `int` has no `size()`",
+    "why": "SFINAE covers the signature. Here the error is in the body."
+   },
+   {
+    "text": "Fails to compile",
+    "correct": true,
+    "why": "Deducing `auto` needs the body, and the error there is a hard one."
+   },
+   {
+    "text": "Returns 0",
+    "why": "There's no such default."
+   }
+  ],
+  "explanation": "Put the condition in the signature: a trailing `-> decltype(t.size())`, or a `requires` clause."
+ },
+ {
+  "id": "templates-3",
+  "question": "`template <class... Ts> auto diff(Ts... xs) { return (... - xs); }` is a left fold. What is `diff(10, 3, 2)`?",
+  "answer": 5,
+  "explanation": "A left fold groups from the left: (10 - 3) - 2 = 5. The right fold `(xs - ...)` gives 10 - (3 - 2) = 9."
+ },
+ {
+  "id": "templates-4",
+  "question": "With `template <class T> struct remove_const<const T>`, what happens to `const int*`?",
+  "options": [
+   {
+    "text": "It becomes `int*`",
+    "why": "That would match a pattern such as `const T*`."
+   },
+   {
+    "text": "It's unchanged",
+    "correct": true,
+    "why": "The pointer itself isn't const, so the specialisation doesn't match."
+   },
+   {
+    "text": "It fails to compile",
+    "why": "The general template handles it."
+   }
+  ],
+  "explanation": "`const T` matches a top-level `const`, as in `int* const`. In `const int*`, the `const` belongs to the `int`."
+ }
+]

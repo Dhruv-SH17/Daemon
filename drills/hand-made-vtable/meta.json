@@ -1,0 +1,20 @@
+{
+  "title": "Build a Vtable by Hand",
+  "difficulty": "easy",
+  "topics": [
+    "language",
+    "cpu"
+  ],
+  "summary": "Write out what the compiler does for a virtual call: one table per class, one pointer per object.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "The table is a constant. How many copies of it does a class need, however many objects there are?",
+    "`destroy` receives a pointer to the base part. It has to delete the object as the type it really is."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\b(virtual|override|std\\s*::\\s*(function|variant|visit)|dynamic_cast)\\b",
+      "message": "No virtual functions here: build the table yourself."
+    }
+  ]
+}

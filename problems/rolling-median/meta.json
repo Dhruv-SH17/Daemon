@@ -1,0 +1,32 @@
+{
+  "title": "Rolling Median Price",
+  "difficulty": "hard",
+  "order": 52,
+  "topics": [
+    "algorithms",
+    "data-structures",
+    "trading"
+  ],
+  "summary": "Keep the median of the last k prices, in logarithmic time per price.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "The median only depends on the middle one or two values. Split the window into a lower half and an upper half. What do you need from each?",
+    "You need the largest of the lower half and the smallest of the upper half. You must also remove a price that could be anywhere in either.",
+    "A `std::multiset` gives you both ends and removal by value in O(log k). When one price has several copies, remove just one of them.",
+    "After each insertion and removal, move at most one value across, so that the lower half has the same size as the upper, or one more."
+  ],
+  "related": [
+    {
+      "title": "LeetCode 480: Sliding Window Median",
+      "url": "https://leetcode.com/problems/sliding-window-median/"
+    },
+    {
+      "title": "LeetCode 295: Find Median from Data Stream",
+      "url": "https://leetcode.com/problems/find-median-from-data-stream/"
+    },
+    {
+      "title": "LeetCode 239: Sliding Window Maximum",
+      "url": "https://leetcode.com/problems/sliding-window-maximum/"
+    }
+  ]
+}

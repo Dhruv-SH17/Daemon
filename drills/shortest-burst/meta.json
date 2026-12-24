@@ -1,0 +1,15 @@
+{
+  "title": "Fix the Shortest Burst",
+  "difficulty": "easy",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Repair a sliding window that finds the shortest burst of a given size.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "Trace {1, 1, 1, 9} with a target of 9. Where does the left edge end up?",
+    "After adding one large message, how many small ones might you be able to drop?",
+    "Then check the type of the sum, and the value returned when no burst qualifies."
+  ]
+}

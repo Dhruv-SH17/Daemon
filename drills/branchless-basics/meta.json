@@ -1,0 +1,17 @@
+{
+  "title": "Branchless Basics",
+  "difficulty": "easy",
+  "topics": ["cpu", "algorithms"],
+  "summary": "Write pick, min, magnitude and sign with arithmetic instead of conditions.",
+  "estimatedMinutes": 10,
+  "forbidden": [
+    { "pattern": "\\b(if|switch|while|for|goto|do)\\b", "message": "No if, switch, goto or loops: use comparisons and masks as values." },
+    { "pattern": "\\?|&&|\\|\\||\\b(and|or)\\b", "message": "No ?:, && or ||: they may compile to a branch. Use masks with & and |." },
+    { "pattern": "\\b(min|max|clamp|abs|labs|minmax)\\s*(<[^>]*>)?\\s*\\(", "message": "Write these yourself, without std::min, std::max, std::clamp or std::abs." }
+  ],
+  "hints": [
+    "A comparison is a value: `a < b` is 1 or 0 when you convert it to an integer.",
+    "Negating that gives a mask: -1 has every bit set, and 0 has none. Then `(a & mask) | (b & ~mask)` picks one of the two.",
+    "`(x ^ m) - m` is -x when m is all ones, and x when m is 0. Do it on unsigned values, so that the lowest int is safe."
+  ]
+}

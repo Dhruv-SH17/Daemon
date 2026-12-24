@@ -1,0 +1,12 @@
+{
+  "title": "Write-Ahead Log: Frame and Recover",
+  "difficulty": "medium",
+  "topics": ["data-structures", "os"],
+  "summary": "Write log records so that recovery can tell the good ones from whatever a crash left behind.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "A record needs its length, a checksum and the payload. What's the least number of bytes that can hold a record?",
+    "The length you read may be garbage. Compare it with the bytes that are left before you use it, in a way that can't overflow.",
+    "After the first bad record, nothing further can be trusted. Where does the next record start?"
+  ]
+}

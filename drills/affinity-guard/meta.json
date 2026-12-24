@@ -1,0 +1,12 @@
+{
+  "title": "Pin a Thread, Then Put It Back",
+  "difficulty": "easy",
+  "topics": ["os", "cpu"],
+  "summary": "Write an RAII guard that pins the calling thread to one CPU and restores its old mask.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "`sched_getaffinity` and `sched_setaffinity` take a thread id. What does 0 mean, and how does that differ from `getpid()`?",
+    "Save the old mask before you change anything. The thread may not have been allowed on every CPU.",
+    "`CPU_SET` doesn't report a CPU number that's out of range. Check it yourself."
+  ]
+}

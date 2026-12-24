@@ -1,0 +1,12 @@
+{
+  "title": "Symbol Trie",
+  "difficulty": "easy",
+  "topics": ["data-structures", "algorithms"],
+  "summary": "Store ticker symbols in a prefix tree, held in one vector.",
+  "estimatedMinutes": 14,
+  "hints": [
+    "Keep all the nodes in one `std::vector<Node>`, and refer to children by index. Index 0 is the root, so 0 can also mean \"no child\".",
+    "Store in each node how many symbols pass through it. When should an insert update those counts?",
+    "Growing the vector invalidates references to its nodes. Go back through the index after adding one."
+  ]
+}

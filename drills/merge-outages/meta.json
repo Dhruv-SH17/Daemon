@@ -1,0 +1,13 @@
+{
+  "title": "Merge the Outages",
+  "difficulty": "easy",
+  "topics": [
+    "algorithms"
+  ],
+  "summary": "Combine overlapping outage reports into a clean list.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "Sort first. By what?",
+    "Compare each outage with the last one in the result only. When you extend it, can the new end be earlier than the old one?"
+  ]
+}

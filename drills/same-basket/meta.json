@@ -1,0 +1,14 @@
+{
+  "title": "Same Basket, Different Order",
+  "difficulty": "easy",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Group baskets that hold the same symbols, by turning each into a canonical key.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Two baskets match when some standard form of each is identical. What form ignores order?",
+    "If you join the symbols into one string, can two different baskets give the same string?"
+  ]
+}

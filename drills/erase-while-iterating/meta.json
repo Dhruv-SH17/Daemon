@@ -1,0 +1,17 @@
+{
+  "title": "Erase While Iterating",
+  "difficulty": "easy",
+  "topics": [
+    "data-structures",
+    "language"
+  ],
+  "summary": "Remove matching orders from a vector and a map without using a dead iterator.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "`erase` returns an iterator to the element after the one it removed. Use that instead of `++`.",
+    "Erasing from the middle of a vector moves everything after it. Can you move each surviving order just once?"
+  ],
+  "flags": [
+    "-D_GLIBCXX_DEBUG"
+  ]
+}

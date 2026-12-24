@@ -1,0 +1,120 @@
+[
+ {
+  "id": "python-for-interviews-1",
+  "question": "What does this print?\n\n```python\ndef subsets(xs):\n    out, cur = [], []\n    def go(i):\n        if i == len(xs):\n            out.append(cur)\n            return\n        go(i + 1)\n        cur.append(xs[i])\n        go(i + 1)\n        cur.pop()\n    go(0)\n    return out\nprint(subsets([1, 2]))\n```",
+  "options": [
+   {
+    "text": "`[[], [2], [1], [1, 2]]`",
+    "why": "This is what was intended. It needs `out.append(cur[:])`."
+   },
+   {
+    "text": "`[[], [], [], []]`",
+    "correct": true,
+    "why": "All four entries are the same list, and it's empty by the end."
+   },
+   {
+    "text": "`[[1, 2], [1, 2], [1, 2], [1, 2]]`",
+    "why": "The entries are indeed the same list, but every `append` has been undone by a `pop`."
+   }
+  ],
+  "explanation": "`out.append(cur)` stores another name for `cur`, not a copy of it. This is the most common backtracking bug in Python."
+ },
+ {
+  "id": "python-for-interviews-2",
+  "question": "This version of the sliding window has a bug. Which input shows it?\n\n```python\ndef longest_unique(s):\n    last = {}\n    start = best = 0\n    for i, ch in enumerate(s):\n        if ch in last:\n            start = last[ch] + 1\n        last[ch] = i\n        best = max(best, i - start + 1)\n    return best\n```",
+  "options": [
+   {
+    "text": "`\"abcabcbb\"`",
+    "why": "It returns 3, which is right. Each repeat is still inside the window here."
+   },
+   {
+    "text": "`\"\"`",
+    "why": "The loop doesn't run, and it returns 0 correctly."
+   },
+   {
+    "text": "`\"abba\"`",
+    "correct": true,
+    "why": "At the last `a`, `start` moves back from 2 to 1. It returns 3, and the answer is 2."
+   }
+  ],
+  "explanation": "The window must never move back. Add `and last[ch] >= start`, or write `start = max(start, last[ch] + 1)`."
+ },
+ {
+  "id": "python-for-interviews-3",
+  "question": "What does this print?\n\n```python\nimport heapq\nh = [5, 1, 4]\nprint(heapq.heappop(h))\n```",
+  "options": [
+   {
+    "text": "`1`",
+    "why": "It would, after `heapq.heapify(h)`. This list was never made into a heap."
+   },
+   {
+    "text": "`5`",
+    "correct": true,
+    "why": "`heappop` returns `h[0]` and assumes that the list is already a heap."
+   },
+   {
+    "text": "It raises an error",
+    "why": "`heapq` works on any list and never checks the order."
+   }
+  ],
+  "explanation": "A heap here is only an ordinary list with a promise about its order. Build it with `heappush`, or call `heapify` first, which takes O(n)."
+ },
+ {
+  "id": "python-for-interviews-4",
+  "question": "You loop over `n` numbers and keep the `k` largest in a heap of size `k`. With `n` = 1,000,000 and `k` = 1,000, the bound is `n * log2(k)`. How many millions of steps is that, to the nearest whole number?",
+  "answer": 10,
+  "tolerance": 0.1,
+  "unit": "million",
+  "explanation": "log2(1000) is about 10, so it's about 10 million steps, compared with 20 million for sorting everything. The bigger gain is memory: 1,000 items instead of a million. Most numbers also fail the first comparison and cost only one step."
+ },
+ {
+  "id": "python-for-interviews-5",
+  "question": "How many keys does `d` have at the end?\n\n```python\nfrom collections import defaultdict\nd = defaultdict(list)\nd[\"x\"].append(1)\nif d[\"y\"]:\n    print(\"found\")\nif \"z\" in d:\n    print(\"found\")\n```",
+  "answer": 2,
+  "explanation": "`d[\"y\"]` creates an empty list and stores it, so the keys are `x` and `y`. `\"z\" in d` only looks. This matters when you later count the keys, or change the dictionary while looping over it."
+ },
+ {
+  "id": "python-for-interviews-6",
+  "question": "What is the time complexity of this breadth-first search queue, for `n` items that pass through it?\n\n```python\nqueue = [start]\nwhile queue:\n    node = queue.pop(0)\n    ...\n```",
+  "options": [
+   {
+    "text": "O(n), as each item goes in and out once",
+    "why": "Each comes out once, but `pop(0)` moves every other item down by one."
+   },
+   {
+    "text": "O(n log n)",
+    "why": "That would be the cost of a heap."
+   },
+   {
+    "text": "Up to O(n²), depending on how long the queue gets",
+    "correct": true,
+    "why": "`pop(0)` costs as much as the length of the queue."
+   }
+  ],
+  "explanation": "With `deque.popleft()` it's O(n). Emptying a list of 100,000 items with `pop(0)` took 0.37 seconds on one laptop, and 200,000 items took 2.0. A deque took about 0.01 seconds for the larger one."
+ },
+ {
+  "id": "python-for-interviews-7",
+  "question": "What happens here?\n\n```python\nimport heapq\nclass Order:\n    def __init__(self, qty): self.qty = qty\nh = []\nheapq.heappush(h, (100, Order(5)))\nheapq.heappush(h, (101, Order(6)))\nheapq.heappush(h, (100, Order(7)))\n```",
+  "options": [
+   {
+    "text": "It works, and equal prices stay in arrival order",
+    "why": "Tuples would have to compare the `Order` objects, and there's no rule for that."
+   },
+   {
+    "text": "It fails on the first push",
+    "why": "A heap of one item compares nothing."
+   },
+   {
+    "text": "It fails on the second push",
+    "why": "100 and 101 differ, so the comparison ends at the price."
+   },
+   {
+    "text": "It raises `TypeError` on the third push",
+    "correct": true,
+    "why": "The prices are equal, so Python tries `Order < Order`, which isn't defined."
+   }
+  ],
+  "explanation": "Push `(price, next(counter), order)`, with `counter = itertools.count()`. The number breaks ties, and also gives you time priority."
+ }
+]

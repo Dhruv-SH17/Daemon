@@ -1,0 +1,32 @@
+{
+  "title": "Spread Network",
+  "difficulty": "hard",
+  "order": 56,
+  "topics": [
+    "data-structures",
+    "algorithms",
+    "trading"
+  ],
+  "summary": "Infer price differences between contracts from quoted spreads, and reject contradictions.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "If you know A - B and B - C, you know A - C. So contracts linked by quotes form groups, and groups only ever merge.",
+    "Use union-find. Beside each contract's parent, store its price relative to that parent.",
+    "Add up the offsets on the way to the root. Two contracts with the same root differ by the difference of those sums.",
+    "To merge root rb into root ra, find the offset that makes the new quote true. Write it as an equation first. Always hang the smaller group under the larger."
+  ],
+  "related": [
+    {
+      "title": "LeetCode 399: Evaluate Division",
+      "url": "https://leetcode.com/problems/evaluate-division/"
+    },
+    {
+      "title": "LeetCode 990: Satisfiability of Equality Equations",
+      "url": "https://leetcode.com/problems/satisfiability-of-equality-equations/"
+    },
+    {
+      "title": "LeetCode 684: Redundant Connection",
+      "url": "https://leetcode.com/problems/redundant-connection/"
+    }
+  ]
+}

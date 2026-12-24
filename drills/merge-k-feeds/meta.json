@@ -1,0 +1,15 @@
+{
+  "title": "Merge K Sorted Feeds",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Merge many time-ordered feeds into one with a heap.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "At any moment, which messages could possibly come next? There is at most one per feed.",
+    "Keep one entry per feed in a min-heap: timestamp, feed number and position.",
+    "`std::priority_queue` puts the largest on top. What comparison turns that round?"
+  ]
+}

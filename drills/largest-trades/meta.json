@@ -1,0 +1,14 @@
+{
+  "title": "The K Largest Trades",
+  "difficulty": "easy",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Track the k largest values in a stream with a small heap.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Which of the k trades you hold does a new one have to beat?",
+    "Keep the smallest of the k on top, so the heap must be a min-heap."
+  ]
+}

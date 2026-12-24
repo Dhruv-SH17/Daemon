@@ -1,0 +1,79 @@
+[
+ {
+  "id": "branch-prediction-1",
+  "question": "A loop runs over 1,000,000 values. An `if` inside is true for 30% of them, at random, and the CPU always predicts \"false\". Each misprediction costs 20 cycles, and the CPU runs at 4 GHz. How many milliseconds do the mispredictions cost?",
+  "answer": 1.5,
+  "tolerance": 0.01,
+  "unit": "ms",
+  "explanation": "300,000 mispredictions * 20 cycles = 6 million cycles. At 4 GHz, that's 1.5 ms. Always guessing the more common side is the best that any predictor can do with independent random outcomes."
+ },
+ {
+  "id": "branch-prediction-2",
+  "question": "A two-bit counter is at 3 (strongly taken). The branch then goes: not taken, not taken, taken, taken. How many of the four predictions are wrong?",
+  "answer": 3,
+  "explanation": "At 3 it predicts taken: wrong, drops to 2. It predicts taken again: wrong, drops to 1. It predicts not taken: wrong, rises to 2. It predicts taken: right, rises to 3."
+ },
+ {
+  "id": "branch-prediction-3",
+  "question": "With a branch, an iteration takes 1 cycle, plus 20 cycles whenever it's mispredicted. The branchless version always takes 4 cycles. Above what misprediction rate is branchless faster?",
+  "answer": 0.15,
+  "tolerance": 0.001,
+  "explanation": "They're equal when 1 + 20 * p = 4, so p = 3 / 20 = 15%. A branch that's predicted 90% of the time is better left alone here."
+ },
+ {
+  "id": "branch-prediction-4",
+  "question": "What does marking a branch `[[unlikely]]` mainly do with GCC on current x86-64 processors?",
+  "options": [
+   {
+    "text": "It tells the CPU's branch predictor to guess \"not taken\"",
+    "why": "Mainstream x86-64 cores predict from their own history, and GCC doesn't emit a hint for this."
+   },
+   {
+    "text": "It moves that side's code out of the main path, so the usual path runs straight through",
+    "correct": true,
+    "why": "The likely path then has fewer taken jumps and fits in fewer instruction cache lines."
+   },
+   {
+    "text": "It forces the compiler to use a conditional move",
+    "why": "If anything, it's the opposite: a branch that's known to be predictable is best kept as a jump."
+   },
+   {
+    "text": "It makes the program undefined if the branch is taken often",
+    "why": "It's only a hint. A wrong one makes the code slower, never incorrect."
+   }
+  ],
+  "explanation": "The attribute affects code layout. It helps on cold paths such as error handling, where the code shouldn't take up space in the instruction cache."
+ },
+ {
+  "id": "branch-prediction-5",
+  "question": "Which of these branches in a hot loop is the best candidate for a branchless rewrite?",
+  "options": [
+   {
+    "text": "`if (ptr == nullptr) return error;`, which has never happened",
+    "why": "It's predicted right every time, so it's nearly free."
+   },
+   {
+    "text": "`if (msg.side == Buy) buys += qty; else sells += qty;`, with a random mix of sides",
+    "correct": true,
+    "why": "It can't be predicted, and both sides are cheap. Use the side as an index: `totals[side] += qty`."
+   },
+   {
+    "text": "`if (cache_expired) rebuild_everything();`, which is true once in a million",
+    "why": "It's very predictable, and a branchless version would have to do the expensive work every time."
+   },
+   {
+    "text": "The loop's own condition, `i < n`, with a large `n`",
+    "why": "It's wrong once, at the end."
+   }
+  ],
+  "explanation": "Look for two things together: an outcome that's hard to guess, and cheap work on both sides."
+ },
+ {
+  "id": "branch-prediction-6",
+  "question": "A binary search over 1,048,576 sorted values makes 20 comparisons, each with an unpredictable result. If every misprediction costs 20 cycles and the predictor is right half of the time, how many cycles does one search lose to mispredictions, on average?",
+  "answer": 200,
+  "tolerance": 1,
+  "unit": "cycles",
+  "explanation": "20 comparisons * 0.5 * 20 cycles = 200. When the data is in cache, that's most of the time. A version that picks the next half with a conditional move avoids it."
+ }
+]

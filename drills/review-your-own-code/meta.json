@@ -1,0 +1,12 @@
+{
+  "title": "Find Your Own Bugs",
+  "difficulty": "medium",
+  "topics": ["algorithms", "trading"],
+  "summary": "Trace a plausible first draft by hand and fix every bug before you run it.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Trace the example on paper, with a column for each variable. What happens after the last trade?",
+    "Try the smallest inputs next: no trades, then one trade. Are all five numbers of the bar right?",
+    "Then try the boundary: a trade at exactly the time when a bar ends. Which bar does the task say it's in?"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Count a Function's Context Switches",
+  "difficulty": "easy",
+  "topics": ["os"],
+  "summary": "Measure how often a piece of code gave up the CPU, and how often it was taken away.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "`getrusage` fills in `ru_nvcsw` and `ru_nivcsw`. Which one is voluntary?",
+    "The first argument chooses whose usage you get. You want one thread, not the whole process."
+  ]
+}

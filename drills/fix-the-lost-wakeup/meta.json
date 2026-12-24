@@ -1,0 +1,13 @@
+{
+  "title": "Fix the Lost Wakeup",
+  "difficulty": "medium",
+  "topics": ["concurrency"],
+  "summary": "Find why a thread sometimes sleeps through an event that has already been set.",
+  "estimatedMinutes": 8,
+  "timeoutSec": 10,
+  "hints": [
+    "The waiter does two things: it checks the flag, then goes to sleep. What if set runs in between?",
+    "A notification isn't stored. If nobody is asleep yet, it does nothing.",
+    "If set changes the flag while holding the mutex, it can't run between the waiter's check and its sleep."
+  ]
+}

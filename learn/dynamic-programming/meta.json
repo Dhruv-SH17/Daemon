@@ -1,0 +1,16 @@
+{
+  "title": "Dynamic programming",
+  "summary": "Find the state, write the recurrence, and fill the table in the right order.",
+  "minutes": 8,
+  "drills": [
+    "fewest-child-orders",
+    "trades-with-a-fee",
+    "closest-symbol",
+    "longest-uptrend"
+  ],
+  "problems": [
+    "execution-schedule",
+    "strategy-windows"
+  ],
+  "questions": []
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Loop Interchange",
+  "difficulty": "easy",
+  "topics": ["cache", "cpu"],
+  "summary": "Total every column of a row-major matrix without walking down the columns.",
+  "estimatedMinutes": 6,
+  "hints": [
+    "In the obvious version, how many bytes apart are two reads in a row?",
+    "Nothing says that you must finish one column before you start the next. Keep all the totals going at once."
+  ]
+}

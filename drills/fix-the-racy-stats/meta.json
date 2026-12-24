@@ -1,0 +1,11 @@
+{
+  "title": "Fix the Racy Stats",
+  "difficulty": "easy",
+  "topics": ["concurrency"],
+  "summary": "Make a small statistics class safe to update and read from several threads.",
+  "estimatedMinutes": 6,
+  "hints": [
+    "Which members can one thread write while another reads or writes them?",
+    "A reader needs all three fields from the same moment. Making each field atomic doesn't give that."
+  ]
+}

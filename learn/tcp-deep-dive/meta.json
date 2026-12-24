@@ -1,0 +1,17 @@
+{
+  "title": "TCP in depth",
+  "summary": "How TCP turns lost and reordered packets into a reliable stream, and which of its mechanisms cost you latency.",
+  "minutes": 16,
+  "drills": [
+    "sequence-compare",
+    "retransmission-timeout",
+    "congestion-window",
+    "tcp-stream-reassembly"
+  ],
+  "problems": [
+    "epoll-reader"
+  ],
+  "questions": [
+    "networking-02"
+  ]
+}

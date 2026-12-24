@@ -1,0 +1,54 @@
+[
+ {
+  "id": "smart-pointers-1",
+  "question": "With libstdc++, how many heap allocations does this make in total?\n\n```cpp\nstd::shared_ptr<int> a(new int(1));\nauto b = std::make_shared<int>(2);\nauto c = a;\nstd::weak_ptr<int> w = b;\n```",
+  "answer": 3,
+  "explanation": "`a` needs two: the `int` and its control block. `make_shared` needs one. The other lines only change a count."
+ },
+ {
+  "id": "smart-pointers-2",
+  "question": "Two threads each hold their own copy of a `shared_ptr<Book>`, and both write to `book->bid`. Is that safe?",
+  "options": [
+   {
+    "text": "Yes, the reference count is atomic",
+    "why": "The count is protected. The `Book` isn't."
+   },
+   {
+    "text": "No, it's a data race on `bid`",
+    "correct": true,
+    "why": "`shared_ptr` makes ownership thread-safe, not the object."
+   },
+   {
+    "text": "Yes, but only with `make_shared`",
+    "why": "How it was allocated doesn't matter."
+   }
+  ],
+  "explanation": "The guarantee covers the control block. The object needs a mutex or atomics of its own."
+ },
+ {
+  "id": "smart-pointers-3",
+  "question": "Why isn't this a correct `WeakPtr::lock`?\n\n```cpp\nif (block->strong.load() == 0) return {};\nblock->strong.fetch_add(1);\nreturn SharedPtr(block);\n```",
+  "options": [
+   {
+    "text": "The load should be `relaxed`",
+    "why": "A different order doesn't close the gap."
+   },
+   {
+    "text": "The last owner can leave between the two lines",
+    "correct": true,
+    "why": "The object is destroyed, and then this adds 1 to a dead object's count."
+   },
+   {
+    "text": "It needs to raise the weak count first",
+    "why": "The caller's weak reference already keeps the block alive."
+   }
+  ],
+  "explanation": "Use a `compare_exchange_weak` loop that only goes from a non-zero value to that value plus one."
+ },
+ {
+  "id": "smart-pointers-4",
+  "question": "How many bytes is `std::unique_ptr<int, void (*)(int*)>` on x86-64 Linux?",
+  "answer": 16,
+  "explanation": "The function pointer's value isn't known from the type, so it has to be stored. An empty functor takes no space."
+ }
+]

@@ -1,0 +1,16 @@
+{
+  "title": "Hazard Pointer",
+  "difficulty": "hard",
+  "topics": ["concurrency", "memory-ordering", "memory-management"],
+  "summary": "Let readers announce which object they're using, so that the writer never frees it under them.",
+  "estimatedMinutes": 20,
+  "timeoutSec": 10,
+  "forbidden": [
+    { "pattern": "\\b(mutex|shared_ptr|(counting|binary)_semaphore|atomic_\\w*fence)\\b", "message": "No locks, shared_ptr or fences: use atomic loads, stores and exchanges." }
+  ],
+  "hints": [
+    "The reader loads the pointer, then writes it to its hazard slot. What could the writer do in between?",
+    "After announcing, load the pointer again. If it hasn't changed, the writer can't have scanned the slots too early.",
+    "The writer keeps a list of retired objects. After each update, it frees those that appear in no slot, and keeps the rest for next time."
+  ]
+}

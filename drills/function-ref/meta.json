@@ -1,0 +1,21 @@
+{
+  "title": "A Two-Pointer Function Reference",
+  "difficulty": "medium",
+  "topics": [
+    "templates",
+    "language"
+  ],
+  "summary": "Pass any callable through one non-template type, without allocating or copying it.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Store the callable's address as a `void*`, plus a function pointer that knows how to cast it back and call it.",
+    "A lambda with no captures converts to a function pointer. Write it inside the constructor, where `F` is known.",
+    "A constructor template that takes `F&&` is a better match for a non-const `FunctionRef` than the copy constructor. Exclude that case with `requires`."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\b(std\\s*::\\s*(function|move_only_function|function_ref|any)|virtual|new)\\b",
+      "message": "No std::function, virtual functions or allocation."
+    }
+  ]
+}

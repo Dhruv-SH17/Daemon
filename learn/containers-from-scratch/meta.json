@@ -1,0 +1,8 @@
+{
+  "title": "Containers from scratch",
+  "summary": "How to build a growable array, a hash map, a heap and a trie, and what to say while you do it.",
+  "minutes": 13,
+  "drills": ["heap-from-scratch", "symbol-trie", "chained-hash-map"],
+  "problems": ["ring-buffer", "vector-exception-safety", "lru-cache", "flat-hash-map"],
+  "questions": ["data-structures-05", "data-structures-06"]
+}

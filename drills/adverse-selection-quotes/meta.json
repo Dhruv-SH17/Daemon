@@ -1,0 +1,15 @@
+{
+  "title": "Quotes That Learn from Trades",
+  "difficulty": "medium",
+  "topics": [
+    "trading",
+    "numerics"
+  ],
+  "summary": "Quote break-even prices to traders who may know more than you, and update after each trade.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "The ask is what the share is worth, on average, given that the next trader buys.",
+    "If the true value is high, a trader buys with probability informed + (1 - informed) / 2. What is it if the value is low?",
+    "Work with the odds on the high value. Each buy multiplies them by the same number. How could you store them so that thousands of buys don't lose information?"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Concepts and compile-time code",
+  "summary": "State what a template needs, and move work from run time to build time.",
+  "minutes": 8,
+  "drills": [
+    "encode-by-concept",
+    "compile-time-crc",
+    "symbol-as-a-template-argument"
+  ],
+  "problems": [
+    "static-dispatch",
+    "type-list",
+    "optional"
+  ],
+  "questions": [
+    "templates-08",
+    "language-09"
+  ]
+}

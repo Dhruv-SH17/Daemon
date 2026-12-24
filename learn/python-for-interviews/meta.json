@@ -1,0 +1,12 @@
+{
+  "title": "Python for coding interviews",
+  "summary": "The standard library tools and habits that let you write a correct Python solution quickly.",
+  "drills": [],
+  "problems": [
+    "lru-cache"
+  ],
+  "questions": [
+    "data-structures-05"
+  ],
+  "minutes": 8
+}

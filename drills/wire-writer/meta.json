@@ -1,0 +1,12 @@
+{
+  "title": "Binary Message Writer",
+  "difficulty": "medium",
+  "topics": ["networking", "cpu"],
+  "summary": "Encode big-endian fields and fill in the length once the message is finished.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Write one helper that checks for room, advances the position, and returns where to write or `nullptr`.",
+    "Convert to the unsigned type of the same size, then write the bytes from the most significant down. Shifting works on any machine, whatever its byte order.",
+    "`begin_message` records where the length goes. `end_message` works out the difference and writes two bytes there, without moving the position."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "The Exact Distribution of a Dice Total",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "numerics"
+  ],
+  "summary": "Find the exact chance of every total, without listing the outcomes.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "If you knew the distribution for one die fewer, how would you add the last die?",
+    "P(total = s) with n dice is the average of P(total = s - face) with n - 1 dice.",
+    "Read from the old distribution and write to a new one. Work with probabilities, because the counts get far too large."
+  ]
+}

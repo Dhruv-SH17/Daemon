@@ -1,0 +1,8 @@
+{
+  "title": "NUMA",
+  "summary": "On a server with several memory nodes, it matters which core touches the memory first.",
+  "minutes": 9,
+  "drills": ["split-work-by-page", "first-touch"],
+  "problems": ["thread-pool"],
+  "questions": ["os-linux-06"]
+}

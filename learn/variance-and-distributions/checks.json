@@ -1,0 +1,100 @@
+[
+ {
+  "id": "variance-and-distributions-1",
+  "question": "What is the variance of one roll of a fair **four-sided** die, numbered 1 to 4?",
+  "answer": 1.25,
+  "tolerance": 0.005,
+  "explanation": "The mean is 2.5 and `E[X²] = (1 + 4 + 9 + 16)/4 = 7.5`. So the variance is `7.5 - 6.25 = 1.25`.\n\nIn general, a fair die with `n` sides has variance `(n² - 1)/12`."
+ },
+ {
+  "id": "variance-and-distributions-2",
+  "question": "What is the standard deviation of the number of heads in 100 flips of a fair coin?",
+  "answer": 5,
+  "explanation": "Each flip has variance `1/2 × 1/2 = 1/4`. The flips are independent, so the variances add to 25, and the SD is 5.\n\nSo anything from 40 to 60 heads is within two SDs."
+ },
+ {
+  "id": "variance-and-distributions-3",
+  "question": "Two independent strategies have daily profits with SDs of £3,000 and £4,000. What is the SD of the **difference** between their profits, in pounds?",
+  "answer": 5000,
+  "explanation": "The variance of a difference still adds: `3,000² + 4,000² = 5,000²`. Subtracting would suggest that two unrelated risks cancel out."
+ },
+ {
+  "id": "variance-and-distributions-4",
+  "question": "Now suppose that the two strategies have a correlation of 0.5. What is the SD of their **total** profit, in pounds?",
+  "answer": 6082.7625,
+  "tolerance": 100,
+  "explanation": "Working in thousands, the covariance is `0.5 × 3 × 4 = 6`. The variance is `9 + 16 + 2 × 6 = 37`, and `sqrt(37) = 6.08`. So it's about £6,080."
+ },
+ {
+  "id": "variance-and-distributions-5",
+  "question": "You own 1 unit of X, with an SD of 3. Y has an SD of 4, and its correlation with X is 0.5. How many units of Y should you sell to make the risk as small as possible?",
+  "answer": 0.375,
+  "tolerance": 0.005,
+  "explanation": "`h = correlation × SD(X) / SD(Y) = 0.5 × 3/4 = 0.375`.\n\nThe variance left is `9 × (1 - 0.5²) = 6.75`, so the SD only falls from 3 to 2.6. A hedge with a correlation of 0.5 removes little of the risk."
+ },
+ {
+  "id": "variance-and-distributions-6",
+  "question": "A fair coin is flipped 6 times. What is the probability of **exactly** 3 heads?",
+  "answer": 0.3125,
+  "tolerance": 0.005,
+  "explanation": "`C(6, 3) / 2^6 = 20/64 = 5/16`, about 0.31. The most likely result still happens less than a third of the time."
+ },
+ {
+  "id": "variance-and-distributions-7",
+  "question": "Orders arrive independently, at an average rate of 2 per second. What is the probability that a given second has **no** orders?",
+  "answer": 0.13533528,
+  "tolerance": 0.005,
+  "explanation": "The count is Poisson with mean 2, so `P(0) = e^-2 = 0.135`. In your head: `e^-1` is about 0.37, and `0.37² = 0.137`."
+ },
+ {
+  "id": "variance-and-distributions-8",
+  "question": "Two feeds send the same news. Their delays are independent and exponential, with means of 2 ms and 3 ms. How long until the **first** copy arrives, on average?",
+  "answer": 1.2,
+  "tolerance": 0.012,
+  "unit": "ms",
+  "explanation": "The rates are 1/2 and 1/3 per millisecond, and they add: `5/6`. The mean is the inverse, `6/5 = 1.2` ms. It's quicker than either feed alone."
+ },
+ {
+  "id": "variance-and-distributions-9",
+  "question": "With the same two feeds, how long until **both** copies have arrived, on average?",
+  "answer": 3.8,
+  "tolerance": 0.038,
+  "unit": "ms",
+  "explanation": "For any two numbers, the lower plus the higher equals their sum. So `E[last] = E[X] + E[Y] - E[first] = 2 + 3 - 1.2 = 3.8` ms.\n\nThis trick avoids an integral, and works for any pair of random values."
+ },
+ {
+  "id": "variance-and-distributions-10",
+  "question": "You roll two dice. What is the correlation between the first die and the **total**?",
+  "answer": 0.70710678,
+  "tolerance": 0.0071,
+  "explanation": "`Cov(X, X + Y) = Var(X) + Cov(X, Y) = Var(X)`, as the dice are independent. The SD of the total is `sqrt(2) × SD(X)`. So the correlation is `Var(X) / (SD(X) × sqrt(2) × SD(X)) = 1/sqrt(2) = 0.707`."
+ },
+ {
+  "id": "variance-and-distributions-11",
+  "question": "Four points are chosen at random between 0 and 1, independently. What is the expected distance between the lowest and the highest?",
+  "answer": 0.6,
+  "tolerance": 0.006,
+  "explanation": "The highest averages `4/5` and the lowest `1/5`, so the distance averages `3/5`.\n\nOr think of gaps: 4 points make 5 gaps that are equal on average, and 3 of them lie between the lowest and the highest."
+ },
+ {
+  "id": "variance-and-distributions-12",
+  "question": "Use the normal approximation with a continuity correction. What is the probability of **60 or more** heads in 100 flips of a fair coin?",
+  "answer": 0.028717,
+  "tolerance": 0.0015,
+  "explanation": "The mean is 50 and the SD is 5. With the correction, `z = (59.5 - 50) / 5 = 1.9`, and the chance of being above that is about 0.029. The exact figure is 0.0284.\n\nWithout the correction, `z = 2` gives 0.023, which is noticeably too low."
+ },
+ {
+  "id": "variance-and-distributions-13",
+  "question": "You roll a die 1,000 times and add up the results. How many standard deviations above the mean is a total of 3,600?",
+  "answer": 1.8516402,
+  "tolerance": 0.03,
+  "explanation": "The mean is 3,500. The variance is `1,000 × 35/12 = 2,917`, so the SD is 54. The total is `100/54 = 1.85` SDs up, which has roughly a 3% chance of being beaten."
+ },
+ {
+  "id": "variance-and-distributions-14",
+  "question": "A strategy has an expected profit of £2 million a year, with an SD of £1 million. Profits are normal, and independent from day to day. What is the probability that it **loses** money over one quarter of a year?",
+  "answer": 0.15865525,
+  "tolerance": 0.005,
+  "explanation": "Over a quarter, the mean is `2/4 = 0.5`. The variance is a quarter of 1, so the SD is `sqrt(1/4) = 0.5`. Zero is exactly 1 SD below the mean, and the chance of being lower is about 0.16.\n\nThe ratio of mean to SD, the **Sharpe ratio**, is 2 for a year and grows with the square root of time. Over a year, the chance of a loss is only 2.3%."
+ }
+]

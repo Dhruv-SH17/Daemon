@@ -1,0 +1,65 @@
+[
+ {
+  "id": "black-scholes-and-greeks-1",
+  "question": "A stock's volatility is 32% a year. Assume 256 trading days. What is its typical (one standard deviation) move in one day, as a percentage?",
+  "answer": 0.02,
+  "tolerance": 0.0001,
+  "explanation": "The square root of 256 is 16, and 32% / 16 = 2%. You can type `2%` or `0.02`."
+ },
+ {
+  "id": "black-scholes-and-greeks-2",
+  "question": "Estimate the price of a one-year call with S = K = 50, volatility 30% and no interest, using the 0.4 rule.",
+  "answer": 6,
+  "tolerance": 0.05,
+  "explanation": "0.4 x 50 x 0.3 x 1 = 6.0. The exact Black-Scholes price is 5.96."
+ },
+ {
+  "id": "black-scholes-and-greeks-3",
+  "question": "A call has a delta of 0.6. There are no dividends. What is the delta of the European put with the same strike and expiry?",
+  "answer": -0.4,
+  "tolerance": 0.001,
+  "explanation": "Differentiate parity, C - P = S - K exp(-rT), by S. The call's delta minus the put's is 1, so the put's is 0.6 - 1 = -0.4."
+ },
+ {
+  "id": "black-scholes-and-greeks-4",
+  "question": "You've sold 10 call contracts, each on 100 shares, with a delta of 0.35 per share. How many shares should you hold to be delta neutral? Use a negative number for a short position.",
+  "answer": 350,
+  "unit": "shares",
+  "explanation": "The short calls have a delta of -10 x 100 x 0.35 = -350, so you buy 350 shares to cancel it."
+ },
+ {
+  "id": "black-scholes-and-greeks-5",
+  "question": "A call has a delta of 0.50 and a gamma of 0.04. The stock jumps up by 2. Using both, by about how much does the call's price change?",
+  "answer": 1.08,
+  "tolerance": 0.001,
+  "explanation": "0.50 x 2 + 0.5 x 0.04 x 2^2 = 1.00 + 0.08 = 1.08. Delta rises to about 0.58 on the way, so the average delta over the move is 0.54."
+ },
+ {
+  "id": "black-scholes-and-greeks-6",
+  "question": "An option's price is 4.00, and its vega is 0.20 per percentage point of volatility. Implied volatility falls from 25% to 22%, and nothing else changes. What is the new price, roughly?",
+  "answer": 3.4,
+  "tolerance": 0.001,
+  "explanation": "Volatility falls by 3 points, so the price falls by 3 x 0.20 = 0.60, to 3.40."
+ },
+ {
+  "id": "black-scholes-and-greeks-7",
+  "question": "You buy an option with an implied volatility of 20%, and delta hedge it often until expiry. The stock ends up exactly where it started, but its actual volatility was 30%. What's the most likely result?",
+  "options": [
+   { "text": "A loss, because the option expired with no gain in the stock", "why": "That's true of the option alone. The hedge trades made money on every swing." },
+   { "text": "A profit, because the stock moved more than the option's price allowed for", "correct": true, "why": "Your gamma gains were larger than the theta that you paid." },
+   { "text": "About zero, because the hedge removes all the risk", "why": "It removes the risk of direction. What's left is the difference between actual and implied volatility." }
+  ],
+  "explanation": "You sold a little after each rise and bought a little after each fall. The more it swung, the more that made. You paid for 20% and got 30%."
+ },
+ {
+  "id": "black-scholes-and-greeks-8",
+  "question": "For which of these options is gamma the largest? All are on the same stock, at 100.",
+  "options": [
+   { "text": "Strike 100, one day to expiry", "correct": true, "why": "A small move decides whether it pays, so delta swings between 0 and 1." },
+   { "text": "Strike 100, one year to expiry", "why": "One small move changes little when there's a year to go, so delta changes slowly." },
+   { "text": "Strike 150, one day to expiry", "why": "It's almost certain to be worthless. Delta is near 0, and stays there." },
+   { "text": "Strike 50, one day to expiry", "why": "It's almost certain to be exercised. Delta is near 1, and stays there." }
+  ],
+  "explanation": "At the money, gamma is n(d1) / (S sigma sqrt(T)), which grows as T shrinks. This is why expiry day is hard for traders who have sold options."
+ }
+]

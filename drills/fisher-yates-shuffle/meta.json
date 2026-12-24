@@ -1,0 +1,21 @@
+{
+  "title": "Fisher-Yates Shuffle",
+  "difficulty": "easy",
+  "topics": [
+    "algorithms",
+    "numerics"
+  ],
+  "summary": "Shuffle an array so that every order is exactly equally likely.",
+  "estimatedMinutes": 7,
+  "forbidden": [
+    {
+      "pattern": "\\b(random_)?shuffle\\s*\\(|\\bstd\\s*::\\s*(ranges\\s*::\\s*)?sample\\b",
+      "message": "Write the shuffle yourself."
+    }
+  ],
+  "hints": [
+    "How many equally likely results must the random choices have, if there are n! orders?",
+    "Fill one position at a time. Once a position is filled, never touch it again.",
+    "Which elements can go in the last position? Which are left for the one before it?"
+  ]
+}

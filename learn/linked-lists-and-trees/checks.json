@@ -1,0 +1,48 @@
+[
+ {
+  "id": "linked-lists-and-trees-1",
+  "question": "A list has 3 nodes before a cycle of 5 nodes. Slow moves 1 step and fast 2, both from the head. After how many turns do they first meet?",
+  "answer": 5,
+  "explanation": "They meet when slow is in the cycle and the gap, equal to the number of turns, is a multiple of 5. The first such number that's at least 3 is 5."
+ },
+ {
+  "id": "linked-lists-and-trees-2",
+  "question": "Which visiting order gives a binary search tree's keys in sorted order?",
+  "options": [
+   {
+    "text": "In-order",
+    "correct": true,
+    "why": "Left, node, right."
+   },
+   {
+    "text": "Pre-order",
+    "why": "The root comes first, but it isn't the smallest."
+   },
+   {
+    "text": "Level order",
+    "why": "This goes by depth, not by key."
+   }
+  ],
+  "explanation": "Everything smaller is on the left, then the node, then everything larger."
+ },
+ {
+  "id": "linked-lists-and-trees-3",
+  "question": "Each node of a tree has a larger key than its left child and a smaller key than its right child. Is it a valid search tree?",
+  "options": [
+   {
+    "text": "Not necessarily",
+    "correct": true,
+    "why": "A deeper node can still break the rule for an ancestor."
+   },
+   {
+    "text": "Yes, always",
+    "why": "The check never compares a node with its grandparents."
+   },
+   {
+    "text": "Only if it's balanced",
+    "why": "Balance affects speed, not whether the keys are in order."
+   }
+  ],
+  "explanation": "The rule applies to whole subtrees. A 4 can sit under 8, on the right of a root of 5, and pass this check."
+ }
+]

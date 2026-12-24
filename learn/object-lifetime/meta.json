@@ -1,0 +1,26 @@
+{
+  "title": "Object lifetime and RAII",
+  "summary": "When objects begin and end, in what order, and how to tie every resource to one of them.",
+  "minutes": 9,
+  "drills": [
+    "scope-guard",
+    "leaking-constructor",
+    "construct-in-raw-memory"
+  ],
+  "problems": [
+    "raii-fd",
+    "ring-buffer",
+    "optional"
+  ],
+  "questions": [
+    "language-03",
+    "language-04",
+    "language-10",
+    "language-11",
+    "language-13",
+    "language-14",
+    "object-model-08",
+    "undefined-behaviour-06",
+    "undefined-behaviour-07"
+  ]
+}

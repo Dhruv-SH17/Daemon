@@ -1,0 +1,81 @@
+[
+ {
+  "id": "profilers-and-counters-1",
+  "question": "A function takes 30% of the run time. You make it 3 times faster. How many times faster is the whole program?",
+  "answer": 1.25,
+  "tolerance": 0.01,
+  "explanation": "`1 / (0.7 + 0.3 / 3) = 1 / 0.8 = 1.25`. Even if the function took no time at all, the most you could get is `1 / 0.7`, about 1.43."
+ },
+ {
+  "id": "profilers-and-counters-2",
+  "question": "Requests take 20 ms, and users complain. A CPU flame graph of the server shows JSON parsing as the widest box, with 60% of samples. The server's CPU is 5% busy. What should you do first?",
+  "options": [
+   {
+    "text": "Write a faster JSON parser",
+    "why": "It's 60% of very little. The CPU is nearly idle, so the 20 ms isn't being spent computing."
+   },
+   {
+    "text": "Find out what the threads are waiting for",
+    "correct": true,
+    "why": "At 5% CPU, most of each request is spent off the CPU: on a lock, a disk, or another service."
+   },
+   {
+    "text": "Add more threads",
+    "why": "That only helps if requests are queueing for a thread. You don't know that yet."
+   },
+   {
+    "text": "Rebuild with `-O3`",
+    "why": "Faster code can't shorten the time that threads spend waiting."
+   }
+  ],
+  "explanation": "An ordinary flame graph only shows time on the CPU. Use an off-CPU profile, a trace of one slow request, or `strace` to see the waiting."
+ },
+ {
+  "id": "profilers-and-counters-3",
+  "question": "`perf stat` shows an IPC of 0.3 for a hot loop, with few branch misses. Top-down analysis says 75% back-end bound. Which change is most likely to help?",
+  "options": [
+   {
+    "text": "Unroll the loop to run fewer branch instructions",
+    "why": "Branches aren't the problem. Few are mispredicted, and little time is lost to bad speculation."
+   },
+   {
+    "text": "Make the code smaller so it fits in the instruction cache",
+    "why": "That would help a front-end bound program."
+   },
+   {
+    "text": "Lay out the data so that the loop reads memory in order",
+    "correct": true,
+    "why": "Back-end bound with a low IPC usually means waiting for data. Sequential access lets the prefetcher bring it in early."
+   }
+  ],
+  "explanation": "Back-end bound means that instructions were ready but couldn't go ahead. With an IPC this low, the usual cause is cache misses. The next level of top-down analysis would separate memory from busy execution units."
+ },
+ {
+  "id": "profilers-and-counters-4",
+  "question": "In a flame graph, one stack is 40 boxes tall but very narrow. Another is 3 boxes tall, and its top box covers half the width. Where do you look first?",
+  "options": [
+   {
+    "text": "The tall one, because deep call chains are slow",
+    "why": "Height only shows depth. Narrow means few samples."
+   },
+   {
+    "text": "The wide one, because its top function was running in half of the samples",
+    "correct": true,
+    "why": "Width is the share of time, and a box with nothing on top of it is self time."
+   },
+   {
+    "text": "Whichever is further to the left, because it ran first",
+    "why": "Boxes are in alphabetical order, not time order."
+   }
+  ],
+  "explanation": "Read a flame graph by width at the top edge. That's where the CPU was actually executing."
+ },
+ {
+  "id": "profilers-and-counters-5",
+  "question": "A process handles 1,000,000 messages. One in 100,000 takes 5 ms, and the rest take 2 µs. You sample the process at 1,000 Hz while it works. About what percentage of the samples land in slow messages?",
+  "answer": 2.44,
+  "tolerance": 0.2,
+  "unit": "%",
+  "explanation": "The slow messages take 10 × 5 ms = 50 ms. The others take about 1,000,000 × 2 µs = 2,000 ms. The share is 50 / 2,050, or 2.4%. That's about 50 of 2,050 samples: easy to miss, though these messages are 2,500 times slower. For tail latency, record a trace."
+ }
+]

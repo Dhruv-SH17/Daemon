@@ -1,0 +1,130 @@
+[
+ {
+  "id": "io-models-and-epoll-1",
+  "question": "On a non-blocking socket, `read` returns 0. What should the program do?",
+  "options": [
+   {
+    "text": "Try again later, because no data has arrived yet",
+    "why": "That case is -1 with `EAGAIN`."
+   },
+   {
+    "text": "Close its side, because the peer has finished sending",
+    "correct": true,
+    "why": "Right. 0 means end of file."
+   },
+   {
+    "text": "Look at `errno` to find out what went wrong",
+    "why": "0 isn't an error, so `errno` isn't set."
+   }
+  ],
+  "explanation": "Mixing up 0 and `EAGAIN` causes a classic bug. With level-triggered epoll, a closed socket stays readable for ever, so a loop that ignores the 0 spins at 100% CPU."
+ },
+ {
+  "id": "io-models-and-epoll-2",
+  "question": "A socket is registered with `EPOLLIN | EPOLLET`. 10,000 bytes arrive at once. Your handler reads 4,096 bytes and returns to `epoll_wait`, and nothing more arrives. What happens?",
+  "options": [
+   {
+    "text": "The next `epoll_wait` reports the socket again at once",
+    "why": "That's the level-triggered behaviour."
+   },
+   {
+    "text": "`epoll_wait` doesn't report it, and 5,904 bytes sit unread",
+    "correct": true,
+    "why": "Right. Edge-triggered mode reports arrivals, not leftovers."
+   },
+   {
+    "text": "The unread bytes are dropped",
+    "why": "They stay in the socket buffer."
+   },
+   {
+    "text": "`epoll_wait` fails, because the event wasn't fully handled",
+    "why": "epoll doesn't know how much you read."
+   }
+  ],
+  "explanation": "With `EPOLLET`, always read until `EAGAIN`. Otherwise the rest of the message shows up only when the peer happens to send more."
+ },
+ {
+  "id": "io-models-and-epoll-3",
+  "question": "A server watches 20,000 connections, of which about 5 are ready at any time. Why does `epoll` do much better than `poll` here?",
+  "options": [
+   {
+    "text": "`epoll` copies the data directly into user memory",
+    "why": "Neither of them moves data. You still call `read`."
+   },
+   {
+    "text": "`epoll` uses several kernel threads to scan the list",
+    "why": "There's no scan at all."
+   },
+   {
+    "text": "`poll` checks all 20,000 on every call, and `epoll` only returns a list that is already made",
+    "correct": true,
+    "why": "Right. The kernel adds descriptors to the ready list as data arrives."
+   },
+   {
+    "text": "`poll` can't handle more than 1,024 descriptors",
+    "why": "That's the limit of `select`."
+   }
+  ],
+  "explanation": "The cost of `poll` grows with the number watched, and the cost of `epoll` with the number ready. For five descriptors that are always busy, there'd be little between them."
+ },
+ {
+  "id": "io-models-and-epoll-4",
+  "question": "You add an ordinary file on disk to an epoll set. What happens?",
+  "options": [
+   {
+    "text": "It's reported when the data has been read from disk",
+    "why": "epoll knows nothing about disk reads."
+   },
+   {
+    "text": "It's reported once, at end of file",
+    "why": "It isn't accepted at all."
+   },
+   {
+    "text": "`epoll_ctl` fails with `EPERM`",
+    "correct": true,
+    "why": "Right. Regular files don't support polling."
+   }
+  ],
+  "explanation": "`poll` accepts regular files but always calls them ready, and then `read` may wait for the disk all the same. To keep a loop from blocking on files, use a helper thread or `io_uring`."
+ },
+ {
+  "id": "io-models-and-epoll-5",
+  "question": "In an `io_uring` program, you submit a read into a buffer on the stack, and the function returns before the completion arrives. What's the problem?",
+  "options": [
+   {
+    "text": "None, because the kernel copies the buffer when you submit",
+    "why": "It's a read, so the kernel writes to the buffer later."
+   },
+   {
+    "text": "The kernel may write into memory that now belongs to another function's frame",
+    "correct": true,
+    "why": "Right. The buffer must live until the completion arrives."
+   },
+   {
+    "text": "The read is cancelled when the function returns",
+    "why": "The kernel doesn't know that the function returned."
+   }
+  ],
+  "explanation": "This is the main difference in ownership between readiness and completion. With epoll, you supply the buffer when you call `read`. With `io_uring`, the kernel holds it from submission to completion."
+ },
+ {
+  "id": "io-models-and-epoll-6",
+  "question": "An event loop with level-triggered epoll uses 100% of a core, although no messages arrive. Each socket is registered for `EPOLLIN | EPOLLOUT`. Why?",
+  "options": [
+   {
+    "text": "Level-triggered epoll never sleeps",
+    "why": "It does, whenever nothing is ready."
+   },
+   {
+    "text": "The sockets are writable almost all the time, so `epoll_wait` returns at once",
+    "correct": true,
+    "why": "Right. There's always room in the send buffer."
+   },
+   {
+    "text": "The peers have closed their connections",
+    "why": "That's possible in general, but the write interest alone explains it."
+   }
+  ],
+  "explanation": "Ask for `EPOLLOUT` only while you have unsent data after an `EAGAIN`, and drop it as soon as the buffer is empty."
+ }
+]

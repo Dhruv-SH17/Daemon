@@ -1,0 +1,15 @@
+{
+  "title": "Is This Price Tree Valid?",
+  "difficulty": "medium",
+  "topics": [
+    "data-structures",
+    "algorithms"
+  ],
+  "summary": "Check the ordering of a binary search tree, including the mistake that nearly everyone makes.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Is it enough for each node to be greater than its left child and less than its right child?",
+    "Every node has a lower and an upper limit, set by its ancestors. Pass them down.",
+    "A key can be the smallest possible integer, so what will you use for \"no limit\"?"
+  ]
+}

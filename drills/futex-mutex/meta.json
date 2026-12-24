@@ -1,0 +1,16 @@
+{
+  "title": "A Mutex Built on a Futex",
+  "difficulty": "hard",
+  "topics": ["os", "concurrency", "memory-ordering"],
+  "summary": "Lock in user space when nobody is waiting, and sleep in the kernel when somebody is.",
+  "estimatedMinutes": 25,
+  "forbidden": [
+    { "pattern": "\\b(mutex|condition_variable\\w*|counting_semaphore|binary_semaphore|pthread_\\w+|sem_wait)\\b", "message": "Build the lock from an atomic and the futex system call." },
+    { "pattern": "(\\.|->)\\s*(wait|notify_one|notify_all)\\s*\\(", "message": "Call futex yourself: atomic wait and notify hide the part that you're practising." }
+  ],
+  "hints": [
+    "Use three states: 0 is free, 1 is locked with nobody waiting, and 2 is locked with possible waiters. `unlock` needs the kernel only if it finds a 2.",
+    "`FUTEX_WAIT` takes the value that you expect. If the word has changed, it returns at once instead of sleeping. That closes the gap between your check and your sleep.",
+    "A thread that wakes up doesn't know if others are still asleep. So it must take the lock by setting 2, not 1."
+  ]
+}

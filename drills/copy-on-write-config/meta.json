@@ -1,0 +1,13 @@
+{
+  "title": "Copy-on-Write Config",
+  "difficulty": "medium",
+  "topics": ["concurrency", "memory-management"],
+  "summary": "Read, copy, update: publish a new version of a config while readers keep the old one.",
+  "estimatedMinutes": 12,
+  "timeoutSec": 8,
+  "hints": [
+    "Readers take a shared_ptr to a version that never changes again. The lock only has to cover copying that pointer.",
+    "Two updates at once must not both start from the same version. Which lock stops that, without stopping readers?",
+    "Build the new version completely before you publish it. If the callback throws, nothing has changed."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Longest Run of Order IDs",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Find the longest run of consecutive IDs in an unsorted list without sorting it.",
+  "estimatedMinutes": 12,
+  "forbidden": [
+    {
+      "pattern": "\\bsort\\b|\\b(multi)?(set|map)\\s*<",
+      "message": "No sorting and no ordered containers: use a hash set."
+    }
+  ],
+  "hints": [
+    "Put the IDs in a hash set. From which IDs is it worth counting upwards?",
+    "Only count from an ID whose predecessor is missing. Then each ID is visited a constant number of times.",
+    "What happens to `id - 1` when `id` is 0?"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Threads and data races",
+  "summary": "Start threads, join them, and recognise the two different kinds of race before they reach production.",
+  "minutes": 11,
+  "drills": ["parallel-sum", "fix-the-racy-stats", "check-then-reserve"],
+  "problems": ["spinlock", "blocking-queue"],
+  "questions": ["concurrency-01", "undefined-behaviour-05"]
+}

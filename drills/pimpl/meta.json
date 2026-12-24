@@ -1,0 +1,14 @@
+{
+  "title": "Hide the Implementation",
+  "difficulty": "medium",
+  "topics": [
+    "language",
+    "memory-management"
+  ],
+  "summary": "Move a class's private members behind a pointer, so that changing them doesn't recompile its users.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "`std::unique_ptr<Impl>` needs the complete `Impl` wherever it might delete one. So where must the destructor be written?",
+    "`= default` is allowed outside the class: `Pricer::~Pricer() = default;`."
+  ]
+}

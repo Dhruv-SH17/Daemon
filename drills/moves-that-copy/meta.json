@@ -1,0 +1,14 @@
+{
+  "title": "Moves That Secretly Copy",
+  "difficulty": "medium",
+  "topics": [
+    "language",
+    "memory-management"
+  ],
+  "summary": "Fix a class whose moves allocate, so that a growing vector stops copying it.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Inside a move constructor, `other` has a name, so `other.text_` is an lvalue.",
+    "Which of the special member functions here does the compiler write better than the author did? Try deleting some."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Closest Common Desk",
+  "difficulty": "medium",
+  "topics": [
+    "data-structures",
+    "algorithms"
+  ],
+  "summary": "Find the lowest common ancestor of two nodes with one recursive walk.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Ask each subtree one question: \"did you find either of them?\"",
+    "If the two sides each found one, what does that make this node?",
+    "If this node is one of the two, do you need to look below it?"
+  ]
+}

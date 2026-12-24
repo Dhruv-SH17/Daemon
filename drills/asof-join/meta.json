@@ -1,0 +1,11 @@
+{
+  "title": "As-Of Join",
+  "difficulty": "easy",
+  "topics": ["algorithms", "trading"],
+  "summary": "Attach to each trade the quote that was in force when it happened, in one pass.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Both lists are in time order. As you move on to a later trade, can the matching quote ever move back?",
+    "Keep an index to the first quote that's later than the current trade. The answer is the one before it."
+  ]
+}

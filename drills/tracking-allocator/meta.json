@@ -1,0 +1,14 @@
+{
+  "title": "Tracking Allocator",
+  "difficulty": "medium",
+  "topics": [
+    "memory-management",
+    "templates"
+  ],
+  "summary": "Write a standard allocator that records how much memory a container uses.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "A `std::map<K, V>` never allocates a `pair`. It asks your allocator for one of its own node types, by converting it.",
+    "Two allocators are equal if memory from one can be given back through the other. When is that true here?"
+  ]
+}

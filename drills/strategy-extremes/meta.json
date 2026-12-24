@@ -1,0 +1,12 @@
+{
+  "title": "Best and Worst Case of an Option Strategy",
+  "difficulty": "medium",
+  "topics": ["trading", "numerics", "algorithms"],
+  "summary": "Add up the legs of an option position, then find its largest possible profit and loss.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "The total profit is a set of straight lines joined together. Where can its slope change?",
+    "The highest and lowest points of such a line are at its corners: 0 and each strike. That leaves what happens above the highest strike.",
+    "Above every strike, calls and stock gain 1 for each 1 that the price rises, and puts are worth nothing. So the slope there is the total quantity of calls and stock."
+  ]
+}

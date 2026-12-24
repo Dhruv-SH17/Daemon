@@ -1,0 +1,13 @@
+{
+  "title": "One-Slot Mailbox",
+  "difficulty": "easy",
+  "topics": ["concurrency"],
+  "summary": "Hand items from any producer to any consumer through a single slot, sleeping while it's full or empty.",
+  "estimatedMinutes": 12,
+  "timeoutSec": 8,
+  "hints": [
+    "There are two different things to wait for: the slot becoming empty, and the slot becoming full.",
+    "Always wait with a predicate. After a wake-up, another thread may have got there first.",
+    "Use one condition variable per condition. With only one for both, notify_one can wake a thread of the wrong kind."
+  ]
+}

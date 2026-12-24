@@ -1,0 +1,75 @@
+[
+ {
+  "id": "virtual-memory-hardware-1",
+  "question": "A TLB has 1,536 entries, and pages are 4 KiB. How many MiB of memory can it cover?",
+  "answer": 6,
+  "tolerance": 0.01,
+  "unit": "MiB",
+  "explanation": "1,536 * 4 KiB = 6,144 KiB = 6 MiB. With 2 MiB pages, the same number of entries would cover 3 GiB."
+ },
+ {
+  "id": "virtual-memory-hardware-2",
+  "question": "A load misses the TLB on x86-64 with four-level tables and 4 KiB pages, and nothing helps to shorten the walk. How many memory reads does it take in total, including the one for the data itself?",
+  "answer": 5,
+  "unit": "reads",
+  "explanation": "One read at each of the four levels, then the data. Real CPUs also cache the upper levels of the tables, so a walk often needs only one or two reads. With a 2 MiB page, it would be 4 at most."
+ },
+ {
+  "id": "virtual-memory-hardware-3",
+  "question": "1 GiB of memory is mapped with 4 KiB pages. How much memory do the **last-level** page tables take up, in MiB? Each entry is 8 bytes.",
+  "answer": 2,
+  "tolerance": 0.01,
+  "unit": "MiB",
+  "explanation": "1 GiB / 4 KiB = 262,144 pages, at 8 bytes each = 2 MiB. That's larger than most L2 caches, or a good part of one, so random page walks miss the cache too."
+ },
+ {
+  "id": "virtual-memory-hardware-4",
+  "question": "The virtual address is `0x403000`. What's its index in the level 2 table, which uses bits 21 to 29?",
+  "answer": 2,
+  "explanation": "`0x403000 >> 21` is 2, because `0x400000` is 4 MiB, or 2 * 2 MiB. The last-level index would be `(0x403000 >> 12) & 511`, which is `0x403 & 0x1FF` = 3."
+ },
+ {
+  "id": "virtual-memory-hardware-5",
+  "question": "A program reads one `int` from each of 4,000 different 4 KiB pages, over and over. Each is at a random offset in its page. The total is 4,000 cache lines, or 250 KiB, which fits in the 1 MiB L2 cache. The TLB has 2,048 entries. Why is it still slow?",
+  "options": [
+   {
+    "text": "Each read causes a page fault",
+    "why": "Only the first touch of each page can fault. After that, the pages are mapped."
+   },
+   {
+    "text": "It uses more pages than the TLB can hold, so many reads need a page walk",
+    "correct": true,
+    "why": "4,000 pages don't fit in 2,048 entries. In a repeated loop, nearly every read can miss the TLB."
+   },
+   {
+    "text": "The data doesn't really fit in L2, because whole pages are cached",
+    "why": "Caches hold lines of 64 bytes, not pages. Only the lines that are used take up space."
+   }
+  ],
+  "explanation": "The data fits in the cache, but the translations don't fit in the TLB. Pack the values together: 4,000 `int`s fit in 4 pages."
+ },
+ {
+  "id": "virtual-memory-hardware-6",
+  "question": "A thread spins on its own isolated core and makes no system calls. It's interrupted briefly each time that another thread in the same process frees a large buffer. What's happening?",
+  "options": [
+   {
+    "text": "The kernel moves the spinning thread to another core",
+    "why": "Freeing memory in one thread doesn't reschedule the others."
+   },
+   {
+    "text": "`free` takes a lock that the spinning thread holds",
+    "why": "It isn't allocating, so it holds no allocator lock. And a lock would delay the other thread, not this one."
+   },
+   {
+    "text": "The memory is unmapped, so the kernel interrupts each core to remove its TLB entries",
+    "correct": true,
+    "why": "This is a TLB shootdown. The threads share one address space, so each core may hold a stale translation."
+   },
+   {
+    "text": "The other thread's page walks use up the spinning core's TLB",
+    "why": "Each core has its own TLB."
+   }
+  ],
+  "explanation": "glibc returns large blocks to the kernel with `munmap`. To avoid the interrupts, allocate at start-up and reuse the memory, or raise the size at which `malloc` uses `mmap`."
+ }
+]

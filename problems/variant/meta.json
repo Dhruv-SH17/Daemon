@@ -1,0 +1,34 @@
+{
+  "title": "Variant and Visit",
+  "difficulty": "hard",
+  "order": 41,
+  "topics": [
+    "templates",
+    "memory-management",
+    "language"
+  ],
+  "summary": "Store one of several types in the same bytes, and dispatch on whichever is there.",
+  "estimatedMinutes": 60,
+  "hints": [
+    "You need enough bytes for the largest type, aligned for the strictest one. `alignas` accepts a pack: `alignas(Ts...)`.",
+    "To do something with the current type, turn the run-time index into a type. A fold over `Ts...` that compares a counter with the index will do.",
+    "For `visit`, build a `static constexpr` array of function pointers, one instantiation for each type, and call the one at `index()`.",
+    "When the two sides of an assignment hold different types, make the copy before you destroy anything."
+  ],
+  "related": [
+    {
+      "title": "cppreference: std::variant",
+      "url": "https://en.cppreference.com/w/cpp/utility/variant"
+    },
+    {
+      "title": "cppreference: std::visit",
+      "url": "https://en.cppreference.com/w/cpp/utility/variant/visit"
+    }
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\bstd\\s*::\\s*(variant|visit|get_if|holds_alternative|any|optional|expected|function|unique_ptr|shared_ptr|vector)\\b",
+      "message": "Don't use std::variant or another standard wrapper: manage the storage yourself. std::bad_variant_access is fine."
+    }
+  ]
+}

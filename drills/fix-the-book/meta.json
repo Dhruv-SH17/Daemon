@@ -1,0 +1,12 @@
+{
+  "title": "Fix the Order Book",
+  "difficulty": "medium",
+  "topics": ["data-structures", "trading"],
+  "summary": "Find four realistic bugs in a small order book.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Read each function against its description, one rule at a time. Ask what happens to every piece of state: the order, the queue and the level.",
+    "What does the book look like after the last order at a price leaves?",
+    "The other places to look: which end of an ascending map holds the best ask, what `reduce` does when `by` is too large, and which replacements lose their place."
+  ]
+}

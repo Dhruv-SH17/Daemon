@@ -1,0 +1,34 @@
+[
+ {
+  "id": "stacks-and-monotonic-structures-1",
+  "question": "You run `next_greater` on `{9, 7, 8, 3, 5, 6}`. How many items are still waiting at the end?",
+  "answer": 3,
+  "explanation": "8 pops 7, 5 pops 3, and 6 pops 5. That leaves 9, 8 and 6."
+ },
+ {
+  "id": "stacks-and-monotonic-structures-2",
+  "question": "Evaluate the postfix expression `20 6 2 - /`.",
+  "answer": 5,
+  "explanation": "`6 2 -` gives 4, since the first item popped is the right operand. Then 20 / 4 is 5."
+ },
+ {
+  "id": "stacks-and-monotonic-structures-3",
+  "question": "Why does a sliding maximum need a deque, not a stack?",
+  "options": [
+   {
+    "text": "Items also leave from the front when they expire",
+    "correct": true,
+    "why": "The current maximum is the oldest item kept, and the window moves past it."
+   },
+   {
+    "text": "A deque is faster at pushing and popping",
+    "why": "A vector's back operations are at least as fast."
+   },
+   {
+    "text": "The items don't have to be sorted",
+    "why": "They are sorted here too. That's why the front is the maximum."
+   }
+  ],
+  "explanation": "New items beat old ones at the back, and expired items leave at the front."
+ }
+]

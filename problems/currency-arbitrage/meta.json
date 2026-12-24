@@ -1,0 +1,32 @@
+{
+  "title": "Currency Arbitrage Loop",
+  "difficulty": "hard",
+  "order": 50,
+  "topics": [
+    "algorithms",
+    "trading",
+    "numerics"
+  ],
+  "summary": "Find a loop of currency trades that ends with more than it started with.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "Rates multiply along a loop, but shortest-path algorithms add. Which function turns a product into a sum?",
+    "With weights of -log(rate), a profitable loop is a loop with a negative total. Which shortest-path algorithm can detect one?",
+    "You don't know which currencies are in the loop, or which can be reached from where. Start with a distance of 0 everywhere.",
+    "If something still improves in round n, follow the parents back n steps to be sure you're on the loop itself, then walk round it once. Ignore tiny improvements, which are only rounding."
+  ],
+  "related": [
+    {
+      "title": "LeetCode 743: Network Delay Time",
+      "url": "https://leetcode.com/problems/network-delay-time/"
+    },
+    {
+      "title": "LeetCode 787: Cheapest Flights Within K Stops",
+      "url": "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
+    },
+    {
+      "title": "cp-algorithms: Finding a negative cycle in the graph",
+      "url": "https://cp-algorithms.com/graph/finding-negative-cycle-in-graph.html"
+    }
+  ]
+}

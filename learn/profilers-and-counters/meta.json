@@ -1,0 +1,18 @@
+{
+  "title": "Profilers and hardware counters",
+  "summary": "Finding where time goes with perf and flame graphs, then finding out why with hardware counters.",
+  "drills": [
+    "fold-stacks",
+    "self-time-from-trace"
+  ],
+  "problems": [
+    "cache-blocking",
+    "soa-filter"
+  ],
+  "questions": [
+    "cpu-01",
+    "cpu-04",
+    "cpu-07"
+  ],
+  "minutes": 10
+}

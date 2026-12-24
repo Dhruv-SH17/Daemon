@@ -1,0 +1,12 @@
+{
+  "title": "Build a Latency Chain",
+  "difficulty": "medium",
+  "topics": ["cache", "cpu", "algorithms"],
+  "summary": "Build the random pointer chain that memory latency benchmarks follow.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "A random permutation usually splits into several separate cycles. Following it from 0 may only visit a few slots.",
+    "Shuffle the order in which slots are visited, then link each one to the next, and the last to the first.",
+    "Or do it in place with Sattolo's algorithm: a Fisher-Yates shuffle in which an element may never swap with itself."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Reservoir Sampling",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Keep a fair random sample from a stream of unknown length.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Start with a sample of one. When the second item arrives, how often should it replace the first?",
+    "When item number n arrives, it must be in the sample with probability k/n.",
+    "One call to below(n) can decide both whether the item is kept and which one it replaces."
+  ]
+}

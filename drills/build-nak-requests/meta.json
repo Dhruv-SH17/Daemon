@@ -1,0 +1,15 @@
+{
+  "title": "Build Retransmission Requests",
+  "difficulty": "medium",
+  "topics": [
+    "networking",
+    "algorithms"
+  ],
+  "summary": "Turn the holes in what you've received into a short list of requests.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "The holes are the spaces between neighbours in the sorted list. Put `next` before the first, and `end` after the last.",
+    "Write one lambda that takes a hole and splits it into requests. Call it from both places.",
+    "A hole can hold trillions of messages. Stop as soon as you have enough requests."
+  ]
+}

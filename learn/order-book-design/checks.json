@@ -1,0 +1,45 @@
+[
+ {
+  "id": "order-book-design-1",
+  "question": "In an L3 book, each level's queue is a `std::deque` of orders instead of a doubly linked list. Which operation suffers?",
+  "options": [
+   { "text": "Adding an order", "why": "A deque adds to the back in O(1), as a list does." },
+   { "text": "Executing against the front order", "why": "A deque removes from the front in O(1)." },
+   { "text": "Cancelling an order in the middle of the queue", "correct": true, "why": "A deque must shift elements to close the gap, and that also breaks any stored pointers to them." },
+   { "text": "Reading the best price", "why": "That doesn't touch the queue at all." }
+  ],
+  "explanation": "Most orders are cancelled, often from the middle of a queue. An alternative that some systems use is to keep the deque, mark cancelled orders as dead, and skip them when they reach the front."
+ },
+ {
+  "id": "order-book-design-2",
+  "question": "A bid level at 50 has these orders, oldest first: A for 100, B for 40, C for 60. A is changed to 80, then B is changed to 45. Under the usual rules, a sell order for 100 then trades at 50. How much of C trades?",
+  "answer": 20,
+  "explanation": "A's quantity went down, so it keeps its place. B's went up, so it goes to the back. The queue is now A 80, C 60, B 45. The sell takes 80 from A and 20 from C."
+ },
+ {
+  "id": "order-book-design-3",
+  "question": "Prices run from 10.00 to 60.00 in steps of 0.01, and both ends are possible. How many entries does an array with one level per tick need, for one side?",
+  "answer": 5001,
+  "explanation": "The range is 50.00, or 5,000 ticks, and both ends count: 5,001. At 16 bytes per level that's about 80 KB, but only the few lines near the best price are active."
+ },
+ {
+  "id": "order-book-design-4",
+  "question": "Your feed gives only the total quantity at each price (L2). You have a resting order at the best bid. What can't you know from the feed?",
+  "options": [
+   { "text": "The spread", "why": "That needs only the best bid and ask, and L2 has both." },
+   { "text": "How much is ahead of you in the queue", "correct": true, "why": "When the total falls, you can't tell whether someone ahead of you or behind you has gone." },
+   { "text": "The cost of buying 1,000 units now", "why": "The totals at each price are enough for that." }
+  ],
+  "explanation": "You know the total when you joined, so you can estimate. A trade must come from the front, but a cancel could come from anywhere. With L3 you see each order's id, so you can track your position exactly."
+ },
+ {
+  "id": "order-book-design-5",
+  "question": "The only order at the best ask is cancelled, in a book that stores levels in an array by tick. Which piece of state is easiest to forget?",
+  "options": [
+   { "text": "The stored index of the best ask, which must move up to the next level that isn't empty", "correct": true, "why": "The level's quantity is 0, but the cached best still points at it." },
+   { "text": "The best bid", "why": "A cancel on the ask side can't change the bids." },
+   { "text": "The levels above, which must shift down", "why": "Each price has a fixed entry in the array, so nothing shifts." }
+  ],
+  "explanation": "Anything that's cached must be updated on every path that can change it. Test this case first: one order, cancelled, then ask for the best price."
+ }
+]

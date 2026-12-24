@@ -1,0 +1,39 @@
+[
+ {
+  "id": "serialisation-1",
+  "question": "The bytes `00 00 02 01` are a big-endian 32-bit unsigned integer. What is its value?",
+  "answer": 513,
+  "explanation": "The most significant byte comes first, so the value is 2 x 256 + 1 = 513. Reading it as little-endian would give 16,908,288 (`0x01020000`)."
+ },
+ {
+  "id": "serialisation-2",
+  "question": "A wire message has these fields with no padding: `char type`, `uint64_t id`, `uint32_t qty`, `int64_t price`, `char side`. How many bytes does it take?",
+  "answer": 22,
+  "unit": "bytes",
+  "explanation": "1 + 8 + 4 + 8 + 1 = 22. A C++ struct with the same fields in the same order takes 40 on x86-64: `id` is at 8, `qty` at 16, `price` at 24, `side` at 32, and the size is rounded up to a multiple of 8."
+ },
+ {
+  "id": "serialisation-3",
+  "question": "A decoder knows version 1 of a message, whose body is 20 bytes. A version 2 message arrives, with a `block_length` of 28. How far should it move on after the header to reach the next message?",
+  "answer": 28,
+  "unit": "bytes",
+  "explanation": "It reads the 20 bytes that it understands, then skips the 8 that it doesn't, using the length in the message. If it moved on by 20, it would read the new field as the next header."
+ },
+ {
+  "id": "serialisation-4",
+  "question": "How many bytes does a varint, with 7 bits of the number in each byte, need for 20,000?",
+  "answer": 3,
+  "unit": "bytes",
+  "explanation": "Two bytes hold 14 bits, which reach up to 16,383. 20,000 is larger, so it needs three. A fixed 32-bit field would take four."
+ },
+ {
+  "id": "serialisation-5",
+  "question": "`p` points at 4 bytes in a packet, at an unknown address. On x86-64 with GCC at `-O2`, how does `memcpy` into a `uint32_t` compare with `*reinterpret_cast<const uint32_t*>(p)`?",
+  "options": [
+   { "text": "It's slower, because it calls a library function", "why": "GCC knows what `memcpy` does. For a small fixed size it emits a load." },
+   { "text": "It gives the same single load, and it's well defined", "correct": true, "why": "The compiler sees a 4-byte copy into a variable and uses one `mov`." },
+   { "text": "It's the same speed, and both are well defined", "why": "The cast breaks the aliasing rules, and the alignment rules too if `p` isn't a multiple of 4." }
+  ],
+  "explanation": "You don't have to choose between safe and fast here. The cast may work today, but the compiler is allowed to assume that it never happens with a bad pointer."
+ }
+]

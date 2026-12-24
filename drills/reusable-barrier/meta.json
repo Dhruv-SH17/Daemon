@@ -1,0 +1,15 @@
+{
+  "title": "Reusable Barrier",
+  "difficulty": "medium",
+  "topics": ["concurrency"],
+  "summary": "Hold a group of threads until all have arrived, round after round, without letting one run ahead.",
+  "estimatedMinutes": 14,
+  "timeoutSec": 8,
+  "forbidden": [
+    { "pattern": "\\b(std\\s*::\\s*(latch|barrier)|(counting|binary)_semaphore|pthread_\\w+)\\b", "message": "Build the barrier yourself, from a mutex and a condition variable." }
+  ],
+  "hints": [
+    "The last thread resets the count for the next round. What does a thread that's still waking up from this round see?",
+    "Don't wait for the count to reach a value. Wait for the round number to change."
+  ]
+}

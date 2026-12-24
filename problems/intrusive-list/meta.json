@@ -1,0 +1,34 @@
+{
+  "title": "Intrusive Doubly Linked List",
+  "difficulty": "medium",
+  "order": 43,
+  "topics": [
+    "data-structures",
+    "memory-management",
+    "templates"
+  ],
+  "summary": "Link objects through hooks inside them, so that they can join, leave and move between lists without allocating.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "Make the list circular, with one hook inside the list object as a sentinel. Then there's never a null neighbour, and no special case for the first or last element.",
+    "To unlink, a hook only needs its two neighbours. It doesn't need to know which list it's in.",
+    "`T` inherits from the hook, so `static_cast` goes from one to the other in both directions. Never cast the sentinel to a `T`.",
+    "To splice, connect the other list's first and last hooks to yours, then make the other sentinel point to itself."
+  ],
+  "related": [
+    {
+      "title": "LeetCode 707: Design Linked List",
+      "url": "https://leetcode.com/problems/design-linked-list/"
+    },
+    {
+      "title": "LeetCode 146: LRU Cache",
+      "url": "https://leetcode.com/problems/lru-cache/"
+    }
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\b(std\\s*::\\s*(list|forward_list|deque|vector|map|set|unordered_\\w+|unique_ptr|shared_ptr)|new|malloc)\\b",
+      "message": "The list must not allocate or use a standard container: the links live in the elements."
+    }
+  ]
+}

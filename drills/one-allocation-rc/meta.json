@@ -1,0 +1,20 @@
+{
+  "title": "Count and Object in One Block",
+  "difficulty": "medium",
+  "topics": [
+    "memory-management",
+    "templates"
+  ],
+  "summary": "Build the idea behind make_shared: one allocation that holds both the count and the object.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Put the count and the object in one struct, and allocate that.",
+    "The handle only needs a pointer to the struct."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\b(shared_ptr|make_shared|allocate_shared|unique_ptr)\\b",
+      "message": "Build the block yourself: no standard smart pointers."
+    }
+  ]
+}

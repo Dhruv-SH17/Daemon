@@ -1,0 +1,12 @@
+{
+  "title": "Model a Store Buffer",
+  "difficulty": "medium",
+  "topics": ["concurrency", "memory-ordering", "cpu"],
+  "summary": "Simulate the one reordering that x86-64 allows, and reproduce the classic litmus test.",
+  "estimatedMinutes": 14,
+  "hints": [
+    "The buffer is a first-in, first-out queue of (address, value) pairs.",
+    "A load must see this core's own latest store to that address, even though memory doesn't have it yet. Which end of the buffer do you search from?",
+    "A fence and an atomic exchange both begin by emptying the buffer."
+  ]
+}

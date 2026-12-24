@@ -1,0 +1,19 @@
+{
+  "title": "Inter-process communication",
+  "summary": "Pipes, sockets, shared memory and futexes: what each costs, and how to pick one.",
+  "minutes": 12,
+  "drills": [
+    "shared-counter",
+    "capture-output",
+    "offset-pointer",
+    "futex-mutex"
+  ],
+  "problems": [
+    "pipeline-runner",
+    "spsc-queue",
+    "seqlock"
+  ],
+  "questions": [
+    "os-linux-08"
+  ]
+}

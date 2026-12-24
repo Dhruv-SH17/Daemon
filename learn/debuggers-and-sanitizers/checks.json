@@ -1,0 +1,80 @@
+[
+ {
+  "id": "debuggers-and-sanitizers-1",
+  "question": "A program passes all its tests under ASan and UBSan with no reports. What can you conclude?",
+  "options": [
+   {
+    "text": "It has no memory errors",
+    "why": "The sanitizers only check code that ran, with the inputs that you used."
+   },
+   {
+    "text": "No errors of the kinds they detect happened on the paths that the tests ran",
+    "correct": true,
+    "why": "They check real executions. Untested paths, races and uninitialised reads could still be there."
+   },
+   {
+    "text": "It has no memory errors, but it may have data races",
+    "why": "It's true that they don't look for races, but memory errors on untested paths are possible too."
+   }
+  ],
+  "explanation": "Sanitizers have very few false alarms, but they can't prove that a program is correct. Better tests make them more useful, especially random and fuzz tests."
+ },
+ {
+  "id": "debuggers-and-sanitizers-2",
+  "question": "ASan reports `heap-buffer-overflow`, `READ of size 4`, \"located 0 bytes after 400-byte region\". The buffer is an array of `int`. Which index was read?",
+  "answer": 100,
+  "explanation": "400 bytes hold 100 ints, with indices 0 to 99. \"0 bytes after\" the region means the very next element, index 100. This is nearly always `<=` where `<` was meant."
+ },
+ {
+  "id": "debuggers-and-sanitizers-3",
+  "question": "A service has stopped responding in production. Its CPU use is 0%, and it can't be rebuilt or restarted until you know why. What do you do first?",
+  "options": [
+   {
+    "text": "Rebuild it with ThreadSanitizer and wait for it to happen again",
+    "why": "That may help later, but it throws away the evidence that you have now."
+   },
+   {
+    "text": "Run `perf record` on it",
+    "why": "A CPU profiler samples running threads, and nothing is running."
+   },
+   {
+    "text": "Attach gdb and run `thread apply all bt`",
+    "correct": true,
+    "why": "This shows what each thread is waiting for. Two threads waiting for each other's mutex is a deadlock."
+   },
+   {
+    "text": "Send it `SIGKILL` and read the core dump",
+    "why": "`SIGKILL` doesn't produce a core dump. `gcore` can save one without killing the process."
+   }
+  ],
+  "explanation": "No CPU use means that the threads are blocked. Their stacks show where. If the service has to come back quickly, save a core with `gcore` and study that instead."
+ },
+ {
+  "id": "debuggers-and-sanitizers-4",
+  "question": "A counter that should never be negative sometimes is. The code that uses it is spread across 40 files. Which gdb feature is the most direct?",
+  "options": [
+   {
+    "text": "A watchpoint: `watch counter if counter < 0`",
+    "correct": true,
+    "why": "It stops at the exact instruction that makes the counter negative, wherever that is."
+   },
+   {
+    "text": "A breakpoint in every function that uses it",
+    "why": "This works, but slowly, and it misses a write through a stray pointer."
+   },
+   {
+    "text": "`bt` after the program ends",
+    "why": "By then, the code that changed the counter has long since returned."
+   }
+  ],
+  "explanation": "A hardware watchpoint uses the CPU's debug registers, so the program runs at close to full speed. There are only four on x86-64, each covering up to 8 bytes."
+ },
+ {
+  "id": "debuggers-and-sanitizers-5",
+  "question": "A regression appeared somewhere in the last 500 commits, and each test of a commit takes 6 minutes. With `git bisect`, about how many minutes will it take to find the commit?",
+  "answer": 54,
+  "tolerance": 6.0,
+  "unit": "minutes",
+  "explanation": "Each test halves the range. 2^9 = 512, so 9 tests are enough, and 9 × 6 = 54 minutes. `git bisect run` can do it while you're at lunch, if the test is a script."
+ }
+]

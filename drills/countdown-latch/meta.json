@@ -1,0 +1,15 @@
+{
+  "title": "Countdown Latch",
+  "difficulty": "easy",
+  "topics": ["concurrency"],
+  "summary": "Let threads wait until a fixed number of tasks have finished.",
+  "estimatedMinutes": 8,
+  "timeoutSec": 8,
+  "forbidden": [
+    { "pattern": "\\b(std\\s*::\\s*(latch|barrier)|(counting|binary)_semaphore|future|promise)\\b", "message": "Build the latch yourself, from a mutex and a condition variable." }
+  ],
+  "hints": [
+    "A thread may call wait after the count has already reached zero. Nobody will notify it.",
+    "How many threads can be waiting when the count reaches zero?"
+  ]
+}

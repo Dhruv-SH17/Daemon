@@ -1,0 +1,10 @@
+{
+  "title": "Random walks and Markov chains",
+  "summary": "Gambler's ruin, waiting for patterns, and solving any chain one step at a time.",
+  "minutes": 16,
+  "drills": [
+    "markov-hitting-time"
+  ],
+  "problems": [],
+  "questions": []
+}

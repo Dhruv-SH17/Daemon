@@ -1,0 +1,12 @@
+{
+  "title": "Correct for Coordinated Omission",
+  "difficulty": "medium",
+  "topics": ["numerics", "algorithms"],
+  "summary": "Recover the latencies that a load generator hides when it waits for each reply before sending the next request.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "For `from_schedule`, write down three times for each request: when it was due, when it could start, and when it finished.",
+    "A request can't start before it's due, or before the previous one has finished.",
+    "For `backfill`, a 100 ms stall with a request due every 10 ms hid a request that would have waited 90 ms, one that would have waited 80 ms, and so on."
+  ]
+}

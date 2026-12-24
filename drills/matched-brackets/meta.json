@@ -1,0 +1,14 @@
+{
+  "title": "Where Does the Nesting Break?",
+  "difficulty": "easy",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Check nested brackets with a stack, and report where they go wrong.",
+  "estimatedMinutes": 7,
+  "hints": [
+    "Which opener must the next closer match?",
+    "There are three ways to fail: a closer with nothing open, a closer of the wrong kind, and openers left at the end."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Compare Doubles by Their Bits",
+  "difficulty": "medium",
+  "topics": [
+    "numerics",
+    "language"
+  ],
+  "summary": "Read the bits of a double legally, and use them to count the representable values between two prices.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "`std::memcpy` into a real object is always allowed, whatever the alignment. The compiler turns it into a single load.",
+    "Doubles store a sign and a magnitude. For positive values, a larger double has a larger bit pattern. For negative values, it's the other way round."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\breinterpret_cast\\b",
+      "message": "Reading an object through another type's pointer breaks strict aliasing: use std::bit_cast or std::memcpy."
+    }
+  ]
+}

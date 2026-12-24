@@ -1,0 +1,75 @@
+[
+ {
+  "id": "numa-1",
+  "question": "Local reads take 90 ns and remote reads take 140 ns. A thread makes 25% of its reads to remote memory. What's its average latency?",
+  "answer": 102.5,
+  "tolerance": 0.1,
+  "unit": "ns",
+  "explanation": "0.75 * 90 + 0.25 * 140 = 67.5 + 35 = 102.5 ns."
+ },
+ {
+  "id": "numa-2",
+  "question": "A server has 4 NUMA nodes. An array is interleaved evenly over all of them, and a pinned thread reads it at random. What fraction of its reads are remote?",
+  "answer": 0.75,
+  "tolerance": 0.001,
+  "explanation": "A quarter of the pages are on the thread's own node, and the other three quarters aren't. Interleaving gives a balanced load, not low latency."
+ },
+ {
+  "id": "numa-3",
+  "question": "100 GB of data is all on node 0. Threads on nodes 0 and 1 each scan half of it at the same time. The link between the nodes carries 40 GB/s, and node 0's memory can supply 100 GB/s in total. About how many seconds until both halves are done? (If each half were local, it would take 0.5 s.)",
+  "answer": 1.25,
+  "tolerance": 0.01,
+  "unit": "s",
+  "explanation": "The remote half must cross the link: 50 GB / 40 GB/s = 1.25 s. The local half gets the remaining 60 GB/s and finishes in 0.83 s. So the job takes 1.25 s, 2.5 times as long as with good placement."
+ },
+ {
+  "id": "numa-4",
+  "question": "The main thread runs on node 0. It calls `malloc` for 10 GB and writes nothing. A thread pinned to node 1 then fills the whole block. Where are the pages, under Linux's default policy? Assume that both nodes have plenty of free memory.",
+  "options": [
+   {
+    "text": "On node 0, because it called `malloc`",
+    "why": "`malloc` only reserved addresses for a block this large. No page had been chosen yet."
+   },
+   {
+    "text": "On node 1, because it touched them first",
+    "correct": true,
+    "why": "Each page is chosen at the page fault for its first write, on the node of the faulting core."
+   },
+   {
+    "text": "Half on each node",
+    "why": "That would need interleaving, which you have to ask for."
+   },
+   {
+    "text": "On whichever node reads them most",
+    "why": "Placement happens at the first touch. Linux may move pages later if automatic balancing is on, but it doesn't start that way."
+   }
+  ],
+  "explanation": "First touch decides. That's why the thread that will use the data should also be the one that initialises it."
+ },
+ {
+  "id": "numa-5",
+  "question": "A market data thread is pinned to node 1, with its memory on node 1. Latency improves noticeably when it's moved to a core on node 0, with its memory moved too. What's the most likely reason?",
+  "options": [
+   {
+    "text": "Node 0 always has faster memory",
+    "why": "The nodes are normally identical. What differs is what's attached to them."
+   },
+   {
+    "text": "The network card is attached to node 0",
+    "correct": true,
+    "why": "Packets arrive on the card's node. A thread on node 1 had to fetch each one across the link."
+   },
+   {
+    "text": "The kernel only runs on node 0",
+    "why": "The kernel runs on whichever core makes a system call or takes an interrupt."
+   }
+  ],
+  "explanation": "Devices belong to a node as well. Check `/sys/class/net/<name>/device/numa_node`, and keep the card, the thread and its buffers together."
+ },
+ {
+  "id": "numa-6",
+  "question": "An array of 1,000,000 `double`s starts on a page boundary. Four workers split it into equal ranges of 250,000 elements. At how many of the 3 boundaries between workers does a 4 KiB page end up shared?",
+  "answer": 3,
+  "explanation": "A page holds 512 `double`s. 250,000 / 512 = 488.28..., 500,000 / 512 = 976.56... and 750,000 / 512 = 1464.84..., so no boundary falls on a page edge. Round each one to a multiple of 512."
+ }
+]

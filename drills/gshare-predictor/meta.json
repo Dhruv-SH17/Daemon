@@ -1,0 +1,12 @@
+{
+  "title": "Gshare Predictor",
+  "difficulty": "medium",
+  "topics": ["cpu", "algorithms"],
+  "summary": "Add a history of recent branches, so that the predictor can learn patterns.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "The history is an integer. Shift it left by one and put the newest outcome in the lowest bit.",
+    "`update` must change the same counter that `predict` looked at. When should the history change, then?",
+    "A table of 1 << bits counters needs an index mask of (1 << bits) - 1."
+  ]
+}

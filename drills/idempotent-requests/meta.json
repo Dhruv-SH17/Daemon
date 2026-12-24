@@ -1,0 +1,12 @@
+{
+  "title": "Idempotent Requests",
+  "difficulty": "medium",
+  "topics": ["data-structures"],
+  "summary": "Make retries safe: apply each request once, and repeat the first answer to every copy.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "What identifies a request: its id, or its id and the client that sent it?",
+    "Keep the whole response, not only a note that you've seen the id. That includes refusals.",
+    "Request ids go up, so an ordered map per client makes the oldest one easy to forget. Remember the highest id you've forgotten."
+  ]
+}

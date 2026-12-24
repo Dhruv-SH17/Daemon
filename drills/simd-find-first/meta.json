@@ -1,0 +1,13 @@
+{
+  "title": "Find the First Price Above a Limit",
+  "difficulty": "medium",
+  "topics": ["cpu", "trading"],
+  "summary": "Search eight prices at a time with AVX2, and return the exact index of the first match.",
+  "estimatedMinutes": 12,
+  "flags": ["-mavx2"],
+  "hints": [
+    "_mm256_cmpgt_epi32(a, b) compares eight signed values, and gives all ones in each lane where a > b.",
+    "_mm256_movemask_ps gives one bit per 32-bit lane. It takes a float vector, so cast with _mm256_castsi256_ps.",
+    "The first match in the block is the lowest set bit."
+  ]
+}

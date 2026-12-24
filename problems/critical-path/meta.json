@@ -1,0 +1,30 @@
+{
+  "title": "Critical Path of a Start-Up",
+  "difficulty": "medium",
+  "order": 55,
+  "topics": [
+    "algorithms"
+  ],
+  "summary": "Find how soon a trading system can be ready, and which chain of stages decides it.",
+  "estimatedMinutes": 35,
+  "hints": [
+    "A stage starts when the last of its dependencies finishes. In what order must you work out the stages?",
+    "Process the stages in topological order. When one is done, update the earliest start of each stage that waits for it.",
+    "If some stage is never processed, there's a cycle.",
+    "For the critical path, remember which dependency set each start time. Then walk back from the stage that ends last."
+  ],
+  "related": [
+    {
+      "title": "LeetCode 2050: Parallel Courses III",
+      "url": "https://leetcode.com/problems/parallel-courses-iii/"
+    },
+    {
+      "title": "LeetCode 210: Course Schedule II",
+      "url": "https://leetcode.com/problems/course-schedule-ii/"
+    },
+    {
+      "title": "Critical path method",
+      "url": "https://en.wikipedia.org/wiki/Critical_path_method"
+    }
+  ]
+}

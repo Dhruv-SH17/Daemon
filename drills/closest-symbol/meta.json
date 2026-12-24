@@ -1,0 +1,14 @@
+{
+  "title": "How Far Apart Are Two Symbols?",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms"
+  ],
+  "summary": "Compute edit distance with a table, then keep only one row of it.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Compare the last characters. If they match, what's left to solve? If not, what are the three possible edits?",
+    "Let d[i][j] be the distance between the first i characters of a and the first j of b. What are row 0 and column 0?",
+    "Each cell needs the cell above, the one to the left, and the one diagonally above left."
+  ]
+}

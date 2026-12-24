@@ -1,0 +1,14 @@
+{
+  "title": "Undo Log with a Running Low",
+  "difficulty": "easy",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Build a stack that also knows its lowest value, in O(1).",
+  "estimatedMinutes": 8,
+  "hints": [
+    "After an undo, the lowest value must go back to what it was. Where could you have kept it?",
+    "Store the lowest so far next to each value."
+  ]
+}

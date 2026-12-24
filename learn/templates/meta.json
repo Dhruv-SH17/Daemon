@@ -1,0 +1,22 @@
+{
+  "title": "Templates, traits and packs",
+  "summary": "How the compiler deduces types, picks overloads and specialisations, and expands packs.",
+  "minutes": 9,
+  "drills": [
+    "fold-over-a-pack",
+    "traits-from-scratch",
+    "apply-from-scratch"
+  ],
+  "problems": [
+    "type-list",
+    "variant",
+    "inplace-function"
+  ],
+  "questions": [
+    "templates-01",
+    "templates-02",
+    "templates-06",
+    "templates-07",
+    "language-07"
+  ]
+}

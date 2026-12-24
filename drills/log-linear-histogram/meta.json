@@ -1,0 +1,12 @@
+{
+  "title": "Latency Histogram",
+  "difficulty": "medium",
+  "topics": ["data-structures", "numerics"],
+  "summary": "Record any 64-bit latency in constant time and fixed memory, with percentiles within about 3%.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "`std::bit_width(v)` tells you which power-of-two range a value is in. The next 5 bits below the top one choose the bucket inside it.",
+    "For a value of 32 or more, shift it right until it lies between 32 and 63. The size of the shift gives the range, and the shifted value gives the bucket.",
+    "The largest value in a bucket is one less than the smallest value in the next one. Unsigned arithmetic makes that work even for the last bucket."
+  ]
+}

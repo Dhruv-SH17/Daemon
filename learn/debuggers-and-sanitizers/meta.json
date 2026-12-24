@@ -1,0 +1,21 @@
+{
+  "title": "Debuggers and sanitizers",
+  "summary": "Catching memory errors, undefined behaviour and races with sanitizers, and using gdb when a program has already gone wrong.",
+  "drills": [
+    "fix-the-heap-bugs",
+    "fix-the-undefined-behaviour",
+    "fix-the-racy-stats"
+  ],
+  "problems": [
+    "vector-exception-safety",
+    "small-string",
+    "endian-reader"
+  ],
+  "questions": [
+    "memory-management-02",
+    "undefined-behaviour-03",
+    "undefined-behaviour-08",
+    "concurrency-10"
+  ],
+  "minutes": 9
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Count the Flat Stretches",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Count contiguous runs of fills that net to a target, with prefix sums and a hash map.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "A stretch from i to j has the sum prefix[j] - prefix[i]. What must prefix[i] equal?",
+    "Count how often each prefix sum has occurred, and don't forget the empty prefix."
+  ]
+}

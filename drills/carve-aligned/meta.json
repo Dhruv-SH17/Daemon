@@ -1,0 +1,13 @@
+{
+  "title": "Carve Aligned Memory from a Buffer",
+  "difficulty": "easy",
+  "topics": [
+    "memory-management"
+  ],
+  "summary": "Round an address up to an alignment, then use that to take aligned pieces from a buffer.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "An alignment is a power of two, so `align - 1` is a mask of the low bits that must be zero.",
+    "Work out how much room is left after the padding, and compare `size` with that. Don't add `size` to anything first."
+  ]
+}

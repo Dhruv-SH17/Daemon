@@ -1,0 +1,8 @@
+{
+  "title": "Black-Scholes and the Greeks",
+  "summary": "What volatility means, the formula and its assumptions, and the numbers that traders use to manage options.",
+  "minutes": 15,
+  "drills": ["black-scholes-price", "black-scholes-greeks", "delta-hedge"],
+  "problems": ["implied-vol", "monte-carlo"],
+  "questions": []
+}

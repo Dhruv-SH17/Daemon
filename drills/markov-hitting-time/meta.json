@@ -1,0 +1,15 @@
+{
+  "title": "Expected Time to Reach a State",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "numerics"
+  ],
+  "summary": "Solve any waiting time question on a finite Markov chain.",
+  "estimatedMinutes": 18,
+  "hints": [
+    "Write E(s) = 1 + sum of P(s, t) × E(t) for a state that isn't a target. What is E for a target?",
+    "Move every unknown to the left. You have n linear equations in n unknowns.",
+    "Solve them with Gaussian elimination, swapping in the row with the largest entry in the current column."
+  ]
+}

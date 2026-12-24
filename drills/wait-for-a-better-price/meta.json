@@ -1,0 +1,14 @@
+{
+  "title": "Wait for a Better Price",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms",
+    "trading"
+  ],
+  "summary": "For each tick, find how long it takes for the price to be beaten, with a monotonic stack.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Which earlier ticks are still waiting when a new price arrives? What order are their prices in?",
+    "Keep the indices of waiting ticks on a stack. A new price answers every waiting tick that is lower."
+  ]
+}

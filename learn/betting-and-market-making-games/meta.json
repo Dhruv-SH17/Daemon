@@ -1,0 +1,11 @@
+{
+  "title": "Betting and market making games",
+  "summary": "Edge, bet size, quoting two prices, and what it means when someone wants to trade with you.",
+  "minutes": 17,
+  "drills": [
+    "kelly-fraction",
+    "adverse-selection-quotes"
+  ],
+  "problems": [],
+  "questions": []
+}

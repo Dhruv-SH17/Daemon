@@ -1,0 +1,14 @@
+{
+  "title": "Parse a TCP Header with Options",
+  "difficulty": "medium",
+  "topics": [
+    "networking"
+  ],
+  "summary": "Decode ports, flags, sequence numbers and the options that matter from raw bytes.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "The header length is in the top 4 bits of byte 12, in 4-byte words. It includes the options.",
+    "Options are: a kind byte, a length byte that counts both of them, then data. Kinds 0 and 1 are single bytes with no length.",
+    "What would your loop do with an option whose length is 0?"
+  ]
+}

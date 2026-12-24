@@ -1,0 +1,66 @@
+[
+ {
+  "id": "undefined-behaviour-1",
+  "question": "Which of these is well defined in C++20?",
+  "options": [
+   {
+    "text": "`INT_MAX + 1`",
+    "why": "Signed overflow is undefined."
+   },
+   {
+    "text": "`UINT_MAX + 1u`",
+    "correct": true,
+    "why": "Unsigned arithmetic wraps, so this is 0."
+   },
+   {
+    "text": "`1u << 32`, with a 32-bit `unsigned`",
+    "why": "Shifting by the full width is undefined, even for unsigned types."
+   },
+   {
+    "text": "`INT_MIN / -1`",
+    "why": "The result doesn't fit in an `int`."
+   }
+  ],
+  "explanation": "Being unsigned makes overflow defined, but not shifts that are too large."
+ },
+ {
+  "id": "undefined-behaviour-2",
+  "question": "A parser does `auto* h = reinterpret_cast<const Header*>(buffer + 3);` and reads `h->length`, a 32-bit field. It works on x86-64. What's the best fix?",
+  "options": [
+   {
+    "text": "Nothing: x86 supports misaligned loads",
+    "why": "The language still forbids it, and the compiler may rely on that."
+   },
+   {
+    "text": "`memcpy` the bytes into a `Header` variable",
+    "correct": true,
+    "why": "This is defined for any address, and compiles to an ordinary load."
+   },
+   {
+    "text": "Make the pointer `volatile`",
+    "why": "It's still misaligned, and still an aliasing violation."
+   }
+  ],
+  "explanation": "A `memcpy` of a small fixed size costs nothing extra at `-O2`."
+ },
+ {
+  "id": "undefined-behaviour-3",
+  "question": "`int size = a + b; if (size < a) return error;`, where both are positive `int`s. What can happen at `-O2`?",
+  "options": [
+   {
+    "text": "The check always works, because x86 wraps",
+    "why": "The compiler decides first, and it may assume there's no overflow."
+   },
+   {
+    "text": "The compiler can remove the check",
+    "correct": true,
+    "why": "With positive `b` and no overflow, `size < a` is impossible."
+   },
+   {
+    "text": "The program always crashes",
+    "why": "UB doesn't have to crash."
+   }
+  ],
+  "explanation": "Test `a > INT_MAX - b` before adding."
+ }
+]

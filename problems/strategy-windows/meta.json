@@ -1,0 +1,31 @@
+{
+  "title": "Schedule the Strategy Windows",
+  "difficulty": "medium",
+  "order": 51,
+  "topics": [
+    "algorithms",
+    "trading"
+  ],
+  "summary": "Choose non-overlapping trading windows with the highest total profit, and say which ones.",
+  "estimatedMinutes": 35,
+  "hints": [
+    "For each window there are two choices: skip it or take it. If you take it, which earlier windows can you still use?",
+    "Sort by end time. Then the windows that end early enough to be compatible are always a prefix of the list.",
+    "Let best[i] be the highest profit using only the first i windows in that order. Find the length of the compatible prefix by binary search.",
+    "To recover the choice, walk back from the end: was window i taken, or is best[i] the same as best[i - 1]?"
+  ],
+  "related": [
+    {
+      "title": "LeetCode 1235: Maximum Profit in Job Scheduling",
+      "url": "https://leetcode.com/problems/maximum-profit-in-job-scheduling/"
+    },
+    {
+      "title": "LeetCode 435: Non-overlapping Intervals",
+      "url": "https://leetcode.com/problems/non-overlapping-intervals/"
+    },
+    {
+      "title": "LeetCode 2008: Maximum Earnings From Taxi",
+      "url": "https://leetcode.com/problems/maximum-earnings-from-taxi/"
+    }
+  ]
+}

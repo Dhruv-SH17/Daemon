@@ -1,0 +1,13 @@
+{
+  "title": "Fewest Steps Across the Floor",
+  "difficulty": "easy",
+  "topics": [
+    "algorithms"
+  ],
+  "summary": "Find the shortest walk through a grid with a breadth-first search.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Every step costs the same. Which search visits squares in order of distance?",
+    "Mark a square as visited when you add it to the queue, not when you take it out."
+  ]
+}

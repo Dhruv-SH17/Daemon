@@ -1,0 +1,13 @@
+{
+  "title": "Packet analysis",
+  "summary": "Capture traffic, read it, and use it to prove where the time or the packets went.",
+  "minutes": 13,
+  "drills": [
+    "parse-tcp-header",
+    "pcap-reader"
+  ],
+  "problems": [
+    "itch-parser"
+  ],
+  "questions": []
+}

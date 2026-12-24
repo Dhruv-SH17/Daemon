@@ -1,0 +1,15 @@
+{
+  "title": "Shortest Tape Covering a Basket",
+  "difficulty": "hard",
+  "topics": [
+    "algorithms",
+    "data-structures"
+  ],
+  "summary": "Find the shortest stretch of trades that contains everything in a basket.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "Grow the window until it covers the basket, then shrink it while it still does.",
+    "Keep one map of how many of each symbol are still needed, and one number for how many are missing in total.",
+    "Let the needed count go negative when the window has spare copies. Only a count that was above zero reduces the total."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Slowest Safe Rate",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms"
+  ],
+  "summary": "Find the lowest processing rate that clears every backlog in time, by searching on the answer.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Turn the question round: given a rate, can you check whether it is fast enough?",
+    "If a rate works, every higher rate works. That makes the answers false, false, ..., true, true.",
+    "Round the ticks up without floating point: (size + rate - 1) / rate."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Order Rate Limit",
+  "difficulty": "easy",
+  "topics": ["trading", "data-structures", "algorithms"],
+  "summary": "Allow at most N orders in any sliding window of time, with O(1) work for each check.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "You don't need to remove old orders from a queue. Which single past order decides whether this one is allowed?",
+    "It's the one sent `max_orders` ago. If that one is outside the window, then so is everything before it.",
+    "Keep the last `max_orders` send times in a ring. The slot that you're about to overwrite is the one to check."
+  ]
+}

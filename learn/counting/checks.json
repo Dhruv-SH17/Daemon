@@ -1,0 +1,94 @@
+[
+ {
+  "id": "counting-1",
+  "question": "How many four-letter codes can you make from the 26 letters if no letter is used twice?",
+  "answer": 358800,
+  "explanation": "Choose one letter at a time: `26 × 25 × 24 × 23 = 358,800`. The order matters in a code, so there's nothing to divide by."
+ },
+ {
+  "id": "counting-2",
+  "question": "A desk of 9 people sends 4 of them to a conference. How many different groups are possible?",
+  "answer": 126,
+  "explanation": "The order doesn't matter: `C(9, 4) = (9 × 8 × 7 × 6) / (4 × 3 × 2 × 1) = 3,024 / 24 = 126`."
+ },
+ {
+  "id": "counting-3",
+  "question": "How many different arrangements are there of the letters in BANANA?",
+  "answer": 60,
+  "explanation": "There are 6 letters, with three As and two Ns. Swapping identical letters changes nothing, so divide: `6! / (3! × 2!) = 720 / 12 = 60`."
+ },
+ {
+  "id": "counting-4",
+  "question": "You roll two fair dice. What is the probability that at least one shows a six?",
+  "answer": 0.30555556,
+  "tolerance": 0.005,
+  "explanation": "Count the opposite. `P(no six) = (5/6)² = 25/36`, so the answer is `11/36`, about 0.306.\n\nAdding `1/6 + 1/6 = 12/36` counts the double six twice."
+ },
+ {
+  "id": "counting-5",
+  "question": "How many whole numbers from 1 to 1,000 are divisible by 3 or by 5 (or both)?",
+  "answer": 467,
+  "explanation": "Use inclusion-exclusion. There are 333 multiples of 3 and 200 multiples of 5. Multiples of both are multiples of 15, and there are 66. So `333 + 200 - 66 = 467`."
+ },
+ {
+  "id": "counting-6",
+  "question": "On a grid, you walk from (0, 0) to (4, 4), moving only right or up by one each time. How many paths **avoid** the point (2, 2)?",
+  "answer": 34,
+  "explanation": "There are `C(8, 4) = 70` paths in all. Those through (2, 2) number `C(4, 2) × C(4, 2) = 6 × 6 = 36`, the ways to get there times the ways to go on. So `70 - 36 = 34` avoid it."
+ },
+ {
+  "id": "counting-7",
+  "question": "You split an order of 10 identical lots among 4 brokers. A broker may get none. How many ways are there?",
+  "answer": 286,
+  "explanation": "Use stars and bars: 10 stars and 3 bars, in any order. `C(13, 3) = (13 × 12 × 11) / 6 = 286`."
+ },
+ {
+  "id": "counting-8",
+  "question": "Six people sit at random around a round table. What is the probability that Ann and Bob are next to each other?",
+  "answer": 0.4,
+  "tolerance": 0.005,
+  "explanation": "Seat Ann anywhere. By symmetry, Bob is equally likely to be in each of the other 5 seats, and 2 of them are beside Ann. So the answer is `2/5`.\n\nFixing one person removes the rotation, so there's no need to count arrangements at all."
+ },
+ {
+  "id": "counting-9",
+  "question": "Three women and five men stand in a row in random order. What is the probability that no two women are next to each other?",
+  "answer": 0.35714286,
+  "tolerance": 0.005,
+  "explanation": "Only the positions of the women matter, and there are `C(8, 3) = 56` equally likely sets. For no two to be adjacent, line up the 5 men. They make 6 gaps, including the two ends. Put the women in 3 different gaps: `C(6, 3) = 20`.\n\nSo the answer is `20/56 = 5/14`, about 0.357."
+ },
+ {
+  "id": "counting-10",
+  "question": "Five letters go at random into five addressed envelopes. What is the probability that **none** is in the right one?",
+  "answer": 0.36666667,
+  "tolerance": 0.005,
+  "explanation": "By inclusion-exclusion, it's `1 - 1 + 1/2 - 1/6 + 1/24 - 1/120`. Over 120, that's `60 - 20 + 5 - 1 = 44`, so `44/120 = 11/30`, about 0.367.\n\nThis is already very close to the limit, `1/e = 0.368`."
+ },
+ {
+  "id": "counting-11",
+  "question": "You roll a die four times. What is the probability that each roll is strictly higher than the one before?",
+  "answer": 0.011574074,
+  "tolerance": 0.0005,
+  "explanation": "Each valid result is a set of 4 different faces, put in increasing order. There's exactly one such order for each set, so there are `C(6, 4) = 15` of them out of `6^4 = 1,296`.\n\n`15/1,296 = 5/432`, about 0.0116."
+ },
+ {
+  "id": "counting-12",
+  "question": "A hash table has 1,000 buckets, and every key is equally likely to land in each. What is the smallest number of keys for which a collision is more likely than not?",
+  "answer": 38,
+  "tolerance": 1,
+  "explanation": "This is the birthday problem. The estimate `1.18 × sqrt(1,000)` gives about 37.3, so the answer is near 38. The exact product `999/1000 × 998/1000 × ...` confirms it: the chance of a collision first passes one half at 38 keys. An answer of 37 or 39 is accepted, as an estimate is all you'd be asked for aloud."
+ },
+ {
+  "id": "counting-13",
+  "question": "What is the probability that a 5-card hand from a normal 52-card deck is a full house (three of one rank and two of another)?",
+  "answer": 0.0014405762,
+  "tolerance": 5e-05,
+  "explanation": "Build the hand in steps. Choose the rank of the three (13) and 3 of its 4 suits (4). Then choose a different rank for the pair (12) and 2 of its 4 suits (6). That's `13 × 4 × 12 × 6 = 3,744`.\n\nThere are `C(52, 5) = 2,598,960` hands, so the answer is about 0.00144, or 1 in 694.\n\nIt's `13 × 12` and not `C(13, 2)`, because the two ranks play different roles."
+ },
+ {
+  "id": "counting-14",
+  "question": "In a vote, A gets 6 votes and B gets 4. The votes are counted one at a time in random order. What is the probability that A is strictly ahead after **every** vote?",
+  "answer": 0.2,
+  "tolerance": 0.005,
+  "explanation": "This is the ballot problem, and the answer is `(a - b) / (a + b) = 2/10 = 1/5`.\n\nTo see why, look at the orders that go wrong. An order that starts with a vote for B always has a tie later, since A wins in the end. An order that starts with A but reaches a tie can be paired with one that starts with B: swap A and B in every vote up to the first tie. So the bad orders are exactly twice the orders that start with B: `2 × 4/10 = 8/10`. That leaves `2/10`.\n\nThis swapping trick is called the **reflection principle**."
+ }
+]

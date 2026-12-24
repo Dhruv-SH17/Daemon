@@ -1,0 +1,22 @@
+{
+  "title": "Epoch-Based Reclamation",
+  "difficulty": "hard",
+  "order": 45,
+  "topics": ["concurrency", "memory-ordering", "memory-management"],
+  "summary": "Delete objects from a lock-free structure only when no reader can still hold a pointer to them.",
+  "estimatedMinutes": 50,
+  "forbidden": [
+    { "pattern": "\\b(mutex|shared_ptr|(counting|binary)_semaphore|atomic_flag|atomic_\\w*fence)\\b", "message": "No locks, shared_ptr or fences: use atomic loads, stores and compare_exchange." }
+  ],
+  "hints": [
+    "Each slot needs an atomic that says either idle, or which epoch its thread saw when it entered. The retired list belongs to one thread, so it needs no protection.",
+    "Label each retired object with the global epoch at the moment it was retired. That moment is after it was unlinked.",
+    "The epoch may go from e to e + 1 only if every slot is idle or has announced e. So what's the lowest epoch at which nobody can hold an object labelled e?",
+    "A reader that announced epoch e can still be inside when the global epoch is e + 1. That's why one step isn't enough, and two are."
+  ],
+  "related": [
+    { "title": "Read-copy-update", "url": "https://en.wikipedia.org/wiki/Read-copy-update" },
+    { "title": "Practical lock-freedom (Keir Fraser)", "url": "https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-579.html" },
+    { "title": "cppreference: std::memory_order", "url": "https://en.cppreference.com/w/cpp/atomic/memory_order" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Start-Up Order",
+  "difficulty": "medium",
+  "topics": [
+    "algorithms"
+  ],
+  "summary": "Order services so that each starts after its dependencies, and detect cycles.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Which services can start first?",
+    "Count how many dependencies each service still waits for. When it reaches zero, the service is ready.",
+    "If there's a cycle, some services never become ready. How can you tell at the end?"
+  ]
+}

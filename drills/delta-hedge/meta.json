@@ -1,0 +1,12 @@
+{
+  "title": "Simulate a Delta Hedge",
+  "difficulty": "medium",
+  "topics": ["trading", "numerics"],
+  "summary": "Sell a call, hedge it along a price path, and see which kinds of risk are left.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "With no interest, the hedge makes `delta * (next price - this price)` over each step. You needn't track the individual stock trades.",
+    "The total is the option's price, plus the sum of the hedge gains, minus the payoff.",
+    "At step `i` of `n`, the time that remains is `expiry * (n - i) / n`. It's never 0 inside the loop."
+  ]
+}

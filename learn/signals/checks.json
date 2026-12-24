@@ -1,0 +1,116 @@
+[
+ {
+  "id": "signals-1",
+  "question": "A `SIGTERM` handler calls `std::printf(\"stopping\\n\")`. In most runs it works. What can go wrong?",
+  "options": [
+   {
+    "text": "Nothing, because `printf` is thread-safe",
+    "why": "Being thread-safe makes it worse. It's done with a lock, and this same thread may already hold that lock."
+   },
+   {
+    "text": "If the signal interrupts `printf` or `malloc` in the same thread, the handler can deadlock",
+    "correct": true,
+    "why": "Right. The lock's owner can't go on until the handler returns."
+   },
+   {
+    "text": "The text may appear twice",
+    "why": "The danger here isn't duplicated output."
+   },
+   {
+    "text": "`printf` can't run while signals are blocked",
+    "why": "It can. The mask affects delivery, not library calls."
+   }
+  ],
+  "explanation": "`printf` isn't async-signal-safe. Use `write` for a fixed message, or only set a flag."
+ },
+ {
+  "id": "signals-2",
+  "question": "A process blocks `SIGUSR1`. It's then sent `SIGUSR1` five times, and after that it unblocks the signal. How many times does the handler run?",
+  "answer": 1,
+  "explanation": "Ordinary signals have one pending bit each, so further copies merge while one is waiting. If you need a count, use a real-time signal, a pipe or an `eventfd`."
+ },
+ {
+  "id": "signals-3",
+  "question": "This loop is meant to stop on `SIGTERM`. The handler was installed with `signal(SIGTERM, on_term)` on Linux with glibc, and sets `stop`. The socket is quiet. What happens when `SIGTERM` arrives during `read`?\n\n```cpp\nwhile (!stop) {\n    ssize_t n = read(sock, buf, sizeof buf);\n    if (n > 0) handle(buf, n);\n}\n```",
+  "options": [
+   {
+    "text": "`read` fails with `EINTR`, and the loop ends",
+    "why": "That needs `sigaction` without `SA_RESTART`."
+   },
+   {
+    "text": "The handler runs, and `read` starts again, so the program keeps waiting",
+    "correct": true,
+    "why": "Right. glibc's `signal` sets `SA_RESTART`."
+   },
+   {
+    "text": "The process ends at once",
+    "why": "The handler replaced that default action."
+   }
+  ],
+  "explanation": "Install the handler with `sigaction` and leave `SA_RESTART` out. Better still, wait in `epoll` on both the socket and a `signalfd`, which also removes the race just before `read`."
+ },
+ {
+  "id": "signals-4",
+  "question": "A trading process has eight threads. An operator runs `kill <pid>`. Which thread runs the handler for `SIGTERM`?",
+  "options": [
+   {
+    "text": "The main thread, always",
+    "why": "Often it is, in practice, but nothing guarantees it."
+   },
+   {
+    "text": "All eight, one after another",
+    "why": "The signal is delivered once."
+   },
+   {
+    "text": "Any thread that hasn't blocked the signal",
+    "correct": true,
+    "why": "Right. It may be the hot one, unless you arrange otherwise."
+   },
+   {
+    "text": "The thread that installed the handler",
+    "why": "Handlers belong to the process, not to the thread that set them."
+   }
+  ],
+  "explanation": "Block the signals in `main` before starting threads, so that they all inherit the mask. Then let one thread receive them, with `sigwait` or `signalfd`."
+ },
+ {
+  "id": "signals-5",
+  "question": "A gateway writes to a TCP connection that the client has already reset. The gateway vanishes, with no core dump and nothing in its log. What's the most likely cause?",
+  "options": [
+   {
+    "text": "The OOM killer ended it",
+    "why": "That does leave a message in the kernel log, and it isn't connected with the write."
+   },
+   {
+    "text": "An unhandled C++ exception",
+    "why": "That calls `std::terminate`, which prints a message and dumps core."
+   },
+   {
+    "text": "`SIGPIPE`, whose default action silently ends the process",
+    "correct": true,
+    "why": "Right. Writing to a connection with no reader raises it."
+   }
+  ],
+  "explanation": "Pass `MSG_NOSIGNAL` to `send`, or ignore `SIGPIPE` for the whole process at start-up. The write then fails with `EPIPE`, which you can handle."
+ },
+ {
+  "id": "signals-6",
+  "question": "A service blocks `SIGTERM` in all its threads and reads it from a `signalfd`. It starts a helper with `fork` and `exec`. Later, `kill <helper>` has no effect. Why?",
+  "options": [
+   {
+    "text": "The helper shares the parent's `signalfd`, which swallows the signal",
+    "why": "A signal sent to the helper isn't read by the parent. With `SFD_CLOEXEC`, the helper doesn't even have the descriptor."
+   },
+   {
+    "text": "`exec` makes the new program ignore all signals",
+    "why": "It resets handlers to the default action."
+   },
+   {
+    "text": "The helper inherited the mask, so `SIGTERM` stays pending",
+    "correct": true,
+    "why": "Right. The signal mask is kept across both `fork` and `exec`."
+   }
+  ],
+  "explanation": "Restore the original mask in the child, between `fork` and `exec`. `kill -9` would still work, because `SIGKILL` can't be blocked."
+ }
+]

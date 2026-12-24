@@ -1,0 +1,12 @@
+{
+  "title": "Fix the Undefined Behaviour",
+  "difficulty": "easy",
+  "topics": ["language", "numerics"],
+  "summary": "Repair five one-line functions that UndefinedBehaviorSanitizer objects to at the edges of their range.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Casting the result is too late. Which operand has to change type before the arithmetic happens?",
+    "Shifting a 64-bit value by 64 is undefined, so one input to `low_mask` needs its own case.",
+    "`std::memcpy` can read from any address, and compiles to a single load."
+  ]
+}

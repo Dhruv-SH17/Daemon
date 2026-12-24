@@ -1,0 +1,68 @@
+[
+ {
+  "id": "dispatch-costs-1",
+  "question": "On x86-64 Linux, what is the size of a struct with three virtual functions and one `int` member, and no base class?",
+  "answer": 16,
+  "explanation": "One vptr (8 bytes), an `int` (4) and 4 bytes of padding. The number of virtual functions changes the class's table, not the object."
+ },
+ {
+  "id": "dispatch-costs-2",
+  "question": "A loop makes a virtual call on 100,000 objects of four classes, in random order, and mispredicts often. What is the smallest change that's likely to help most?",
+  "options": [
+   {
+    "text": "Mark the derived classes `final`",
+    "why": "The calls go through a base pointer, so the type is still unknown."
+   },
+   {
+    "text": "Group the objects by type before the loop",
+    "correct": true,
+    "why": "The target stays the same for long runs, so it's predicted."
+   },
+   {
+    "text": "Make the functions `noexcept`",
+    "why": "This doesn't change how the call is dispatched."
+   }
+  ],
+  "explanation": "Indirect branch predictors do well on repeating targets."
+ },
+ {
+  "id": "dispatch-costs-3",
+  "question": "`~Base()` is virtual and calls the virtual function `name()`. A `Derived` object, which overrides `name`, is deleted through a `Base*`. Which version does `~Base` call?",
+  "options": [
+   {
+    "text": "`Derived::name`",
+    "why": "The `Derived` part has already been destroyed."
+   },
+   {
+    "text": "`Base::name`",
+    "correct": true,
+    "why": "During `~Base`, the object's dynamic type is `Base`."
+   },
+   {
+    "text": "Neither: it's undefined behaviour",
+    "why": "Calling a virtual function in a destructor is defined, though often surprising."
+   }
+  ],
+  "explanation": "The derived destructor runs first. Then `~Base` runs with the vptr set back to `Base`'s table."
+ },
+ {
+  "id": "dispatch-costs-4",
+  "question": "Which can't go in one `std::vector` without another layer on top?",
+  "options": [
+   {
+    "text": "Different classes that each inherit `Handler<Self>` through CRTP",
+    "correct": true,
+    "why": "`Handler<A>` and `Handler<B>` are unrelated types."
+   },
+   {
+    "text": "`std::variant<A, B>` values",
+    "why": "The variant is one type."
+   },
+   {
+    "text": "Pointers to a polymorphic base",
+    "why": "This is the usual run-time design."
+   }
+  ],
+  "explanation": "Mixing types at run time needs a tag or a table somewhere."
+ }
+]

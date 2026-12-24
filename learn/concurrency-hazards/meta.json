@@ -1,0 +1,8 @@
+{
+  "title": "Deadlock and other hazards",
+  "summary": "How threads block each other for ever, or nearly for ever, and the design rules that prevent it.",
+  "minutes": 11,
+  "drills": ["deadlock-free-transfer", "print-in-turn", "fix-the-lost-wakeup", "reusable-barrier"],
+  "problems": ["writer-priority-lock", "blocking-queue", "thread-pool"],
+  "questions": ["concurrency-09", "concurrency-10", "os-linux-05"]
+}
