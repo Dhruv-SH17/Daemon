@@ -1,0 +1,12 @@
+{
+  "title": "Fix It From the Profile",
+  "difficulty": "medium",
+  "topics": ["cpu", "language"],
+  "summary": "A limit check costs hundreds of cycles. Read its profile and counters, find what's really slow, and fix that.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Start with the counters. Is the core waiting for something, or is it busy? Which kinds of fix does that rule out?",
+    "Look for large total figures. For each, ask what the work is for, and whether anyone uses the result when the log is off.",
+    "There are two separate causes, about equal in size. Fixing one makes it less than twice as fast."
+  ]
+}

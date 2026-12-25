@@ -336,3 +336,5 @@ input[type="radio"] { accent-color: var(--accent); width: 1.1rem; }
 .story-form input[type="checkbox"] { accent-color: var(--accent); width: 1.1rem; }
 .story-end { margin-top: 1rem; }
 .story-note { flex-basis: 100%; }
+.problem-list .interview { background: var(--sunken); padding-inline: .75rem; margin-inline: -.75rem; }
+.first p { margin: .4rem 0; }

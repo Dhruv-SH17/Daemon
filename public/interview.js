@@ -1,3 +1,4 @@
+import { readiness, startInterview } from './roadmap.js';
 import { createEditor } from './editor.js';
 import { countdown } from './mock.js';
 import { RESULT_STATUS, resultView } from './results.js';
@@ -6,26 +7,19 @@ import { api, codeBlock, confirmDialog, formatDate, h, issueList, markdown, plur
 const KEY = 'interview:'; // code is kept in this browser until it's submitted
 
 // The section of the mock interviews page about interviews whose requirements change.
-export async function interviewList({ navigate }) {
+export async function interviewList({ navigate, placed }) {
   const { interviews, attempts, issues } = await api('GET', '/api/interviews');
   const active = attempts.find((a) => !a.finishedAt);
   const past = attempts.filter((a) => a.finishedAt);
-  async function start(slug) {
-    try {
-      const { id } = await api('POST', '/api/interviews', { slug });
-      navigate(`/mock/changing/${id}`);
-    } catch (e) {
-      toast(e.message);
-    }
-  }
+  const at = (i) => placed.find((p) => p.type === 'changing' && p.id === i.slug);
   return h('section', {},
     h('h2', {}, 'Interviews that change as you go'),
     h('p', {}, 'One piece of code, and an interviewer who keeps changing what it has to do. You build on your own code each time, so early choices matter. What comes next stays hidden until you get there.'),
     active && h('p', {}, h('a', { class: 'button primary', href: `/mock/changing/${active.id}` }, `Continue: ${active.title}`)),
     interviews.length > 0 && h('ul', { class: 'problem-list mocks' }, interviews.map((i) => h('li', {},
       h('div', { class: 'what' }, h('strong', {}, i.title), h('p', {}, i.summary),
-        h('p', { class: 'muted' }, `${i.minutes} minutes. ${i.topics.map(topicName).join(', ')}`)),
-      h('button', { type: 'button', disabled: Boolean(active), onclick: () => start(i.slug), 'aria-label': `Start: ${i.title}` }, 'Start')))),
+        h('p', { class: 'muted' }, `${i.minutes} minutes. ${i.topics.map(topicName).join(', ')}${at(i) ? `. ${readiness(at(i))}` : ''}`)),
+      h('button', { type: 'button', disabled: Boolean(active), onclick: () => startInterview({ type: 'changing', id: i.slug, title: i.title }, at(i), navigate), 'aria-label': `Start: ${i.title}` }, 'Start')))),
     past.length > 0 && [h('h3', {}, 'Past attempts'),
       h('ul', { class: 'submissions' }, past.map((a) => h('li', {},
         h('a', { href: `/mock/changing/${a.id}` }, a.title), h('span', {}, `${a.solved} of ${plural(a.reached, 'part')} solved`), h('span', { class: 'muted when' }, formatDate(a.startedAt)))))],

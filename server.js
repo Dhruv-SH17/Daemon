@@ -9,6 +9,7 @@ import { runJudge } from './judge/index.js';
 import { createContent } from './lib/content.js';
 import { markNotes } from './lib/findings.js';
 import { createInterviews } from './lib/interviews.js';
+import { placeInterviews } from './lib/path.js';
 import { createMocks } from './lib/mocks.js';
 import { lessonProgress, own, problemProgress } from './lib/progress.js';
 import { asMap, stageFiles } from './lib/project.js';
@@ -108,7 +109,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
-const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/debugging$/, /^\/debugging\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/, /^\/mock\/stories$/, /^\/mock\/changing\/\d+$/];
+const PAGES = [/^\/$/, /^\/roadmap$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/debugging$/, /^\/debugging\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/, /^\/mock\/stories$/, /^\/mock\/changing\/\d+$/];
 
 function publicFiles() {
   return new Map(fs.readdirSync(PUBLIC, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
@@ -357,6 +358,10 @@ async function lessonsFor(field, id) {
 
 const lessonSummary = (l, data) => ({ slug: l.slug, title: l.title, summary: l.summary, minutes: l.minutes, ...lessonProgress(l, data) });
 
+// The drills or problems called `slugs`, in that order, with their progress.
+const codeSummaries = (kind, list, slugs, data) => slugs.map((s) => list.find((m) => m.slug === s)).filter(Boolean)
+  .map((m) => ({ slug: m.slug, title: m.title, summary: m.summary, estimatedMinutes: m.estimatedMinutes, difficulty: m.difficulty, status: problemProgress(own(data[kind], m.slug)).status }));
+
 const checkAnswer = (c) => ({
   explanation: c.explanation,
   ...(c.options ? { correctIndex: c.options.findIndex((o) => o.correct === true), whys: c.options.map((o) => o.why ?? '') } : { answer: c.answer }),
@@ -392,6 +397,18 @@ const mocks = createMocks({ content, store, views: { answer: checkAnswer, parseA
 const interviews = createInterviews({ dir: path.join(ROOT, 'interviews'), store, fail });
 const stories = createStories({ file: path.join(ROOT, 'behavioural', 'questions.json'), store, fail });
 
+// The interviews on the roadmap, each with how many of the lessons before it are left.
+async function roadmapInterviews({ stages, interviews: placed }) {
+  const [{ kinds, mocks: taken }, changing] = await Promise.all([mocks.list(), interviews.list()]);
+  const data = store.read();
+  const known = new Map([
+    ...kinds.map((k) => [`mock/${k.id}`, { title: k.title, summary: k.summary, done: taken.some((m) => m.kind === k.id && m.finishedAt) }]),
+    ...changing.interviews.map((i) => [`changing/${i.slug}`, { title: i.title, summary: i.summary, minutes: i.minutes, done: changing.attempts.some((a) => a.slug === i.slug && a.finishedAt) }]),
+    ['stories/stories', { title: 'Behavioural questions', summary: 'Write down your stories, and practise telling them against the clock.', done: data.stories?.practice?.length > 0 }],
+  ]);
+  return placeInterviews(placed, stages.flatMap((s) => s.lessons).map((l) => ({ slug: l.slug, ...lessonProgress(l, data) })), known);
+}
+
 // Keys are "METHOD /path", where ":x" matches one path segment.
 const routes = {
   'GET /api/problems': async () => {
@@ -403,26 +420,37 @@ const routes = {
     };
   },
   'GET /api/learn': async () => {
-    const { tracks, issues } = await content.lessons();
+    const [learn, drills, problems] = await Promise.all([content.lessons(), content.drills(), content.problems()]);
     const data = store.read();
-    return { tracks: tracks.map((t) => ({ ...t, lessons: t.lessons.map((l) => lessonSummary(l, data)) })), issues };
+    const { tracks, stages, issues } = learn;
+    const code = (kind, { list }, slugs = []) => codeSummaries(kind, list, slugs, data);
+    return {
+      tracks: tracks.map((t) => ({ ...t, lessons: t.lessons.map((l) => lessonSummary(l, data)) })),
+      stages: stages.map(({ id, title, summary, lessons, first }) => ({
+        id, title, summary, lessons: lessons.map((l) => lessonSummary(l, data)),
+        drills: code('drills', drills, [...new Set(lessons.flatMap((l) => l.drills))]),
+        first: { drills: code('drills', drills, first?.drills), problems: code('problems', problems, first?.problems) },
+      })),
+      interviews: await roadmapInterviews(learn), issues,
+    };
   },
   'GET /api/learn/:slug': async ({ slug }) => {
-    const { tracks } = await content.lessons();
-    const all = allLessons({ tracks });
+    const learn = await content.lessons();
+    const { tracks, stages } = learn;
+    const all = stages.flatMap((s) => s.lessons);
     const at = all.findIndex((l) => l.slug === slug);
     if (at < 0) throw new HttpError(404, 'No such lesson, or its files are incomplete');
     const lesson = all[at];
     const data = store.read();
     const [drills, problems] = await Promise.all([content.drills(), content.problems()]);
-    const pick = (kind, { list }, slugs) => slugs.map((s) => list.find((m) => m.slug === s)).filter(Boolean)
-      .map((m) => ({ slug: m.slug, title: m.title, summary: m.summary, estimatedMinutes: m.estimatedMinutes, difficulty: m.difficulty, status: problemProgress(own(data[kind], m.slug)).status }));
+    const pick = (kind, { list }, slugs) => codeSummaries(kind, list, slugs, data);
     const link = (l) => (l ? { slug: l.slug, title: l.title } : null);
     return {
       ...lessonSummary(lesson, data), text: lesson.text, track: tracks.find((t) => t.lessons.includes(lesson)).title,
       checks: lesson.checks.map((c) => checkView(c, own(data.checks, c.id)?.attempts ?? [])),
       drills: pick('drills', drills, lesson.drills), problems: pick('problems', problems, lesson.problems),
       previous: link(all[at - 1]), next: link(all[at + 1]),
+      interviews: learn.interviews.some((i) => i.after === slug) ? (await roadmapInterviews(learn)).filter((i) => i.after === slug) : [],
     };
   },
   'POST /api/checks/:id/answer': async ({ id }, { answer }) => {

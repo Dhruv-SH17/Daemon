@@ -1,0 +1,132 @@
+{
+  "stages": [
+    {
+      "id": "foundations", "title": "Foundations",
+      "summary": "What nearly every first round asks, and what everything after it builds on.",
+      "lessons": ["interview-technique", "object-lifetime", "move-semantics", "smart-pointers", "complexity-and-hashing", "stl-internals", "undefined-behaviour", "two-pointers-and-windows", "binary-search", "counting", "conditional-probability", "expected-value", "behavioural-interviews"],
+      "first": {
+        "drills": ["scope-guard", "rule-of-five", "weak-instrument-cache", "same-basket", "erase-while-iterating", "four-hidden-bugs", "shortest-burst", "timestamp-range", "reroll-game"],
+        "problems": ["unique-ptr", "lru-cache", "ring-buffer"]
+      }
+    },
+    {
+      "id": "core", "title": "Core interview topics",
+      "summary": "Caches, threads, coding patterns and testing. This is the heart of a C++ interview at a trading firm.",
+      "lessons": ["stacks-and-monotonic-structures", "heaps-and-intervals", "linked-lists-and-trees", "containers-from-scratch", "dispatch-costs", "compilation-and-linking", "templates", "memory-hierarchy", "cache-mechanics", "cpu-pipeline", "pipeline-hazards", "branch-prediction", "threads-and-races", "mutexes-and-condition-variables", "concurrency-hazards", "memory-model", "atomics-and-ordering", "cache-coherency", "unit-testing", "graphs", "dynamic-programming", "backtracking-and-bits", "variance-and-distributions", "random-walks-and-markov-chains", "betting-and-market-making-games", "mental-maths-and-estimation"],
+      "first": {
+        "drills": ["undo-with-minimum", "peak-sessions", "reverse-order-queue", "hand-made-vtable", "loop-interchange", "branchless-basics", "check-then-reserve", "one-slot-mailbox", "deadlock-free-transfer", "publish-with-a-flag", "padded-counters", "close-the-coverage-gap", "network-groups", "fewest-child-orders", "adverse-selection-quotes"],
+        "problems": ["sliding-window-max", "blocking-queue", "spsc-queue", "shared-ptr"]
+      }
+    },
+    {
+      "id": "linux", "title": "Linux and performance",
+      "summary": "What the kernel does to your program, and how to find out why something is slow or broken.",
+      "lessons": ["processes-and-threads", "system-calls-and-interrupts", "virtual-memory-and-paging", "virtual-memory-hardware", "context-switching", "cpu-scheduling", "allocators", "inter-process-communication", "io-models-and-epoll", "debuggers-and-sanitizers", "benchmarking", "profilers-and-counters", "test-doubles-and-properties"],
+      "first": {
+        "drills": ["fork-and-collect", "copy-on-write-pages", "page-table-indices", "shared-counter", "read-exactly", "mini-event-loop", "fix-the-heap-bugs", "latency-percentiles", "fix-it-from-the-profile", "inject-the-clock"],
+        "problems": ["object-pool", "thread-pool"]
+      }
+    },
+    {
+      "id": "trading-systems", "title": "Trading systems",
+      "summary": "From a packet on the wire to an order: networking, order books, lock-free queues and system design.",
+      "lessons": ["tcp-ip-stack", "tcp-deep-dive", "udp-and-multicast", "socket-programming", "markets-and-orders", "order-book-design", "serialisation", "market-data-pipelines", "cache-friendly-structures", "alignment-and-padding", "lock-free-and-wait-free", "system-design-method", "trading-system-design"],
+      "first": {
+        "drills": ["parse-ipv4-udp", "sequence-compare", "fix-a-sequence-tracker", "echo-server", "sweep-the-book", "tick-array-book", "gap-detector", "price-ladder", "treiber-push", "token-bucket", "pre-trade-risk"],
+        "problems": ["test-the-position-keeper", "order-book", "itch-parser", "feed-arbitration", "matching-engine"]
+      }
+    },
+    {
+      "id": "quant", "title": "Python, data and markets",
+      "summary": "Handling data, then options and statistics. Quant developer roles ask more of this than pure systems roles.",
+      "lessons": ["python-essentials", "numpy-for-market-data", "pandas-for-market-data", "python-for-interviews", "sql-queries", "sql-joins", "sql-window-functions", "options-basics", "black-scholes-and-greeks", "market-making-and-risk", "estimation-and-testing", "linear-regression", "regression-in-practice", "overfitting-and-validation", "time-series-basics", "backtesting-mistakes"],
+      "first": {
+        "drills": ["volume-by-price", "returns-by-symbol", "sql-busy-symbols", "sql-doubled-totals", "sql-latest-quote", "parity-check", "black-scholes-price", "imbalance-and-microprice", "mean-t-test", "least-squares", "fix-the-look-ahead"],
+        "problems": ["classify-trades", "sql-desk-report", "implied-vol", "vectorised-backtest"]
+      }
+    },
+    {
+      "id": "depth", "title": "Depth",
+      "summary": "Follow-up questions and specialist topics. Leave these until the rest is solid, or pick the ones that the job advert mentions.",
+      "lessons": ["kernel-bypass", "simd", "aba-and-reclamation", "numa", "network-hardware-and-time-sync", "concepts-and-compile-time", "interfaces-and-design", "refactoring-legacy-code", "expected-and-error-handling", "ranges-and-views", "coroutines", "signals", "file-systems-and-buffering", "packet-analysis", "databases-and-storage", "distributed-systems", "sql-indexes-and-plans", "sql-transactions-and-schemas", "linear-algebra-for-quants", "numerical-methods", "stochastic-calculus", "build-systems-and-scripting"],
+      "first": {
+        "drills": ["rx-descriptor-ring", "simd-sum", "tagged-pointer", "split-work-by-page", "step-a-coroutine"],
+        "problems": ["mpmc-queue", "soa-filter"]
+      }
+    }
+  ],
+  "interviews": [
+    { "type": "stories", "id": "stories", "after": "behavioural-interviews" },
+    { "type": "changing", "id": "price-alerts", "after": "cache-coherency" },
+    { "type": "mock", "id": "coding", "after": "backtracking-and-bits" },
+    { "type": "mock", "id": "maths", "after": "mental-maths-and-estimation" },
+    { "type": "changing", "id": "recent-trades", "after": "allocators" },
+    { "type": "mock", "id": "systems", "after": "test-doubles-and-properties" },
+    { "type": "changing", "id": "position-keeper", "after": "cache-friendly-structures" },
+    { "type": "mock", "id": "full", "after": "trading-system-design" },
+    { "type": "changing", "id": "order-throttle", "after": "market-making-and-risk" },
+    { "type": "mock", "id": "research", "after": "backtesting-mistakes" }
+  ],
+  "needs": {
+    "move-semantics": ["object-lifetime"],
+    "smart-pointers": ["move-semantics"],
+    "stl-internals": ["object-lifetime", "complexity-and-hashing"],
+    "two-pointers-and-windows": ["complexity-and-hashing"],
+    "conditional-probability": ["counting"],
+    "expected-value": ["conditional-probability"],
+    "containers-from-scratch": ["object-lifetime", "complexity-and-hashing"],
+    "templates": ["compilation-and-linking"],
+    "cache-mechanics": ["memory-hierarchy"],
+    "pipeline-hazards": ["cpu-pipeline"],
+    "branch-prediction": ["pipeline-hazards"],
+    "mutexes-and-condition-variables": ["threads-and-races"],
+    "concurrency-hazards": ["mutexes-and-condition-variables"],
+    "memory-model": ["threads-and-races"],
+    "atomics-and-ordering": ["threads-and-races"],
+    "cache-coherency": ["memory-hierarchy", "threads-and-races"],
+    "variance-and-distributions": ["expected-value"],
+    "random-walks-and-markov-chains": ["conditional-probability"],
+    "betting-and-market-making-games": ["expected-value", "conditional-probability"],
+    "context-switching": ["processes-and-threads", "virtual-memory-hardware"],
+    "cpu-scheduling": ["context-switching"],
+    "allocators": ["object-lifetime"],
+    "profilers-and-counters": ["memory-hierarchy", "branch-prediction"],
+    "test-doubles-and-properties": ["unit-testing"],
+    "tcp-deep-dive": ["tcp-ip-stack"],
+    "udp-and-multicast": ["tcp-ip-stack"],
+    "socket-programming": ["tcp-deep-dive", "udp-and-multicast", "io-models-and-epoll"],
+    "order-book-design": ["markets-and-orders"],
+    "market-data-pipelines": ["udp-and-multicast", "order-book-design"],
+    "cache-friendly-structures": ["memory-hierarchy", "cache-mechanics"],
+    "alignment-and-padding": ["memory-hierarchy"],
+    "lock-free-and-wait-free": ["atomics-and-ordering"],
+    "trading-system-design": ["system-design-method"],
+    "python-for-interviews": ["python-essentials", "pandas-for-market-data"],
+    "sql-joins": ["sql-queries"],
+    "sql-window-functions": ["sql-queries"],
+    "options-basics": ["markets-and-orders", "expected-value"],
+    "black-scholes-and-greeks": ["options-basics", "variance-and-distributions"],
+    "market-making-and-risk": ["markets-and-orders"],
+    "estimation-and-testing": ["variance-and-distributions"],
+    "linear-regression": ["variance-and-distributions", "estimation-and-testing"],
+    "regression-in-practice": ["linear-regression"],
+    "overfitting-and-validation": ["estimation-and-testing"],
+    "time-series-basics": ["variance-and-distributions", "linear-regression"],
+    "backtesting-mistakes": ["market-making-and-risk"],
+    "kernel-bypass": ["socket-programming"],
+    "simd": ["branch-prediction"],
+    "aba-and-reclamation": ["lock-free-and-wait-free"],
+    "numa": ["memory-hierarchy", "virtual-memory-hardware"],
+    "network-hardware-and-time-sync": ["tcp-ip-stack"],
+    "concepts-and-compile-time": ["templates"],
+    "interfaces-and-design": ["object-lifetime", "dispatch-costs"],
+    "expected-and-error-handling": ["object-lifetime", "move-semantics"],
+    "ranges-and-views": ["stl-internals"],
+    "packet-analysis": ["tcp-deep-dive", "udp-and-multicast"],
+    "sql-indexes-and-plans": ["sql-queries"],
+    "sql-transactions-and-schemas": ["sql-queries"],
+    "numerical-methods": ["options-basics"],
+    "stochastic-calculus": ["random-walks-and-markov-chains", "black-scholes-and-greeks"],
+    "build-systems-and-scripting": ["compilation-and-linking"]
+  }
+}

@@ -4,7 +4,7 @@ The reader is preparing for C++ systems and quant developer interviews at HFT fi
 
 ## Lessons
 
-`learn/tracks.json` lists the tracks, and the lessons in each, in order. Each lesson is a folder, `learn/<slug>/`. `learn/atomics-and-ordering` is the model to follow.
+`learn/tracks.json` lists the tracks, and the lessons in each, by topic. `learn/path.json` sets the Roadmap: see below. Each lesson is a folder, `learn/<slug>/`. `learn/atomics-and-ordering` is the model to follow.
 
 | File | Contents |
 |---|---|
@@ -28,6 +28,16 @@ A check is either multiple choice (2 to 4 options, one correct, each with `why`)
 ```
 
 Ids start with the lesson's slug. Readers can type `3/8`, `0.375` or `37.5%`. Without a `tolerance`, whole numbers must be exact, and others must be within 0.5%. Checks should make the reader think, not repeat a sentence from the lesson.
+
+### The Roadmap
+
+`learn/path.json` has every lesson once, in the order to study them. `npm test` checks it.
+
+- `stages` lists the lessons. `first` has the drills and problems to do if time is short. Each must belong to a lesson in that stage or an earlier one.
+- `interviews` puts every mock interview `after` a lesson. For an interview that changes, more than half of the lessons it uses must come first. A few surprises are fine.
+- `needs` lists what each lesson depends on. A lesson can't come before one it needs.
+
+When you add a lesson or an interview, add it here too. A lesson that's missing still shows at the end of the Roadmap, but the test fails.
 
 ## Drills
 

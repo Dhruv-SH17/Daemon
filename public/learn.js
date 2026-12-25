@@ -1,29 +1,57 @@
 import { api, capital, h, issueList, markdown, plural, shuffled, toast } from './util.js';
+import { readiness, startInterview } from './roadmap.js';
 
 const minutes = (n) => (n ? `${n} min` : '');
+const hours = (m) => `${Math.round(m / 60)} hours`;
+const time = (items) => items.reduce((sum, x) => sum + (x.estimatedMinutes ?? 20), 0);
+const CHECK_MINUTES = 2.5; // as in lib/overview.js
+const study = (lessons, drills) => lessons.reduce((sum, l) => sum + (l.minutes ?? 10) + l.checkCount * CHECK_MINUTES, 0) + time(drills);
 
-export async function learnHome() {
-  const { tracks, issues } = await api('GET', '/api/learn');
-  const all = tracks.flatMap((t) => t.lessons);
+const interviewRow = (i, navigate) => h('li', { class: 'interview' },
+  h('span', { class: `state state-${i.done ? 'done' : 'new'}` }, i.done ? 'Taken' : 'Interview'),
+  h('div', { class: 'what' }, h('strong', {}, i.title), h('p', {}, i.summary)),
+  h('span', { class: i.done || i.left ? '' : 'good' }, i.done ? '' : readiness(i)),
+  i.type === 'stories' ? h('a', { class: 'button', href: '/mock/stories' }, 'Open')
+    : h('button', { type: 'button', onclick: () => startInterview(i, i, navigate), 'aria-label': `Start: ${i.title}` }, 'Start'));
+
+export async function learnHome({ navigate }) {
+  const { tracks, stages, interviews, issues } = await api('GET', '/api/learn');
+  // Links to a track, such as /roadmap#sql, open the list by topic.
+  const byTopic = new URLSearchParams(location.search).get('order') === 'topic' || tracks.some((t) => `#${t.id}` === location.hash);
+  const all = stages.flatMap((s) => s.lessons);
+  const list = (lessons, placed = []) => h('ol', { class: 'problem-list lessons' }, lessons.map((l) => [h('li', {},
+    h('span', { class: `state state-${l.status}` }, capital(l.status)),
+    h('div', { class: 'what' }, h('a', { href: `/learn/${l.slug}` }, l.title), h('p', {}, l.summary)),
+    h('span', {}, l.drillCount ? `${l.drillsSolved} of ${plural(l.drillCount, 'drill')}` : ''),
+    h('span', { class: 'minutes' }, minutes(l.minutes))),
+    placed.filter((i) => i.after === l.slug).map((i) => interviewRow(i, navigate))]));
+  const links = (kind, items) => items.map((x, i) => [i ? ', ' : '', h('a', { href: `/${kind}/${x.slug}` }, x.title), x.status === 'solved' ? ' (solved)' : '']);
+  const stage = (s, i) => h('section', { class: 'track', id: `stage-${s.id}` },
+    h('h2', {}, `${i + 1}. ${s.title}`), h('p', {}, s.summary),
+    h('p', {}, `${s.lessons.filter((l) => l.status === 'done').length} of ${plural(s.lessons.length, 'lesson')} done. `,
+      `About ${hours(study(s.lessons, s.first.drills) + time(s.first.problems))} for the lessons and what to do first, or ${hours(study(s.lessons, s.drills) + time(s.first.problems))} with every drill.`),
+    s.first.drills.length + s.first.problems.length > 0 && h('details', { class: 'first' }, h('summary', {}, 'What to do first if time is short'),
+      s.first.drills.length > 0 && h('p', {}, h('strong', {}, 'Drills: '), links('drills', s.first.drills)),
+      s.first.problems.length > 0 && h('p', {}, h('strong', {}, 'Problems: '), links('problems', s.first.problems))),
+    list(s.lessons, interviews));
   const next = all.find((l) => l.status !== 'done');
+  const ready = interviews.find((i) => !i.left && !i.done);
   const el = h('div', { class: 'page' },
-    h('h1', {}, 'Learn'),
+    h('h1', {}, 'Roadmap'),
     all.length
       ? h('p', {}, 'Each lesson has a short explanation, a few checks and coding drills. A lesson is done when the checks are right and the drills are solved. ',
         `${all.filter((l) => l.status === 'done').length} of ${plural(all.length, 'lesson')} done.`)
       : h('p', { class: 'muted' }, 'There are no lessons yet.'),
     next && h('p', {}, h('a', { class: 'button primary', href: `/learn/${next.slug}` }, `${next.status === 'started' ? 'Continue' : 'Start'}: ${next.title}`)),
-    tracks.map((t) => h('section', { class: 'track', id: t.id },
-      h('h2', {}, t.title), h('p', {}, t.summary),
-      h('ol', { class: 'problem-list lessons' }, t.lessons.map((l) => h('li', {},
-        h('span', { class: `state state-${l.status}` }, capital(l.status)),
-        h('div', { class: 'what' }, h('a', { href: `/learn/${l.slug}` }, l.title), h('p', {}, l.summary)),
-        h('span', {}, l.drillCount ? `${l.drillsSolved} of ${plural(l.drillCount, 'drill')}` : ''),
-        h('span', { class: 'minutes' }, minutes(l.minutes))))))),
+    ready && h('p', { class: 'good' }, `You're ready for an interview: ${ready.title}.`),
+    h('p', {}, byTopic
+      ? ['Lessons by topic. ', h('a', { href: '/roadmap' }, 'Show them in roadmap order')]
+      : ['In order for a trading firm interview: the likeliest topics first, and each lesson after the ones it needs. Interviews come once you\'ve covered most of what they ask, so expect a few surprises. ', h('a', { href: '/roadmap?order=topic' }, 'Show them by topic')]),
+    byTopic ? tracks.map((t) => h('section', { class: 'track', id: t.id }, h('h2', {}, t.title), h('p', {}, t.summary), list(t.lessons))) : stages.map(stage),
     issueList(issues));
   // The router scrolls to the top first, so go to a linked track afterwards.
   if (location.hash) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
-  return { title: 'Learn', el };
+  return { title: 'Roadmap', el };
 }
 
 // One question. It keeps its last answer, and can be tried again unless `retry` is false.
@@ -95,16 +123,17 @@ export const itemList = (kind, items) => h('ol', { class: 'problem-list items' }
   h('span', {}, capital(p.difficulty)),
   h('span', { class: 'minutes' }, minutes(p.estimatedMinutes)))));
 
-export async function lessonPage({ params: [slug] }) {
+export async function lessonPage({ params: [slug], navigate }) {
   const lesson = await api('GET', `/api/learn/${slug}`);
   const el = h('article', { class: 'page lesson' },
     h('h1', {}, lesson.title),
     h('p', { class: 'facts' }, h('span', { class: `state state-${lesson.status}` }, capital(lesson.status)),
-      h('a', { href: '/learn' }, lesson.track), lesson.minutes && h('span', {}, `About ${lesson.minutes} minutes to read`)),
+      h('a', { href: '/roadmap' }, lesson.track), lesson.minutes && h('span', {}, `About ${lesson.minutes} minutes to read`)),
     markdown(lesson.text),
     lesson.checks.length > 0 && h('section', {}, h('h2', {}, 'Check yourself'), h('ol', { class: 'checks' }, lesson.checks.map((c, i) => check(c, i + 1)))),
     lesson.drills.length > 0 && h('section', {}, h('h2', {}, 'Drills'), itemList('drills', lesson.drills)),
     lesson.problems.length > 0 && h('section', {}, h('h2', {}, 'Full problems that use this'), itemList('problems', lesson.problems)),
+    lesson.interviews.length > 0 && h('section', {}, h('h2', {}, 'Next on the roadmap: an interview'), h('ol', { class: 'problem-list lessons' }, lesson.interviews.map((i) => interviewRow(i, navigate)))),
     h('nav', { class: 'lesson-nav', 'aria-label': 'Lessons' },
       lesson.previous && h('a', { href: `/learn/${lesson.previous.slug}` }, `Previous: ${lesson.previous.title}`),
       lesson.next && h('a', { href: `/learn/${lesson.next.slug}` }, `Next: ${lesson.next.title}`)));

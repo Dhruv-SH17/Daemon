@@ -13,7 +13,8 @@ import { practise, questionHome, wrongAnswers } from './questions.js';
 
 const PAGES = [
   [/^\/$/, dashboard],
-  [/^\/learn$/, learnHome],
+  [/^\/roadmap$/, learnHome],
+  [/^\/learn$/, learnHome], // its old address
   [/^\/learn\/([^/]+)$/, lessonPage],
   [/^\/drills\/([^/]+)$/, (page) => problemPage({ ...page, kind: 'drills' })],
   [/^\/problems$/, problemList],
@@ -41,7 +42,7 @@ async function show({ scroll = 0, focus = true } = {}) {
   const { signal } = current = new AbortController();
   const path = location.pathname;
   for (const a of document.querySelectorAll('[data-section]')) {
-    if (path === a.dataset.section || path.startsWith(`${a.dataset.section}/`)) a.setAttribute('aria-current', 'page');
+    if (a.dataset.section.split(' ').some((s) => path === s || path.startsWith(`${s}/`))) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   const slow = setTimeout(() => { if (!signal.aborted) main.replaceChildren(h('p', { class: 'page muted' }, 'Loading…')); }, 200);

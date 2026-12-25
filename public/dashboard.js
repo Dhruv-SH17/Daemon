@@ -4,7 +4,7 @@ import { api, bar, byName, capital, confirmDialog, DIFFICULTIES, h, issueList, p
 const progressRow = (label, done, total, href) => h('li', {},
   h('a', { href }, label), bar(done, total), h('span', { class: 'num' }, `${done} of ${total}`));
 
-function nextUp(problems, questions, lessons, review, stages) {
+function nextUp(problems, questions, lessons, review, stages, interview) {
   const lesson = lessons.find((l) => l.status !== 'done');
   const active = problems.filter((p) => p.status === 'attempted').sort((a, b) => b.lastAt - a.lastAt)[0];
   const problem = active ?? problems.find((p) => p.status === 'new');
@@ -12,7 +12,7 @@ function nextUp(problems, questions, lessons, review, stages) {
   const started = unanswered < questions.length;
   const stage = stages.some((s) => s.status !== 'new') && stages.find((s) => s.status !== 'solved'); // only once it's begun
   const due = review.quickDue + review.drillsDue;
-  if (!lesson && !problem && !unanswered && !due && !stage) {
+  if (!interview && !lesson && !problem && !unanswered && !due && !stage) {
     return h('p', {}, problems.length || questions.length
       ? "You've finished everything. Practise the weak topics below, or go back over your wrong answers."
       : 'There are no problems or questions yet.');
@@ -26,6 +26,10 @@ function nextUp(problems, questions, lessons, review, stages) {
       h('p', { class: 'label' }, lesson.status === 'started' ? 'Continue' : 'Next lesson'),
       h('a', { class: 'big-link', href: `/learn/${lesson.slug}` }, lesson.title),
       h('p', { class: 'muted' }, lesson.summary)),
+    interview && h('div', {},
+      h('p', { class: 'label' }, 'Ready for an interview'),
+      h('a', { class: 'big-link', href: interview.type === 'stories' ? '/mock/stories' : '/mock' }, interview.title),
+      h('p', { class: 'muted' }, interview.summary)),
     problem && h('div', {},
       h('p', { class: 'label' }, active ? 'Continue' : 'Next problem'),
       h('a', { class: 'big-link', href: `/problems/${problem.slug}` }, problem.title),
@@ -41,8 +45,8 @@ function nextUp(problems, questions, lessons, review, stages) {
 }
 
 export async function dashboard({ navigate }) {
-  const [{ problems, issues: pi }, { questions, issues: qi }, { tracks, issues: li }, review, { stages, issues: si }, { exercises, issues: di }] = await Promise.all([api('GET', '/api/problems'), api('GET', '/api/mcq'), api('GET', '/api/learn'), api('GET', '/api/review'), api('GET', '/api/project'), api('GET', '/api/debugging')]);
-  const lessons = tracks.flatMap((t) => t.lessons);
+  const [{ problems, issues: pi }, { questions, issues: qi }, { stages: path, interviews, issues: li }, review, { stages, issues: si }, { exercises, issues: di }] = await Promise.all([api('GET', '/api/problems'), api('GET', '/api/mcq'), api('GET', '/api/learn'), api('GET', '/api/review'), api('GET', '/api/project'), api('GET', '/api/debugging')]);
+  const lessons = path.flatMap((s) => s.lessons); // in the order to study them
   const solved = problems.filter((p) => p.status === 'solved');
   const answered = questions.filter((q) => q.attempts.length);
   const wrong = answered.filter((q) => !q.attempts.at(-1).correct);
@@ -69,10 +73,10 @@ export async function dashboard({ navigate }) {
 
   const el = h('div', { class: 'page' },
     h('h1', { class: 'visually-hidden' }, 'Dashboard'),
-    nextUp(problems, questions, lessons, review, stages),
+    nextUp(problems, questions, lessons, review, stages, interviews.find((i) => !i.left && !i.done)),
     lessons.length > 0 && h('section', {},
-      h('h2', {}, 'Lessons'),
-      h('ul', { class: 'progress-list' }, tracks.map((t) => progressRow(t.title, t.lessons.filter((l) => l.status === 'done').length, t.lessons.length, `/learn#${t.id}`)))),
+      h('h2', {}, 'Roadmap'),
+      h('ul', { class: 'progress-list' }, path.map((t) => progressRow(t.title, t.lessons.filter((l) => l.status === 'done').length, t.lessons.length, `/roadmap#stage-${t.id}`)))),
     stages.length + exercises.length > 0 && h('section', {},
       h('h2', {}, 'Larger code'),
       h('ul', { class: 'progress-list' },

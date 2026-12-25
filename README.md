@@ -6,7 +6,7 @@
 
 Daemon is a local website with:
 
-- **103 lessons** in 15 tracks, from object lifetime to system design. Each has a short explanation, quick checks and links to drills. There are 593 checks and 274 drills, which are small coding exercises marked by the same judge.
+- **103 lessons** in 15 tracks, from object lifetime to system design. Each has a short explanation, quick checks and links to drills. There are 593 checks and 275 drills, which are small coding exercises marked by the same judge.
 - **82 coding problems**: 65 in C++, from smart pointers to lock-free queues and a matching engine, 11 in Python, on market data and option pricing, and 6 in SQL. In a few, you write the tests, and they have to catch broken versions. Each has starter code, clear requirements, hints, related practice links, and an editorial with a full solution. The judge checks for wrong answers, memory errors, leaks, undefined behaviour, data races and slow code.
 - **A project** in six stages: a trading system that reads market data, keeps order books, quotes, controls its risk and measures its own latency. Each stage builds on your code from the ones before.
 - **Six debugging exercises**, each with 300 to 500 lines of somebody else's code. You review it, compare your notes with what's really wrong, then fix it.
@@ -46,7 +46,7 @@ It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linu
 
 ## Using it
 
-1. Read a lesson, answer its checks and do its drills. Or go straight to a problem.
+1. Open the Roadmap. Read the next lesson, answer its checks and do its drills. Or go straight to a problem.
 2. For a drill or problem, write your answer in the editor. It saves as you type.
 3. **Run** checks the sample tests. **Submit** checks everything.
 4. If you're stuck, reveal the hints one at a time. The editorial asks you to confirm before it opens, until you've solved the problem.
@@ -64,6 +64,10 @@ It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linu
 
 A lesson is done when its checks are right and its drills are solved.
 
+The **Roadmap** puts every lesson in one order for a trading firm interview. The likeliest topics come first, and each lesson comes after the ones it needs. Its six stages are foundations, core interview topics, Linux and performance, trading systems, Python with data and markets, and depth. Each stage says how long it takes, and which drills and problems to do first if time is short.
+
+The mock interviews are on the Roadmap too, each at the point where you've covered most of what it asks. You can start one early, but the site checks that you mean to. A link at the top shows the lessons by topic instead.
+
 | Track | Lessons | Checks | Drills | About |
 |---|---|---|---|---|
 | C++ | 13 | 54 | 40 | Object lifetime, ownership, templates and what the compiler does with your code. |
@@ -76,13 +80,13 @@ A lesson is done when its checks are right and its drills are solved.
 | Statistics and research | 6 | 36 | 11 | Regression, time series and backtests, and the ways that each can fool you. |
 | Operating systems and Linux | 9 | 54 | 24 | What the kernel does for you, what it costs, and how to keep it out of the way. |
 | Networking | 7 | 41 | 22 | From an Ethernet frame to a strategy, and every delay on the way. |
-| Python and tools | 8 | 46 | 16 | Measuring, debugging, building and scripting. |
+| Python and tools | 8 | 46 | 17 | Measuring, debugging, building and scripting. |
 | SQL and databases | 5 | 25 | 11 | Asking a database the right question, and knowing why the answer was slow or wrong. |
 | Testing and code design | 4 | 21 | 11 | Code that other people can trust, change and review. |
 | Maths for quants | 3 | 16 | 5 | The linear algebra, numerical methods and stochastic calculus that quant interviews lean on. |
 | System design and the interview | 6 | 28 | 13 | Designing whole systems, and showing your thinking while you do it. |
 
-A few drills belong to two lessons, so the drills add up to slightly more than 274.
+A few drills belong to two lessons, so the drills add up to slightly more than 275.
 
 ## Review
 
@@ -322,7 +326,7 @@ Set these as environment variables before `npm start`. In PowerShell, for exampl
 | `server.js`, `lib/` | Web server, content loading and saved progress |
 | `public/` | The site: plain JavaScript modules and CSS, with no build step |
 | `judge/` | `judge.py` compiles and runs answers. `harness.hpp` and `harness.py` are the test frameworks |
-| `learn/` | One folder per lesson, and `tracks.json`, which orders them |
+| `learn/` | One folder per lesson, `tracks.json`, which groups them by topic, and `path.json`, which sets the Roadmap |
 | `drills/` | One folder per drill |
 | `project/` | One folder per stage of the trading system, and the headers that they share |
 | `templates/` | The CMake files and replay program that the exported project starts from |

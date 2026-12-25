@@ -1,4 +1,5 @@
 import { interviewList } from './interview.js';
+import { readiness, startInterview } from './roadmap.js';
 import { api, capital, confirmDialog, formatDate, h, markdown, plural, shuffled, toast } from './util.js';
 
 // Shows the time left, and calls `onEnd` once when it runs out.
@@ -22,24 +23,19 @@ const score = (m) => [m.questions && `${m.questionsRight} of ${plural(m.question
   m.exercises && `${m.exercisesSolved} of ${plural(m.exercises, 'exercise')} solved`].filter(Boolean).join(', ');
 
 export async function mockHome({ navigate }) {
-  const [{ kinds, mocks }, changing] = await Promise.all([api('GET', '/api/mocks'), interviewList({ navigate })]);
+  const [{ kinds, mocks }, { interviews: placed }] = await Promise.all([api('GET', '/api/mocks'), api('GET', '/api/learn')]);
+  const changing = await interviewList({ navigate, placed });
   const active = mocks.find((m) => !m.finishedAt);
-  async function start(kind) {
-    try {
-      const { id } = await api('POST', '/api/mocks', { kind });
-      navigate(`/mock/${id}`);
-    } catch (e) {
-      toast(e.message);
-    }
-  }
+  const at = (k) => placed.find((i) => i.type === 'mock' && i.id === k.id);
   const past = mocks.filter((m) => m.finishedAt);
   const el = h('div', { class: 'page' },
     h('h1', {}, 'Mock interviews'),
     h('p', {}, "The clock keeps running once you start. Hints and solutions are hidden, code starts from the starter file, and answers are marked at the end. Talk through your thinking aloud as you go: it's half of what an interviewer listens to."),
+    h('p', {}, 'The ', h('a', { href: '/roadmap' }, 'roadmap'), ' shows when to take each one.'),
     active && h('p', {}, h('a', { class: 'button primary', href: `/mock/${active.id}` }, `Continue: ${active.title}`)),
     h('ul', { class: 'problem-list mocks' }, kinds.map((k) => h('li', {},
-      h('div', { class: 'what' }, h('strong', {}, k.title), h('p', {}, k.summary)),
-      h('button', { type: 'button', disabled: Boolean(active), onclick: () => start(k.id), 'aria-label': `Start: ${k.title}` }, 'Start')))),
+      h('div', { class: 'what' }, h('strong', {}, k.title), h('p', {}, k.summary), at(k) && h('p', { class: 'muted' }, readiness(at(k)))),
+      h('button', { type: 'button', disabled: Boolean(active), onclick: () => startInterview({ type: 'mock', ...k }, at(k), navigate), 'aria-label': `Start: ${k.title}` }, 'Start')))),
     changing,
     h('section', {}, h('h2', {}, 'Behavioural questions'),
       h('p', {}, 'Write down your stories, and practise telling them against the clock.'),
