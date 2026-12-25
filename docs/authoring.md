@@ -39,6 +39,8 @@ Ids start with the lesson's slug. Readers can type `3/8`, `0.375` or `37.5%`. Wi
 
 When you add a lesson or an interview, add it here too. A lesson that's missing still shows at the end of the Roadmap, but the test fails.
 
+`priority` in the same file is for the interview plan on the dashboard. It groups the lessons most likely to come up, with the most important first in each group, and has the problems and interviews to do with each group. A lesson brings along the ones it needs, so those don't have to be listed.
+
 ## Drills
 
 A drill is a small coding exercise in `drills/<slug>/`. It has the same files as a problem (below), with these differences:

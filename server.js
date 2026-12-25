@@ -14,9 +14,11 @@ import { interviewPlaces } from './lib/path.js';
 import { createMocks } from './lib/mocks.js';
 import { lessonProgress, own, problemProgress } from './lib/progress.js';
 import { asMap, stageFiles } from './lib/project.js';
-import { drillSchedule, plan, quickSchedule } from './lib/review.js';
+import { daysAfter, drillSchedule, plan, quickSchedule } from './lib/review.js';
 import { createStore } from './lib/store.js';
 import { createStories } from './lib/stories.js';
+import { search } from './lib/search.js';
+import { dayFrom, studyPlan } from './lib/study-plan.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -25,6 +27,7 @@ const PORT = Number(process.env.PORT || 4173);
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const MAX_BODY = 512 * 1024;
 const MAX_CODE = 200_000;
+const MAX_NOTE = 20_000;
 const JUDGE_DEADLINE_MS = 10 * 60_000;
 
 const content = createContent(ROOT);
@@ -375,6 +378,16 @@ const interviews = createInterviews({ dir: path.join(ROOT, 'interviews'), store,
 const stories = createStories({ file: path.join(ROOT, 'behavioural', 'questions.json'), store, fail });
 const roadmapInterviews = (learn) => interviewPlaces(learn, { mocks, interviews, store });
 
+async function planView() {
+  const lists = [content.lessons(), content.drills(), content.problems(), content.exercises(), content.stages(), content.questions()];
+  const [learn, ...rest] = await Promise.all(lists);
+  const places = await roadmapInterviews(learn);
+  const data = store.read();
+  if (!data.plan) return { plan: null };
+  const [drills, problems, exercises, stages, questions] = rest.map((x) => x.list);
+  return { plan: studyPlan({ learn, places, drills, problems, exercises, stages, questions, data }) };
+}
+
 // Keys are "METHOD /path", where ":x" matches one path segment.
 const routes = {
   'GET /api/problems': async () => {
@@ -412,12 +425,40 @@ const routes = {
     const pick = (kind, { list }, slugs) => codeSummaries(kind, list, slugs, data);
     const link = (l) => (l ? { slug: l.slug, title: l.title } : null);
     return {
-      ...lessonSummary(lesson, data), text: lesson.text, track: tracks.find((t) => t.lessons.includes(lesson)).title,
+      ...lessonSummary(lesson, data), text: lesson.text, note: own(data.notes, slug)?.text ?? '', track: tracks.find((t) => t.lessons.includes(lesson)).title,
       checks: lesson.checks.map((c) => checkView(c, own(data.checks, c.id)?.attempts ?? [])),
       drills: pick('drills', drills, lesson.drills), problems: pick('problems', problems, lesson.problems),
       previous: link(all[at - 1]), next: link(all[at + 1]),
       interviews: learn.interviews.some((i) => i.after === slug) ? (await roadmapInterviews(learn)).filter((i) => i.after === slug) : [],
     };
+  },
+  'PUT /api/notes/:slug': async ({ slug }, { text }) => {
+    if (typeof text !== 'string') throw new HttpError(400, 'text must be a string');
+    if (text.length > MAX_NOTE) throw new HttpError(413, `Notes are limited to ${MAX_NOTE.toLocaleString('en-GB')} characters for each lesson`);
+    if (!allLessons(await content.lessons()).some((l) => l.slug === slug)) throw new HttpError(404, 'No such lesson');
+    store.update((data) => {
+      if (text.trim()) (data.notes ??= {})[slug] = { text, at: Date.now() };
+      else if (data.notes) delete data.notes[slug];
+    });
+    return {};
+  },
+  'GET /api/plan': () => planView(),
+  'PUT /api/plan': async (_, { date, hours }) => {
+    if (date === null) {
+      store.update((data) => { delete data.plan; });
+      return { plan: null };
+    }
+    const at = typeof date === 'string' ? dayFrom(date) : null;
+    if (at === null || at < daysAfter(Date.now(), 0) || at > daysAfter(Date.now(), 730)) throw new HttpError(400, 'Choose a date from today, up to two years ahead');
+    if (typeof hours !== 'number' || !(hours >= 0.5 && hours <= 16)) throw new HttpError(400, 'Hours a day must be from half an hour to 16');
+    store.update((data) => { data.plan = { date, hours }; });
+    return planView();
+  },
+  'POST /api/search': async (_, { q }) => {
+    if (typeof q !== 'string' || q.length > 200) throw new HttpError(400, 'q must be a string of up to 200 characters');
+    const [learn, ...rest] = await Promise.all([content.lessons(), content.drills(), content.problems(), content.exercises(), content.stages()]);
+    const [drills, problems, exercises, stages] = rest.map((x) => x.list);
+    return { results: search(q, { lessons: allLessons(learn), drills, problems, exercises, stages, interviews: await roadmapInterviews(learn), notes: store.read().notes }) };
   },
   'POST /api/checks/:id/answer': async ({ id }, { answer }) => {
     const c = allLessons(await content.lessons()).flatMap((l) => l.checks).find((x) => x.id === id);

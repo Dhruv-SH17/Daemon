@@ -8,6 +8,7 @@ import { problemList } from './problems.js';
 import { problemPage } from './problem.js';
 import { projectHome } from './project.js';
 import { reviewPage } from './review.js';
+import { setUpSearch } from './search.js';
 import { storiesPage } from './stories.js';
 import { practise, questionHome, wrongAnswers } from './questions.js';
 
@@ -93,6 +94,8 @@ async function showNotice() {
     onclick: async () => { await api('POST', '/api/progress/dismiss-notice', {}).catch(() => {}); box.replaceChildren(); },
   }, 'Dismiss')] : []));
 }
+
+setUpSearch(navigate);
 
 // The default theme follows the system. style.css has the colours of the others.
 const themeMenu = document.getElementById('theme');

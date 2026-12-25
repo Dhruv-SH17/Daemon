@@ -1,17 +1,21 @@
+import { planSection } from './plan.js';
 import { RECENT, topicStats, WEAK_BELOW } from './topics.js';
 import { api, bar, byName, capital, confirmDialog, DIFFICULTIES, h, issueList, plural, toast, topicName } from './util.js';
 
 const progressRow = (label, done, total, href) => h('li', {},
   h('a', { href }, label), bar(done, total), h('span', { class: 'num' }, `${done} of ${total}`));
 
-function nextUp(problems, questions, lessons, review, stages, interview) {
-  const lesson = lessons.find((l) => l.status !== 'done');
+// With a plan for the interview, that says what's next, so only things already begun are listed here.
+function nextUp(problems, questions, lessons, review, stages, interview, planned) {
+  const lesson = !planned && lessons.find((l) => l.status !== 'done');
   const active = problems.filter((p) => p.status === 'attempted').sort((a, b) => b.lastAt - a.lastAt)[0];
-  const problem = active ?? problems.find((p) => p.status === 'new');
+  const problem = active ?? (!planned && problems.find((p) => p.status === 'new'));
   const unanswered = questions.filter((q) => !q.attempts.length).length;
   const started = unanswered < questions.length;
   const stage = stages.some((s) => s.status !== 'new') && stages.find((s) => s.status !== 'solved'); // only once it's begun
-  const due = review.quickDue + review.drillsDue;
+  const due = planned ? 0 : review.quickDue + review.drillsDue;
+  if (planned) interview = null;
+  if (planned && !problem && !unanswered && !stage) return null;
   if (!interview && !lesson && !problem && !unanswered && !due && !stage) {
     return h('p', {}, problems.length || questions.length
       ? "You've finished everything. Practise the weak topics below, or go back over your wrong answers."
@@ -45,7 +49,7 @@ function nextUp(problems, questions, lessons, review, stages, interview) {
 }
 
 export async function dashboard({ navigate }) {
-  const [{ problems, issues: pi }, { questions, issues: qi }, { stages: path, interviews, issues: li }, review, { stages, issues: si }, { exercises, issues: di }] = await Promise.all([api('GET', '/api/problems'), api('GET', '/api/mcq'), api('GET', '/api/learn'), api('GET', '/api/review'), api('GET', '/api/project'), api('GET', '/api/debugging')]);
+  const [{ problems, issues: pi }, { questions, issues: qi }, { stages: path, interviews, issues: li }, review, { stages, issues: si }, { exercises, issues: di }, { plan }] = await Promise.all([api('GET', '/api/problems'), api('GET', '/api/mcq'), api('GET', '/api/learn'), api('GET', '/api/review'), api('GET', '/api/project'), api('GET', '/api/debugging'), api('GET', '/api/plan')]);
   const lessons = path.flatMap((s) => s.lessons); // in the order to study them
   const solved = problems.filter((p) => p.status === 'solved');
   const answered = questions.filter((q) => q.attempts.length);
@@ -57,7 +61,7 @@ export async function dashboard({ navigate }) {
   async function reset() {
     const ok = await confirmDialog({
       title: 'Reset all progress?',
-      text: 'This clears your code, submissions and answers, and starts again from nothing. Your behavioural stories are kept. A backup of the progress file is kept in the data folder.',
+      text: 'This clears your code, submissions and answers, and starts again from nothing. Your notes, behavioural stories and interview date are kept. A backup of the progress file is kept in the data folder.',
       action: 'Reset progress', danger: true,
     });
     if (!ok) return;
@@ -73,7 +77,8 @@ export async function dashboard({ navigate }) {
 
   const el = h('div', { class: 'page' },
     h('h1', { class: 'visually-hidden' }, 'Dashboard'),
-    nextUp(problems, questions, lessons, review, stages, interviews.find((i) => !i.left && !i.done)),
+    planSection(plan),
+    nextUp(problems, questions, lessons, review, stages, interviews.find((i) => !i.left && !i.done), plan?.days >= 0),
     lessons.length > 0 && h('section', {},
       h('h2', {}, 'Roadmap'),
       h('ul', { class: 'progress-list' }, path.map((t) => progressRow(t.title, t.lessons.filter((l) => l.status === 'done').length, t.lessons.length, `/roadmap#stage-${t.id}`)))),

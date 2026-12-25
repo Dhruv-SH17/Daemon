@@ -55,6 +55,23 @@
       }
     }
   ],
+  "priority": [
+    {
+      "title": "Comes up in nearly every interview",
+      "lessons": ["object-lifetime", "smart-pointers", "complexity-and-hashing", "memory-hierarchy", "threads-and-races", "interview-technique", "move-semantics", "stl-internals", "mutexes-and-condition-variables", "cache-mechanics", "two-pointers-and-windows", "undefined-behaviour", "dispatch-costs", "behavioural-interviews", "expected-value"],
+      "problems": ["unique-ptr", "lru-cache"], "interviews": ["stories/stories", "mock/coding"]
+    },
+    {
+      "title": "Comes up in most",
+      "lessons": ["atomics-and-ordering", "cache-coherency", "order-book-design", "heaps-and-intervals", "linked-lists-and-trees", "processes-and-threads", "virtual-memory-and-paging", "containers-from-scratch", "branch-prediction", "tcp-ip-stack", "udp-and-multicast", "binary-search", "trading-system-design", "templates", "memory-model", "unit-testing"],
+      "problems": ["ring-buffer", "blocking-queue", "spsc-queue"], "interviews": ["mock/systems", "mock/maths"]
+    },
+    {
+      "title": "Comes up in many",
+      "lessons": ["lock-free-and-wait-free", "profilers-and-counters", "graphs", "dynamic-programming", "concurrency-hazards", "io-models-and-epoll", "benchmarking", "system-calls-and-interrupts", "stacks-and-monotonic-structures", "betting-and-market-making-games", "cache-friendly-structures", "debuggers-and-sanitizers", "variance-and-distributions", "alignment-and-padding", "allocators", "mental-maths-and-estimation"],
+      "problems": ["sliding-window-max", "order-book"], "interviews": ["mock/full"]
+    }
+  ],
   "interviews": [
     { "type": "stories", "id": "stories", "after": "behavioural-interviews" },
     { "type": "changing", "id": "price-alerts", "after": "cache-coherency" },

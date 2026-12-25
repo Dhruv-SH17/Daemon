@@ -59,10 +59,11 @@ It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linu
 | Problem or drill page | Ctrl+Enter to run, Ctrl+Shift+Enter to submit, Escape then Tab to leave the editor |
 | Questions | 1 to 4 to answer, Enter for the next question |
 | Problem list | / to search |
+| Anywhere | Ctrl+K to search lessons, exercises, interviews and your notes |
 
 ## Lessons
 
-A lesson is done when its checks are right and its drills are solved.
+A lesson is done when its checks are right and its drills are solved. Each has a box for your own notes, which saves as you type.
 
 The **Roadmap** puts every lesson in one order for a trading firm interview. The likeliest topics come first, and each lesson comes after the ones it needs. Its six stages are foundations, core interview topics, Linux and performance, trading systems, Python with data and markets, and depth. Each stage says how long it takes, and which drills and problems to do first if time is short.
 
@@ -294,10 +295,11 @@ The judge is not a sandbox: your code runs with your own permissions. The server
 
 ## Progress
 
-Everything is in `data/progress.json`: your code, submissions, answers, mock interviews and stories. Copy that file to back it up.
+Everything is in `data/progress.json`: your code, submissions, answers, mock interviews, stories, notes and interview date.
 
-- **Reset progress**, at the bottom of the dashboard, keeps a copy as `data/progress.backup-<time>.json`. To go back to it, stop the server and rename it to `progress.json`.
-- If the file is ever damaged, it's kept as `data/progress.damaged-<time>.json`, and the site tells you.
+- **Backups** are made for you. Before your first change each day, the site copies the file to `data/backups/`, and deletes copies more than a week old. A copy stays longer if it has finished work that isn't anywhere else. To go back to one, stop the server, copy it over `data/progress.json`, and start again. They're on the same disk, so copy the `data` folder somewhere else now and then.
+- **Reset progress**, at the bottom of the dashboard, keeps your notes, stories and interview date, and a copy of the rest as `data/progress.backup-<time>.json`. To go back to it, stop the server and rename it to `progress.json`.
+- If the file is ever damaged, it's kept as `data/progress.damaged-<time>.json`, the newest backup is put back, and the site tells you.
 
 Hints shown, the timer, the theme, the layout and whether the firm logos show are kept in the browser.
 
@@ -316,13 +318,17 @@ npm run connect-claude
 Then quit Claude fully (right-click its icon next to the clock, then Quit) and open it again. The site doesn't have to be running.
 
 - Claude can only read. It can't change your progress, code or answers.
-- It can see your progress, weak topics, what's due and what's next, lessons, exercises, your latest submissions, wrong answers, finished interviews and behavioural stories.
+- It can see your progress, weak topics, what's due and what's next, lessons, exercises, your latest submissions, wrong answers, finished interviews, behavioural stories, notes and interview date.
 - It isn't given the answers to checks you haven't answered, or the solutions to code you haven't solved. While a timed interview is running, it can't open lessons, exercises or the interview.
 - What it reads goes to Anthropic, like anything else in a chat with Claude.
 
 If you move this folder, run the command again. To disconnect it, run `npm run connect-claude -- --remove`. Both keep a copy of the app's old settings.
 
 ### Planning your time
+
+Set your interview date and the hours you have each day on the dashboard. The site picks the topics most likely to come up that fit in the time, with the lessons they need, and lists what to do today and on each day after. It allows one and a half times the usual pace for new material, and leaves room for reviews. The plan is worked out again as you go, so if you miss a day it changes to fit. It also shows what there isn't time for.
+
+For a summary to use somewhere else:
 
 ```
 npm run overview

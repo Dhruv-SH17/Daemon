@@ -1,5 +1,6 @@
 import { api, capital, h, issueList, markdown, plural, shuffled, toast } from './util.js';
 import { withFirms } from './firms.js';
+import { noteBox } from './notes.js';
 import { readiness, startInterview } from './roadmap.js';
 
 const minutes = (n) => (n ? `${n} min` : '');
@@ -127,13 +128,14 @@ export const itemList = (kind, items) => h('ol', { class: 'problem-list items' }
   h('span', {}, capital(p.difficulty)),
   h('span', { class: 'minutes' }, minutes(p.estimatedMinutes)))));
 
-export async function lessonPage({ params: [slug], navigate }) {
+export async function lessonPage({ params: [slug], navigate, signal }) {
   const lesson = await api('GET', `/api/learn/${slug}`);
   const el = h('article', { class: 'page lesson' },
     h('h1', {}, lesson.title),
     h('p', { class: 'facts' }, h('span', { class: `state state-${lesson.status}` }, capital(lesson.status)),
       h('a', { href: '/roadmap' }, lesson.track), lesson.minutes && h('span', {}, `About ${lesson.minutes} minutes to read`)),
     markdown(lesson.text),
+    noteBox(slug, lesson.note, signal),
     lesson.checks.length > 0 && h('section', {}, h('h2', {}, 'Check yourself'), h('ol', { class: 'checks' }, lesson.checks.map((c, i) => check(c, i + 1)))),
     lesson.drills.length > 0 && h('section', {}, h('h2', {}, 'Drills'), itemList('drills', lesson.drills)),
     lesson.problems.length > 0 && h('section', {}, h('h2', {}, 'Full problems that use this'), itemList('problems', lesson.problems)),
