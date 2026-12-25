@@ -301,6 +301,8 @@ Everything is in `data/progress.json`: your code, submissions, answers, mock int
 
 Hints shown, the timer, the theme and the layout are kept in the browser.
 
+The menu at the top right changes the theme, for the site and for code. The default follows your system's light or dark setting. The others are Dracula, One Dark, Tokyo Night, Catppuccin Mocha and Gruvbox, which has a red accent.
+
 ### Planning your time
 
 ```

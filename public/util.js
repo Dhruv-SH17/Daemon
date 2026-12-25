@@ -1,7 +1,8 @@
 import { cppLanguage } from '@codemirror/lang-cpp';
 import { pythonLanguage } from '@codemirror/lang-python';
 import { SQLite } from '@codemirror/lang-sql';
-import { classHighlighter, highlightCode } from '@lezer/highlight';
+import { highlightCode } from '@lezer/highlight';
+import { highlighters } from './highlight.js';
 import DOMPurify from 'dompurify';
 import { Marked } from 'marked';
 
@@ -50,7 +51,7 @@ function highlightLines(code, language) {
   const lines = [h('span', { class: 'line' })];
   const put = (text, cls) => lines.at(-1).append(cls ? h('span', { class: cls }, text) : text);
   const lineBreak = () => { lines.at(-1).append('\n'); lines.push(h('span', { class: 'line' })); };
-  if (Object.hasOwn(PARSERS, language ?? '')) highlightCode(code, PARSERS[language].parse(code), classHighlighter, put, lineBreak);
+  if (Object.hasOwn(PARSERS, language ?? '')) highlightCode(code, PARSERS[language].parse(code), highlighters, put, lineBreak);
   else code.split('\n').forEach((l, i) => { if (i) lineBreak(); put(l); });
   return lines;
 }

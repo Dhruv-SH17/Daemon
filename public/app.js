@@ -94,23 +94,19 @@ async function showNotice() {
   }, 'Dismiss')] : []));
 }
 
-// Theme: follows the system until the user picks one.
-const THEMES = ['auto', 'light', 'dark'];
-const themeButton = document.getElementById('theme');
-const theme = () => document.documentElement.dataset.theme ?? 'auto';
-const labelTheme = () => { themeButton.textContent = `Theme: ${theme()}`; };
-themeButton.addEventListener('click', () => {
-  const next = THEMES[(THEMES.indexOf(theme()) + 1) % THEMES.length];
-  if (next === 'auto') {
+// The default theme follows the system. style.css has the colours of the others.
+const themeMenu = document.getElementById('theme');
+themeMenu.value = document.documentElement.dataset.theme ?? '';
+if (themeMenu.selectedIndex < 0) themeMenu.value = ''; // a saved theme that no longer exists
+themeMenu.addEventListener('change', () => {
+  if (themeMenu.value) {
+    document.documentElement.dataset.theme = themeMenu.value;
+    localStorage.setItem('theme', themeMenu.value);
+  } else {
     delete document.documentElement.dataset.theme;
     localStorage.removeItem('theme');
-  } else {
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem('theme', next);
   }
-  labelTheme();
 });
-labelTheme();
 
 history.scrollRestoration = 'manual';
 show({ focus: false });

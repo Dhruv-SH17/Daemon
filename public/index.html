@@ -25,7 +25,16 @@
       <a href="/mock" data-section="/mock">Mock interviews</a>
       <a href="/wrong" data-section="/wrong">Wrong answers</a>
     </nav>
-    <button id="theme" class="quiet" type="button"></button>
+    <select id="theme" aria-label="Theme">
+      <option value="">Default theme</option>
+      <option value="light">Default light</option>
+      <option value="dark">Default dark</option>
+      <option value="dracula">Dracula</option>
+      <option value="one-dark">One Dark</option>
+      <option value="tokyo-night">Tokyo Night</option>
+      <option value="catppuccin">Catppuccin Mocha</option>
+      <option value="gruvbox">Gruvbox (red)</option>
+    </select>
   </header>
   <div id="notice" role="status"></div>
   <main id="main" tabindex="-1"></main>

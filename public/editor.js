@@ -7,7 +7,7 @@ import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from '
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
 import { EditorState } from '@codemirror/state';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
-import { classHighlighter } from '@lezer/highlight';
+import { highlighters } from './highlight.js';
 
 const LANGUAGES = { cpp: ['C++', cpp], python: ['Python', python], sql: ['SQL', () => sql({ dialect: SQLite })] };
 
@@ -21,7 +21,7 @@ export function createEditor({ parent, text, onChange, language = 'cpp' }) {
         lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), history(), drawSelection(),
         indentUnit.of('    '), EditorState.tabSize.of(4), indentOnInput(), bracketMatching(), closeBrackets(),
         search({ top: true }), highlightSelectionMatches(),
-        support(), syntaxHighlighting(classHighlighter),
+        support(), highlighters.map((h) => syntaxHighlighting(h)),
         keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, indentWithTab]),
         EditorView.contentAttributes.of({ 'aria-label': `${name} code. Press Escape, then Tab, to leave the editor.`, spellcheck: 'false' }),
         EditorView.updateListener.of((u) => { if (u.docChanged) onChange(); }),
