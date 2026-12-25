@@ -10,7 +10,7 @@ Daemon is a local website with:
 - **82 coding problems**: 65 in C++, from smart pointers to lock-free queues and a matching engine, 11 in Python, on market data and option pricing, and 6 in SQL. In a few, you write the tests, and they have to catch broken versions. Each has starter code, clear requirements, hints, related practice links, and an editorial with a full solution. The judge checks for wrong answers, memory errors, leaks, undefined behaviour, data races and slow code.
 - **A project** in six stages: a trading system that reads market data, keeps order books, quotes, controls its risk and measures its own latency. Each stage builds on your code from the ones before.
 - **Six debugging exercises**, each with 300 to 500 lines of somebody else's code. You review it, compare your notes with what's really wrong, then fix it.
-- **100 multiple choice questions** on C++, concurrency, CPUs, Linux, networking and trading. Every option has an explanation, and the ones you get wrong go on a list to retry.
+- **200 multiple choice questions** on C++, data structures, algorithms, concurrency, CPUs, Linux, networking and trading. Every option has an explanation, and the ones you get wrong go on a list to retry.
 - **Review**, which brings back what you've answered or solved after a few days, then weeks and months. Mistakes come back the next day.
 - **Mock interviews** of five kinds, against the clock. Hints and solutions are hidden, and your answers are marked at the end.
 - **Behavioural interviews**: write your stories down, then practise 27 common questions aloud against a timer.
@@ -42,7 +42,59 @@ The Python problems, and the drills and debugging exercise in Python, also need 
 npm run setup-python
 ```
 
-It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linux it runs the judge directly, but that hasn't been tested. macOS isn't supported.
+It has been tested on Windows 11 with Node 26, and g++ 15 in WSL Ubuntu. On Linux it runs the judge directly. That has been tested on Ubuntu 26.04 with Node 24, with a few exercises. For a Mac, see below.
+
+### On a Mac
+
+The site doesn't run properly on macOS itself. The judge and some exercises need Linux, and `g++` on a Mac is really Apple's Clang. So run the whole site in a small Ubuntu virtual machine, and open it in your Mac's browser as usual. [Lima](https://lima-vm.io) does this for free. You need [Homebrew](https://brew.sh) and about 10 GB of disk space.
+
+The site has been tested on Ubuntu, but nobody has tried these steps on a real Mac yet.
+
+1. In the Mac's Terminal, install Lima, create the virtual machine and open a shell in it. The first start downloads Ubuntu, so it takes a few minutes.
+
+   ```
+   brew install lima
+   limactl start --name=daemon --cpus=4 --memory=6 --tty=false template:ubuntu-26.04
+   limactl shell daemon
+   ```
+
+2. You're now in Ubuntu. Install what the site needs:
+
+   ```
+   cd ~
+   sudo apt update
+   sudo apt install -y curl git g++ python3
+   curl -fsSL https://deb.nodesource.com/setup_24.x -o nodesource_setup.sh
+   sudo -E bash nodesource_setup.sh
+   sudo apt install -y nodejs
+   ```
+
+3. Still in Ubuntu, get the site and start it:
+
+   ```
+   git clone https://github.com/Dhruv-SH17/Daemon.git
+   cd Daemon
+   npm install
+   npm run setup-python
+   npm start
+   ```
+
+4. Open http://localhost:4173 in the Mac's browser. Lima passes it through to Ubuntu.
+
+To stop, press Ctrl+C, type `exit`, then run `limactl stop daemon`. To start again another day:
+
+```
+limactl start daemon
+limactl shell daemon
+cd ~/Daemon && npm start
+```
+
+A few things are different on a Mac:
+
+- **Your progress is inside the virtual machine**, in `~/Daemon/data`. `limactl delete daemon` deletes it too, so copy that folder out first.
+- **Four exercises need an Intel processor**: Sum with AVX2, Count a Byte with AVX2, Find the First Price Above a Limit and SIMD FIX Field Indexer. They won't compile on a Mac with Apple silicon (M1 or later). In the Test-and-Test-and-Set Spinlock problem, delete the `immintrin.h` line and use `std::this_thread::yield()` from `<thread>` where it asks for `_mm_pause()`. Questions and lessons describe x86-64 unless they say otherwise.
+- **Use Cmd or Ctrl** for running, submitting and searching.
+- **`npm run connect-claude` won't work**, because the Claude app is on the Mac and the site is in Ubuntu.
 
 ## Using it
 
@@ -295,10 +347,10 @@ The judge is not a sandbox: your code runs with your own permissions. The server
 
 ## Progress
 
-Everything is in `data/progress.json`: your code, submissions, answers, mock interviews, stories, notes and interview date.
+Everything is in `data/progress.json`: your code, submissions, answers, mock and real interviews, stories, notes and interview date.
 
 - **Backups** are made for you. Before your first change each day, the site copies the file to `data/backups/`, and deletes copies more than a week old. A copy stays longer if it has finished work that isn't anywhere else. To go back to one, stop the server, copy it over `data/progress.json`, and start again. They're on the same disk, so copy the `data` folder somewhere else now and then.
-- **Reset progress**, at the bottom of the dashboard, keeps your notes, stories and interview date, and a copy of the rest as `data/progress.backup-<time>.json`. To go back to it, stop the server and rename it to `progress.json`.
+- **Reset progress**, at the bottom of the dashboard, keeps your notes, stories, log of real interviews and interview date, and a copy of the rest as `data/progress.backup-<time>.json`. To go back to it, stop the server and rename it to `progress.json`.
 - If the file is ever damaged, it's kept as `data/progress.damaged-<time>.json`, the newest backup is put back, and the site tells you.
 
 Hints shown, the timer, the theme, the layout and whether the firm logos show are kept in the browser.
@@ -318,7 +370,7 @@ npm run connect-claude
 Then quit Claude fully (right-click its icon next to the clock, then Quit) and open it again. The site doesn't have to be running.
 
 - Claude can only read. It can't change your progress, code or answers.
-- It can see your progress, weak topics, what's due and what's next, lessons, exercises, your latest submissions, wrong answers, finished interviews, behavioural stories, notes and interview date.
+- It can see your progress, weak topics, what's due and what's next, lessons, exercises, your latest submissions, wrong answers, finished interviews, behavioural stories, log of real interviews, notes, interview date and the plan for each day.
 - It isn't given the answers to checks you haven't answered, or the solutions to code you haven't solved. While a timed interview is running, it can't open lessons, exercises or the interview.
 - What it reads goes to Anthropic, like anything else in a chat with Claude.
 
@@ -326,7 +378,15 @@ If you move this folder, run the command again. To disconnect it, run `npm run c
 
 ### Planning your time
 
-Set your interview date and the hours you have each day on the dashboard. The site picks the topics most likely to come up that fit in the time, with the lessons they need, and lists what to do today and on each day after. It allows one and a half times the usual pace for new material, and leaves room for reviews. The plan is worked out again as you go, so if you miss a day it changes to fit. It also shows what there isn't time for.
+Set your interview date and the hours you have each day on the dashboard. The site picks the topics most likely to come up that fit in the time, with the lessons they need, and lists what to do today and on each day after. It assumes that you're meeting each topic for the first time, so reading a lesson takes three times as long as the site says, and so does writing the code, with at least half an hour for any drill. A topic is a lesson, then the questions on it, then its first drill, which comes to between one and two and a half hours. There are never more than three new lessons in a day. A quarter of each later day is kept free for reviews and for what takes longer, and the last day before the interview has nothing new. Debugging exercises, the trading system and mock interviews are in the plan too, once you've covered what they need. The plan is worked out again as you go, so if you miss a day it changes to fit. It also shows what there isn't time for.
+
+### Logging real interviews
+
+After a real interview, open **Mock interviews**, then **Your real interviews**, or go to `/interviews`. Record the firm, the date, the round, each question you were asked and how it went. The site suggests lessons for each question from its words, without sending anything anywhere, and you can change them. The page then shows which topics keep coming up and how they went. Search finds your interviews and their questions.
+
+The log is kept when you reset your progress. If you've connected Claude, it can read the log and go through it with you.
+
+### An overview file
 
 For a summary to use somewhere else:
 
@@ -391,6 +451,7 @@ Anything unfinished is left out, and listed at the bottom of the dashboard.
 
 - **The judge couldn't run.** Check that `wsl -d Ubuntu -- g++ --version` and `wsl -d Ubuntu -- python3 --version` both work. If the distribution has another name (see `wsl -l`), set `WSL_DISTRO`. If WSL has stopped responding, run `wsl --shutdown` and try again.
 - **"NumPy and pandas aren't set up yet."** Run `npm run setup-python`.
+- **On a Mac, submissions fail or don't compile.** Run the site in Ubuntu, as [On a Mac](#on-a-mac) shows, not in macOS itself.
 - **The first run is slow.** WSL is starting. Later runs are quicker.
 - **Port already in use.** The site may already be running in another terminal. Otherwise set `PORT`, for example `$env:PORT=5000; npm start` in PowerShell.
 - **"Unknown host".** Use `localhost` or `127.0.0.1` in the address, not the computer's name.
