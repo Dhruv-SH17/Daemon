@@ -1,0 +1,12 @@
+{
+  "title": "The Main Factor",
+  "difficulty": "easy",
+  "topics": ["python", "numerics", "data"],
+  "summary": "Find the portfolio that explains most of the movement in a set of returns.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "`np.cov(returns, rowvar=False)` gives the covariance matrix. Its eigenvector with the largest eigenvalue is the answer.",
+    "`np.linalg.eigh` is for symmetric matrices. It sorts eigenvalues from smallest to largest, and puts the eigenvectors in columns.",
+    "An eigenvector times -1 is still an eigenvector, so choose the sign yourself."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Coroutine Tasks and an Event Loop",
+  "difficulty": "hard",
+  "order": 79,
+  "topics": ["language", "data-structures", "memory-management"],
+  "summary": "Write tasks that can wait for each other and for a timer, all on one thread.",
+  "estimatedMinutes": 70,
+  "hints": [
+    "Build `Task` first. Its promise needs the result, any exception, and the handle of whoever is waiting for it.",
+    "At the end of a task, `final_suspend` returns an awaiter. If its `await_suspend` returns a handle, that coroutine is resumed in place of this one, without using more stack.",
+    "Spawned tasks and sleeping ones can share one priority queue, ordered by time and then by a counter.",
+    "A spawned task has nobody waiting for it. Wrap it in a small coroutine of your own, which awaits it, catches what it throws, and frees itself. The loop keeps a list of these, so that it can destroy the ones that never finish."
+  ],
+  "related": [
+    { "title": "LeetCode 621: Task Scheduler", "url": "https://leetcode.com/problems/task-scheduler/" },
+    { "title": "cppreference: coroutines", "url": "https://en.cppreference.com/w/cpp/language/coroutines" },
+    { "title": "cppreference: noop_coroutine", "url": "https://en.cppreference.com/w/cpp/coroutine/noop_coroutine" }
+  ]
+}

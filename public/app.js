@@ -8,6 +8,7 @@ import { problemList } from './problems.js';
 import { problemPage } from './problem.js';
 import { projectHome } from './project.js';
 import { reviewPage } from './review.js';
+import { storiesPage } from './stories.js';
 import { practise, questionHome, wrongAnswers } from './questions.js';
 
 const PAGES = [
@@ -26,6 +27,7 @@ const PAGES = [
   [/^\/wrong$/, wrongAnswers],
   [/^\/review$/, reviewPage],
   [/^\/mock$/, mockHome],
+  [/^\/mock\/stories$/, storiesPage],
   [/^\/mock\/(\d+)$/, mockPage],
   [/^\/mock\/changing\/(\d+)$/, interviewPage],
 ];

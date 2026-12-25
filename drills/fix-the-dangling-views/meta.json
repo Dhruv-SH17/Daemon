@@ -1,0 +1,11 @@
+{
+  "title": "Fix the Dangling Views",
+  "difficulty": "medium",
+  "topics": ["language", "memory-management"],
+  "summary": "Two functions return views that refer to things that no longer exist.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "For each view that's returned, list what it refers to: the range it reads, and whatever its lambdas captured.",
+    "Piping a named vector stores a pointer to it. Piping one that you've moved from stores the vector itself."
+  ]
+}

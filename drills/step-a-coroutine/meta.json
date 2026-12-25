@@ -1,0 +1,12 @@
+{
+  "title": "Step Through a Coroutine",
+  "difficulty": "medium",
+  "topics": ["language", "memory-management"],
+  "summary": "Write the smallest useful promise type, and the class that owns the coroutine's frame.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "The compiler looks for `Stepper::promise_type`. It needs `get_return_object`, `initial_suspend`, `final_suspend`, `return_void` and `unhandled_exception`.",
+    "If the coroutine doesn't pause at the end, its frame is destroyed there, and `done()` would then read freed memory.",
+    "`unhandled_exception` can keep `std::current_exception()` in the promise. Who should rethrow it?"
+  ]
+}

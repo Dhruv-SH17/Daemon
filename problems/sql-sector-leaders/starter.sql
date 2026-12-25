@@ -1,0 +1,1 @@
+-- TODO: return day, sector, place, symbol and ret

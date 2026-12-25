@@ -1,0 +1,11 @@
+{
+  "title": "Fix the Doubled Totals",
+  "difficulty": "medium",
+  "topics": ["sql", "trading"],
+  "summary": "A report joins two detail tables and counts everything too many times. Find out why, and fix it.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Take one order with 2 fills and 3 fees. How many rows does the join make for it?",
+    "Add up each detail table by order first, in its own subquery or CTE. Then there's at most one row on each side to join."
+  ]
+}

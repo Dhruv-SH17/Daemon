@@ -1,4 +1,4 @@
-"""Minimal test harness for Python problems. tests.py imports this and solution.py.
+"""Minimal test harness for Python and SQL problems. tests.py imports this, and solution.py if it's in Python.
 
 The judge starts one process per test, so a crash or hang only affects that test.
 """
@@ -123,6 +123,84 @@ def check_raises(kind, fn, *args, **kwargs):
     except Exception as e:
         fail(f"expected {kind.__name__}, got {type(e).__name__}: {e}")
     fail(f"expected {kind.__name__}, but nothing was raised")
+
+
+def _run_sql(run):
+    import sqlite3
+    with open("solution.sql", encoding="utf-8") as f:
+        sql = f.read()
+    try:
+        return run(sql)
+    except (sqlite3.Error, sqlite3.Warning) as e:
+        _emit("RAISED", f"SQL error: {e}")
+        _finish(43)
+
+
+def run_query(db, params=()):
+    """Runs solution.sql, which must be one query, and returns (column names, rows). It can't change the database."""
+    def run(sql):
+        db.commit()
+        db.execute("PRAGMA query_only = 1")
+        cursor = db.execute(sql, params)
+        rows = cursor.fetchall()
+        db.execute("PRAGMA query_only = 0")
+        return cursor.description, rows
+    description, rows = _run_sql(run)
+    if description is None:
+        fail("solution.sql has no query that returns rows")
+    return [d[0] for d in description], rows
+
+
+def query_plan(db, params=()):
+    """The steps SQLite would take to run solution.sql, such as "SEARCH trades USING INDEX by_symbol (symbol=?)"."""
+    return [row[3] for row in _run_sql(lambda sql: db.execute("EXPLAIN QUERY PLAN " + sql, params).fetchall())]
+
+
+def run_script(db, may_fail=False):
+    """Runs every statement in solution.sql. With `may_fail`, an error is returned instead of failing the test."""
+    import sqlite3
+
+    def run(sql):
+        try:
+            db.executescript(sql)
+        except sqlite3.Error as e:
+            if not may_fail:
+                raise
+            return e
+    return _run_sql(run)
+
+
+def _same(a, e, tolerance):
+    if isinstance(a, float) and isinstance(e, (int, float)) or isinstance(e, float) and isinstance(a, int):
+        return abs(a - e) <= tolerance * max(1.0, abs(e))
+    return type(a) is type(e) and a == e
+
+
+def _grid(columns, rows):
+    cells = [[str(c) for c in columns]] + [["NULL" if v is None else str(v) for v in r] for r in rows[:20]]
+    widths = [max(len(r[i]) for r in cells if i < len(r)) for i in range(max(map(len, cells)))]
+    text = "\n".join("  ".join(v.ljust(w) for v, w in zip(r, widths)).rstrip() for r in cells)
+    return text + (f"\n... {len(rows) - 20} more" if len(rows) > 20 else "")
+
+
+def check_rows(actual, columns, rows, ordered=True, tolerance=1e-9, what="result"):
+    """Compares what run_query returned with the expected column names and rows. Without `ordered`, rows can come in any order."""
+    got_columns, got = actual
+    rows = [tuple(r) for r in rows]
+    if not ordered:
+        def key(r):  # rounded, so that tiny differences between floats don't change the order
+            return [(v is None, isinstance(v, str), 0 if v is None else round(v, 6) if isinstance(v, float) else v) for v in r]
+        got, rows = sorted(got, key=key), sorted(rows, key=key)
+    if [c.lower() for c in got_columns] != [c.lower() for c in columns]:
+        problem = f"expected the columns {', '.join(columns)}, got {', '.join(got_columns)}"
+    elif len(got) != len(rows):
+        problem = f"expected {len(rows)} row{'' if len(rows) == 1 else 's'}, got {len(got)}"
+    else:
+        problem = next((f"row {i + 1}, {c}: expected {'NULL' if e is None else repr(e)}, got {'NULL' if a is None else repr(a)}"
+                        for i, (g, r) in enumerate(zip(got, rows)) for c, a, e in zip(columns, g, r) if not _same(a, e, tolerance)), None)
+    if problem:
+        sys.stderr.write(f"Expected:\n{_grid(columns, rows)}\n\nGot:\n{_grid(got_columns, got)}\n")
+        fail(f"{what} | {problem}")
 
 
 def metric(name, value, unit):

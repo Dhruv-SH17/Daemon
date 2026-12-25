@@ -1,0 +1,11 @@
+{
+  "title": "Choose the Index",
+  "difficulty": "medium",
+  "topics": ["sql", "data-structures"],
+  "summary": "Create one index that lets a query read only the rows it needs, already sorted, without touching the table.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "Columns tested with `=` go first. The column with a range comes next.",
+    "If the index holds every column that the query mentions, SQLite never has to look at the table."
+  ]
+}

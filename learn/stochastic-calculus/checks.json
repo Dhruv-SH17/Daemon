@@ -1,0 +1,17 @@
+[
+  { "id": "stochastic-calculus-1", "question": "What's the variance of `W(5) - W(2)`?", "answer": 3, "explanation": "A change over a time of 3 has variance 3." },
+  { "id": "stochastic-calculus-2", "question": "What's the variance of `W(1) + W(2)`?", "answer": 5, "explanation": "`W(1) + W(2) = 2 W(1) + (W(2) - W(1))`, and the two parts are independent, so it's 4 × 1 + 1 = 5. Or 1 + 2 + 2 × cov, where the covariance is min(1, 2) = 1." },
+  { "id": "stochastic-calculus-3", "question": "By Itô's lemma, what's the `dt` part of `d(W³)`?", "options": [
+    { "text": "`0`", "why": "Ordinary calculus gives this. The second derivative of x³ isn't 0, so there's an extra term." },
+    { "text": "`3W dt`", "correct": true, "why": "½ × 6W = 3W." },
+    { "text": "`3W² dt`", "why": "`3W²` is the first derivative, and goes with `dW`." },
+    { "text": "`6W dt`", "why": "This is the second derivative, without the ½." }
+  ], "explanation": "With f = x³, f' = 3x² and f'' = 6x, so d(W³) = 3W dt + 3W² dW." },
+  { "id": "stochastic-calculus-4", "question": "A stock has a drift of 8% a year and a volatility of 40%, and follows geometric Brownian motion from 100. What's its **median** price after one year?", "answer": 100, "tolerance": 0.01, "explanation": "The median is 100 × exp(0.08 - 0.4² / 2) = 100 × exp(0) = 100. The mean is 100 × exp(0.08) = 108.3." },
+  { "id": "stochastic-calculus-5", "question": "Two traders agree on a stock's volatility. One expects it to rise by 20% a year, and the other expects it to fall. In the Black-Scholes model, how do their prices for a call compare?", "options": [
+    { "text": "The first trader's is higher, since a call gains when the stock rises", "why": "If the option cost more than its hedge, anyone could sell it, hedge, and keep the difference." },
+    { "text": "They're the same", "correct": true, "why": "Hedging removes the drift, so only the volatility and the interest rate matter." },
+    { "text": "It depends on how much risk each will accept", "why": "The hedged position has no risk in this model, so attitudes to risk don't come into it." }
+  ], "explanation": "They may want to hold different positions, but the price is set by the cost of hedging, which they agree on." },
+  { "id": "stochastic-calculus-6", "question": "With no interest, a hedged option position has a gamma of 0.02. The stock is at 100, with a volatility of 30% a year. What's its theta for a **year**, by the Black-Scholes equation?", "answer": -9, "tolerance": 0.01, "explanation": "-½ × 0.3² × 100² × 0.02 = -9. Divide by 252 for a trading day: about -0.036." }
+]

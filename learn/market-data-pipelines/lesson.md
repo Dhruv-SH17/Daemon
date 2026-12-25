@@ -73,7 +73,7 @@ The time that a message waits in a queue is usually invisible, unless you measur
 
 ## Checking that you're right
 
-Some venues send a **checksum** of the top of the book, so that you can compare yours. Without one, you can still check for signs of trouble: a book that stays crossed, a cancel for an unknown id, a negative quantity, or a trade at a price that isn't in the book. Any of them means recover, and tell a person if it keeps happening.
+Some venues send a **checksum** of the top of the book, so that you can compare yours. Without one, you can still check for signs of trouble: a book that stays crossed, a cancel for an unknown id, a negative quantity, or an execution against an order that isn't in the book. Any of them means recover, and tell a person if it keeps happening. A trade at a price that you can't see isn't proof of a fault, because many exchanges allow hidden orders.
 
 ## Common mistakes
 

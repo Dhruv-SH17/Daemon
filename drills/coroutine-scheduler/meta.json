@@ -1,0 +1,12 @@
+{
+  "title": "A Scheduler for Coroutines",
+  "difficulty": "medium",
+  "topics": ["language", "data-structures", "memory-management"],
+  "summary": "Run many coroutines in turn on one thread, and clean up any that never finish.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Keep a queue of handles. `run` takes one from the front and resumes it.",
+    "After `resume` returns, the coroutine has either yielded or finished. Only one of those goes back in the queue.",
+    "What's left in the queue when the scheduler is destroyed?"
+  ]
+}

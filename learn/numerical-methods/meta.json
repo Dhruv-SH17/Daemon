@@ -1,0 +1,8 @@
+{
+  "title": "Numerical methods",
+  "summary": "Rounding, root finding, derivatives and grids: how to get a right answer from a formula that you can't solve.",
+  "minutes": 9,
+  "drills": ["safe-newton", "tridiagonal-solver"],
+  "problems": ["american-put-grid", "implied-vol", "monte-carlo"],
+  "questions": []
+}

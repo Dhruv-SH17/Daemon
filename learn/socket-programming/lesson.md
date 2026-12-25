@@ -42,7 +42,7 @@ For `recv` on a TCP socket:
 
 `send` can also take **fewer bytes than you gave it**. On a blocking socket this is rare, but a signal can cause it. On a non-blocking socket it's normal: the send buffer was nearly full. Always loop, or keep the rest for later.
 
-Sending to a connection that the peer has closed raises the signal **SIGPIPE**, which kills your process by default. Pass `MSG_NOSIGNAL` to get the error `EPIPE` instead.
+If the peer has closed the connection, your first `send` usually still succeeds, and the peer's machine answers with a reset. A later `send` raises the signal **SIGPIPE**, which kills your process by default. Pass `MSG_NOSIGNAL` to get the error `EPIPE` instead.
 
 ## Finding the messages
 

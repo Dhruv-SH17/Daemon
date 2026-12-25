@@ -1,0 +1,49 @@
+[
+  {
+    "id": "ranges-and-views-1",
+    "question": "`v` holds 1 to 10. How many times does the lambda in `filter` run?\n\n```cpp\nauto odd = v | std::views::filter([](int x) { return x % 2 == 1; }) | std::views::take(2);\n```",
+    "options": [
+      { "text": "0", "correct": true, "why": "This line only builds the view. Nobody has read from it yet." },
+      { "text": "3", "why": "Finding 1 and 3 takes 3 calls, and a real loop makes 5, because it looks for a third match before it stops. There's no loop here." },
+      { "text": "10", "why": "Even a loop would stop early, because of `take`." }
+    ],
+    "explanation": "Views are lazy. The lambda runs only when something asks for items."
+  },
+  {
+    "id": "ranges-and-views-2",
+    "question": "A function sorts a local `std::vector<Quote> q`, then returns a view of it. Which return statement is safe?",
+    "options": [
+      { "text": "`return q | std::views::take(5);`", "why": "`q` is a named object, so the view stores a pointer to it, and it's destroyed on return." },
+      { "text": "`return std::move(q) | std::views::take(5);`", "correct": true, "why": "The vector is moved into an `owning_view`, which travels with the result." },
+      { "text": "`return std::views::take(q, 5);`", "why": "This is the first option written another way. It still stores a pointer." }
+    ],
+    "explanation": "Piping an lvalue stores a reference to it. Piping an rvalue stores the object itself. Returning a `std::vector` would be fine too."
+  },
+  {
+    "id": "ranges-and-views-3",
+    "question": "`slow` takes 1 ms. Ten items go through `transform(slow)`, and then a `filter` that lets 4 of them through. About how many milliseconds does one loop over the result take?",
+    "answer": 14,
+    "unit": "ms",
+    "explanation": "`filter` reads each of the 10 items to test it, which runs `slow` 10 times. The loop then reads the 4 that passed, which runs it again: 10 + 4 = 14. `transform` doesn't remember its results."
+  },
+  {
+    "id": "ranges-and-views-4",
+    "question": "Why doesn't this compile when `r` is a `filter` view?\n\n```cpp\nvoid print(const auto& r) { for (int x : r) std::cout << x; }\n```",
+    "options": [
+      { "text": "A view can't be passed by reference.", "why": "It can. `auto&&` works here." },
+      { "text": "Its `begin` isn't `const`, because it saves the first match.", "correct": true, "why": "The view changes itself on the first `begin`, so a `const` one can't be read." },
+      { "text": "The items of a `filter` view can't be converted to `int`.", "why": "The items are the original ones, so an `int` is still an `int`." }
+    ],
+    "explanation": "`begin` must take constant time on average, so `filter` searches once and saves the answer. Take the range as `auto&&`, or by value."
+  },
+  {
+    "id": "ranges-and-views-5",
+    "question": "`big` is a `filter` view for sizes of 100 or more. You loop over it once. Then you change the first match's size to 5, and loop again. What can happen?",
+    "options": [
+      { "text": "The changed item is skipped, because views are lazy.", "why": "Later items are tested again, but the first match was saved." },
+      { "text": "The changed item still appears.", "correct": true, "why": "`begin` returns the saved position without testing it again." },
+      { "text": "It throws an exception.", "why": "Nothing checks for this, so there's no error of any kind." }
+    ],
+    "explanation": "Some views save part of their work. If the data changes, build the view again: it costs almost nothing."
+  }
+]

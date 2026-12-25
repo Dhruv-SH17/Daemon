@@ -1,0 +1,19 @@
+{
+  "title": "Write the Tests: Sequence Set",
+  "difficulty": "hard",
+  "order": 82,
+  "topics": ["testing", "data-structures", "networking"],
+  "summary": "Use a simple model and random operations to catch nine subtle bugs in a set of merged ranges.",
+  "estimatedMinutes": 45,
+  "hints": [
+    "What's the simplest thing that gives the right answer, however slowly? Do the same operations on it and on the version being tested, and compare every answer.",
+    "Random numbers from a huge range almost never touch each other. Draw from 0 to 30 or so, and overlaps happen all the time.",
+    "Two of the bugs depend on size, not on overlaps. Give those their own checks.",
+    "Ask questions between the additions, as well as at the end. Asking can change something inside."
+  ],
+  "related": [
+    { "title": "LeetCode 352: Data Stream as Disjoint Intervals", "url": "https://leetcode.com/problems/data-stream-as-disjoint-intervals/" },
+    { "title": "LeetCode 715: Range Module", "url": "https://leetcode.com/problems/range-module/" },
+    { "title": "libFuzzer", "url": "https://llvm.org/docs/LibFuzzer.html" }
+  ]
+}

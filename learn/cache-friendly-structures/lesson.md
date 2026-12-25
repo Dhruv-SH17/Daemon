@@ -76,4 +76,4 @@ SoA is worse if you usually need every field of one order. That's then one miss 
 
 When you're asked which container to use, give the size in bytes first. "Fifty levels of 16 bytes is 13 cache lines, so I'd use a sorted vector with the best price at the back." Then say what would change your mind: more elements, random inserts, or a need for stable pointers.
 
-A good sentence: "Both are logarithmic, but the binary tree takes a likely miss per comparison, and the B-tree gets 15 comparisons out of each one."
+A good sentence: "Both are logarithmic, but each likely miss in a binary tree halves the search, and each node of the B-tree divides it by 16. That's 5 levels instead of 20 for a million keys."

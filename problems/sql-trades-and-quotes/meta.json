@@ -1,0 +1,17 @@
+{
+  "title": "As-Of Join in SQL",
+  "difficulty": "hard",
+  "order": 75,
+  "topics": ["sql", "trading"],
+  "summary": "Match each trade with the quote that was in force at the time, fast enough for a large quotes table.",
+  "estimatedMinutes": 35,
+  "hints": [
+    "For one trade, how would you find its quote with `ORDER BY` and `LIMIT 1`? That can be a subquery that refers to the trade.",
+    "Have the subquery return the `quote_id`, then join on it to get the bid and ask.",
+    "Look at the plan. The subquery should search the index by symbol and time, and stop after one row."
+  ],
+  "related": [
+    { "title": "LeetCode 1164: Product Price at a Given Date", "url": "https://leetcode.com/problems/product-price-at-a-given-date/" },
+    { "title": "SQLite: EXPLAIN QUERY PLAN", "url": "https://www.sqlite.org/eqp.html" }
+  ]
+}

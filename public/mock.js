@@ -41,6 +41,9 @@ export async function mockHome({ navigate }) {
       h('div', { class: 'what' }, h('strong', {}, k.title), h('p', {}, k.summary)),
       h('button', { type: 'button', disabled: Boolean(active), onclick: () => start(k.id), 'aria-label': `Start: ${k.title}` }, 'Start')))),
     changing,
+    h('section', {}, h('h2', {}, 'Behavioural questions'),
+      h('p', {}, 'Write down your stories, and practise telling them against the clock.'),
+      h('p', {}, h('a', { class: 'button', href: '/mock/stories' }, 'Stories and practice'))),
     past.length > 0 && h('section', {}, h('h2', {}, 'Past interviews'),
       h('ul', { class: 'submissions' }, past.map((m) => h('li', {},
         h('a', { href: `/mock/${m.id}` }, m.title), h('span', {}, score(m)), h('span', { class: 'muted when' }, formatDate(m.startedAt)))))));

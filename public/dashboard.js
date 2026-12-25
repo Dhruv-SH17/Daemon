@@ -53,7 +53,7 @@ export async function dashboard({ navigate }) {
   async function reset() {
     const ok = await confirmDialog({
       title: 'Reset all progress?',
-      text: 'This clears your code, submissions and answers, and starts again from nothing. A backup of the progress file is kept in the data folder.',
+      text: 'This clears your code, submissions and answers, and starts again from nothing. Your behavioural stories are kept. A backup of the progress file is kept in the data folder.',
       action: 'Reset progress', danger: true,
     });
     if (!ok) return;

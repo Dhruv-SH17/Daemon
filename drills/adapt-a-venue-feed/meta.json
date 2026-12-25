@@ -1,0 +1,11 @@
+{
+  "title": "Adapt a Venue's Feed",
+  "difficulty": "easy",
+  "topics": ["language", "trading", "numerics"],
+  "summary": "Wrap a vendor's awkward interface, so that its types and quirks stay out of the rest of the code.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "What does `static_cast<int>(1.15 * 100)` give? Try it.",
+    "The adapter is the one place that knows both interfaces. Nothing else should see a `double` price."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Parse a Quantity",
+  "difficulty": "easy",
+  "topics": ["language", "trading"],
+  "summary": "Return a value or a precise reason, with std::expected.",
+  "estimatedMinutes": 10,
+  "flags": ["-std=c++23"],
+  "hints": [
+    "`std::from_chars` tells you two things: whether the number fitted, and where it stopped reading.",
+    "It accepts a minus sign, and it reads all the digits even when the number is too big. Which should you check first?"
+  ]
+}

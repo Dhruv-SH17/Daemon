@@ -1,0 +1,59 @@
+[
+  {
+    "id": "expected-and-error-handling-1",
+    "question": "A parser throws on each bad message, at 2 µs a time. A broken client sends 100,000 bad messages in one second. What percentage of that second goes on throwing?",
+    "answer": 20,
+    "unit": "%",
+    "explanation": "100,000 × 2 µs = 0.2 s, or 20% of the second. At about 8 ns each, returning the error would take 0.08%. Input from outside decides how often this path runs, so it shouldn't be the slow one."
+  },
+  {
+    "id": "expected-and-error-handling-2",
+    "question": "A function looks up an order by its id. Most ids are there, and some aren't. The caller only needs to know which. What should it return?",
+    "options": [
+      { "text": "The order, throwing if there isn't one", "why": "A missing id is an ordinary result here, and the caller would need a `try` around every lookup." },
+      { "text": "`std::optional`, or a pointer that may be null", "correct": true, "why": "There's only one reason for having no order, so there's nothing to explain." },
+      { "text": "`std::expected<Order, std::string>`", "why": "The text would always say the same thing, and would make every result bigger." }
+    ],
+    "explanation": "Use `optional` or a pointer when absence explains itself, and `expected` when there's more than one reason."
+  },
+  {
+    "id": "expected-and-error-handling-3",
+    "question": "`r` is a `std::expected<int, ParseError>` that holds an error. What does `int x = *r;` do?",
+    "options": [
+      { "text": "Throws `std::bad_expected_access`", "why": "That's `r.value()`. The `*` operator doesn't check." },
+      { "text": "Sets `x` to 0", "why": "It might seem to, but nothing promises that." },
+      { "text": "Undefined behaviour", "correct": true, "why": "There's no `int` there to read, and `*` trusts you to have checked." }
+    ],
+    "explanation": "`*` and `->` are the fast, unchecked versions, as for `optional`. Use them after testing `r`."
+  },
+  {
+    "id": "expected-and-error-handling-4",
+    "question": "`round_to_tick` takes an `Order` and returns an `Order`. It can't fail. How do you add it to a chain of `expected<Order, Reject>`?",
+    "options": [
+      { "text": "`.and_then(round_to_tick)`", "why": "`and_then` needs a function that returns an `expected`, so this doesn't compile." },
+      { "text": "`.transform(round_to_tick)`", "correct": true, "why": "`transform` puts the plain result back into an `expected`." },
+      { "text": "`.or_else(round_to_tick)`", "why": "`or_else` runs on errors, and passes a `Reject`, not an `Order`." }
+    ],
+    "explanation": "`and_then` is for steps that can fail, and `transform` is for those that can't."
+  },
+  {
+    "id": "expected-and-error-handling-5",
+    "question": "A function marked `noexcept` calls another that throws, and doesn't catch it. What happens?",
+    "options": [
+      { "text": "The code doesn't compile.", "why": "The compiler doesn't check this. `noexcept` is a promise that you make." },
+      { "text": "The exception carries on to the caller as usual.", "why": "The caller was told that it can't happen, and may have been compiled that way." },
+      { "text": "The program calls `std::terminate`.", "correct": true, "why": "An exception can't leave a `noexcept` function, so the program ends." }
+    ],
+    "explanation": "That can be the right outcome for a function that can't recover. It isn't a way of ignoring errors."
+  },
+  {
+    "id": "expected-and-error-handling-6",
+    "question": "`apply_fill` updates the position, then the P&L, then returns an error because the account is closed. The caller logs it and carries on. What's the real problem?",
+    "options": [
+      { "text": "It should have thrown an exception.", "why": "A throw at the same point would leave the same half-finished state." },
+      { "text": "It changed state before it found the error.", "correct": true, "why": "The call failed, but the position moved. Check the account first, then change things." },
+      { "text": "It should have returned `std::optional`.", "why": "That would lose the reason, and the position would still be wrong." }
+    ],
+    "explanation": "Validate first, then make changes that can't fail. That gives the strong guarantee, however the error is reported."
+  }
+]

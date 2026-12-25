@@ -1,0 +1,18 @@
+{
+  "title": "Write the Tests: Position Keeper",
+  "difficulty": "medium",
+  "order": 81,
+  "topics": ["testing", "trading", "numerics"],
+  "summary": "Design a test suite that accepts every correct profit-and-loss calculator and catches ten broken ones.",
+  "estimatedMinutes": 30,
+  "hints": [
+    "List the ways a fill can meet a position: opening, adding, reducing, closing exactly, and going through zero to the other side. Then double the list, for long and short.",
+    "After each fill, check all three numbers. Most bugs damage only one of them.",
+    "Some bugs only show on the fill after the one that caused them. Carry on trading after you've closed a position.",
+    "What's special about a price of 0, and about an average that isn't a whole number?"
+  ],
+  "related": [
+    { "title": "GoogleTest primer", "url": "https://google.github.io/googletest/primer.html" },
+    { "title": "LeetCode 1801: Number of Orders in the Backlog", "url": "https://leetcode.com/problems/number-of-orders-in-the-backlog/" }
+  ]
+}

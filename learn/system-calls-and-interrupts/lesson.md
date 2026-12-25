@@ -76,7 +76,7 @@ This one surprises people. When a thread calls `munmap`, every other core that i
 
 - **Assuming that `clock_gettime` is a system call**, or that it never is.
 - **Ignoring other threads in your process.** Their `munmap` is your interrupt.
-- **Leaving `irqbalance` running.** It can move device interrupts onto the cores you isolated, unless you exclude them.
+- **Leaving `irqbalance` running without checking it.** Current versions skip cores listed in `isolcpus` or `nohz_full`. If you keep a core free in another way, such as pinning alone, it can still move device interrupts there. Exclude the core with `IRQBALANCE_BANNED_CPULIST`, or turn `irqbalance` off.
 
 ## In an interview
 

@@ -1,0 +1,11 @@
+{
+  "title": "Gaps in a Sequence",
+  "difficulty": "medium",
+  "topics": ["sql", "networking"],
+  "summary": "Find every range of missing message numbers on each channel.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "`lead(seq)` gives the next number on the same channel. When is there a gap between the two?",
+    "The first missing number is one after this row's, and the last is one before the next row's."
+  ]
+}

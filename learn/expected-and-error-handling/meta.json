@@ -1,0 +1,8 @@
+{
+  "title": "Expected and error handling",
+  "summary": "Exceptions, error codes, optional and std::expected: what each costs, and when to use which.",
+  "minutes": 9,
+  "drills": ["parse-a-quantity", "errors-across-a-c-interface", "chain-the-checks"],
+  "problems": ["expected-from-scratch", "price-parser", "itch-parser"],
+  "questions": []
+}

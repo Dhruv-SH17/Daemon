@@ -1,0 +1,56 @@
+[
+ {
+  "id": "unit-testing-1",
+  "question": "An order is large if its quantity is at least 500. The code says `qty > 500`. Which single test finds the bug?",
+  "options": [
+   { "text": "A quantity of 499", "why": "Both `> 500` and `>= 500` say it isn't large." },
+   { "text": "A quantity of 500", "correct": true, "why": "It's the only value where the two conditions differ." },
+   { "text": "A quantity of 501", "why": "Both conditions say it's large." },
+   { "text": "A quantity of 10,000", "why": "Far from the edge, `>` and `>=` always agree." }
+  ],
+  "explanation": "A wrong comparison usually shows up at just one value, which is the edge itself. Random or typical values are unlikely to hit it."
+ },
+ {
+  "id": "unit-testing-2",
+  "question": "A suite has 100% line coverage. What does that prove?",
+  "options": [
+   { "text": "Every line gives the right result for the tested inputs", "why": "A line can run without any test checking what it did." },
+   { "text": "Every line ran at least once during the tests", "correct": true, "why": "That's all that it measures." },
+   { "text": "Every branch was taken in both directions", "why": "That's branch coverage. `if (x) f();` on one line can be covered with `x` always true." },
+   { "text": "Removing any test would let a bug through", "why": "Coverage says nothing about whether tests are needed or strong." }
+  ],
+  "explanation": "Coverage is useful for finding code that no test reaches. To find out whether the tests would notice a mistake, break the code on purpose."
+ },
+ {
+  "id": "unit-testing-3",
+  "question": "A buy price is rounded down to a multiple of 5, so that -103 should give -105. What does `price / 5 * 5` give for -103 in C++?",
+  "answer": -100,
+  "explanation": "Integer division rounds towards zero, so -103 / 5 is -20, and -20 × 5 = -100. That's above the price, so the buy is more aggressive than it should be. Tests with only positive prices never see this."
+ },
+ {
+  "id": "unit-testing-4",
+  "question": "A GoogleTest helper function contains `ASSERT_NE(p, nullptr);`, and a test calls it, then uses `*p` on the next line of the test. `p` is null. What happens?",
+  "options": [
+   { "text": "The whole test program stops at the `ASSERT`", "why": "Only a flag such as `--gtest_break_on_failure` does something like that. By default, other tests still run." },
+   { "text": "The test ends at the `ASSERT`, and is marked as failed", "why": "It's marked as failed, but `ASSERT` only returns from the function that it's in." },
+   { "text": "The helper returns, and the test goes on to use the null pointer", "correct": true, "why": "`ASSERT` is a `return` from the current function, which is the helper." }
+  ],
+  "explanation": "After calling a helper that uses `ASSERT`, check `HasFatalFailure()`, or wrap the call in `ASSERT_NO_FATAL_FAILURE`. Or do the check in the test itself."
+ },
+ {
+  "id": "unit-testing-5",
+  "question": "A function has 3 yes-or-no settings, and compares a quantity with one limit. You test each combination of settings with the quantity just below the limit, on it and just above it. How many cases is that?",
+  "answer": 24,
+  "explanation": "2 × 2 × 2 = 8 combinations of settings, times 3 quantities, is 24. That's little enough to try them all in a loop, which is safer than guessing which combinations matter."
+ },
+ {
+  "id": "unit-testing-6",
+  "question": "A client reports a wrong fee. What's the best first step once you can reproduce it?",
+  "options": [
+   { "text": "Fix the code, then add a test that passes", "why": "You never see the test fail, so it may not detect the bug at all." },
+   { "text": "Write a test that fails because of the bug, then fix the code", "correct": true, "why": "The test is shown to detect the bug, and then shows that the fix works." },
+   { "text": "Raise the coverage of the file that has the bug", "why": "The line was probably covered already. What was missing was a check of this case." }
+  ],
+  "explanation": "Seeing the test fail first is what gives its later pass any meaning. It then stays as a regression test."
+ }
+]

@@ -1,0 +1,18 @@
+{
+  "title": "American Put on a Grid",
+  "difficulty": "hard",
+  "order": 85,
+  "topics": ["python", "numerics", "trading"],
+  "summary": "Price European and American puts for many spots at once, by solving the Black-Scholes equation backwards in time.",
+  "estimatedMinutes": 50,
+  "hints": [
+    "At expiry you know every value. Each step backwards in time turns one column of values into the one before it.",
+    "Use the logarithm of the price as the grid. The equation then has the same coefficients at every point, so you need the matrix only once.",
+    "The implicit method needs a linear solve for each step, but is stable for any step size. An explicit step is unstable unless dt is below about dx² / vol².",
+    "For the American put, the holder can always exercise. After each step, no value can be below `strike - spot`."
+  ],
+  "related": [
+    { "title": "NumPy: numpy.linalg.solve", "url": "https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html" },
+    { "title": "NumPy: numpy.interp", "url": "https://numpy.org/doc/stable/reference/generated/numpy.interp.html" }
+  ]
+}

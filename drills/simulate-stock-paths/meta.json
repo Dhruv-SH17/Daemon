@@ -1,0 +1,12 @@
+{
+  "title": "Simulate Stock Paths",
+  "difficulty": "easy",
+  "topics": ["python", "numerics", "trading"],
+  "summary": "Turn random numbers into price paths, with the correction that most first attempts leave out.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Simulate the logarithm of the price. Each step adds a fixed amount and a random one.",
+    "The random part of a step has standard deviation `vol * sqrt(dt)`. By Itô's lemma, the fixed part is `(drift - vol² / 2) * dt`.",
+    "`np.cumsum(..., axis=1)` adds up the steps along each path."
+  ]
+}

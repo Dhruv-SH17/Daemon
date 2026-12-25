@@ -1,0 +1,12 @@
+{
+  "title": "Cholesky by Hand",
+  "difficulty": "medium",
+  "topics": ["python", "numerics"],
+  "summary": "Split a covariance matrix into a triangle times its transpose, and refuse one that can't be real.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Write out L times its transpose for a 2 by 2 matrix. Which entry of L can you find first, and which next?",
+    "Going down the rows, `L[i, j] = (A[i, j] - sum of L[i, k] * L[j, k] for k < j) / L[j, j]`. On the diagonal, take a square root instead of dividing."
+  ],
+  "forbidden": [{ "pattern": "linalg", "message": "Don't use numpy.linalg: the point is to write the factorisation yourself" }]
+}

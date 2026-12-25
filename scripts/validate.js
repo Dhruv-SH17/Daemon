@@ -119,7 +119,7 @@ async function checkFolder({ slug, drill = false, stage = false, debugging = fal
   const dir = path.join(drill ? DRILLS : stage ? PROJECT : debugging ? DEBUGGING : PROBLEMS, slug);
   const read = (f) => fs.readFileSync(path.join(dir, f), 'utf8');
   const python = fs.existsSync(path.join(dir, 'tests.py'));
-  const [tests, starterFile, solution] = python ? ['tests.py', 'starter.py', 'solution.py'] : ['tests.cpp', 'starter.hpp', 'solution.hpp'];
+  const [tests, starterFile, solution] = python ? ['tests.py', ...(fs.existsSync(path.join(dir, 'starter.sql')) ? ['starter.sql', 'solution.sql'] : ['starter.py', 'solution.py'])] : ['tests.cpp', 'starter.hpp', 'solution.hpp'];
   let meta;
   try {
     meta = JSON.parse(read('meta.json'));

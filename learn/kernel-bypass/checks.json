@@ -5,7 +5,7 @@
   "answer": 235,
   "tolerance": 3,
   "unit": "cycles",
-  "explanation": "84 * 8 = 672 bits, which takes 67.2 ns. At 3.5 cycles per nanosecond that's about 235 cycles: two or three cache misses to memory use all of it."
+  "explanation": "84 * 8 = 672 bits, which takes 67.2 ns. At 3.5 cycles per nanosecond that's about 235 cycles. A single cache miss that goes to main memory can use all of it."
  },
  {
   "id": "kernel-bypass-2",

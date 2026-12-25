@@ -1,0 +1,11 @@
+{
+  "title": "A Tiny Test Runner",
+  "difficulty": "easy",
+  "topics": ["testing", "language"],
+  "summary": "Build the core of a test framework, with checks that carry on and checks that stop the test.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "A failed `require` has to leave the test's body from any depth. What in C++ does that, and still runs destructors?",
+    "Catch your own type first, then `std::exception`, then everything else."
+  ]
+}

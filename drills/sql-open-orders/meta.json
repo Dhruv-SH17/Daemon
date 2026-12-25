@@ -1,0 +1,11 @@
+{
+  "title": "Open Orders",
+  "difficulty": "easy",
+  "topics": ["sql", "trading"],
+  "summary": "Find the orders that aren't completely filled, including those with no fills at all.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "An inner join drops an order that has no fills. Which join keeps it?",
+    "An order with no fills has a NULL sum. Turn it into 0 before you compare."
+  ]
+}

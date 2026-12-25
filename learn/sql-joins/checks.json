@@ -1,0 +1,42 @@
+[
+  {
+    "id": "sql-joins-1",
+    "question": "Column `x` in table `a` holds 1, 1, 2, NULL. In table `b` it holds 1, 1, 1, NULL, 3. How many rows does `a JOIN b ON a.x = b.x` return?",
+    "answer": 6,
+    "explanation": "The two 1s on the left each match three on the right, which gives 6. The 2 has no match, and NULL doesn't equal NULL."
+  },
+  {
+    "id": "sql-joins-2",
+    "question": "With the same tables, how many rows does `a LEFT JOIN b ON a.x = b.x` return?",
+    "answer": 8,
+    "explanation": "The same 6, and one row each for the 2 and the NULL on the left, which have no match. The 3 on the right is still dropped."
+  },
+  {
+    "id": "sql-joins-3",
+    "question": "An order for 500 shares has 4 fills and 2 fees. You join all three tables and take `sum(orders.qty)`. What do you get?",
+    "answer": 4000,
+    "explanation": "The join makes 4 × 2 = 8 rows for the order, and each has its quantity of 500. Add up fills and fees by order before you join."
+  },
+  {
+    "id": "sql-joins-4",
+    "question": "You need every trader with their number of orders today, including traders with none. Which query is right?",
+    "options": [
+      { "text": "`FROM traders t LEFT JOIN orders o ON o.trader_id = t.id WHERE o.day = :today GROUP BY t.id`, with `count(*)`", "why": "The `WHERE` removes traders whose `o.day` is NULL, so those with no orders are gone." },
+      { "text": "`FROM traders t LEFT JOIN orders o ON o.trader_id = t.id AND o.day = :today GROUP BY t.id`, with `count(*)`", "why": "Every trader is there, but one with no orders still has one row, so they get 1." },
+      { "text": "`FROM traders t LEFT JOIN orders o ON o.trader_id = t.id AND o.day = :today GROUP BY t.id`, with `count(o.id)`", "correct": true, "why": "The day is part of the match, and `count(o.id)` skips the NULL, which gives 0." },
+      { "text": "`FROM traders t JOIN orders o ON o.trader_id = t.id AND o.day = :today GROUP BY t.id`, with `count(o.id)`", "why": "An inner join drops traders with no orders." }
+    ],
+    "explanation": "Two things matter: the condition on the right table goes in `ON`, and you count a column from the right table rather than rows."
+  },
+  {
+    "id": "sql-joins-5",
+    "question": "`SELECT * FROM orders WHERE order_id NOT IN (SELECT order_id FROM fills)` returned the right rows for months. Today it returns nothing. What's the most likely reason?",
+    "options": [
+      { "text": "A fill arrived with a NULL `order_id`", "correct": true, "why": "Then `NOT IN` is never true for any order: the answer is always false or NULL." },
+      { "text": "An order has two fills", "why": "`IN` only asks if the value is in the list. Repeats don't matter." },
+      { "text": "The `fills` table is empty", "why": "Then `NOT IN` is true for every order, and all of them are returned." },
+      { "text": "An index is missing", "why": "An index changes the speed, not the answer." }
+    ],
+    "explanation": "`5 NOT IN (1, NULL)` means `5 <> 1 AND 5 <> NULL`, which is NULL. `NOT EXISTS` doesn't have this problem."
+  }
+]

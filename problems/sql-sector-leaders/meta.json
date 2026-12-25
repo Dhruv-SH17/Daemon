@@ -1,0 +1,18 @@
+{
+  "title": "Sector Leaders",
+  "difficulty": "medium",
+  "order": 73,
+  "topics": ["sql", "trading"],
+  "summary": "Rank the best returns in each sector every day, with ties and missing sectors handled properly.",
+  "estimatedMinutes": 25,
+  "hints": [
+    "Get each symbol's previous close with `lag` first, in its own CTE. Ranking comes after that.",
+    "`row_number`, `rank` and `dense_rank` differ only on ties. Which one gives 1, 1, 3?",
+    "Rows without a previous close must be gone before you rank. Where does NULL sort?"
+  ],
+  "related": [
+    { "title": "LeetCode 185: Department Top Three Salaries", "url": "https://leetcode.com/problems/department-top-three-salaries/" },
+    { "title": "LeetCode 197: Rising Temperature", "url": "https://leetcode.com/problems/rising-temperature/" },
+    { "title": "SQLite: window functions", "url": "https://www.sqlite.org/windowfunctions.html" }
+  ]
+}

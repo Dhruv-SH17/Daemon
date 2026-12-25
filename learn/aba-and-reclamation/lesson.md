@@ -31,7 +31,7 @@ T2: pushes A back               head -> A -> C
 T1: CAS(head, A, B) succeeds    head -> B        <- B belongs to T2!
 ```
 
-The CAS asked "is the head still A?" The answer was yes. What it needed to know was "has anything changed?" The value went from A to B and back to A, which gives the problem its name. C is lost, and B is in the stack while T2 is using it.
+The CAS asked "is the head still A?" The answer was yes. What it needed to know was "has anything changed?" The value went from A to B and back to A, which gives the problem its name. B is in the stack while T2 is using it, and as soon as T2 changes `B->next`, C is lost.
 
 It doesn't take bad luck. A pool or `malloc` tends to hand back the block that was freed most recently, so the same address comes round again quickly.
 

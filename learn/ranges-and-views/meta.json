@@ -1,0 +1,8 @@
+{
+  "title": "Ranges and views",
+  "summary": "Algorithms that take a whole container, lazy pipelines, and how a view ends up dangling.",
+  "minutes": 9,
+  "drills": ["first-large-trades", "fix-the-dangling-views", "every-nth-view"],
+  "problems": ["lazy-generator"],
+  "questions": []
+}

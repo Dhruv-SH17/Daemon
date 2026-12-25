@@ -1,0 +1,11 @@
+{
+  "title": "A Fee Model Registry",
+  "difficulty": "easy",
+  "topics": ["language", "trading"],
+  "summary": "Combine the strategy and factory patterns, so that a new venue's fees need no change to existing code.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "The registry maps a name to a function that makes a model, not to a model.",
+    "`std::map::try_emplace` says whether the name was new."
+  ]
+}

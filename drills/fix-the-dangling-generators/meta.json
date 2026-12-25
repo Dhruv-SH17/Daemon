@@ -1,0 +1,12 @@
+{
+  "title": "Fix the Dangling Generators",
+  "difficulty": "medium",
+  "topics": ["language", "memory-management"],
+  "summary": "Two generators outlive what they refer to. Find out why, and fix them.",
+  "estimatedMinutes": 8,
+  "flags": ["-std=c++23"],
+  "hints": [
+    "A coroutine copies its parameters into its frame. What does it copy when the parameter is a reference?",
+    "A lambda's captures live in the lambda object, not in the coroutine's frame. When is that object destroyed?"
+  ]
+}

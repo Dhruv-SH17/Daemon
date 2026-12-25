@@ -1,0 +1,11 @@
+{
+  "title": "Let the Index Work",
+  "difficulty": "easy",
+  "topics": ["sql", "data-structures"],
+  "summary": "A query has the right index but can't use all of it. Rewrite the condition so that it can.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "The index is sorted by `placed_at`, not by `strftime('%Y-%m', placed_at)`. Compare the bare column with something.",
+    "Use `>=` the start of the month and `<` the start of the next one. When was the last order of January placed?"
+  ]
+}

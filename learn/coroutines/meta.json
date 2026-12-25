@@ -1,0 +1,8 @@
+{
+  "title": "Coroutines",
+  "summary": "Functions that can pause: the frame, the promise, awaiters, generators, and what goes wrong with lifetimes.",
+  "minutes": 11,
+  "drills": ["fix-the-dangling-generators", "step-a-coroutine", "coroutine-scheduler", "one-shot-event"],
+  "problems": ["lazy-generator", "coroutine-event-loop", "epoll-reader"],
+  "questions": []
+}

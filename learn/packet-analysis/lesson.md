@@ -49,7 +49,7 @@ That's the whole method: find the gap in time, then ask who was waiting for whom
 | Pattern | Likely meaning |
 |---|---|
 | Same range twice, 200 ms or more apart | Loss, repaired by the timer |
-| Three ACKs with the same number, then a resend | Loss, repaired by fast retransmit |
+| An ACK, then three duplicates of it, then a resend | Loss, repaired by fast retransmit |
 | 40 ms before a lone ACK | Delayed ACK, often with Nagle on the other side |
 | `win 0` | The receiver's program isn't reading |
 | `R` in reply to `S` | Nothing is listening on that port |

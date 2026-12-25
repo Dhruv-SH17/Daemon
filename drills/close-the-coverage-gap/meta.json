@@ -1,0 +1,11 @@
+{
+  "title": "Close the Coverage Gap",
+  "difficulty": "easy",
+  "topics": ["testing", "trading"],
+  "summary": "Extend a test suite that already runs every line, but misses five bugs.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "Every comparison in the rule has a value where its answer changes. Test on that value, and one either side.",
+    "There are three kinds of session here, not two."
+  ]
+}

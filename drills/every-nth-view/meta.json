@@ -1,0 +1,12 @@
+{
+  "title": "Write a View: Every Nth Item",
+  "difficulty": "medium",
+  "topics": ["language", "templates"],
+  "summary": "Write a view with its own iterator, which works with any forward range and in a pipeline.",
+  "estimatedMinutes": 20,
+  "hints": [
+    "The iterator needs the current position, the end and the step. It can't step past the end, and the end isn't always a whole number of steps away.",
+    "`std::ranges::advance(it, n, last)` moves up to `n` steps, and stops at `last`.",
+    "A forward iterator needs `value_type`, `difference_type`, a default constructor, `*`, both kinds of `++`, and `==` with itself. The end can be `std::default_sentinel_t`, which needs its own `==`."
+  ]
+}

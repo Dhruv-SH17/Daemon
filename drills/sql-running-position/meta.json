@@ -1,0 +1,11 @@
+{
+  "title": "Running Position",
+  "difficulty": "medium",
+  "topics": ["sql", "trading"],
+  "summary": "Show each trader's position after every fill, even when several fills share a time.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Turn the side into a sign with `CASE`, then use `sum(...) OVER (...)`.",
+    "By default, a running total includes every row that ties with the current one. Make the order unique, or say `ROWS`."
+  ]
+}

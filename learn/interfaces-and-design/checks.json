@@ -1,0 +1,54 @@
+[
+ {
+  "id": "interfaces-and-design-1",
+  "question": "`Gateway::send` is documented as \"returns at once\". A new subclass sleeps and retries inside `send`, for up to a second. Which principle does it break?",
+  "options": [
+   { "text": "Single responsibility", "why": "You could argue about where retries belong, but that isn't what breaks the callers." },
+   { "text": "Liskov substitution", "correct": true, "why": "Code that works with any `Gateway` stops working when it's given this one." },
+   { "text": "Interface segregation", "why": "The interface isn't too large. The subclass doesn't honour it." },
+   { "text": "Open-closed", "why": "It did add behaviour without editing existing code. The trouble is that it broke a promise." }
+  ],
+  "explanation": "A derived class must keep the promises of the base, including those about time, errors and side effects, which the compiler can't check."
+ },
+ {
+  "id": "interfaces-and-design-2",
+  "question": "Your system has exactly one risk engine, and it must see every order before the gateway does. A colleague suggests the observer pattern. What's the best answer?",
+  "options": [
+   { "text": "Yes. The order entry code then doesn't need to know about risk", "why": "Here it should know. An order that skips risk because nobody subscribed is a disaster." },
+   { "text": "Yes, as long as the risk engine subscribes first", "why": "Safety would then depend on the order in which things start up, which nothing enforces." },
+   { "text": "No. Call the risk engine directly, and use its answer", "correct": true, "why": "There's one listener, it's required, and its result decides what happens next." }
+  ],
+  "explanation": "Observers suit listeners that are optional, can be many, and return nothing. A step that must happen, and whose answer matters, should be a plain call."
+ },
+ {
+  "id": "interfaces-and-design-3",
+  "question": "A vendor's library gives prices as `double` dollars. Your book uses `int64_t` ticks. Where should the conversion be?",
+  "options": [
+   { "text": "In the order book, so that it accepts both", "why": "The book would then know about one vendor's format, and about the next one's too." },
+   { "text": "In an adapter at the edge, right where the vendor calls you", "correct": true, "why": "One place knows both formats, and everything after it sees only ticks." },
+   { "text": "In each strategy, when it reads a price", "why": "The same rounding would be written many times, and one copy would be wrong." }
+  ],
+  "explanation": "Convert once, as early as possible. Then a change of vendor touches one file, and no strategy can make its own rounding mistake."
+ },
+ {
+  "id": "interfaces-and-design-4",
+  "question": "Which change to `void submit(int price, int qty, bool hidden)` best stops a caller from swapping the price and the quantity?",
+  "options": [
+   { "text": "Comments that explain each parameter", "why": "The compiler doesn't read them, and callers often don't either." },
+   { "text": "A check that `qty` is above 0", "why": "A swapped price is usually above 0 too." },
+   { "text": "Separate `Price` and `Quantity` types with explicit constructors", "correct": true, "why": "Swapped arguments no longer compile." },
+   { "text": "A unit test for `submit`", "why": "That tests `submit`, not the hundreds of places that call it." }
+  ],
+  "explanation": "The best place to catch a mistake is the compiler. A wrapper around one integer usually costs nothing at run time."
+ },
+ {
+  "id": "interfaces-and-design-5",
+  "question": "When is it reasonable to add an interface that has only one real implementation?",
+  "options": [
+   { "text": "Always, in case there's a second one later", "why": "Most never get a second. You pay for the extra layer every time someone reads the code." },
+   { "text": "When a test needs a stand-in, as with a clock or an exchange", "correct": true, "why": "The fake is a second implementation, and you need it now." },
+   { "text": "Never, because a virtual call is too slow", "why": "It costs a nanosecond or two, which matters only on hot paths. Even there, a template could be used." }
+  ],
+  "explanation": "Add an abstraction for a need that exists today. Being able to test without a real exchange is one."
+ }
+]

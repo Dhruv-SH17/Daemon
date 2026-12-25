@@ -1,0 +1,11 @@
+{
+  "title": "Busy Symbols",
+  "difficulty": "easy",
+  "topics": ["sql", "trading"],
+  "summary": "Volume and VWAP by symbol for one day, keeping only the symbols that traded enough.",
+  "estimatedMinutes": 6,
+  "hints": [
+    "The day is a test on each row. The volume is a test on each group. They go in different clauses.",
+    "The VWAP is the total of price times size, divided by the total size."
+  ]
+}

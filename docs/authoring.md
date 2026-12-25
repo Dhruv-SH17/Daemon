@@ -54,7 +54,7 @@ Each problem is a folder, `problems/<slug>/`. `problems/spsc-queue` is the model
 | `tests.cpp` | Includes `solution.hpp` first, then `harness.hpp` |
 | `wrong/*.hpp` | At least 2 plausible wrong solutions that the tests must catch |
 
-Topics: `language`, `memory-management`, `templates`, `concurrency`, `memory-ordering`, `cache`, `cpu`, `data-structures`, `algorithms`, `networking`, `os`, `trading`, `numerics`, `python`, `data`.
+Topics: `language`, `memory-management`, `templates`, `concurrency`, `memory-ordering`, `cache`, `cpu`, `data-structures`, `algorithms`, `networking`, `os`, `trading`, `numerics`, `python`, `data`, `sql`, `testing`.
 
 ### The judge
 
@@ -103,6 +103,33 @@ def _():
 - Checks: `check(condition, message)`, `check_eq` (plain values), `check_close` (two numbers), `check_array`, `check_frame` (DataFrame or Series, with the index, dtypes and column order), `check_raises(kind, fn, *args)`. Also `metric(name, value, unit)` and `best_ms(fn, repeats=3)`.
 - Say whether the input may be changed, and test it. Test empty input, missing values, duplicate timestamps and unsorted rows, wherever the description allows them.
 - Where vectorising is the point, compare with a plain loop in a `@perf` test, with a wide margin. Don't ban loops with `forbidden`.
+
+## SQL problems and drills
+
+A problem or drill is in SQL if it has a `starter.sql`. The other files are `solution.sql`, `tests.py` and `wrong/*.sql`. Give it the topic `sql`. `problems/sql-trades-and-quotes` is the model to follow.
+
+- Answers run on the SQLite that comes with Python in WSL (3.46). NumPy and pandas aren't needed.
+- Each test makes its own database with `sqlite3.connect(":memory:")`, fills it, and passes it to one of these, from `harness`:
+
+| Function | What it does |
+|---|---|
+| `run_query(db, params)` | Runs the answer, which must be one query that changes nothing. Returns the column names and rows |
+| `query_plan(db, params)` | The steps that SQLite would take, for checking that an index is used |
+| `run_script(db, may_fail=False)` | Runs an answer with several statements, such as inserts and transactions. With `may_fail`, returns the error |
+| `check_rows(actual, columns, rows, ordered=True)` | Compares what `run_query` returned with the right columns and rows |
+
+- Give the tables, with their types, keys and which columns can be `NULL`. Give the names and order of the columns to return, and the order of the rows, including ties.
+- Compare with a plain Python version on small random tables that have ties, gaps and `NULL`s.
+- Say so where another database, such as PostgreSQL, behaves differently.
+
+## Exercises where the reader writes the tests
+
+`problems/test-the-position-keeper` is the model to follow. The reader writes a function that checks an implementation, and `tests.cpp` runs it on several.
+
+- Include at least two correct versions, built differently, so that checks can't rely on how one of them works. Each broken version has one believable mistake.
+- The description must settle everything that a check could test. If it's silent on something, a fair check could reject a correct version.
+- When a broken version gets through, give a hint about what to think about, not the answer.
+- `wrong/` has weak sets of checks, and at least one that rejects a correct version.
 
 ## Debugging exercises
 
@@ -178,6 +205,10 @@ Each file in `mcq/` is a JSON array of:
 - Compile and run every snippet whose output or validity the question depends on. Use the sanitizers for undefined behaviour.
 
 Check with `node scripts/validate.js <file>.json`.
+
+## Behavioural questions
+
+`behavioural/questions.json` has the `themes` that stories are sorted by, and the `questions`, each with the themes that suit it. Follow the ones that are there.
 
 ## Writing style
 

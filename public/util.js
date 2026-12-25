@@ -1,5 +1,6 @@
 import { cppLanguage } from '@codemirror/lang-cpp';
 import { pythonLanguage } from '@codemirror/lang-python';
+import { SQLite } from '@codemirror/lang-sql';
 import { classHighlighter, highlightCode } from '@lezer/highlight';
 import DOMPurify from 'dompurify';
 import { Marked } from 'marked';
@@ -41,8 +42,8 @@ export async function api(method, url, body, options = {}) {
 
 // ---------- Markdown and code ----------
 
-const PARSERS = { cpp: cppLanguage.parser, python: pythonLanguage.parser };
-const LANGUAGES = { ...Object.fromEntries(['cpp', 'c++', 'c', 'cc', 'hpp', 'h', 'cxx'].map((l) => [l, 'cpp'])), py: 'python', python: 'python' };
+const PARSERS = { cpp: cppLanguage.parser, python: pythonLanguage.parser, sql: SQLite.language.parser };
+const LANGUAGES = { ...Object.fromEntries(['cpp', 'c++', 'c', 'cc', 'hpp', 'h', 'cxx'].map((l) => [l, 'cpp'])), py: 'python', python: 'python', sql: 'sql' };
 
 // Returns one <span class="line"> per line of code. It's only highlighted if `language` is a key of PARSERS.
 function highlightLines(code, language) {
@@ -91,7 +92,7 @@ export function markdown(text, cls = 'prose') {
 
 // ---------- Small helpers ----------
 
-const TOPIC_NAMES = { cpu: 'CPU', os: 'Operating systems' };
+const TOPIC_NAMES = { cpu: 'CPU', os: 'Operating systems', sql: 'SQL' };
 export const topicName = (t) => TOPIC_NAMES[t] ?? t.charAt(0).toUpperCase() + t.slice(1).replaceAll('-', ' ');
 export const byName = (a, b) => topicName(a).localeCompare(topicName(b));
 export const DIFFICULTIES = ['easy', 'medium', 'hard'];

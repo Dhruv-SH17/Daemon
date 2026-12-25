@@ -1,0 +1,11 @@
+{
+  "title": "Decide, Then Act",
+  "difficulty": "easy",
+  "topics": ["testing", "trading"],
+  "summary": "Split a function that mixes a decision with I/O, so that the decision can be tested by itself.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Mark each line of the old function as reading, deciding or doing. The deciding lines become `decide_hedge`.",
+    "The old code rounds towards zero, and checks the rounded quantity. Keep that order."
+  ]
+}

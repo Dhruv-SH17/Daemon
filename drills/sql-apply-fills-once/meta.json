@@ -1,0 +1,12 @@
+{
+  "title": "Apply Fills Exactly Once",
+  "difficulty": "medium",
+  "topics": ["sql", "trading"],
+  "summary": "Move a batch of fills into the positions table, so that a crash can't lose or repeat any.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Add up the batch by symbol first, so that each symbol is inserted once. `ON CONFLICT (symbol) DO UPDATE` handles symbols that already have a position.",
+    "In the update, `positions.qty` is the old value and `excluded.qty` is the one you tried to insert.",
+    "SQLite needs a `WHERE` before `ON CONFLICT` when the values come from a `SELECT`. `WHERE true` will do."
+  ]
+}

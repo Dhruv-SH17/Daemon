@@ -1,0 +1,11 @@
+{
+  "title": "First Large Trades",
+  "difficulty": "easy",
+  "topics": ["language", "trading"],
+  "summary": "Build a lazy pipeline that filters, transforms and stops early.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "Three steps, joined with `|`: `filter`, `transform`, `take`. Does it matter where `take` goes?",
+    "The view outlives your function's parameters. What does each lambda hold on to?"
+  ]
+}

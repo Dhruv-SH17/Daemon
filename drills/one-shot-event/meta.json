@@ -1,0 +1,12 @@
+{
+  "title": "A One-Shot Event",
+  "difficulty": "medium",
+  "topics": ["language", "data-structures"],
+  "summary": "Write an awaitable that parks coroutines until something happens, without allocating.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "`co_await event` calls `operator co_await`, which returns an awaiter with `await_ready`, `await_suspend` and `await_resume`.",
+    "The awaiter lives in the waiting coroutine's frame while it's paused. So the awaiter itself can be a node in a linked list.",
+    "Once you resume a coroutine, its awaiter may no longer exist. Read everything you need from it first."
+  ]
+}

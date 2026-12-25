@@ -1,0 +1,12 @@
+{
+  "title": "Newton That Can't Escape",
+  "difficulty": "medium",
+  "topics": ["python", "numerics"],
+  "summary": "A root finder with Newton's speed and bisection's safety.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Keep an interval that always holds the root. After each call of `f`, move one end of it to the new point.",
+    "Take the Newton step if it lands strictly inside the interval. Otherwise, go to the middle.",
+    "Newton can creep towards the root from one side, so the interval may never become tiny. Stop when the step is tiny too."
+  ]
+}

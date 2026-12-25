@@ -1,0 +1,12 @@
+{
+  "title": "Test with a Fake Gateway",
+  "difficulty": "medium",
+  "topics": ["testing", "trading"],
+  "summary": "Write a fake exchange connection, and use it to catch seven broken order senders.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "Give the fake a list of replies to play back, and have it record every id it was sent. What should it reply when the list runs out?",
+    "Check what `submit` returned, how many sends there were, and which ids were sent. Each catches something the others miss.",
+    "A sender can be used more than once."
+  ]
+}

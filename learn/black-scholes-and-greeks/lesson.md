@@ -107,7 +107,7 @@ So the owner of a hedged option makes money if the stock moves **more** than the
 - **Dividing volatility by 252 to get a daily figure.** It scales with the square root of time.
 - **Mixing units.** Sigma is 0.20, not 20. T is in years. Vega may be quoted per point, and theta per day.
 - **Computing N(x) as `(1 + erf(x / sqrt(2))) / 2`.** It loses all its digits for very negative x. Use `erfc`.
-- **Dividing by zero when T or sigma is 0.** Return the discounted payoff instead.
+- **Dividing by zero when T or sigma is 0.** Return the limit instead: `max(S - K * exp(-r * T), 0)` for a call, and `max(K * exp(-r * T) - S, 0)` for a put.
 - **Saying that delta is the probability of finishing in the money.** It's close, but that's N(d2). Delta is N(d1).
 
 ## In an interview

@@ -1,0 +1,8 @@
+{
+  "title": "Interfaces and design",
+  "summary": "How to split code so that changes stay small, and when a design pattern helps or gets in the way.",
+  "minutes": 10,
+  "drills": ["adapt-a-venue-feed", "fee-model-registry", "observer-list"],
+  "problems": ["testable-session-monitor", "untangle-the-order-router"],
+  "questions": []
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Implement Expected",
+  "difficulty": "hard",
+  "order": 80,
+  "topics": ["language", "memory-management", "templates"],
+  "summary": "A value or an error in one object, with safe assignment and calls that chain.",
+  "estimatedMinutes": 55,
+  "hints": [
+    "Use a union with a member of each type, and a `bool`. The union needs its own empty constructor and destructor.",
+    "There are four cases for assignment. When both sides hold the same kind, use that type's own assignment.",
+    "Going from an error to a value, building the value can throw. What must you have kept, to be able to put the old state back?",
+    "Copy assignment can make a copy first and then move from it. Then only the move has the difficult cases."
+  ],
+  "related": [
+    { "title": "cppreference: std::expected", "url": "https://en.cppreference.com/w/cpp/utility/expected" },
+    { "title": "cppreference: union", "url": "https://en.cppreference.com/w/cpp/language/union" },
+    { "title": "cppreference: exceptions and exception safety", "url": "https://en.cppreference.com/w/cpp/language/exceptions" }
+  ],
+  "forbidden": [
+    { "pattern": "\\bstd\\s*::\\s*(expected|unexpected|variant|optional)\\b|<\\s*(expected|variant|optional)\\s*>", "message": "Store the value and the error yourself, without std::expected, std::variant or std::optional" }
+  ]
+}

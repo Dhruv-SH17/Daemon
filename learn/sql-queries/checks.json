@@ -1,0 +1,41 @@
+[
+  {
+    "id": "sql-queries-1",
+    "question": "`orders` has 10 rows. In 4 of them `client` is `'ACME'`, in 3 it's `'ZEN'`, and in 3 it's NULL. How many rows does `SELECT * FROM orders WHERE client <> 'ACME'` return?",
+    "answer": 3,
+    "explanation": "Only the three `'ZEN'` rows. For the NULL rows, the comparison gives NULL, and `WHERE` keeps only rows where the test is true."
+  },
+  {
+    "id": "sql-queries-2",
+    "question": "You want each symbol's number of trades **over 500 shares**, but only for symbols that have at least 10 such trades. Where do the two conditions go?",
+    "options": [
+      { "text": "Both in `WHERE`", "why": "`WHERE` runs before the groups exist, so it can't count them." },
+      { "text": "`size > 500` in `WHERE`, and `count(*) >= 10` in `HAVING`", "correct": true, "why": "The first is about a row and the second about a group." },
+      { "text": "Both in `HAVING`", "why": "After grouping, there's no single `size` to test." },
+      { "text": "`count(*) >= 10` in `WHERE`, and `size > 500` in `HAVING`", "why": "This is the wrong way round, and gives an error." }
+    ],
+    "explanation": "`WHERE` picks rows, then `GROUP BY` makes groups, then `HAVING` picks groups. The count then covers only the trades that passed the `WHERE`."
+  },
+  {
+    "id": "sql-queries-3",
+    "question": "`fills` is empty. What does `SELECT count(*), sum(qty) FROM fills` return?",
+    "options": [
+      { "text": "No rows", "why": "That's what you'd get with a `GROUP BY`. Without one, the whole table is a single group." },
+      { "text": "One row: 0 and 0", "why": "The count is 0, but a sum of nothing isn't." },
+      { "text": "One row: 0 and NULL", "correct": true, "why": "There's always one row, and the sum of no values is NULL." }
+    ],
+    "explanation": "An aggregate without `GROUP BY` always returns one row. Wrap the sum in `coalesce(..., 0)` if the reader expects a number."
+  },
+  {
+    "id": "sql-queries-4",
+    "question": "Orders are for 100, 100 and 800 shares, and their fill rates are 1.0, 1.0 and 0.25. What's the overall fill rate, filled shares divided by ordered shares?",
+    "answer": 0.4,
+    "explanation": "Filled: 100 + 100 + 200 = 400, out of 1,000, so 0.4. `avg(fill_rate)` gives 0.75, because it counts the small orders as much as the large one."
+  },
+  {
+    "id": "sql-queries-5",
+    "question": "In SQLite and PostgreSQL, with integer columns `filled = 3` and `ordered = 4`, what does `filled / ordered` give?",
+    "answer": 0,
+    "explanation": "Two integers divide as integers, and the fraction is dropped. Use `1.0 * filled / ordered` for 0.75."
+  }
+]

@@ -47,7 +47,7 @@ Real contracts usually cover many units. A standard US stock option covers 100 s
 
 ## Before expiry
 
-An option is worth more than its payoff today, because there's still time for the price to move.
+An option is usually worth more than its payoff today, because there's still time for the price to move. The main exception is a European put that's deep in the money. You must wait to be paid the strike, so with interest above 0 it can be worth less.
 
 - **Intrinsic value** is what exercising now would give: `max(S - K, 0)` for a call.
 - **Time value** is the rest of the price.

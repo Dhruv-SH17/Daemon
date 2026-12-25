@@ -96,7 +96,7 @@ After a trade, money and shares actually change hands later. That's **settlement
 
 ## Common mistakes
 
-- **Mixing up the sides.** You buy at the ask and sell at the bid. The exchange's customer always gets the worse one.
+- **Mixing up the sides.** If you trade at once, you buy at the ask and sell at the bid. Whoever crosses the spread gets the worse price.
 - **Thinking that the last trade price is the price now.** It may be old. Look at the bid and ask.
 - **Thinking that a market order trades at the best ask.** Only the first part does, if it's larger than the size there.
 - **Storing prices in floating point.** 1.15 * 100 comes out just below 115, so a cast to an integer gives 114. Store whole ticks.

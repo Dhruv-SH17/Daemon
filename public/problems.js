@@ -1,7 +1,7 @@
 import { api, byName, capital, DIFFICULTIES, h, issueList, plural, select, topicName } from './util.js';
 
 const STATUSES = ['new', 'attempted', 'solved'];
-const LANGUAGES = [['cpp', 'C++'], ['python', 'Python']];
+const LANGUAGES = [['cpp', 'C++'], ['python', 'Python'], ['sql', 'SQL']];
 
 export async function problemList({ query, signal }) {
   const { problems, issues } = await api('GET', '/api/problems');

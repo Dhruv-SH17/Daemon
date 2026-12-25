@@ -1,0 +1,12 @@
+{
+  "title": "Chain the Checks",
+  "difficulty": "medium",
+  "topics": ["language", "trading"],
+  "summary": "Join steps that can each fail, with and_then, or_else and transform.",
+  "estimatedMinutes": 12,
+  "flags": ["-std=c++23"],
+  "hints": [
+    "`and_then` is for a step that returns another `expected`. `transform` is for one that can't fail.",
+    "`or_else` runs only on an error, and returns an `expected` too. The retry needs the order, so put it inside the step that still has it."
+  ]
+}

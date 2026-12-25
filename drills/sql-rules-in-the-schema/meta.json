@@ -1,0 +1,12 @@
+{
+  "title": "Put the Rules in the Schema",
+  "difficulty": "medium",
+  "topics": ["sql", "trading"],
+  "summary": "Create two tables that refuse bad rows, whatever program writes them.",
+  "estimatedMinutes": 15,
+  "hints": [
+    "A `CHECK` only refuses a row if its test is false. For NULL, the test is NULL, so the row gets in. Which columns also need `NOT NULL`?",
+    "SQLite normally stores text in an INTEGER column without complaint, and treats text as greater than any number. `STRICT` after the closing bracket stops that.",
+    "`UNIQUE (client, client_ref)` covers the pair, not each column."
+  ]
+}

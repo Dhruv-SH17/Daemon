@@ -1,0 +1,17 @@
+{
+  "title": "Make a Session Monitor Testable",
+  "difficulty": "medium",
+  "order": 83,
+  "topics": ["testing", "language", "networking", "trading"],
+  "summary": "Rebuild a heartbeat monitor around an injected clock and link, so that minutes of silence take no time to test.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "Keep three pieces of state: when something was last sent, when something was last received, and when an unanswered test request was sent, if there is one.",
+    "Write down the time at which each of the three actions becomes due. `poll` and `next_deadline` can both be built from those.",
+    "Suppose that nothing calls `poll` for an hour. Has the other side had a chance to answer a test request yet?"
+  ],
+  "related": [
+    { "title": "std::chrono::steady_clock", "url": "https://en.cppreference.com/w/cpp/chrono/steady_clock" },
+    { "title": "Mocks Aren't Stubs, by Martin Fowler", "url": "https://martinfowler.com/articles/mocksArentStubs.html" }
+  ]
+}

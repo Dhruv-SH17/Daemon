@@ -4,35 +4,19 @@ Written on 25 December 2026. Delete this file once the list under "Next" is done
 
 ## Done
 
-Items 1 to 6 of the to-do list in `project_plan.md`:
+- **Spaced review**, the **trading system project**, **debugging exercises**, **Python and data work**, **statistics**, and **interviews that change as you go**.
+- **SQL and databases:** five lessons, 11 drills and six problems, run on SQLite.
+- **Modern C++:** ranges, `std::expected` and coroutines.
+- **Testing and code design:** four lessons, 11 drills and four problems, some of which have you write the tests.
+- **Behavioural interviews:** a lesson, and a page for writing and practising stories.
+- **Maths for quants:** three lessons, five drills and a problem.
 
-- **Spaced review** of checks, questions and drills.
-- **Trading system project:** six stages under Project, and `npm run export-project`.
-- **Debugging and code review:** six exercises in `debugging/`, with notes that are compared with `findings.json`.
-- **Python and data work:** the judge runs Python (`judge/harness.py`, `npm run setup-python`), with ten problems (62 to 71), six drills and two lessons.
-- **Statistics and research:** six lessons, 11 Python drills and a mock interview.
-- **Interviews that change:** four interviews in `interviews/`, with 14 parts, under Mock interviews.
-
-Also `npm run overview`, which writes a summary of the site and your progress for planning.
-
-## Not done: one full validation
-
-No full `npm run validate` has finished since these sections were added. It was stopped on purpose, to commit at this point. What has been checked:
-
-| Part | Checked |
-|---|---|
-| Debugging exercises, Python problems, their drills and lessons | Each passed `validate.js` |
-| Statistics lessons and their drills, and all 14 interview parts | Each passed `validate.js` |
-| Trading system stages | Each passed `validate.js`, but before `judge/judge.py` was changed to run Python too |
-| Older C++ problems and drills | Only a few since `judge/judge.py` was changed. No failures so far |
-| Unit tests | `npm test` passes |
-
-`judge/judge.py` changed for C++ as well, so a full run is worth doing once.
+A full `npm run validate` passed on 25 December 2026, with every exercise, lesson and question. All 103 lessons were also read through for mistakes, and the ones found were fixed. Doubtful claims were run or looked up. Most timings in the lessons weren't measured again.
 
 ## Next
 
-1. Run `npm run validate` when the computer is free. It used to take hours, because every waiting job kept checking the lock files. That's fixed in `scripts/validate.js`, so it should be much quicker. If something fails, run it again by itself first: `npm run validate -- <slug>`.
-2. Look at the Debugging page in a browser. The box for line numbers was restyled in `public/style.css` after it was last looked at.
+1. **An interview path:** one order through all the lessons, with the likeliest topics and what they depend on first, for a trading firm.
+2. **A third profiling exercise:** find the cause of slow code from its profile and counters, then fix it.
 
 ## Worth knowing
 

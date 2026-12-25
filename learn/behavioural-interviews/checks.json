@@ -1,0 +1,39 @@
+[
+  {
+    "id": "behavioural-interviews-1",
+    "question": "You speak at about 140 words a minute. Your notes for a story come to 630 words. How many minutes would it take?",
+    "answer": 4.5,
+    "explanation": "630 ÷ 140 = 4.5 minutes, which is more than twice as long as you want. Cut the situation first, then any step that didn't change what you did next."
+  },
+  {
+    "id": "behavioural-interviews-2",
+    "question": "Asked about a failure, which opening is strongest?",
+    "options": [
+      { "text": "\"I'm a perfectionist, so I sometimes spend too long on things.\"", "why": "This is a strength in disguise, and the interviewer has heard it many times." },
+      { "text": "\"I deployed a change on a Friday without testing the rollback, and orders were down for 40 minutes.\"", "correct": true, "why": "It's specific, it had a cost, and it was clearly your doing." },
+      { "text": "\"Our project failed because the other team was late.\"", "why": "The failure belongs to someone else, so it says nothing about how you deal with your own." },
+      { "text": "\"I can't think of a real failure, to be honest.\"", "why": "It suggests that you don't notice your mistakes, or won't admit to them." }
+    ],
+    "explanation": "The question tests honesty and whether you learn. After an opening like this, most of the answer should be about what you did next and what has changed since."
+  },
+  {
+    "id": "behavioural-interviews-3",
+    "question": "Halfway through your story, the interviewer asks, \"Why didn't you just restart the service every night?\" What's the best response?",
+    "options": [
+      { "text": "Say that you'll come to that, and carry on with your story", "why": "They've told you what interests them. Your order matters less than their question." },
+      { "text": "Explain why you considered it or didn't, and what it would have cost", "correct": true, "why": "They want to see your reasoning, and a simple alternative deserves a fair answer." },
+      { "text": "Say that it would have been bad practice", "why": "This is a label, not a reason. A nightly restart is sometimes the right choice." }
+    ],
+    "explanation": "Follow-ups are the most useful part of the round for both of you. If you hadn't thought of the idea, say so, and think it through aloud."
+  },
+  {
+    "id": "behavioural-interviews-4",
+    "question": "Which answer to \"Why this firm?\" is best?",
+    "options": [
+      { "text": "\"You're a leader in the industry, with very smart people.\"", "why": "This works for any firm, so it shows no interest in this one." },
+      { "text": "\"I've applied to all the top firms and would be happy at any of them.\"", "why": "It may be true, but it doesn't answer the question." },
+      { "text": "\"In a talk, one of your engineers described rewriting the risk checks so that each desk could test its own limits. I'd like to work where developers and traders share a problem like that.\"", "correct": true, "why": "It's a fact about this firm, with its source, tied to what you want to do." }
+    ],
+    "explanation": "Look for engineering blogs, talks, open source projects and people you can speak to. Two specific facts are plenty."
+  }
+]

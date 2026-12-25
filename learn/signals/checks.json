@@ -75,7 +75,7 @@
  },
  {
   "id": "signals-5",
-  "question": "A gateway writes to a TCP connection that the client has already reset. The gateway vanishes, with no core dump and nothing in its log. What's the most likely cause?",
+  "question": "A gateway sends several messages, one after another, on a TCP connection that the client has already closed. The gateway vanishes, with no core dump and nothing in its log. What's the most likely cause?",
   "options": [
    {
     "text": "The OOM killer ended it",
@@ -88,10 +88,10 @@
    {
     "text": "`SIGPIPE`, whose default action silently ends the process",
     "correct": true,
-    "why": "Right. Writing to a connection with no reader raises it."
+    "why": "Right. The first write may succeed, but the client's machine answers it with a reset. A later write then raises the signal."
    }
   ],
-  "explanation": "Pass `MSG_NOSIGNAL` to `send`, or ignore `SIGPIPE` for the whole process at start-up. The write then fails with `EPIPE`, which you can handle."
+  "explanation": "Pass `MSG_NOSIGNAL` to `send`, or ignore `SIGPIPE` for the whole process at start-up. The write then fails with `EPIPE`, which you can handle. Handle `ECONNRESET` as well, since a write can report the reset that way first."
  },
  {
   "id": "signals-6",

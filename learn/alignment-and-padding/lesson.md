@@ -66,7 +66,7 @@ static_assert(sizeof(Slot) == 64);
 
 The size goes up as well, because of rule 4. `new` and the standard containers respect this since C++17. Plain `malloc` doesn't: on 64-bit Linux, it guarantees only 16 bytes. Use `std::aligned_alloc`, whose size should be a multiple of the alignment.
 
-To round an address up yourself, where `a` is a power of two:
+To round an address up yourself, where `a` is a power of two and has type `std::uintptr_t`:
 
 ```cpp
 std::uintptr_t up = (p + a - 1) & ~(a - 1);

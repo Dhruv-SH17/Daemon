@@ -14,6 +14,7 @@ import { lessonProgress, own, problemProgress } from './lib/progress.js';
 import { asMap, stageFiles } from './lib/project.js';
 import { drillSchedule, plan, quickSchedule } from './lib/review.js';
 import { createStore } from './lib/store.js';
+import { createStories } from './lib/stories.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -59,6 +60,7 @@ const MODULES = {
   '@codemirror/commands': 'dist/index.js',
   '@codemirror/lang-cpp': 'dist/index.js',
   '@codemirror/lang-python': 'dist/index.js',
+  '@codemirror/lang-sql': 'dist/index.js',
   '@codemirror/language': 'dist/index.js',
   '@codemirror/search': 'dist/index.js',
   '@codemirror/state': 'dist/index.js',
@@ -106,7 +108,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
-const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/debugging$/, /^\/debugging\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/, /^\/mock\/changing\/\d+$/];
+const PAGES = [/^\/$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/debugging$/, /^\/debugging\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/, /^\/mock\/stories$/, /^\/mock\/changing\/\d+$/];
 
 function publicFiles() {
   return new Map(fs.readdirSync(PUBLIC, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
@@ -388,6 +390,7 @@ const isCorrect = (c, value) => (c.options ? c.options[value]?.correct === true 
 const fail = (status, message) => { throw new HttpError(status, message); };
 const mocks = createMocks({ content, store, views: { answer: checkAnswer, parseAnswer, isCorrect }, fail });
 const interviews = createInterviews({ dir: path.join(ROOT, 'interviews'), store, fail });
+const stories = createStories({ file: path.join(ROOT, 'behavioural', 'questions.json'), store, fail });
 
 // Keys are "METHOD /path", where ":x" matches one path segment.
 const routes = {
@@ -515,6 +518,11 @@ const routes = {
   'POST /api/interviews/:id/hint': ({ id }) => interviews.hint(id),
   'POST /api/interviews/:id/next': ({ id }, body) => interviews.next(id, body),
   'POST /api/interviews/:id/finish': ({ id }) => interviews.finish(id),
+  'GET /api/stories': () => stories.list(),
+  'POST /api/stories': (_, body) => stories.create(body),
+  'POST /api/stories/practice': (_, body) => stories.practise(body),
+  'PUT /api/stories/:id': ({ id }, body) => stories.update(id, body),
+  'DELETE /api/stories/:id': ({ id }) => stories.remove(id),
   'GET /api/mcq': async () => {
     const { list, issues } = await content.questions();
     const data = store.read();

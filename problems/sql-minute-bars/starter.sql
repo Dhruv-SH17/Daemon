@@ -1,0 +1,1 @@
+-- TODO: return symbol, minute, open, high, low, close and volume

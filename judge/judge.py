@@ -3,7 +3,7 @@
 
 Request: {"problemDir": path, "code": str, "mode": "run" | "submit", "skipPerf": bool (optional),
           "files": {name: text} (optional, headers to put beside the solution)}
-A problem with a tests.py is in Python, and any other is in C++.
+A problem with a starter.sql is in SQL and one with only a tests.py is in Python. Any other is in C++.
 Runs inside WSL (or native Linux). C++ needs only g++ 13+ and python3. Python needs `npm run setup-python` too.
 """
 import ast, io, json, os, re, resource, shutil, signal, subprocess, sys, tempfile, time, tokenize
@@ -87,6 +87,12 @@ def strip_python(src):
     return "\n".join("".join(line) for line in lines)
 
 
+def strip_sql(src):
+    """The same for SQL. Names in double quotes are kept."""
+    rx = re.compile(r"--[^\n]*|/\*.*?\*/|'(?:''|[^'])*'", re.S)
+    return rx.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), src)
+
+
 def explain(rc, err, timed_out, timeout, tests="tests.cpp"):
     if timed_out:
         return "timeout", f"Timed out after {timeout}s (infinite loop, deadlock, or too slow)"
@@ -147,13 +153,15 @@ def run_all(tests, run_one, alone, warnings=""):
     return {"status": "accepted" if ok else "failed", "warnings": warnings, "tests": results}
 
 
-def judge_python(req, pdir, meta):
+def judge_python(req, pdir, meta, sql=False):
+    """Judges Python, and SQL too: its tests are in Python, and run solution.sql in SQLite."""
     if not PYTHON.exists():
         sys.exit("NumPy and pandas aren't set up yet. Run: npm run setup-python")
     code, submit, skip_perf = req["code"], req["mode"] == "submit", req.get("skipPerf", False)
     try:
-        ast.parse(code)
-        clean = strip_python(code)
+        if not sql:
+            ast.parse(code)
+        clean = strip_sql(code) if sql else strip_python(code)
     except (SyntaxError, ValueError) as e:  # ValueError: a null byte
         line, column = getattr(e, "lineno", None) or 1, getattr(e, "offset", None) or 1
         return {"status": "compile_error", "tests": [], "compiler": f"solution.py:{line}:{column}: error: {getattr(e, 'msg', e)}\n{getattr(e, 'text', '') or ''}"}
@@ -163,7 +171,7 @@ def judge_python(req, pdir, meta):
 
     work = Path(tempfile.mkdtemp(prefix="judge-"))
     try:
-        (work / "solution.py").write_text(code, encoding="utf-8")
+        (work / ("solution.sql" if sql else "solution.py")).write_text(code, encoding="utf-8")
         shutil.copy(pdir / "tests.py", work)
         shutil.copy(HERE / "harness.py", work)
 
@@ -191,7 +199,8 @@ def judge(req):
     pdir = Path(req["problemDir"])
     meta = json.loads((pdir / "meta.json").read_text(encoding="utf-8"))
     if (pdir / "tests.py").exists():
-        return {**judge_python(req, pdir, meta), "language": "python"}
+        sql = (pdir / "starter.sql").exists()
+        return {**judge_python(req, pdir, meta, sql), "language": "sql" if sql else "python"}
     tests_src = (pdir / "tests.cpp").read_text(encoding="utf-8")
     submit = req["mode"] == "submit"
 

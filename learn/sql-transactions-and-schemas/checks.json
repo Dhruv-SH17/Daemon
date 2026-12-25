@@ -1,0 +1,51 @@
+[
+  {
+    "id": "sql-transactions-and-schemas-1",
+    "question": "A position is 100. Two programs each read it, add 10 in their own code and write the result, both at the read committed level. Both read before either writes. What's the final position?",
+    "answer": 110,
+    "explanation": "Both write 110, so one update is lost. `UPDATE positions SET qty = qty + 10` gives 120, because the second waits for the first and then uses the new value."
+  },
+  {
+    "id": "sql-transactions-and-schemas-2",
+    "question": "With optimistic locking, `UPDATE orders SET qty = 50, version = 4 WHERE id = 9 AND version = 3` reports 0 rows changed, and order 9 exists. What should the program do?",
+    "options": [
+      { "text": "Carry on, since the update succeeded", "why": "No row changed, so nothing was written." },
+      { "text": "Run the same statement again", "why": "The version is no longer 3, so it will change 0 rows again." },
+      { "text": "Read the order again, work out the change again, and retry with the new version", "correct": true, "why": "Someone else changed the order, so your calculation used old data." },
+      { "text": "Leave out the version check", "why": "That overwrites the other change, which is what the check is there to stop." }
+    ],
+    "explanation": "It works like a failed compare-and-swap. The new value depends on what you read, so you have to start from the read."
+  },
+  {
+    "id": "sql-transactions-and-schemas-3",
+    "question": "A column is declared `qty INTEGER CHECK (qty > 0)`. Which value does it accept that it probably shouldn't?",
+    "options": [
+      { "text": "0", "why": "`0 > 0` is false, so it's refused." },
+      { "text": "-5", "why": "`-5 > 0` is false, so it's refused." },
+      { "text": "NULL", "correct": true, "why": "`NULL > 0` is NULL. A check only refuses a row when the test is false." }
+    ],
+    "explanation": "It's the opposite of `WHERE`, which only accepts true. Add `NOT NULL` as well."
+  },
+  {
+    "id": "sql-transactions-and-schemas-4",
+    "question": "A program reads fills from a queue, updates `positions`, commits, then tells the queue that the message is done. It can crash at any point, and the queue sends unfinished messages again. What makes it safe?",
+    "options": [
+      { "text": "Tell the queue first, then update the positions", "why": "A crash in between then loses the fill." },
+      { "text": "Insert the fill's id into a table with a unique key, in the same transaction as the update, and skip the update if it's already there", "correct": true, "why": "A repeat finds the id and changes nothing." },
+      { "text": "Check in memory whether the id has been seen", "why": "A crash clears the memory, and that's when repeats arrive." },
+      { "text": "Use a higher isolation level", "why": "That controls transactions running at the same time. Here they run one after the other." }
+    ],
+    "explanation": "The queue delivers each message at least once. Recording the id with the change makes the effect happen exactly once."
+  },
+  {
+    "id": "sql-transactions-and-schemas-5",
+    "question": "`trades` has the columns trade_id, symbol, qty, price, trader_id, trader_name and fee_rate_applied. Which one breaks the rule of storing each fact once?",
+    "options": [
+      { "text": "`trader_id`", "why": "It says who did the trade, which is a fact about the trade." },
+      { "text": "`trader_name`", "correct": true, "why": "It depends on the trader, not on the trade, so it belongs in a `traders` table." },
+      { "text": "`fee_rate_applied`", "why": "The rate on the day belongs to the trade. It must not change when the current rate does." },
+      { "text": "`price`", "why": "It's the price of this trade." }
+    ],
+    "explanation": "If the trader's name changes, every one of their trades would have to change. The fee rate looks similar, but records what was true at the time."
+  }
+]

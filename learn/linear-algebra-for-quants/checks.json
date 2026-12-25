@@ -1,0 +1,16 @@
+[
+  { "id": "linear-algebra-for-quants-1", "question": "Two assets each have a volatility of 20% and a correlation of 0. You hold half in each. What's the portfolio's volatility, in percent?", "answer": 14.14, "tolerance": 0.05, "unit": "%", "explanation": "The variance is 0.25 × 0.04 + 0.25 × 0.04 = 0.02, and its square root is 14.1%. In general, n independent assets with equal weights divide the volatility by √n." },
+  { "id": "linear-algebra-for-quants-2", "question": "A and B have a correlation of 0.6, and B and C have a correlation of 0.8. What's the lowest possible correlation between A and C?", "answer": 0, "tolerance": 0.001, "explanation": "0.6 × 0.8 - √((1 - 0.36)(1 - 0.64)) = 0.48 - 0.8 × 0.6 = 0. The highest is 0.96." },
+  { "id": "linear-algebra-for-quants-3", "question": "Three assets each have variance 1, and every pair has a correlation of 0.5. The largest eigenvalue of the covariance matrix is 2. What fraction of the total variance does the first component explain?", "answer": 0.6667, "tolerance": 0.002, "explanation": "The eigenvalues add up to the sum of the variances, 3, so it's 2/3. The other two eigenvalues are 0.5 each." },
+  { "id": "linear-algebra-for-quants-4", "question": "`z1` and `z2` are independent standard normals. Which has variance 1 and a correlation of 0.6 with `z1`?", "options": [
+    { "text": "`0.6 * z1 + 0.4 * z2`", "why": "Its variance is 0.36 + 0.16 = 0.52, and its correlation with `z1` is 0.83." },
+    { "text": "`0.6 * z1 + 0.8 * z2`", "correct": true, "why": "Its variance is 0.36 + 0.64 = 1, and its covariance with `z1` is 0.6." },
+    { "text": "`0.6 * z1 + z2`", "why": "Its variance is 1.36." },
+    { "text": "`0.8 * z1 + 0.6 * z2`", "why": "Its variance is 1, but its correlation with `z1` is 0.8." }
+  ], "explanation": "The second weight is √(1 - ρ²). This is the second row of the Cholesky factor." },
+  { "id": "linear-algebra-for-quants-5", "question": "You estimate a covariance matrix for 500 stocks from 250 days, and give it to an optimiser. What happens?", "options": [
+    { "text": "It works, but the weights are a little noisy", "why": "It's much worse than noisy: half of the eigenvalues are exactly 0." },
+    { "text": "It finds portfolios that seem to have no risk at all, and bets heavily on them", "correct": true, "why": "250 days can't pin down 500 directions, so at least 250 of them show no variance." },
+    { "text": "It holds equal weights", "why": "That would need a very simple covariance matrix. This one is full of false structure." }
+  ], "explanation": "The rank of the matrix is at most 249, one less than the number of days. Use shrinkage or a factor model, and limit the weights." }
+]

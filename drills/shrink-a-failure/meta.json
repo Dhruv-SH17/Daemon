@@ -1,0 +1,12 @@
+{
+  "title": "Shrink a Failing Input",
+  "difficulty": "medium",
+  "topics": ["testing", "algorithms"],
+  "summary": "Cut a long failing input down to the few items that matter, as a property testing library does.",
+  "estimatedMinutes": 18,
+  "hints": [
+    "Try to remove a big block first. If the input still fails without it, you've saved thousands of calls.",
+    "Halve the block size after each pass. What must be true before you can stop at size 1?",
+    "After a successful removal at size 1, an item that was needed earlier may not be needed any more."
+  ]
+}

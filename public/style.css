@@ -328,3 +328,11 @@ input[type="radio"] { accent-color: var(--accent); width: 1.1rem; }
 @media (prefers-reduced-motion: no-preference) {
   .bar-fill { transition: width .3s; }
 }
+
+/* Behavioural stories */
+.story-form { display: grid; gap: 1.1rem; margin-top: 1.5rem; }
+.story-form p, .story-form .sets { margin: 0; }
+.story-form input[type="text"] { display: block; width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--control); border-radius: 5px; padding: .5rem .7rem; }
+.story-form input[type="checkbox"] { accent-color: var(--accent); width: 1.1rem; }
+.story-end { margin-top: 1rem; }
+.story-note { flex-basis: 100%; }

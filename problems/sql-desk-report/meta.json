@@ -1,0 +1,18 @@
+{
+  "title": "Daily Desk Report",
+  "difficulty": "medium",
+  "order": 72,
+  "topics": ["sql", "trading"],
+  "summary": "One query across four tables that reports orders, fill rate, notional and top trader for every desk.",
+  "estimatedMinutes": 30,
+  "hints": [
+    "Reduce the fills to one row for each order first. Everything else can be added up from that.",
+    "Put the test on the day in the join, or filter the orders in a CTE. A `WHERE` on `orders` after a left join removes the quiet desks.",
+    "For the top trader, add up by trader in one CTE, then number the traders within each desk."
+  ],
+  "related": [
+    { "title": "LeetCode 262: Trips and Users", "url": "https://leetcode.com/problems/trips-and-users/" },
+    { "title": "LeetCode 1193: Monthly Transactions I", "url": "https://leetcode.com/problems/monthly-transactions-i/" },
+    { "title": "LeetCode 1158: Market Analysis I", "url": "https://leetcode.com/problems/market-analysis-i/" }
+  ]
+}

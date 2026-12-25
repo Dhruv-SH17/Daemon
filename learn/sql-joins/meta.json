@@ -1,0 +1,8 @@
+{
+  "title": "Joins",
+  "summary": "Combining tables without losing rows or counting them twice.",
+  "minutes": 9,
+  "drills": ["sql-open-orders", "sql-doubled-totals"],
+  "problems": ["sql-desk-report", "sql-trades-and-quotes", "sql-fifo-pnl"],
+  "questions": []
+}

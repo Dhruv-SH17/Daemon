@@ -1,0 +1,18 @@
+{
+  "title": "Find the Feed's Sessions",
+  "difficulty": "medium",
+  "order": 74,
+  "topics": ["sql", "networking"],
+  "summary": "Turn a table of heartbeats into connected sessions, the classic gaps and islands problem.",
+  "estimatedMinutes": 30,
+  "hints": [
+    "First mark the heartbeats that start a session: those with no heartbeat in the 10 seconds before.",
+    "Give each start a 1 and every other row a 0. What does a running total of that column give you?",
+    "Once every heartbeat has a session number, the rest is an ordinary `GROUP BY`."
+  ],
+  "related": [
+    { "title": "LeetCode 601: Human Traffic of Stadium", "url": "https://leetcode.com/problems/human-traffic-of-stadium/" },
+    { "title": "LeetCode 180: Consecutive Numbers", "url": "https://leetcode.com/problems/consecutive-numbers/" },
+    { "title": "LeetCode 550: Game Play Analysis IV", "url": "https://leetcode.com/problems/game-play-analysis-iv/" }
+  ]
+}

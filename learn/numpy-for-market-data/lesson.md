@@ -92,7 +92,7 @@ Some loops can't be replaced this way. If each step depends on the previous **re
 
 NaN isn't equal to anything, including itself. Test for it with `np.isnan`. It spreads through sums, `max` and running totals: after one NaN, the rest of a `cumsum` is NaN. `np.nansum`, `np.nanmean` and `np.nanmax` skip it.
 
-Every comparison with NaN is False. So `price > limit` quietly treats a missing price as "not above".
+Every comparison with NaN is False, except `!=`, which is True. So `price > limit` quietly treats a missing price as "not above".
 
 ## Numbers that go wrong
 

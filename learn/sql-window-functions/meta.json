@@ -1,0 +1,8 @@
+{
+  "title": "Window functions",
+  "summary": "Rankings, running totals and comparisons with the row before, without collapsing the rows.",
+  "minutes": 9,
+  "drills": ["sql-latest-quote", "sql-running-position", "sql-sequence-gaps"],
+  "problems": ["sql-sector-leaders", "sql-feed-outages", "sql-minute-bars", "sql-fifo-pnl"],
+  "questions": []
+}

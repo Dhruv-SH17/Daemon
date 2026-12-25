@@ -1,0 +1,11 @@
+{
+  "title": "Latest Quote for Each Symbol",
+  "difficulty": "easy",
+  "topics": ["sql", "trading"],
+  "summary": "Pick one whole row from each group, with a rule for ties.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "Number the rows within each symbol, newest first, then keep number 1.",
+    "A window function can't be used in `WHERE`. Put it in a subquery or CTE, and filter outside."
+  ]
+}

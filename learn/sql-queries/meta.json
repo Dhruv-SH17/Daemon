@@ -1,0 +1,8 @@
+{
+  "title": "Queries and grouping",
+  "summary": "The order in which a query really runs, how grouping works, and why NULL causes so many wrong answers.",
+  "minutes": 9,
+  "drills": ["sql-busy-symbols", "sql-unknown-clients"],
+  "problems": ["sql-desk-report"],
+  "questions": []
+}

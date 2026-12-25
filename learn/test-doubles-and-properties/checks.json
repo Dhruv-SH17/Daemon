@@ -1,0 +1,50 @@
+[
+ {
+  "id": "test-doubles-and-properties-1",
+  "question": "A test starts a retry timer of 100 ms, sleeps for 120 ms, then checks that a retry was sent. It fails about once a week on the build server. What's the best fix?",
+  "options": [
+   { "text": "Sleep for 500 ms", "why": "It fails less often and takes longer every time. A busy server can still stall for longer." },
+   { "text": "Run the test again when it fails", "why": "That hides real failures as well as false ones." },
+   { "text": "Pass a clock to the timer, and move it forward by hand", "correct": true, "why": "The test no longer depends on how busy the machine is, and takes no time." },
+   { "text": "Check that the retry was sent within 10% of 100 ms", "why": "A stricter check on real time fails even more often." }
+  ],
+  "explanation": "The timer's logic doesn't need real time to pass. It only needs to be told what time it is."
+ },
+ {
+  "id": "test-doubles-and-properties-2",
+  "question": "A test double for a price database keeps its rows in a `std::map`, and supports insert and lookup properly. What is it?",
+  "options": [
+   { "text": "A stub", "why": "A stub returns fixed answers. This one really stores and finds rows." },
+   { "text": "A fake", "correct": true, "why": "It's a simple version that really works." },
+   { "text": "A mock", "why": "A mock is told which calls to expect, and fails if they don't happen." }
+  ],
+  "explanation": "All three are test doubles. A fake is the most useful when several calls have to be consistent with each other."
+ },
+ {
+  "id": "test-doubles-and-properties-3",
+  "question": "You test a hash map against `std::unordered_map` with 10,000 random operations, and keys drawn from all 64-bit integers. Erase is broken: it does nothing. Why might the test pass?",
+  "options": [
+   { "text": "10,000 operations are too few to be sure of anything", "why": "With keys that repeat, a few dozen would be enough. More of the same wouldn't help." },
+   { "text": "An erase almost never picks a key that's in the map", "correct": true, "why": "With 2^64 possible keys, random picks don't repeat, so there's nothing to erase." },
+   { "text": "`std::unordered_map` can't act as a model for another hash map", "why": "It can. It has the same behaviour and a different implementation, which is ideal." }
+  ],
+  "explanation": "Draw keys from a small range, such as 0 to 50. Then insert, overwrite, erase and lookup all hit existing keys often."
+ },
+ {
+  "id": "test-doubles-and-properties-4",
+  "question": "An encoder has a bug that turns every negative number into 0. Which property is sure to fail once a negative number is tried?",
+  "options": [
+   { "text": "`encode(x)` never crashes", "why": "Writing 0 is wrong, but nothing crashes." },
+   { "text": "`encode(x)` gives the same bytes each time", "why": "It does. It's consistently wrong." },
+   { "text": "`decode(encode(x)) == x`", "correct": true, "why": "The value that comes back is 0, not `x`." },
+   { "text": "`encode(x)` is never longer than 10 bytes", "why": "The encoding of 0 is short." }
+  ],
+  "explanation": "A round trip checks the content. The other three hold for many wrong encoders. A round trip can still miss a mistake that the encoder and decoder share."
+ },
+ {
+  "id": "test-doubles-and-properties-5",
+  "question": "One item out of 1,024 causes a failure. You remove half of the list at a time and keep the half that still fails. How many times must the list be halved to get down to that item?",
+  "answer": 10,
+  "explanation": "2^10 = 1,024. Trying one item at a time would take about 1,000 runs of the test. That's why shrinking starts with large blocks."
+ }
+]

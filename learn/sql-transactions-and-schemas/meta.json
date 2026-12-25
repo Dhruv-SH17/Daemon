@@ -1,0 +1,8 @@
+{
+  "title": "Transactions and schema design",
+  "summary": "Changing data safely when others are using it, and tables that can't hold nonsense.",
+  "minutes": 9,
+  "drills": ["sql-apply-fills-once", "sql-rules-in-the-schema"],
+  "problems": ["wal-kv-store"],
+  "questions": []
+}

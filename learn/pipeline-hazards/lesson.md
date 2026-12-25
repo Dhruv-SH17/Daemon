@@ -11,7 +11,7 @@ add r1, r2, r3     ; r1 = r2 + r3
 sub r4, r1, r5     ; needs r1
 ```
 
-The `add` writes `r1` in its last stage, but the `sub` wants to read it two stages earlier. If nothing is done, the `sub` has to wait. A wasted cycle like this is called a **stall** or a **bubble**.
+The `add` writes `r1` in its last stage, in cycle 5, but the `sub` wants to read it in cycle 3. If nothing is done, the `sub` has to wait. A wasted cycle like this is called a **stall** or a **bubble**.
 
 There are three ways for two instructions to collide over a register:
 

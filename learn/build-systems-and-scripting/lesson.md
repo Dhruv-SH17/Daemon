@@ -104,7 +104,7 @@ set -euo pipefail
 ```
 
 - `-e` stops at the first command that fails, with some exceptions, such as inside an `if`.
-- `-u` makes an unset variable an error. Without it, `rm -rf "$DIR/"*` with an empty `DIR` starts deleting from the root.
+- `-u` makes an unset variable an error. Without it, `rm -rf "$DIR/"*` with `DIR` unset starts deleting from the root. It doesn't catch a variable that's set but empty. For that, write `"${DIR:?}/"*`.
 - `pipefail` makes a pipeline fail if any part of it does. Otherwise `false | cat` counts as a success.
 
 Always put quotes around `"$variables"`. Without them, a file name with a space becomes two arguments. When a script needs a data structure or passes about 50 lines, use Python.

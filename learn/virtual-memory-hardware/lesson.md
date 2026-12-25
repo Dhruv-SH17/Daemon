@@ -62,7 +62,7 @@ On Linux, ask for them with `mmap` and `MAP_HUGETLB`, or with `madvise(p, size, 
 
 A TLB entry belongs to one process. When the kernel switches processes, it changes `CR3`, and the old entries are no longer valid. Early CPUs threw them all away. Modern ones tag each entry with an **address space id** (PCID on x86-64), so entries from several processes can live side by side. Switching between threads of the *same* process keeps the TLB as it is.
 
-Each core has its own TLB. When a thread unmaps memory, the kernel must make every core that runs the process drop its entry. It does so with an interrupt, called a **TLB shootdown**. A thread that never makes a system call can still be interrupted, because another thread of the same process called `munmap`. This is one reason why low-latency programs allocate everything at start-up.
+Each core has its own TLB. When a thread unmaps memory, the kernel must make every core that runs the process drop its entry. It usually does so with an interrupt, called a **TLB shootdown**. A thread that never makes a system call can still be interrupted, because another thread of the same process called `munmap`. This is one reason why low-latency programs allocate everything at start-up.
 
 ## Common mistakes
 

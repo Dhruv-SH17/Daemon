@@ -1,0 +1,11 @@
+{
+  "title": "Unknown Clients",
+  "difficulty": "easy",
+  "topics": ["sql", "trading"],
+  "summary": "Count and average orders when some of the values are missing.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "What does `NULL <> 'ACME'` give? `WHERE` only keeps rows whose test is true.",
+    "`count(*)` counts rows, and `count(column)` counts rows where that column isn't NULL. Dividing one integer by another drops the fraction."
+  ]
+}

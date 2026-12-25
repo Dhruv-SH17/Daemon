@@ -1,0 +1,8 @@
+{
+  "title": "Indexes and query plans",
+  "summary": "Why a query is slow, how to see what the database is doing, and which index would fix it.",
+  "minutes": 9,
+  "drills": ["sql-let-the-index-work", "sql-choose-an-index"],
+  "problems": ["sql-trades-and-quotes"],
+  "questions": []
+}

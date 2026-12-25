@@ -1,0 +1,8 @@
+{
+  "title": "Stochastic calculus",
+  "summary": "Brownian motion, Itô's lemma and the argument that gives the Black-Scholes equation, without the measure theory.",
+  "minutes": 11,
+  "drills": ["simulate-stock-paths"],
+  "problems": ["american-put-grid", "monte-carlo"],
+  "questions": []
+}

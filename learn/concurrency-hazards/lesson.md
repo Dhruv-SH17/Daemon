@@ -35,10 +35,12 @@ A deadlock doesn't need mutexes either. Two threads that `join` each other, or a
 In a **livelock**, threads keep running but make no progress. Picture two people in a corridor who both step aside, the same way, again and again.
 
 ```cpp
+std::unique_lock a(m1, std::defer_lock);
+std::unique_lock b(m2, std::defer_lock);
 for (;;) {
-    std::unique_lock a(m1);
-    if (m2.try_lock()) break;
-    // back off and try again
+    a.lock();
+    if (b.try_lock()) break;   // holds both
+    a.unlock();                // let go, and try again
 }
 ```
 

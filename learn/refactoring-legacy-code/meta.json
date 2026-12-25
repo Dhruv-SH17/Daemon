@@ -1,0 +1,8 @@
+{
+  "title": "Refactoring legacy code",
+  "summary": "How to change code that nobody understands without breaking it, and how to hand the result to a reviewer.",
+  "minutes": 10,
+  "drills": ["decide-then-act", "pin-down-the-legacy-fee"],
+  "problems": ["untangle-the-order-router", "testable-session-monitor"],
+  "questions": []
+}

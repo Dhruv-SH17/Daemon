@@ -1,0 +1,12 @@
+{
+  "title": "An Observer List That Survives Its Observers",
+  "difficulty": "medium",
+  "topics": ["language", "memory-management"],
+  "summary": "Publish events to callbacks that may subscribe and unsubscribe while they're being called.",
+  "estimatedMinutes": 18,
+  "hints": [
+    "A callback that unsubscribes itself is still running. What happens if its `std::function` is destroyed at that moment?",
+    "During a publish, mark entries as dead instead of erasing them. Clean up when the publish ends.",
+    "Which containers keep references valid when you add to the end?"
+  ]
+}

@@ -29,7 +29,7 @@ ASan stops at the last line. Shortened, it says:
 ```
 ERROR: AddressSanitizer: heap-use-after-free
 READ of size 4
-    #0 in main asan.cpp:3
+    #0 in main asan.cpp:4
 0x780c261e0010 is located 0 bytes inside of 12-byte region
 freed by thread T0 here:
     ... std::vector<int>::_M_realloc_append

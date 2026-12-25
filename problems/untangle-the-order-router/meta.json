@@ -1,0 +1,21 @@
+{
+  "title": "Untangle the Order Router",
+  "difficulty": "medium",
+  "order": 84,
+  "topics": ["testing", "language", "trading"],
+  "summary": "Replace nested conditionals with a table of named rules, and keep every odd behaviour.",
+  "estimatedMinutes": 40,
+  "forbidden": [
+    { "pattern": "\\blegacy_route\\b", "message": "legacy_route has to go. Write the behaviour as rules instead of calling it." }
+  ],
+  "hints": [
+    "Before you change anything, get the old function and your new one side by side, and compare them on every combination of the fields.",
+    "The old code sets `v` and then changes its mind. Follow each path to its end, and write down the conditions that lead there.",
+    "In a list where the first match wins, a special case goes just above the general case that it interrupts.",
+    "A rule can rely on the ones above it having failed, so most need only one or two conditions."
+  ],
+  "related": [
+    { "title": "std::function", "url": "https://en.cppreference.com/w/cpp/utility/functional/function" },
+    { "title": "Google's guide to code review", "url": "https://google.github.io/eng-practices/review/" }
+  ]
+}

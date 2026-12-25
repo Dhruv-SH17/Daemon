@@ -1,0 +1,8 @@
+{
+  "title": "Test doubles and properties",
+  "summary": "Replace clocks and exchanges with fakes that you control, and let the computer invent the test cases.",
+  "minutes": 10,
+  "drills": ["inject-the-clock", "test-with-a-fake-gateway", "shrink-a-failure"],
+  "problems": ["testable-session-monitor", "test-the-sequence-set"],
+  "questions": []
+}

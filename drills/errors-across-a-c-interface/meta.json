@@ -1,0 +1,12 @@
+{
+  "title": "Errors Across a C Interface",
+  "difficulty": "easy",
+  "topics": ["language"],
+  "summary": "Stop every exception at the edge of a library, and turn it into a code and a message.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Handlers are tried from top to bottom, and the first that fits wins. Put the most specific first.",
+    "Someone can `throw 42`. Which handler catches that?",
+    "`snprintf` cuts long text and always writes the terminating zero, if the size is above 0."
+  ]
+}

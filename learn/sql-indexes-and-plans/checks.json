@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sql-indexes-and-plans-1",
+    "question": "A screen runs `SELECT order_id, qty FROM orders WHERE desk = ? AND status = 'OPEN' AND placed_at >= ? ORDER BY placed_at`. Which index suits it best?",
+    "options": [
+      { "text": "`(placed_at, desk, status)`", "why": "The range comes first, so it has to go through every desk's orders in the period." },
+      { "text": "`(desk, status, placed_at)`", "correct": true, "why": "Two equalities lead to one stretch of the index, which is already in time order." },
+      { "text": "Three indexes, one on each column", "why": "The database would use one, or combine them at some cost, and would still need to sort." },
+      { "text": "`(desk, placed_at, status)`", "why": "This finds the desk and the period, but must then check the status of every order in it." }
+    ],
+    "explanation": "Equality columns first, then the range, which is also the sort column. The order of the two equality columns doesn't matter for this query."
+  },
+  {
+    "id": "sql-indexes-and-plans-2",
+    "question": "There's an index on `(symbol, ts)`. Which query can it **not** narrow down?",
+    "options": [
+      { "text": "`WHERE symbol = 'ABC'`", "why": "That's the first column, so the matching rows are together." },
+      { "text": "`WHERE symbol = 'ABC' AND ts > 1000`", "why": "This is the ideal case: an equality and then a range." },
+      { "text": "`WHERE upper(symbol) = 'ABC'`", "correct": true, "why": "The index is sorted by `symbol`, not by `upper(symbol)`." },
+      { "text": "`WHERE symbol IN ('ABC', 'XYZ')`", "why": "This is two searches, one for each value." }
+    ],
+    "explanation": "A function around the column hides it from the index. Store the symbols in upper case, or create an index on the expression."
+  },
+  {
+    "id": "sql-indexes-and-plans-3",
+    "question": "A page loads 200 orders with one query, then runs one query for each order's fills. Each query takes 0.1 ms in the database and 0.9 ms on the network. How many milliseconds does the page spend on queries?",
+    "answer": 201,
+    "explanation": "201 queries at 1 ms each. The database only works for 20 ms of that, so a faster query wouldn't help much. Two queries, or one join, would take about 2 ms plus the work itself."
+  },
+  {
+    "id": "sql-indexes-and-plans-4",
+    "question": "A condition matches 60% of a large table, and there's an index on its column that isn't covering. What's the fastest plan likely to be?",
+    "options": [
+      { "text": "Search the index, since an index is always faster", "why": "It would jump to the table for 60% of the rows, one at a time." },
+      { "text": "Scan the whole table", "correct": true, "why": "Reading everything in order beats millions of separate lookups." },
+      { "text": "Sort the table by the column first", "why": "A sort costs far more than reading the table once." }
+    ],
+    "explanation": "A lookup through an index costs much more for each row than a scan does. The index wins only when it avoids reading most of the table."
+  },
+  {
+    "id": "sql-indexes-and-plans-5",
+    "question": "In PostgreSQL, `EXPLAIN ANALYZE` shows a step with 5 estimated rows and 2,000,000 real ones, run as a nested loop. What should you try first?",
+    "options": [
+      { "text": "Update the statistics with `ANALYZE`", "correct": true, "why": "A nested loop makes sense for 5 rows, so the plan is bad because the estimate is." },
+      { "text": "Buy more memory", "why": "It might help a hash join, but the planner didn't choose one, because it expects 5 rows." },
+      { "text": "Add `DISTINCT`", "why": "That adds work and can change the answer." }
+    ],
+    "explanation": "The planner picks the cheapest plan for the rows it expects. If the estimate is still wrong with fresh statistics, look for columns that depend on each other, or for a condition it can't estimate."
+  }
+]

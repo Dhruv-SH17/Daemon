@@ -36,7 +36,7 @@ The rules that people get wrong:
 
 ## Unix domain sockets
 
-They look like network sockets, but stay on one machine. They work in both directions. They can keep message boundaries, with `SOCK_SEQPACKET` or `SOCK_DGRAM`. They can also do something that nothing else can: **pass an open descriptor** to another process, with an `SCM_RIGHTS` message. That's a tidy way to hand over a shared memory block, or a connection.
+They look like network sockets, but stay on one machine. They work in both directions. They can keep message boundaries, with `SOCK_SEQPACKET` or `SOCK_DGRAM`. They can also do something that pipes and shared memory can't: **pass an open descriptor** to another process, with an `SCM_RIGHTS` message. That's a tidy way to hand over a shared memory block, or a connection.
 
 ## Shared memory
 

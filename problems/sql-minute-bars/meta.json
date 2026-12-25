@@ -1,0 +1,17 @@
+{
+  "title": "Minute Bars Without Holes",
+  "difficulty": "hard",
+  "order": 76,
+  "topics": ["sql", "trading"],
+  "summary": "Build price bars from trades, and fill the minutes when nothing traded.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "A query can't return a minute that no row mentions. Generate the minutes first, with a recursive CTE.",
+    "The open and close aren't a minimum or maximum. Number each minute's trades forwards and backwards, or use `first_value`.",
+    "To carry the last close forward, count the non-empty bars so far. Every empty bar then shares a number with the last real bar before it."
+  ],
+  "related": [
+    { "title": "LeetCode 1321: Restaurant Growth", "url": "https://leetcode.com/problems/restaurant-growth/" },
+    { "title": "SQLite: the WITH clause", "url": "https://www.sqlite.org/lang_with.html" }
+  ]
+}

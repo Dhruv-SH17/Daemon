@@ -1,0 +1,51 @@
+[
+ {
+  "id": "refactoring-legacy-code-1",
+  "question": "While writing characterisation tests for a fee function, you find that an order of exactly 1,000 is charged twice as much as one of 999 or 1,001. What should the test expect?",
+  "options": [
+   { "text": "The fee that seems right, so the test fails until it's fixed", "why": "Then you can't use the test to check that a refactor changed nothing." },
+   { "text": "The doubled fee, with a note, and you ask the owner", "correct": true, "why": "The test records what happens today. Whether it should change is a separate decision." },
+   { "text": "Nothing. Leave that case out", "why": "Then your refactor could change it without anyone noticing." }
+  ],
+  "explanation": "Characterisation tests describe the present, not the ideal. If it's a bug, fixing it is a separate commit, with its own test and its own approval."
+ },
+ {
+  "id": "refactoring-legacy-code-2",
+  "question": "A change renames a class in 60 files, and also fixes a rounding bug in one of them. How should it be sent for review?",
+  "options": [
+   { "text": "As one commit, since both touch the same class", "why": "The one line that needs thought is hidden among hundreds that don't." },
+   { "text": "As two commits: the rename, then the fix", "correct": true, "why": "The first can be checked at a glance, and the second gets real attention. Either can be reverted alone." },
+   { "text": "As 60 commits, one for each file", "why": "Most of them wouldn't compile, which breaks `git bisect`." }
+  ],
+  "explanation": "Split by purpose. Each commit should build, pass the tests, and make sense by itself."
+ },
+ {
+  "id": "refactoring-legacy-code-3",
+  "question": "A regression appeared somewhere in the last 500 commits, and one test shows it. If every commit builds, about how many does `git bisect` have to test?",
+  "answer": 9,
+  "tolerance": 1,
+  "explanation": "Each test halves the range, and 2^9 = 512, so about 9. A commit that doesn't build has to be skipped, which leaves the search less precise. That's why every commit should pass by itself."
+ },
+ {
+  "id": "refactoring-legacy-code-4",
+  "question": "A 2,000-line function reads a position, decides on a hedge and sends an order. It has no tests, and you must add one new rule. What's the best start?",
+  "options": [
+   { "text": "Rewrite the function cleanly, then add the rule", "why": "With no tests, nothing would tell you what the rewrite lost." },
+   { "text": "Add the rule in the middle, and test it by hand", "why": "It might work today. The next person has the same problem, with one more branch." },
+   { "text": "Write the rule as a separate, tested function, and call it from the old code", "correct": true, "why": "The new code has tests, and the old code changes by one line." },
+   { "text": "Write unit tests for all 2,000 lines first", "why": "That could take weeks, and most of it has nothing to do with this change." }
+  ],
+  "explanation": "This is sometimes called a sprout. If the rule also changes existing decisions, first pin down the behaviour around the place that you're changing."
+ },
+ {
+  "id": "refactoring-legacy-code-5",
+  "question": "Which review comment is the most useful?",
+  "options": [
+   { "text": "\"This is wrong.\"", "why": "It gives no case, no reason and no way forward." },
+   { "text": "\"I'd have used a `std::map` here.\"", "why": "It's a preference with no reason. The author can't tell whether it must change." },
+   { "text": "\"If `qty` is 0 this divides by zero. Could we return early?\"", "correct": true, "why": "It gives an input, says what goes wrong, and suggests a fix." },
+   { "text": "\"Did you test this?\"", "why": "It sounds like an accusation, and doesn't say what's missing." }
+  ],
+  "explanation": "A good comment has a concrete failure, why it matters, and a suggestion. It's about the code, and leaves room for the author to know better."
+ }
+]

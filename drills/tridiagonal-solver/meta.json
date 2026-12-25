@@ -1,0 +1,11 @@
+{
+  "title": "Solve a Tridiagonal System",
+  "difficulty": "medium",
+  "topics": ["python", "numerics", "algorithms"],
+  "summary": "Solve linear equations in O(n) when each one only involves its neighbours.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "Use the first equation to remove the first unknown from the second, then carry on down.",
+    "After going down once, the last equation has one unknown. Work back up from there."
+  ]
+}

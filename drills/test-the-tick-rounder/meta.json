@@ -1,0 +1,11 @@
+{
+  "title": "Test the Tick Rounder",
+  "difficulty": "easy",
+  "topics": ["testing", "trading"],
+  "summary": "Write tests that accept two correct price rounders and catch six broken ones.",
+  "estimatedMinutes": 10,
+  "hints": [
+    "Split the inputs into groups that the rule treats differently: the side, the sign of the price, and whether it's already on a tick. Then test one price from each combination.",
+    "How large can a price be here? Which types can't hold it?"
+  ]
+}

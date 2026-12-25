@@ -4,15 +4,16 @@
 
 ![A coding problem in Daemon, with the description on the left and the editor on the right](docs/images/problem.png)
 
-Daemon is a local website with seven sections:
+Daemon is a local website with:
 
-- **87 lessons** in 12 tracks, from object lifetime to system design. Each has a short explanation, quick checks and links to drills. There are 510 checks and 237 drills, which are small coding exercises marked by the same judge.
-- **68 coding problems**: 58 in C++, from smart pointers to lock-free queues and a matching engine, and 10 in Python, on cleaning and analysing market data with NumPy and pandas. Each has starter code, clear requirements, hints, related practice links, and an editorial with a full solution. The judge checks for wrong answers, memory errors, leaks, undefined behaviour, data races and slow code.
+- **103 lessons** in 15 tracks, from object lifetime to system design. Each has a short explanation, quick checks and links to drills. There are 593 checks and 274 drills, which are small coding exercises marked by the same judge.
+- **82 coding problems**: 65 in C++, from smart pointers to lock-free queues and a matching engine, 11 in Python, on market data and option pricing, and 6 in SQL. In a few, you write the tests, and they have to catch broken versions. Each has starter code, clear requirements, hints, related practice links, and an editorial with a full solution. The judge checks for wrong answers, memory errors, leaks, undefined behaviour, data races and slow code.
 - **A project** in six stages: a trading system that reads market data, keeps order books, quotes, controls its risk and measures its own latency. Each stage builds on your code from the ones before.
 - **Six debugging exercises**, each with 300 to 500 lines of somebody else's code. You review it, compare your notes with what's really wrong, then fix it.
 - **100 multiple choice questions** on C++, concurrency, CPUs, Linux, networking and trading. Every option has an explanation, and the ones you get wrong go on a list to retry.
 - **Review**, which brings back what you've answered or solved after a few days, then weeks and months. Mistakes come back the next day.
 - **Mock interviews** of five kinds, against the clock. Hints and solutions are hidden, and your answers are marked at the end.
+- **Behavioural interviews**: write your stories down, then practise 27 common questions aloud against a timer.
 - **4 interviews that change as you go**: you solve a problem, then the interviewer asks for more, such as thread safety or 10 times the volume.
 
 Your code, submissions and answers are saved on your computer. After installation, it works offline. It's built for one person, not for hosting publicly.
@@ -65,7 +66,7 @@ A lesson is done when its checks are right and its drills are solved.
 
 | Track | Lessons | Checks | Drills | About |
 |---|---|---|---|---|
-| C++ | 10 | 37 | 30 | Object lifetime, ownership, templates and what the compiler does with your code. |
+| C++ | 13 | 54 | 40 | Object lifetime, ownership, templates and what the compiler does with your code. |
 | CPU and memory | 10 | 60 | 26 | Why the same algorithm can run ten times slower, and how to write code that the hardware likes. |
 | Concurrency | 7 | 34 | 25 | From a first data race to lock-free structures you can defend line by line. |
 | Algorithms and LeetCode patterns | 9 | 27 | 34 | The patterns behind most coding screens, and how to recognise them quickly. |
@@ -76,9 +77,12 @@ A lesson is done when its checks are right and its drills are solved.
 | Operating systems and Linux | 9 | 54 | 24 | What the kernel does for you, what it costs, and how to keep it out of the way. |
 | Networking | 7 | 41 | 22 | From an Ethernet frame to a strategy, and every delay on the way. |
 | Python and tools | 8 | 46 | 16 | Measuring, debugging, building and scripting. |
-| System design and the interview | 5 | 24 | 13 | Designing whole systems, and showing your thinking while you do it. |
+| SQL and databases | 5 | 25 | 11 | Asking a database the right question, and knowing why the answer was slow or wrong. |
+| Testing and code design | 4 | 21 | 11 | Code that other people can trust, change and review. |
+| Maths for quants | 3 | 16 | 5 | The linear algebra, numerical methods and stochastic calculus that quant interviews lean on. |
+| System design and the interview | 6 | 28 | 13 | Designing whole systems, and showing your thinking while you do it. |
 
-A few drills belong to two lessons, so the drills add up to slightly more than 237.
+A few drills belong to two lessons, so the drills add up to slightly more than 274.
 
 ## Review
 
@@ -115,9 +119,15 @@ These are on the same page. Each starts with a small problem. When your code pas
 
 Each part also has a question to answer in words. The report at the end shows your answers next to the points that a good one covers. Later tests include what the earlier parts asked for.
 
+### Behavioural interviews
+
+**Behavioural**, on the same page, is where you prepare for "tell me about a time when". Write each story down once, in parts: the situation, what you did, and how it ended. Then practise: you get a question, choose a story, and tell it aloud against the clock. The page shows which kinds of question you don't have a story for yet.
+
+Stories are kept when you reset your progress.
+
 ## Problems
 
-10 easy, 32 medium and 26 hard. Numbers 62 to 71 are in Python, and the rest are in C++. The numbers set the order on the site, and a few are unused. [docs/research.md](docs/research.md) explains how the topics were chosen.
+10 easy, 39 medium and 33 hard. Numbers 62 to 71 and 85 are in Python, 72 to 77 are in SQL, and the rest are in C++. In 81 and 82, you write the tests. The numbers set the order on the site, and a few are unused. [docs/research.md](docs/research.md) explains how the topics were chosen.
 
 | # | Problem | Difficulty | Task |
 |---|---|---|---|
@@ -189,6 +199,20 @@ Each part also has a question to answer in words. The report at the end shows yo
 | 69 | [Reconcile Fills With the Broker](problems/reconcile-fills/description.md) | Easy | Compare your record of the day's fills with the broker's, and list everything that doesn't agree. |
 | 70 | [Correlations From Uneven Ticks](problems/asynchronous-correlation/description.md) | Hard | Sample many symbols on one clock, then correlate each pair over the times when both have a fresh price. |
 | 71 | [Adjust Prices for Splits and Dividends](problems/adjust-prices/description.md) | Hard | Turn raw closing prices into a series whose returns are what a holder of the stock really earned. |
+| 72 | [Daily Desk Report](problems/sql-desk-report/description.md) | Medium | One query across four tables that reports orders, fill rate, notional and top trader for every desk. |
+| 73 | [Sector Leaders](problems/sql-sector-leaders/description.md) | Medium | Rank the best returns in each sector every day, with ties and missing sectors handled properly. |
+| 74 | [Find the Feed's Sessions](problems/sql-feed-outages/description.md) | Medium | Turn a table of heartbeats into connected sessions, the classic gaps and islands problem. |
+| 75 | [As-Of Join in SQL](problems/sql-trades-and-quotes/description.md) | Hard | Match each trade with the quote that was in force at the time, fast enough for a large quotes table. |
+| 76 | [Minute Bars Without Holes](problems/sql-minute-bars/description.md) | Hard | Build price bars from trades, and fill the minutes when nothing traded. |
+| 77 | [First In, First Out Profit](problems/sql-fifo-pnl/description.md) | Hard | Match every sale with the purchases it closes, oldest first, without a loop. |
+| 78 | [A Lazy Generator](problems/lazy-generator/description.md) | Medium | Write a coroutine type whose values can be read in a range-based for loop. |
+| 79 | [Coroutine Tasks and an Event Loop](problems/coroutine-event-loop/description.md) | Hard | Write tasks that can wait for each other and for a timer, all on one thread. |
+| 80 | [Implement Expected](problems/expected-from-scratch/description.md) | Hard | A value or an error in one object, with safe assignment and calls that chain. |
+| 81 | [Write the Tests: Position Keeper](problems/test-the-position-keeper/description.md) | Medium | Design a test suite that accepts every correct profit-and-loss calculator and catches ten broken ones. |
+| 82 | [Write the Tests: Sequence Set](problems/test-the-sequence-set/description.md) | Hard | Use a simple model and random operations to catch nine subtle bugs in a set of merged ranges. |
+| 83 | [Make a Session Monitor Testable](problems/testable-session-monitor/description.md) | Medium | Rebuild a heartbeat monitor around an injected clock and link, so that minutes of silence take no time to test. |
+| 84 | [Untangle the Order Router](problems/untangle-the-order-router/description.md) | Medium | Replace nested conditionals with a table of named rules, and keep every odd behaviour. |
+| 85 | [American Put on a Grid](problems/american-put-grid/description.md) | Hard | Price European and American puts for many spots at once, by solving the Black-Scholes equation backwards in time. |
 
 ## The project
 
@@ -260,11 +284,13 @@ Thread and speed tests are skipped until the functional tests pass. Submissions 
 
 Python answers run in the same way with `tests.py`: one process per test, on Python 3.14 or whichever version WSL has, with NumPy and pandas from `npm run setup-python`. Memory and thread checks don't apply to them.
 
+SQL answers run on SQLite, which comes with Python, so they need no set-up. Each test builds a small database in memory, runs your query, and compares the columns and rows. Some also check the query plan, to see that an index is used.
+
 The judge is not a sandbox: your code runs with your own permissions. The server only listens on this computer and refuses requests from other websites. Don't expose it to a network.
 
 ## Progress
 
-Everything is in `data/progress.json`: your code, submissions, answers and mock interviews. Copy that file to back it up.
+Everything is in `data/progress.json`: your code, submissions, answers, mock interviews and stories. Copy that file to back it up.
 
 - **Reset progress**, at the bottom of the dashboard, keeps a copy as `data/progress.backup-<time>.json`. To go back to it, stop the server and rename it to `progress.json`.
 - If the file is ever damaged, it's kept as `data/progress.damaged-<time>.json`, and the site tells you.
@@ -304,6 +330,7 @@ Set these as environment variables before `npm start`. In PowerShell, for exampl
 | `debugging/` | One folder per debugging exercise |
 | `interviews/` | One folder per interview that changes as you go, with a folder for each part |
 | `mcq/` | Multiple choice questions, one JSON file per topic |
+| `behavioural/` | The questions for behavioural practice |
 | `scripts/validate.js` | Checks every lesson, drill, problem, debugging exercise, project stage and question |
 | `scripts/export-project.js` | Writes the finished trading system to a folder of its own |
 | `scripts/overview.js` | Writes `overview.md`, a summary of the site and your progress |
@@ -319,7 +346,7 @@ npm run validate                    # everything
 npm run validate -- spsc-queue      # one problem, drill, debugging exercise or project stage
 npm run validate -- smart-pointers  # one lesson, with its drills
 npm run validate -- cpp             # one track
-npm test                            # the review schedule, project files, overview and notes
+npm test                            # the review schedule, mock interviews, project files, overview, notes and stories
 npm run validate -- cpu.json        # one question file
 npm run validate -- price-alerts    # one interview, or one part of it with price-alerts/2
 ```

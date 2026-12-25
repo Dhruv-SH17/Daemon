@@ -1,0 +1,11 @@
+{
+  "title": "Inject the Clock",
+  "difficulty": "easy",
+  "topics": ["testing", "language", "trading"],
+  "summary": "Make a stale-quote guard testable without a single sleep.",
+  "estimatedMinutes": 8,
+  "hints": [
+    "The class should ask for the time through something it was given, not through a global function.",
+    "\"No quote yet\" is different from \"a quote at time zero\". `std::optional` can hold that."
+  ]
+}

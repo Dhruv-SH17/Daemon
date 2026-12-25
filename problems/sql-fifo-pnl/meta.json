@@ -1,0 +1,17 @@
+{
+  "title": "First In, First Out Profit",
+  "difficulty": "hard",
+  "order": 77,
+  "topics": ["sql", "trading"],
+  "summary": "Match every sale with the purchases it closes, oldest first, without a loop.",
+  "estimatedMinutes": 45,
+  "hints": [
+    "Line up all the shares ever bought, numbered from 0. Each buy covers a range of those numbers. Do the same for sells.",
+    "A sell closes a buy where their ranges overlap. When do the ranges [a, b) and [c, d) overlap, and by how much?",
+    "A running total gives the end of each range. Subtract the row's own quantity to get its start."
+  ],
+  "related": [
+    { "title": "LeetCode 1204: Last Person to Fit in the Bus", "url": "https://leetcode.com/problems/last-person-to-fit-in-the-bus/" },
+    { "title": "SQLite: window functions", "url": "https://www.sqlite.org/windowfunctions.html" }
+  ]
+}

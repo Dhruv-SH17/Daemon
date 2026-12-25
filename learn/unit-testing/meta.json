@@ -1,0 +1,8 @@
+{
+  "title": "Unit testing",
+  "summary": "How to choose the few inputs that find most bugs, and write tests that people trust.",
+  "minutes": 9,
+  "drills": ["close-the-coverage-gap", "test-the-tick-rounder", "tiny-test-runner"],
+  "problems": ["test-the-position-keeper"],
+  "questions": []
+}

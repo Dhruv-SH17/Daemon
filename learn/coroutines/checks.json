@@ -1,0 +1,60 @@
+[
+  {
+    "id": "coroutines-1",
+    "question": "`Counter` is the class from the lesson. What does this print?\n\n```cpp\nCounter hello() {\n    std::cout << \"A\";\n    co_yield 1;\n    std::cout << \"B\";\n}\nint main() {\n    Counter c = hello();\n    std::cout << \"C\";\n    c.next();\n}\n```",
+    "options": [
+      { "text": "`AC`", "why": "That would need `initial_suspend` to return `suspend_never`, so that the body starts at once." },
+      { "text": "`CA`", "correct": true, "why": "The call only creates the frame. `next` then runs the body as far as the `co_yield`." },
+      { "text": "`CAB`", "why": "`B` comes after the `co_yield`, so it needs a second `next`." },
+      { "text": "`ACB`", "why": "The body neither starts at the call nor gets past the `co_yield`." }
+    ],
+    "explanation": "`initial_suspend` pauses before the first line. When `c` is destroyed, the coroutine is still paused at the `co_yield`, so `B` is never printed."
+  },
+  {
+    "id": "coroutines-2",
+    "question": "A coroutine has a `std::string` parameter, taken by value, and a caller passes a temporary. The coroutine pauses, and the caller's statement ends. Where's the string now?",
+    "options": [
+      { "text": "Gone, because the temporary was destroyed", "why": "The original has gone. The coroutine made its own from it." },
+      { "text": "In the coroutine's frame", "correct": true, "why": "Parameters are moved or copied into the frame when the coroutine is called." },
+      { "text": "On the caller's stack", "why": "The caller has moved on. The coroutine's state can't depend on it." }
+    ],
+    "explanation": "That's why value parameters are safe. With `const std::string&`, only the reference would be in the frame."
+  },
+  {
+    "id": "coroutines-3",
+    "question": "A type's destructor calls `handle.destroy()`, and its `final_suspend` returns `std::suspend_never`. The coroutine runs to the end, and then the object is destroyed. What happens?",
+    "options": [
+      { "text": "The frame leaks.", "why": "The opposite: it's freed once too often." },
+      { "text": "Nothing bad: `destroy` on a finished coroutine does nothing.", "why": "It frees the frame, if the coroutine is paused at its end. Here the frame no longer exists." },
+      { "text": "The frame is freed twice.", "correct": true, "why": "It was freed at the end of the body, and the destructor frees it again." }
+    ],
+    "explanation": "Without a pause at the end, the coroutine frees its own frame. If an object owns the frame, `final_suspend` must return `suspend_always`, or another awaiter that pauses."
+  },
+  {
+    "id": "coroutines-4",
+    "question": "A gateway has 20,000 sessions, each a coroutine with a frame of 400 bytes. How many megabytes (millions of bytes) do the frames take?",
+    "answer": 8,
+    "unit": "MB",
+    "explanation": "20,000 × 400 = 8,000,000 bytes. With a thread for each session, 8 MB is the usual default size of a single thread's stack on Linux, though that's reserved address space, and only the pages that are touched use memory."
+  },
+  {
+    "id": "coroutines-5",
+    "question": "In a list of waiting coroutines, each node is the awaiter itself. What's wrong with this loop?\n\n```cpp\nfor (Awaiter* a = first; a; a = a->next)\n    a->handle.resume();\n```",
+    "options": [
+      { "text": "It should call `destroy()` after each `resume()`.", "why": "The coroutine may not have finished, and somebody else owns it." },
+      { "text": "`a->next` is read after the awaiter may have been destroyed.", "correct": true, "why": "The awaiter is in the coroutine's frame, and its life ends when the `co_await` finishes." },
+      { "text": "A coroutine can't be resumed from a loop.", "why": "It can. Schedulers do exactly that." }
+    ],
+    "explanation": "Save `a->next` before calling `resume()`. This bug often passes tests without AddressSanitizer, because freed memory usually keeps its contents for a while."
+  },
+  {
+    "id": "coroutines-6",
+    "question": "Three jobs share a single-threaded scheduler. One does 5 ms of work without pausing. A market data message arrives for another just after that begins. When is it handled?",
+    "options": [
+      { "text": "At once, because the scheduler interrupts the long job", "why": "Nothing interrupts a coroutine except the operating system pausing its whole thread." },
+      { "text": "About 5 ms later, at the earliest", "correct": true, "why": "Coroutines cooperate. The others wait until this one pauses." },
+      { "text": "When a time slice ends, after about 1 ms", "why": "Threads have time slices, but coroutines on one thread don't." }
+    ],
+    "explanation": "Split long work into parts with a pause between them, or move it to another thread."
+  }
+]

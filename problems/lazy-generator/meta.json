@@ -1,0 +1,42 @@
+{
+  "title": "A Lazy Generator",
+  "difficulty": "medium",
+  "order": 78,
+  "topics": [
+    "language",
+    "memory-management",
+    "templates"
+  ],
+  "summary": "Write a coroutine type whose values can be read in a range-based for loop.",
+  "estimatedMinutes": 40,
+  "hints": [
+    "Start with the promise type and a class that owns the handle. Get one value out before you write an iterator.",
+    "While the coroutine is paused at a `co_yield`, the yielded object is still alive, even if it's a temporary. So the promise can hold a pointer to it.",
+    "The iterator needs only the handle. `++` resumes, and comparing with the end asks whether the coroutine is done.",
+    "An exception can arrive at the first `resume`, in `begin`, or at a later one, in `++`. Put the resume and the rethrow in one function."
+  ],
+  "related": [
+    {
+      "title": "LeetCode 284: Peeking Iterator",
+      "url": "https://leetcode.com/problems/peeking-iterator/"
+    },
+    {
+      "title": "LeetCode 341: Flatten Nested List Iterator",
+      "url": "https://leetcode.com/problems/flatten-nested-list-iterator/"
+    },
+    {
+      "title": "cppreference: coroutines",
+      "url": "https://en.cppreference.com/w/cpp/language/coroutines"
+    },
+    {
+      "title": "cppreference: std::generator",
+      "url": "https://en.cppreference.com/w/cpp/coroutine/generator"
+    }
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\bstd\\s*::\\s*(ranges\\s*::\\s*elements_of|generator)\\b|<\\s*generator\\s*>",
+      "message": "Write the generator yourself, without std::generator"
+    }
+  ]
+}

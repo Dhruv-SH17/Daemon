@@ -1,0 +1,12 @@
+{
+  "title": "Pin Down the Legacy Fee",
+  "difficulty": "medium",
+  "topics": ["testing", "trading"],
+  "summary": "Write characterisation tests that catch six careless rewrites of a tangled function.",
+  "estimatedMinutes": 12,
+  "hints": [
+    "You don't need to understand the code to compare two versions of it.",
+    "List every number and letter that the old code compares with. Your inputs should include each of them, and one either side.",
+    "How many calls would it take to try every combination of those values?"
+  ]
+}
