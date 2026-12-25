@@ -8,8 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { runJudge } from './judge/index.js';
 import { createContent } from './lib/content.js';
 import { markNotes } from './lib/findings.js';
+import { createAnswers } from './lib/answers.js';
 import { createInterviews } from './lib/interviews.js';
-import { placeInterviews } from './lib/path.js';
+import { interviewPlaces } from './lib/path.js';
 import { createMocks } from './lib/mocks.js';
 import { lessonProgress, own, problemProgress } from './lib/progress.js';
 import { asMap, stageFiles } from './lib/project.js';
@@ -362,52 +363,17 @@ const lessonSummary = (l, data) => ({ slug: l.slug, title: l.title, summary: l.s
 const codeSummaries = (kind, list, slugs, data) => slugs.map((s) => list.find((m) => m.slug === s)).filter(Boolean)
   .map((m) => ({ slug: m.slug, title: m.title, summary: m.summary, estimatedMinutes: m.estimatedMinutes, difficulty: m.difficulty, status: problemProgress(own(data[kind], m.slug)).status }));
 
-const checkAnswer = (c) => ({
-  explanation: c.explanation,
-  ...(c.options ? { correctIndex: c.options.findIndex((o) => o.correct === true), whys: c.options.map((o) => o.why ?? '') } : { answer: c.answer }),
-});
 const checkView = (c, attempts) => ({
   id: c.id, question: c.question, options: c.options?.map((o) => o.text) ?? null, unit: c.unit ?? '',
   last: attempts.at(-1) ?? null, ...(attempts.length && { result: checkAnswer(c) }),
 });
 
-// Accepts "0.375", "3/8", "37.5%" and "1,000".
-function parseNumber(text) {
-  const m = /^([+-]?(?:\d+\.?\d*|\.\d+))(?:\/(\d+\.?\d*|\.\d+))?(%)?$/.exec(String(text).replace(/[\s,£$]/g, '').replace('−', '-'));
-  const n = m ? Number(m[1]) / Number(m[2] ?? 1) / (m[3] ? 100 : 1) : NaN;
-  return Number.isFinite(n) ? n : null;
-}
-// Without a `tolerance`, whole numbers must be exact and others within 0.5%.
-const closeEnough = (c, n) => Math.abs(n - c.answer) <= (c.tolerance ?? (Number.isInteger(c.answer) ? 0 : Math.abs(c.answer) * 0.005)) + 1e-9;
-
-// These also work for multiple choice questions, which always have options.
-function parseAnswer(c, answer) {
-  if (c.options) {
-    if (!Number.isInteger(answer) || !c.options[answer]) throw new HttpError(400, 'answer must be the index of an option');
-    return answer;
-  }
-  const value = parseNumber(answer);
-  if (value === null) throw new HttpError(400, 'Enter a number, such as 12, 0.375, 3/8 or 37.5%');
-  return value;
-}
-const isCorrect = (c, value) => (c.options ? c.options[value]?.correct === true : closeEnough(c, value));
-
 const fail = (status, message) => { throw new HttpError(status, message); };
+const { checkAnswer, parseAnswer, isCorrect } = createAnswers(fail);
 const mocks = createMocks({ content, store, views: { answer: checkAnswer, parseAnswer, isCorrect }, fail });
 const interviews = createInterviews({ dir: path.join(ROOT, 'interviews'), store, fail });
 const stories = createStories({ file: path.join(ROOT, 'behavioural', 'questions.json'), store, fail });
-
-// The interviews on the roadmap, each with how many of the lessons before it are left.
-async function roadmapInterviews({ stages, interviews: placed }) {
-  const [{ kinds, mocks: taken }, changing] = await Promise.all([mocks.list(), interviews.list()]);
-  const data = store.read();
-  const known = new Map([
-    ...kinds.map((k) => [`mock/${k.id}`, { title: k.title, summary: k.summary, done: taken.some((m) => m.kind === k.id && m.finishedAt) }]),
-    ...changing.interviews.map((i) => [`changing/${i.slug}`, { title: i.title, summary: i.summary, minutes: i.minutes, done: changing.attempts.some((a) => a.slug === i.slug && a.finishedAt) }]),
-    ['stories/stories', { title: 'Behavioural questions', summary: 'Write down your stories, and practise telling them against the clock.', done: data.stories?.practice?.length > 0 }],
-  ]);
-  return placeInterviews(placed, stages.flatMap((s) => s.lessons).map((l) => ({ slug: l.slug, ...lessonProgress(l, data) })), known);
-}
+const roadmapInterviews = (learn) => interviewPlaces(learn, { mocks, interviews, store });
 
 // Keys are "METHOD /path", where ":x" matches one path segment.
 const routes = {

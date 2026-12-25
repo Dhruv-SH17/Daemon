@@ -305,6 +305,23 @@ The menu at the top right changes the theme, for the site and for code. The defa
 
 For motivation, logos of trading firms and funds can drift up the left of the Roadmap. They're off to begin with. On a wide screen, **Show firm logos** at the top of that page turns them on. They stay still if your system is set to reduce motion, and pause while the pointer is over them. The logos are trademarks of their owners, who have nothing to do with this project.
 
+### Asking Claude about your progress
+
+The Claude desktop app can read your progress, so you can ask it things like "Where am I on my roadmap?" or "Which topics am I weakest at?". To connect it:
+
+```
+npm run connect-claude
+```
+
+Then quit Claude fully (right-click its icon next to the clock, then Quit) and open it again. The site doesn't have to be running.
+
+- Claude can only read. It can't change your progress, code or answers.
+- It can see your progress, weak topics, what's due and what's next, lessons, exercises, your latest submissions, wrong answers, finished interviews and behavioural stories.
+- It isn't given the answers to checks you haven't answered, or the solutions to code you haven't solved. While a timed interview is running, it can't open lessons, exercises or the interview.
+- What it reads goes to Anthropic, like anything else in a chat with Claude.
+
+If you move this folder, run the command again. To disconnect it, run `npm run connect-claude -- --remove`. Both keep a copy of the app's old settings.
+
 ### Planning your time
 
 ```
@@ -342,6 +359,7 @@ Set these as environment variables before `npm start`. In PowerShell, for exampl
 | `scripts/validate.js` | Checks every lesson, drill, problem, debugging exercise, project stage and question |
 | `scripts/export-project.js` | Writes the finished trading system to a folder of its own |
 | `scripts/overview.js` | Writes `overview.md`, a summary of the site and your progress |
+| `scripts/connect-claude.js` | Connects the Claude desktop app, which then starts `scripts/mcp.js` to read your progress |
 | `scripts/setup-python.js` | Installs NumPy and pandas for the judge |
 | `docs/` | Research notes and the authoring guide |
 
