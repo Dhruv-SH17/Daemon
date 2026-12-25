@@ -31,7 +31,7 @@ export async function mockHome({ navigate }) {
   const el = h('div', { class: 'page' },
     h('h1', {}, 'Mock interviews'),
     h('p', {}, "The clock keeps running once you start. Hints and solutions are hidden, code starts from the starter file, and answers are marked at the end. Talk through your thinking aloud as you go: it's half of what an interviewer listens to."),
-    h('p', {}, 'The ', h('a', { href: '/roadmap' }, 'roadmap'), ' shows when to take each one.'),
+    h('p', {}, 'The ', h('a', { href: '/roadmap' }, 'roadmap'), ' shows when to take each one. After a real interview, ', h('a', { href: '/interviews' }, 'log what you were asked'), '.'),
     active && h('p', {}, h('a', { class: 'button primary', href: `/mock/${active.id}` }, `Continue: ${active.title}`)),
     h('ul', { class: 'problem-list mocks' }, kinds.map((k) => h('li', {},
       h('div', { class: 'what' }, h('strong', {}, k.title), h('p', {}, k.summary), at(k) && h('p', { class: 'muted' }, readiness(at(k)))),
@@ -40,6 +40,9 @@ export async function mockHome({ navigate }) {
     h('section', {}, h('h2', {}, 'Behavioural questions'),
       h('p', {}, 'Write down your stories, and practise telling them against the clock.'),
       h('p', {}, h('a', { class: 'button', href: '/mock/stories' }, 'Stories and practice'))),
+    h('section', {}, h('h2', {}, 'Real interviews'),
+      h('p', {}, 'After an interview, write down what you were asked and how it went. The site finds the lessons to go over.'),
+      h('p', {}, h('a', { class: 'button', href: '/interviews' }, 'Your real interviews'))),
     past.length > 0 && h('section', {}, h('h2', {}, 'Past interviews'),
       h('ul', { class: 'submissions' }, past.map((m) => h('li', {},
         h('a', { href: `/mock/${m.id}` }, m.title), h('span', {}, score(m)), h('span', { class: 'muted when' }, formatDate(m.startedAt)))))));

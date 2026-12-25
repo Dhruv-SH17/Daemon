@@ -9,6 +9,7 @@ import { problemPage } from './problem.js';
 import { projectHome } from './project.js';
 import { reviewPage } from './review.js';
 import { setUpSearch } from './search.js';
+import { realInterviewsPage } from './real-interviews.js';
 import { storiesPage } from './stories.js';
 import { practise, questionHome, wrongAnswers } from './questions.js';
 
@@ -32,6 +33,7 @@ const PAGES = [
   [/^\/mock\/stories$/, storiesPage],
   [/^\/mock\/(\d+)$/, mockPage],
   [/^\/mock\/changing\/(\d+)$/, interviewPage],
+  [/^\/interviews$/, realInterviewsPage],
 ];
 const main = document.getElementById('main');
 let current = new AbortController();

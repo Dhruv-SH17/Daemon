@@ -426,3 +426,29 @@ dialog.search { width: min(42rem, 94vw); max-width: none; margin-top: 10vh; padd
 .notes { margin: 2.5rem 0; }
 .notes .title-row { align-items: baseline; }
 .notes textarea { display: block; width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--control); border-radius: 5px; padding: .6rem .8rem; resize: vertical; }
+
+/* The log of real interviews */
+.log-form input[type="date"], .log-form select { display: block; width: 100%; max-width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--control); border-radius: 5px; padding: .35rem .7rem; }
+.log-form input, .log-form select, .asked .row button { min-height: 2.8rem; }
+.log-form input[type="radio"] { min-height: 0; }
+.log-form textarea { field-sizing: content; min-height: 2.8rem; max-height: 60vh; }
+.log-form { grid-template-columns: minmax(0, 1fr); margin-bottom: 2rem; }
+.log-form .row { align-items: end; }
+.log-form .row .field { min-width: 0; }
+.log-top { display: grid; grid-template-columns: 1fr 11rem 1fr; gap: 1rem; }
+.asked { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; margin: 0 0 1.25rem; padding: .75rem 1rem 1rem; border: 1px solid var(--line); border-radius: 6px; }
+.asked > legend { padding: 0 .4rem; font-weight: 700; }
+.asked .results-row { display: flex; flex-wrap: wrap; gap: 0 1.5rem; max-width: none; }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: .4rem 0 .75rem; }
+.chips li { display: flex; align-items: center; padding-left: .7rem; border-radius: 5px; background: var(--sunken); }
+.chips button { min-height: 2rem; font-size: 1.2rem; line-height: 1; }
+.logged { padding: 1.25rem 0; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+.logged h3 { margin: .3rem 0 0; overflow-wrap: anywhere; }
+.logged .title-row .row { flex: none; }
+.logged ol { margin-top: 1rem; padding-left: 1.6rem; }
+.logged li { margin-bottom: 1rem; }
+.logged li p { margin: 0 0 .2rem; }
+.went-well { color: var(--good); }
+.went-partly { color: var(--warn); }
+.went-badly { color: var(--bad); }
+@media (max-width: 560px) { .log-top { grid-template-columns: 1fr; } }

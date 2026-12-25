@@ -58,19 +58,33 @@
   "priority": [
     {
       "title": "Comes up in nearly every interview",
-      "lessons": ["object-lifetime", "smart-pointers", "complexity-and-hashing", "memory-hierarchy", "threads-and-races", "interview-technique", "move-semantics", "stl-internals", "mutexes-and-condition-variables", "cache-mechanics", "two-pointers-and-windows", "undefined-behaviour", "dispatch-costs", "behavioural-interviews", "expected-value"],
-      "problems": ["unique-ptr", "lru-cache"], "interviews": ["stories/stories", "mock/coding"]
+      "lessons": ["object-lifetime", "smart-pointers", "complexity-and-hashing", "memory-hierarchy", "threads-and-races", "interview-technique", "behavioural-interviews", "move-semantics", "stl-internals", "mutexes-and-condition-variables", "cache-mechanics", "two-pointers-and-windows", "undefined-behaviour", "dispatch-costs", "expected-value"],
+      "problems": ["unique-ptr", "lru-cache"], "debugging": ["slow-position-keeper"], "interviews": ["stories/stories", "mock/coding"]
     },
     {
       "title": "Comes up in most",
       "lessons": ["atomics-and-ordering", "cache-coherency", "order-book-design", "heaps-and-intervals", "linked-lists-and-trees", "processes-and-threads", "virtual-memory-and-paging", "containers-from-scratch", "branch-prediction", "tcp-ip-stack", "udp-and-multicast", "binary-search", "trading-system-design", "templates", "memory-model", "unit-testing"],
-      "problems": ["ring-buffer", "blocking-queue", "spsc-queue"], "interviews": ["mock/systems", "mock/maths"]
+      "problems": ["ring-buffer", "blocking-queue", "spsc-queue"], "debugging": ["racy-risk-gate"], "interviews": ["mock/systems", "mock/maths"]
     },
     {
       "title": "Comes up in many",
       "lessons": ["lock-free-and-wait-free", "profilers-and-counters", "graphs", "dynamic-programming", "concurrency-hazards", "io-models-and-epoll", "benchmarking", "system-calls-and-interrupts", "stacks-and-monotonic-structures", "betting-and-market-making-games", "cache-friendly-structures", "debuggers-and-sanitizers", "variance-and-distributions", "alignment-and-padding", "allocators", "mental-maths-and-estimation"],
-      "problems": ["sliding-window-max", "order-book"], "interviews": ["mock/full"]
+      "problems": ["sliding-window-max", "order-book"], "debugging": ["dangling-feed-client", "gateway-tail-latency"], "interviews": ["mock/full"]
     }
+  ],
+  "larger": [
+    { "kind": "debugging", "slug": "slow-position-keeper", "needs": ["complexity-and-hashing", "stl-internals"] },
+    { "kind": "debugging", "slug": "racy-risk-gate", "needs": ["threads-and-races", "mutexes-and-condition-variables"] },
+    { "kind": "debugging", "slug": "dangling-feed-client", "needs": ["object-lifetime", "smart-pointers", "undefined-behaviour"] },
+    { "kind": "debugging", "slug": "gateway-tail-latency", "needs": ["memory-hierarchy", "allocators"] },
+    { "kind": "debugging", "slug": "blotter-that-disagrees", "needs": ["stl-internals", "undefined-behaviour"] },
+    { "kind": "debugging", "slug": "backtest-too-good", "needs": ["pandas-for-market-data", "backtesting-mistakes"] },
+    { "kind": "project", "slug": "feed-handler", "needs": ["udp-and-multicast", "serialisation"] },
+    { "kind": "project", "slug": "order-books", "needs": ["order-book-design"] },
+    { "kind": "project", "slug": "quoting-strategy", "needs": ["market-making-and-risk"] },
+    { "kind": "project", "slug": "order-manager", "needs": ["order-book-design", "market-making-and-risk"] },
+    { "kind": "project", "slug": "trading-system", "needs": ["trading-system-design", "market-data-pipelines", "market-making-and-risk"] },
+    { "kind": "project", "slug": "threads-and-latency", "needs": ["lock-free-and-wait-free", "profilers-and-counters"] }
   ],
   "interviews": [
     { "type": "stories", "id": "stories", "after": "behavioural-interviews" },

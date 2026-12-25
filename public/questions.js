@@ -16,8 +16,10 @@ function shuffle(items) {
   return a;
 }
 
-function choose(questions, { topic, difficulty, only, id }) {
+// `ids` is a list with commas, from the interview plan.
+function choose(questions, { topic, difficulty, only, id, ids }) {
   if (id) return questions.filter((q) => q.id === id);
+  if (ids) return questions.filter((q) => ids.split(',').includes(q.id) && SETS[only][1](q));
   return questions.filter((q) => (!topic || q.topic === topic) && (!difficulty || q.difficulty === difficulty) && SETS[only][1](q));
 }
 

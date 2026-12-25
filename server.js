@@ -15,6 +15,7 @@ import { createMocks } from './lib/mocks.js';
 import { lessonProgress, own, problemProgress } from './lib/progress.js';
 import { asMap, stageFiles } from './lib/project.js';
 import { daysAfter, drillSchedule, plan, quickSchedule } from './lib/review.js';
+import { createRealInterviews } from './lib/real-interviews.js';
 import { createStore } from './lib/store.js';
 import { createStories } from './lib/stories.js';
 import { search } from './lib/search.js';
@@ -113,7 +114,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
-const PAGES = [/^\/$/, /^\/roadmap$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/debugging$/, /^\/debugging\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/, /^\/mock\/stories$/, /^\/mock\/changing\/\d+$/];
+const PAGES = [/^\/$/, /^\/roadmap$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/debugging$/, /^\/debugging\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/, /^\/mock\/stories$/, /^\/mock\/changing\/\d+$/, /^\/interviews$/];
 
 function publicFiles() {
   return new Map(fs.readdirSync(PUBLIC, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
@@ -376,6 +377,7 @@ const { checkAnswer, parseAnswer, isCorrect } = createAnswers(fail);
 const mocks = createMocks({ content, store, views: { answer: checkAnswer, parseAnswer, isCorrect }, fail });
 const interviews = createInterviews({ dir: path.join(ROOT, 'interviews'), store, fail });
 const stories = createStories({ file: path.join(ROOT, 'behavioural', 'questions.json'), store, fail });
+const realInterviews = createRealInterviews({ content, store, fail });
 const roadmapInterviews = (learn) => interviewPlaces(learn, { mocks, interviews, store });
 
 async function planView() {
@@ -458,7 +460,8 @@ const routes = {
     if (typeof q !== 'string' || q.length > 200) throw new HttpError(400, 'q must be a string of up to 200 characters');
     const [learn, ...rest] = await Promise.all([content.lessons(), content.drills(), content.problems(), content.exercises(), content.stages()]);
     const [drills, problems, exercises, stages] = rest.map((x) => x.list);
-    return { results: search(q, { lessons: allLessons(learn), drills, problems, exercises, stages, interviews: await roadmapInterviews(learn), notes: store.read().notes }) };
+    const data = store.read();
+    return { results: search(q, { lessons: allLessons(learn), drills, problems, exercises, stages, interviews: await roadmapInterviews(learn), notes: data.notes, realInterviews: data.realInterviews }) };
   },
   'POST /api/checks/:id/answer': async ({ id }, { answer }) => {
     const c = allLessons(await content.lessons()).flatMap((l) => l.checks).find((x) => x.id === id);
@@ -558,6 +561,11 @@ const routes = {
   'POST /api/stories/practice': (_, body) => stories.practise(body),
   'PUT /api/stories/:id': ({ id }, body) => stories.update(id, body),
   'DELETE /api/stories/:id': ({ id }) => stories.remove(id),
+  'GET /api/real-interviews': () => realInterviews.list(),
+  'POST /api/real-interviews': (_, body) => realInterviews.create(body),
+  'POST /api/real-interviews/suggest': (_, body) => realInterviews.suggest(body),
+  'PUT /api/real-interviews/:id': ({ id }, body) => realInterviews.update(id, body),
+  'DELETE /api/real-interviews/:id': ({ id }) => realInterviews.remove(id),
   'GET /api/mcq': async () => {
     const { list, issues } = await content.questions();
     const data = store.read();
