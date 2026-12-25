@@ -115,7 +115,7 @@ A few things are different on a Mac:
 
 ## Lessons
 
-A lesson is done when its checks are right and its drills are solved. Each has a box for your own notes, which saves as you type.
+A lesson is done when its checks are right and its drills are solved. The full problems don't count towards it. The lesson page says what's left. Each has a box for your own notes, which saves as you type.
 
 The **Roadmap** puts every lesson in one order for a trading firm interview. The likeliest topics come first, and each lesson comes after the ones it needs. Its six stages are foundations, core interview topics, Linux and performance, trading systems, Python with data and markets, and depth. Each stage says how long it takes, and which drills and problems to do first if time is short.
 

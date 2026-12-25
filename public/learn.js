@@ -42,7 +42,7 @@ export async function learnHome({ navigate }) {
   const page = h('div', { class: 'page' },
     heading,
     all.length
-      ? h('p', {}, 'Each lesson has a short explanation, a few checks and coding drills. A lesson is done when the checks are right and the drills are solved. ',
+      ? h('p', {}, 'Each lesson has a short explanation, a few checks and coding drills. A lesson is done when the checks are right and the drills are solved. The full problems don\'t count towards it. ',
         `${all.filter((l) => l.status === 'done').length} of ${plural(all.length, 'lesson')} done.`)
       : h('p', { class: 'muted' }, 'There are no lessons yet.'),
     next && h('p', {}, h('a', { class: 'button primary', href: `/learn/${next.slug}` }, `${next.status === 'started' ? 'Continue' : 'Start'}: ${next.title}`)),
@@ -130,13 +130,30 @@ export const itemList = (kind, items) => h('ol', { class: 'problem-list items' }
 
 export async function lessonPage({ params: [slug], navigate, signal }) {
   const lesson = await api('GET', `/api/learn/${slug}`);
+  const state = h('span', {}), left = h('p', { class: 'muted', role: 'status' });
+  // Called again after each answer, because the last one can finish the lesson.
+  function showProgress(p) {
+    state.className = `state state-${p.status}`;
+    state.textContent = capital(p.status);
+    const checks = p.checkCount - p.checksRight, drills = p.drillCount - p.drillsSolved;
+    left.textContent = p.status === 'done' ? 'You\'ve finished this lesson.'
+      : `To finish this lesson: ${[checks && `${plural(checks, 'question')} to get right`, drills && `${plural(drills, 'drill')} to solve`].filter(Boolean).join(' and ')}.`;
+    if (lesson.problems.length) left.textContent += ' The full problems are extra practice and don\'t count towards it.';
+  }
+  async function answer(c, value) {
+    const reply = await api('POST', `/api/checks/${c.id}/answer`, { answer: value });
+    showProgress(reply.progress);
+    return reply;
+  }
+  showProgress(lesson);
   const el = h('article', { class: 'page lesson' },
     h('h1', {}, lesson.title),
-    h('p', { class: 'facts' }, h('span', { class: `state state-${lesson.status}` }, capital(lesson.status)),
+    h('p', { class: 'facts' }, state,
       h('a', { href: '/roadmap' }, lesson.track), lesson.minutes && h('span', {}, `About ${lesson.minutes} minutes to read`)),
+    left,
     markdown(lesson.text),
     noteBox(slug, lesson.note, signal),
-    lesson.checks.length > 0 && h('section', {}, h('h2', {}, 'Check yourself'), h('ol', { class: 'checks' }, lesson.checks.map((c, i) => check(c, i + 1)))),
+    lesson.checks.length > 0 && h('section', {}, h('h2', {}, 'Check yourself'), h('ol', { class: 'checks' }, lesson.checks.map((c, i) => check(c, i + 1, { send: (value) => answer(c, value) })))),
     lesson.drills.length > 0 && h('section', {}, h('h2', {}, 'Drills'), itemList('drills', lesson.drills)),
     lesson.problems.length > 0 && h('section', {}, h('h2', {}, 'Full problems that use this'), itemList('problems', lesson.problems)),
     lesson.interviews.length > 0 && h('section', {}, h('h2', {}, 'Next on the roadmap: an interview'), h('ol', { class: 'problem-list lessons' }, lesson.interviews.map((i) => interviewRow(i, navigate)))),

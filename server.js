@@ -464,8 +464,9 @@ const routes = {
     return { results: search(q, { lessons: allLessons(learn), drills, problems, exercises, stages, interviews: await roadmapInterviews(learn), notes: data.notes, realInterviews: data.realInterviews }) };
   },
   'POST /api/checks/:id/answer': async ({ id }, { answer }) => {
-    const c = allLessons(await content.lessons()).flatMap((l) => l.checks).find((x) => x.id === id);
-    if (!c) throw new HttpError(404, 'No such check');
+    const lesson = allLessons(await content.lessons()).find((l) => l.checks.some((x) => x.id === id));
+    if (!lesson) throw new HttpError(404, 'No such check');
+    const c = lesson.checks.find((x) => x.id === id);
     const value = parseAnswer(c, answer);
     const last = { at: Date.now(), answer: value, correct: isCorrect(c, value) };
     const attempts = store.update((data) => {
@@ -473,7 +474,7 @@ const routes = {
       saved.attempts.push(last);
       return saved.attempts;
     });
-    return { last, result: checkAnswer(c), review: quickSchedule(attempts) };
+    return { last, result: checkAnswer(c), review: quickSchedule(attempts), progress: lessonProgress(lesson, store.read()) };
   },
   'GET /api/project': async () => {
     const { list, issues } = await content.stages();
