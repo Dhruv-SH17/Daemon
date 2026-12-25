@@ -299,9 +299,11 @@ Everything is in `data/progress.json`: your code, submissions, answers, mock int
 - **Reset progress**, at the bottom of the dashboard, keeps a copy as `data/progress.backup-<time>.json`. To go back to it, stop the server and rename it to `progress.json`.
 - If the file is ever damaged, it's kept as `data/progress.damaged-<time>.json`, and the site tells you.
 
-Hints shown, the timer, the theme and the layout are kept in the browser.
+Hints shown, the timer, the theme, the layout and whether the firm logos show are kept in the browser.
 
 The menu at the top right changes the theme, for the site and for code. The default follows your system's light or dark setting. The others are Dracula, One Dark, Tokyo Night, Catppuccin Mocha and Gruvbox, which has a red accent.
+
+For motivation, logos of trading firms and funds can drift up the left of the Roadmap. They're off to begin with. On a wide screen, **Show firm logos** at the top of that page turns them on. They stay still if your system is set to reduce motion, and pause while the pointer is over them. The logos are trademarks of their owners, who have nothing to do with this project.
 
 ### Planning your time
 

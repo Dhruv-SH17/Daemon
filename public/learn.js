@@ -1,4 +1,5 @@
 import { api, capital, h, issueList, markdown, plural, shuffled, toast } from './util.js';
+import { withFirms } from './firms.js';
 import { readiness, startInterview } from './roadmap.js';
 
 const minutes = (n) => (n ? `${n} min` : '');
@@ -36,8 +37,9 @@ export async function learnHome({ navigate }) {
     list(s.lessons, interviews));
   const next = all.find((l) => l.status !== 'done');
   const ready = interviews.find((i) => !i.left && !i.done);
-  const el = h('div', { class: 'page' },
-    h('h1', {}, 'Roadmap'),
+  const heading = h('div', { class: 'title-row' }, h('h1', {}, 'Roadmap'));
+  const page = h('div', { class: 'page' },
+    heading,
     all.length
       ? h('p', {}, 'Each lesson has a short explanation, a few checks and coding drills. A lesson is done when the checks are right and the drills are solved. ',
         `${all.filter((l) => l.status === 'done').length} of ${plural(all.length, 'lesson')} done.`)
@@ -51,6 +53,8 @@ export async function learnHome({ navigate }) {
     issueList(issues));
   // The router scrolls to the top first, so go to a linked track afterwards.
   if (location.hash) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+  const { el, button } = withFirms(page);
+  heading.append(button);
   return { title: 'Roadmap', el };
 }
 

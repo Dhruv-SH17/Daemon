@@ -229,6 +229,21 @@ thead th { color: var(--muted); font-weight: 500; }
 .lesson-nav { display: flex; justify-content: space-between; gap: 1.5rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .lesson-nav :last-child { text-align: right; margin-left: auto; }
 
+/* Firm logos beside the Roadmap */
+.title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.firms, .firms-button { display: none; }
+@media (min-width: 72rem) {
+  .firms-button { display: inline-block; }
+  .with-firms { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 62rem) minmax(0, 1fr); }
+  .with-firms .page { width: 100%; }
+  .with-firms .firms { display: flex; flex-direction: column; position: sticky; top: 0; height: 100dvh; }
+}
+.firms p { margin: 0; padding: 2.6rem 1rem .75rem; text-align: center; font-size: .92rem; color: var(--muted); }
+.firms-list { flex: 1; min-height: 0; overflow: hidden; mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+.firms ul { list-style: none; margin: 0; padding: 0; }
+.firms li { display: grid; justify-items: center; padding-bottom: 4.5rem; }
+.firms span { max-width: 11.5rem; background: var(--text); opacity: .7; mask: var(--logo) center / contain no-repeat; }
+
 /* Interviews that change */
 .answer-box { display: block; }
 .answer-box textarea { display: block; width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--control); border-radius: 5px; padding: .5rem .7rem; resize: vertical; }
@@ -365,7 +380,10 @@ input[type="radio"] { accent-color: var(--accent); width: 1.1rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .bar-fill { transition: width .3s; }
+  .firms ul { animation: drift 150s linear infinite; }
+  .firms:hover ul { animation-play-state: paused; }
 }
+@keyframes drift { to { transform: translateY(-50%); } }
 
 /* Behavioural stories */
 .story-form { display: grid; gap: 1.1rem; margin-top: 1.5rem; }
