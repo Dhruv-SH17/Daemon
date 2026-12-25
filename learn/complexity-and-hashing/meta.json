@@ -12,5 +12,5 @@
     "lru-cache",
     "flat-hash-map"
   ],
-  "questions": []
+  "questions": ["data-structures-07", "data-structures-12", "data-structures-15", "algorithms-04", "algorithms-05"]
 }

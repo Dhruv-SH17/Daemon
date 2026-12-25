@@ -154,5 +154,317 @@
       }
     ],
     "explanation": "If each packet takes 5 µs to handle and 40 arrive almost together, the last one waits for about 195 µs. The program still measures 5 µs for each, because it starts timing when it picks up the packet. The delay is in the queue: in the card's ring or the socket buffer.\n\nTo see it, get a timestamp from as close to the wire as possible. On Linux, `SO_TIMESTAMPING` can give the time at which the network card received each packet, if the card supports it. A capture from a tap or switch is better still, as it covers the outgoing side too.\n\nTo compare hardware times with the host's clock, they must be synchronised, normally with PTP. The more general lesson is that measuring only service time hides queueing delay, and bursts are exactly when speed matters most."
+  },
+  {
+    "id": "networking-07",
+    "topic": "networking",
+    "difficulty": "easy",
+    "question": "A client sends two 100-byte messages over TCP, with two calls to `send`. The server calls `recv` with a 4,096-byte buffer. How many bytes can the first `recv` return?",
+    "options": [
+      {
+        "text": "Any number from 1 to 200",
+        "correct": true,
+        "why": "Right. TCP delivers a stream of bytes, and keeps no record of the separate sends."
+      },
+      {
+        "text": "Always 100, as each `recv` matches one `send`",
+        "why": "That's how UDP behaves, where each receive returns one datagram."
+      },
+      {
+        "text": "100 or 200, but nothing in between",
+        "why": "A message can be split anywhere, for example at a segment boundary or when a buffer is nearly full."
+      },
+      {
+        "text": "Always 200, as TCP waits for all of the data",
+        "why": "TCP can't know that there's more to come. `recv` returns as soon as there's something to read."
+      }
+    ],
+    "explanation": "TCP promises that the bytes arrive once and in order. It says nothing about where one message ends. Code that assumes one `recv` for each message often works on a test machine, then fails under load.\n\nThe protocol has to mark the ends itself, usually with a length at the front. The reader adds what it receives to a buffer, takes out every complete message, and keeps the rest for next time. A return of 0 means that the other side has closed the connection."
+  },
+  {
+    "id": "networking-08",
+    "topic": "networking",
+    "difficulty": "easy",
+    "question": "How long does it take to put a 1,250-byte frame onto a 10 Gbit/s link?",
+    "options": [
+      {
+        "text": "About 1 microsecond",
+        "correct": true,
+        "why": "Right. 1,250 bytes are 10,000 bits, and the link sends 10 billion a second."
+      },
+      {
+        "text": "About 125 nanoseconds",
+        "why": "This divides bytes by bits per second. There are 8 bits in a byte."
+      },
+      {
+        "text": "About 10 microseconds",
+        "why": "That's the time at 1 Gbit/s."
+      },
+      {
+        "text": "Almost none, as the signal moves at close to the speed of light",
+        "why": "That's how soon the first bit arrives. The last bit can't be sent until all those before it have gone."
+      }
+    ],
+    "explanation": "This is the serialisation delay. At 10 Gbit/s, each byte takes 0.8 ns.\n\nIt's why low-latency messages are kept small, and why a store-and-forward switch, which has to receive the whole frame before sending it on, adds this delay at every hop. A cut-through switch starts to forward as soon as it has read the header. It's also why 25 Gbit/s links help even when the bandwidth isn't needed."
+  },
+  {
+    "id": "networking-09",
+    "topic": "networking",
+    "difficulty": "medium",
+    "question": "Two exchanges are 1,200 km apart. Firms pay a lot for microwave links between them, when fibre has far more bandwidth. Why?",
+    "options": [
+      {
+        "text": "Light travels about a third slower in glass than radio does in air",
+        "correct": true,
+        "why": "Right. That's about 6 ms against 4 ms one way, before counting the detours that cables take."
+      },
+      {
+        "text": "Fibre needs a router every few kilometres, and microwave doesn't",
+        "why": "Microwave needs a tower every 50 km or so. Long fibre links use optical amplifiers, which add very little."
+      },
+      {
+        "text": "Microwave links can send more messages at the same time",
+        "why": "They carry much less data, so firms send only the most valuable prices over them."
+      },
+      {
+        "text": "Fibre loses more packets over long distances",
+        "why": "Fibre is the more reliable of the two. Rain can stop a microwave link."
+      }
+    ],
+    "explanation": "Light in fibre covers about 200,000 km a second, because glass has a refractive index of about 1.5. In air it's almost 300,000. Towers can also follow a straighter line than cables, which go along roads and railways.\n\nIt shows how to think about latency. Over long distances it's set by physics, and no faster server will help. Within a data centre, 100 m of fibre costs about 500 ns, so there it's your own software and hardware that count."
+  },
+  {
+    "id": "networking-10",
+    "topic": "networking",
+    "difficulty": "medium",
+    "question": "A TCP server is restarted while clients are connected. It fails at once with \"Address already in use\", though the old process has gone. A minute later, it starts. What's going on?",
+    "options": [
+      {
+        "text": "Old connections are in TIME_WAIT on that port, and `SO_REUSEADDR` isn't set",
+        "correct": true,
+        "why": "Right. The kernel keeps closed connections for a while, and `bind` is careful by default."
+      },
+      {
+        "text": "The kernel keeps the old process's memory until its pages are written out",
+        "why": "Memory has nothing to do with the port, and it's freed as soon as the process ends."
+      },
+      {
+        "text": "The clients still hold the port open from their side",
+        "why": "A client can't hold a port on another machine."
+      },
+      {
+        "text": "The port is reserved for a minute after any program uses it",
+        "why": "Only recent connections cause this. A listening socket that never had any can be reused at once."
+      }
+    ],
+    "explanation": "The side that closes a connection first keeps it in TIME_WAIT, for 60 seconds on Linux. That catches late packets, and lets it repeat the last acknowledgement if that was lost.\n\nSet `SO_REUSEADDR` before `bind`, as nearly every server does. On Linux it allows binding while old connections are in TIME_WAIT, but still refuses if another socket is listening. Don't confuse it with `SO_REUSEPORT`, which lets several live sockets share a port."
+  },
+  {
+    "id": "networking-11",
+    "topic": "networking",
+    "difficulty": "medium",
+    "question": "A feed handler misses packets, but only at the open. The switch and the network card report no drops. What's the most likely place for the loss?",
+    "options": [
+      {
+        "text": "The socket's receive buffer, which fills when the program can't keep up",
+        "correct": true,
+        "why": "Right. The kernel throws away UDP packets that don't fit."
+      },
+      {
+        "text": "The sender, which slows down when receivers are busy",
+        "why": "UDP has no flow control. The sender never knows."
+      },
+      {
+        "text": "The IP layer, which drops packets that arrive out of order",
+        "why": "IP doesn't look at the order. A program that skips old sequence numbers would do this itself."
+      },
+      {
+        "text": "The ARP cache, which overflows when there are many packets",
+        "why": "ARP maps addresses when sending. It doesn't grow with the number of packets received."
+      }
+    ],
+    "explanation": "At the open, packets arrive in bursts faster than one thread can handle them. The socket buffer absorbs a burst, and once it's full, the rest are lost without any error. `nstat -az UdpRcvbufErrors` counts them, and `ss -uam` shows the drops for each socket.\n\nA bigger buffer (`SO_RCVBUF`, capped by `net.core.rmem_max`) buys time for a burst. It doesn't help a handler that's too slow on average. For that, do less on the receiving thread: copy the packet into a queue and go back for the next. Or split the channels between cores."
+  },
+  {
+    "id": "networking-12",
+    "topic": "networking",
+    "difficulty": "medium",
+    "question": "A program sends 4,000-byte UDP datagrams over a network with a 1,500-byte MTU. About 1% of all packets are lost at random. Roughly how many datagrams are lost?",
+    "options": [
+      {
+        "text": "3%",
+        "correct": true,
+        "why": "Right. Each datagram is split in three, and losing any part loses all of it."
+      },
+      {
+        "text": "1%",
+        "why": "That would be true if each datagram were one packet."
+      },
+      {
+        "text": "0.33%",
+        "why": "Splitting makes it worse, not better. All three parts have to arrive."
+      },
+      {
+        "text": "None, as IP sends lost fragments again",
+        "why": "IP never retransmits anything, and neither does UDP."
+      }
+    ],
+    "explanation": "4,000 bytes don't fit in one packet, so IP cuts them into three fragments. The receiver puts them together again, and drops the lot if one doesn't arrive in time. The chance that all three arrive is 0.99 to the power 3, about 97%.\n\nMarket data protocols keep datagrams under the MTU for this reason. They pack several small messages into one datagram of up to about 1,400 bytes. That also spreads the cost of the headers and of each receive call."
+  },
+  {
+    "id": "networking-13",
+    "topic": "networking",
+    "difficulty": "hard",
+    "question": "A program joins a multicast group and gets data straight away. After a few minutes it stops, with no error, and joining again brings it back. What's the likely cause?",
+    "options": [
+      {
+        "text": "No IGMP querier on the network, so the switch forgets the membership",
+        "correct": true,
+        "why": "Right. The switch only keeps a group alive while it hears hosts confirm it."
+      },
+      {
+        "text": "The multicast TTL has run down to zero",
+        "why": "TTL falls by one at each router. It has nothing to do with time."
+      },
+      {
+        "text": "The sender has dropped a receiver that sends no acknowledgements",
+        "why": "A multicast sender doesn't know who's listening, and nobody acknowledges anything."
+      },
+      {
+        "text": "The kernel leaves a group when no data has been read for a while",
+        "why": "Membership lasts until the socket closes or leaves the group."
+      }
+    ],
+    "explanation": "A switch with IGMP snooping sends a group only to the ports that asked for it. Hosts announce themselves when they join, and after that only when a querier asks. The querier is usually a router, and it asks about every two minutes. With no querier, nobody reports again, and the switch's entry times out after four minutes or so.\n\nIt's a well-known trap, because short tests always pass. The fix belongs to the network team: turn on a querier in that VLAN. `tcpdump igmp` shows whether any queries arrive."
+  },
+  {
+    "id": "networking-14",
+    "topic": "networking",
+    "difficulty": "medium",
+    "question": "A client on a TCP market data feed stops reading for a while, but keeps the connection open. What happens at the server?",
+    "options": [
+      {
+        "text": "Its sends soon block, or fail with `EAGAIN`, as both sides' buffers fill",
+        "correct": true,
+        "why": "Right. The client's receive window falls to zero, and the server has to hold the rest."
+      },
+      {
+        "text": "Its sends succeed, and the client's kernel drops what doesn't fit",
+        "why": "That's UDP. TCP never drops data that it has accepted."
+      },
+      {
+        "text": "The connection is reset as soon as the client's buffer is full",
+        "why": "A full buffer is normal. TCP waits, and checks now and then whether there's room."
+      },
+      {
+        "text": "Nothing, as the network holds the data until it's read",
+        "why": "Switches only hold packets for microseconds. The data stays in the two hosts."
+      }
+    ],
+    "explanation": "The client's kernel tells the server how much room it has. When that reaches zero, the server's kernel stops sending, and its own send buffer fills. After that, a blocking `send` waits, and a non-blocking one returns `EAGAIN`.\n\nSo one slow client can stall a server that sends to everyone in turn. Use non-blocking sockets with a limited queue for each client, and disconnect the ones that fall too far behind. It's one more reason why public feeds use multicast."
+  },
+  {
+    "id": "networking-15",
+    "topic": "networking",
+    "difficulty": "easy",
+    "question": "A client opens a new TCP connection and sends a small request at once. The round trip takes 10 ms and the server answers immediately. How long is it from the call to `connect` until the reply arrives?",
+    "options": [
+      {
+        "text": "About 20 ms",
+        "correct": true,
+        "why": "Right. One round trip sets up the connection, and one carries the request and the reply."
+      },
+      {
+        "text": "About 10 ms",
+        "why": "The request can't normally go out until the handshake's first round trip is done."
+      },
+      {
+        "text": "About 30 ms",
+        "why": "The handshake has three packets, but the client can send data with the third one."
+      },
+      {
+        "text": "About 40 ms",
+        "why": "That would be four round trips. Nothing here needs that many."
+      }
+    ],
+    "explanation": "The client sends SYN, and the server answers SYN-ACK. That's one round trip. The client's ACK can carry the request, or go just before it, and the reply takes one more.\n\nTLS 1.3 adds another round trip, and TLS 1.2 adds two. So order gateways connect before the market opens and keep the connection up. They also send a heartbeat, so that a dead link is found before an order needs it."
+  },
+  {
+    "id": "networking-16",
+    "topic": "networking",
+    "difficulty": "medium",
+    "question": "A feed numbers its packets with a 32-bit counter that wraps to 0. `a` and `b` are both `std::uint32_t`. Which test tells you that `a` is newer than `b`, even across the wrap?",
+    "options": [
+      {
+        "text": "`static_cast<std::int32_t>(a - b) > 0`",
+        "correct": true,
+        "why": "Right. The difference wraps as well, and its sign says which way round they are."
+      },
+      {
+        "text": "`a > b`",
+        "why": "After the wrap, 3 is newer than 4,294,967,290, but this says that it isn't."
+      },
+      {
+        "text": "`std::abs(a - b) > 0`",
+        "why": "This only says that they're different. It's also ambiguous for unsigned types."
+      },
+      {
+        "text": "`a - b > 0`",
+        "why": "The difference of two unsigned numbers is never negative, so this is true whenever they differ."
+      }
+    ],
+    "explanation": "With `a = 3` and `b = 4294967290`, the unsigned difference is 9. As a signed number that's positive, so `a` is newer. The other way round gives -9.\n\nIt works as long as the two are less than 2 to the power 31 apart, which is safe for packets that arrive at about the same time. TCP compares its own sequence numbers in this way. Many exchange protocols avoid the problem with 64-bit numbers, or by starting again each day."
+  },
+  {
+    "id": "networking-17",
+    "topic": "networking",
+    "difficulty": "hard",
+    "question": "Your capture card stamps a market data packet 3 µs *before* the time that the exchange wrote inside it when sending. What's the best explanation?",
+    "options": [
+      {
+        "text": "The two clocks disagree by more than the packet's travel time",
+        "correct": true,
+        "why": "Right. You're comparing two different clocks, and at least one is wrong."
+      },
+      {
+        "text": "The packet was sent early and stamped when it left the building",
+        "why": "A stamp written into the packet can't come from after it left."
+      },
+      {
+        "text": "The card stamps the start of the packet, and the exchange stamps the end",
+        "why": "That's a real effect, but it's well under a microsecond for a typical packet at 10 Gbit/s."
+      },
+      {
+        "text": "The capture card predicted the arrival from earlier packets",
+        "why": "No capture card does this. It records what it sees."
+      }
+    ],
+    "explanation": "A one-way delay is the difference between two clocks, so it includes their error. If the true delay is 5 µs, your clock must be about 8 µs behind the exchange's.\n\nWith NTP, clocks agree to within a millisecond or so, or tens of microseconds at best on a good local network. PTP with hardware timestamps gets to well under a microsecond. For measurements inside your own system, avoid the problem: stamp the packet coming in and the order going out with the same clock, for example a capture device that sees both lines."
+  },
+  {
+    "id": "networking-18",
+    "topic": "networking",
+    "difficulty": "hard",
+    "question": "On Linux, a server sends its last reply and calls `close` at once. The client had just sent another request, which the server never read. Sometimes the client gets \"Connection reset by peer\", and loses the reply. Why?",
+    "options": [
+      {
+        "text": "Closing a socket that has unread data sends a reset, not a normal close",
+        "correct": true,
+        "why": "Right. The server's kernel also drops any of the reply that hasn't been delivered yet."
+      },
+      {
+        "text": "`close` always throws away what's still in the send buffer",
+        "why": "Normally the kernel goes on sending what's in the buffer after `close`. It's the unread request that changes this here."
+      },
+      {
+        "text": "The reply was too small to be sent before the connection closed",
+        "why": "Small writes are sent as well, and `close` pushes out anything that Nagle's algorithm held back."
+      },
+      {
+        "text": "The client has to acknowledge the close before it can read the reply",
+        "why": "The client can read everything that arrived before the close, whenever it likes."
+      }
+    ],
+    "explanation": "A normal close sends FIN, which means \"I've nothing more to send\". But if the program closes while there's unread data, the kernel tells the other side that some data was never processed. It does that with RST, and gives up on any of the reply that it hasn't delivered. A Linux client can still read what arrived before the reset, but some other systems throw that away too.\n\nTo close cleanly, call `shutdown(fd, SHUT_WR)`, which sends FIN after the reply. Then read until `recv` returns 0, and only then call `close`. A time limit on the last step protects you from clients that never close."
   }
 ]

@@ -4,5 +4,5 @@
   "minutes": 13,
   "drills": ["imbalance-and-microprice", "order-rate-limit", "skewed-quotes", "markouts"],
   "problems": ["running-stats", "sliding-window-max"],
-  "questions": ["trading-quant-04"]
+  "questions": ["trading-quant-04", "trading-quant-06", "trading-quant-07", "trading-quant-08"]
 }

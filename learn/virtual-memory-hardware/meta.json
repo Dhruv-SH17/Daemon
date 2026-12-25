@@ -4,5 +4,5 @@
   "minutes": 11,
   "drills": ["page-table-indices", "page-walk", "tlb-simulator"],
   "problems": ["object-pool", "arena-allocator"],
-  "questions": ["cpu-07"]
+  "questions": ["cpu-07", "cpu-16"]
 }

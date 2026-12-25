@@ -12,5 +12,5 @@
     "strategy-windows",
     "implied-vol"
   ],
-  "questions": []
+  "questions": ["algorithms-01"]
 }

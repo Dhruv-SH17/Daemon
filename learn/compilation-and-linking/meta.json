@@ -9,10 +9,5 @@
   "problems": [
     "static-dispatch"
   ],
-  "questions": [
-    "language-12",
-    "templates-05",
-    "object-model-06",
-    "object-model-09"
-  ]
+  "questions": ["language-12", "templates-05", "object-model-06", "object-model-09", "templates-10", "templates-11"]
 }

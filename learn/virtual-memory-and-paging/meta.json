@@ -11,9 +11,5 @@
     "arena-allocator",
     "object-pool"
   ],
-  "questions": [
-    "os-linux-01",
-    "os-linux-02",
-    "memory-management-10"
-  ]
+  "questions": ["os-linux-01", "os-linux-02", "memory-management-10", "os-linux-15", "os-linux-21"]
 }

@@ -12,15 +12,5 @@
     "ring-buffer",
     "optional"
   ],
-  "questions": [
-    "language-03",
-    "language-04",
-    "language-10",
-    "language-11",
-    "language-13",
-    "language-14",
-    "object-model-08",
-    "undefined-behaviour-06",
-    "undefined-behaviour-07"
-  ]
+  "questions": ["language-03", "language-04", "language-10", "language-11", "language-13", "language-14", "object-model-08", "undefined-behaviour-06", "undefined-behaviour-07", "language-15", "language-20", "memory-management-14", "undefined-behaviour-10"]
 }

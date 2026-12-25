@@ -11,11 +11,5 @@
     "unique-ptr",
     "shared-ptr"
   ],
-  "questions": [
-    "memory-management-01",
-    "memory-management-03",
-    "memory-management-04",
-    "memory-management-05",
-    "memory-management-08"
-  ]
+  "questions": ["memory-management-01", "memory-management-03", "memory-management-04", "memory-management-05", "memory-management-08", "concurrency-20", "memory-management-11", "memory-management-12", "memory-management-13", "memory-management-15"]
 }

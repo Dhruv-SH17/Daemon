@@ -12,7 +12,5 @@
     "raii-fd",
     "epoll-reader"
   ],
-  "questions": [
-    "os-linux-07"
-  ]
+  "questions": ["os-linux-07", "networking-07"]
 }

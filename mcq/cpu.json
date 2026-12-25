@@ -310,5 +310,265 @@
       }
     ],
     "explanation": "Between orders, millions of market data messages pass through the same caches, TLBs and branch predictors. When an order finally fires, its instructions and data have to come from L3 or memory. Each miss costs tens to hundreds of cycles, and a cold path has dozens of them.\n\nThe usual remedy is to keep the path warm. Run the order logic regularly with dummy orders, and stop at the last moment before anything is sent. The dummy run must use the *same* code and data as the real one, with no early exit that skips the expensive part, and it must be impossible for it to send a real order.\n\nIt helps, too, to keep the path small and its data compact. Benchmark it in realistic conditions, with other work between the measurements."
+  },
+  {
+    "id": "cpu-13",
+    "topic": "cpu",
+    "difficulty": "easy",
+    "question": "On a modern x86-64 server, roughly how much longer does a load take when it goes to main memory instead of hitting the L1 cache?",
+    "options": [
+      {
+        "text": "About 100 times",
+        "correct": true,
+        "why": "Right. That's around 1 ns against 80 to 100 ns or so."
+      },
+      {
+        "text": "About 5 times",
+        "why": "That's closer to the step from L1 to L2."
+      },
+      {
+        "text": "About 10,000 times",
+        "why": "That's nearer to a fast SSD read, at tens of microseconds."
+      },
+      {
+        "text": "About the same, as the hardware hides the difference",
+        "why": "Prefetching and out-of-order execution hide some of it for predictable access. They can't hide a random load that the next step depends on."
+      }
+    ],
+    "explanation": "Useful round numbers: L1 is 4 or 5 cycles (about 1 ns), L2 about 15 cycles, L3 40 to 70 or more, and DRAM about 80 to 100 ns. The exact values vary by processor.\n\nIn the time of one miss, a core could have run a few hundred instructions. That's why the layout of data often matters more than the number of operations, and why a hash map that touches one cache line beats a tree that touches ten."
+  },
+  {
+    "id": "cpu-14",
+    "topic": "cpu",
+    "difficulty": "easy",
+    "question": "A program sums a million 4-byte integers in an array, in order. Cache lines are 64 bytes and nothing is cached yet. Ignoring prefetching, about how many cache misses are there?",
+    "options": [
+      {
+        "text": "62,500",
+        "correct": true,
+        "why": "Right. Each line holds 16 integers, so there's one miss for every 16."
+      },
+      {
+        "text": "1,000,000",
+        "why": "A miss fetches a whole line, so the next 15 integers come with it."
+      },
+      {
+        "text": "15,625",
+        "why": "This divides by 64, as if each integer were a single byte."
+      },
+      {
+        "text": "1",
+        "why": "The hardware only fetches a line at a time, not the whole array."
+      }
+    ],
+    "explanation": "1,000,000 × 4 / 64 = 62,500. This is spatial locality: data that sits together arrives together.\n\nIn practice the hardware prefetcher spots the pattern and fetches lines before they're needed, so even most of these don't cause a wait. With a linked list of the same integers scattered on the heap, you could pay for a full miss on every one."
+  },
+  {
+    "id": "cpu-15",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "An array of 40-byte structs starts on a 64-byte boundary. What fraction of the structs are split across two cache lines?",
+    "options": [
+      {
+        "text": "A half",
+        "correct": true,
+        "why": "Right. In every 8 structs, 4 start too late in a line to fit in it."
+      },
+      {
+        "text": "None",
+        "why": "A struct smaller than a line can still cross one. It depends on where it starts."
+      },
+      {
+        "text": "About 5 in 8",
+        "why": "That's 40 / 64, the share of a line that one struct fills. It isn't how often one crosses."
+      },
+      {
+        "text": "All but the first",
+        "why": "Several start early enough in a line to fit."
+      }
+    ],
+    "explanation": "The offsets within a line repeat every 8 structs: 0, 40, 16, 56, 32, 8, 48, 24. A struct fits if it starts at 24 or before. So those at 40, 56, 32 and 48 are split: 4 out of 8.\n\nIf you visit structs at random, half of the visits may touch two lines. Shrinking the struct to 32 bytes fixes it, with two in each line. So does padding it to 64, at the cost of memory. For a scan in order it matters much less."
+  },
+  {
+    "id": "cpu-16",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "A core's second-level TLB has 1,536 entries, usable for both 4 KiB and 2 MiB pages. How much memory can it cover with each?",
+    "options": [
+      {
+        "text": "6 MiB and 3 GiB",
+        "correct": true,
+        "why": "Right. That's 1,536 × 4 KiB, and 1,536 × 2 MiB."
+      },
+      {
+        "text": "6 MiB with both, as the TLB's size is fixed",
+        "why": "The number of entries is fixed, but each entry covers a whole page."
+      },
+      {
+        "text": "6 GiB and 3 GiB",
+        "why": "Check the units: 1,536 × 4 KiB is 6,144 KiB, or 6 MiB."
+      },
+      {
+        "text": "1.5 KiB and 3 KiB",
+        "why": "This counts entries, not the memory that they translate."
+      }
+    ],
+    "explanation": "The memory that a TLB can cover is called its reach. With 4 KiB pages, a working set over 6 MiB no longer fits, even though it may fit in the L3 cache. Random access then pays for page walks on top of cache misses.\n\nWith 2 MiB pages the reach grows 512 times. That's why big hash tables, order pools and ring buffers in trading systems often sit on huge pages."
+  },
+  {
+    "id": "cpu-17",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "A branch in a hot loop is taken at random 20% of the time. The predictor learns to guess \"not taken\", and a wrong guess costs 15 cycles. A branchless version adds 2 cycles to every pass. Which is faster?",
+    "options": [
+      {
+        "text": "The branchless one, by about 1 cycle a pass",
+        "correct": true,
+        "why": "Right. The branch costs 0.2 × 15 = 3 cycles a pass on average, against 2."
+      },
+      {
+        "text": "The branch, as it's right 80% of the time",
+        "why": "The rare wrong guesses are expensive enough to outweigh the 80%."
+      },
+      {
+        "text": "The branch, as branchless code always runs more instructions",
+        "why": "More instructions can still take less time. What counts is the average cost."
+      },
+      {
+        "text": "The branchless one, by about 13 cycles a pass",
+        "why": "That compares it with a wrong guess on every pass."
+      }
+    ],
+    "explanation": "Work out the expected cost: the chance of a wrong guess times its price. Here that's 3 cycles.\n\nThe answer flips easily. At 5% taken, the branch costs 0.75 cycles and wins. A predictable pattern costs almost nothing, however often it's taken. A correct guess also lets the processor carry on with later work, while a conditional move has to wait for its inputs. So measure with real data, and look at `branch-misses` in `perf stat`."
+  },
+  {
+    "id": "cpu-18",
+    "topic": "cpu",
+    "difficulty": "hard",
+    "question": "A program fills a 1 GiB buffer that it won't read again soon. Non-temporal (streaming) stores make this faster than ordinary stores. Why?",
+    "options": [
+      {
+        "text": "They avoid first reading each cache line from memory",
+        "correct": true,
+        "why": "Right. An ordinary store to a line that isn't cached has to fetch the line before changing it."
+      },
+      {
+        "text": "They write to the L1 cache only, and skip L2 and L3",
+        "why": "They do the opposite. They go around the caches to memory."
+      },
+      {
+        "text": "They don't have to be translated through the TLB",
+        "why": "Every access to memory by address needs a translation."
+      },
+      {
+        "text": "They write to several memory channels at once, unlike other stores",
+        "why": "Memory channels are interleaved in the same way for all writes."
+      }
+    ],
+    "explanation": "A normal store that misses causes a read for ownership: the core fetches the whole line, changes it, and writes it back later. For a big fill, that's twice the memory traffic. It also pushes useful data out of the caches.\n\nStreaming stores collect a full line in a write-combining buffer, then send it straight to memory. They're weakly ordered, so use `_mm_sfence()` before telling another thread that the data is ready.\n\nThey're a bad choice for small buffers, or for data that's about to be read, which would then come from memory. `memcpy` in glibc switches to them by itself above a size threshold."
+  },
+  {
+    "id": "cpu-19",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "A latency-critical thread is pinned to a logical core. Another busy process is pinned to that core's hyper-threading sibling. What's the main effect on the first thread?",
+    "options": [
+      {
+        "text": "It slows down, as both share one core's execution units and L1 and L2 caches",
+        "correct": true,
+        "why": "Right. The two logical cores are one physical core."
+      },
+      {
+        "text": "It's interrupted each time that the sibling gets its time slice",
+        "why": "Both run at the same time. The scheduler doesn't have to switch between them."
+      },
+      {
+        "text": "Nothing, as each logical core has its own hardware",
+        "why": "Each has its own registers. Nearly everything else is shared."
+      },
+      {
+        "text": "It's slower only when both threads read the same data",
+        "why": "Reading the same data is the good case. They compete for space and execution units whatever they read."
+      }
+    ],
+    "explanation": "Hyper-threading keeps a second set of registers, so that a core has something to do while one thread waits for memory. It raises total throughput, often by 20 to 30%. But each thread alone gets less, and its timing depends on a stranger.\n\nThat's why trading servers usually turn it off in the BIOS, or leave the siblings of hot cores idle. `/sys/devices/system/cpu/cpu5/topology/thread_siblings_list` shows which logical cores share a physical one."
+  },
+  {
+    "id": "cpu-20",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "On a modern x86-64 server, `rdtsc` shows that a function takes 300 ticks. Why might that not be 300 core clock cycles?",
+    "options": [
+      {
+        "text": "The counter runs at a fixed rate, while the core's own frequency changes",
+        "correct": true,
+        "why": "Right. With turbo, a core may run well above the counter's rate."
+      },
+      {
+        "text": "The counter goes up once for each instruction, not each cycle",
+        "why": "It has nothing to do with instructions. `perf` can count those."
+      },
+      {
+        "text": "The counter stops whenever the thread waits for memory",
+        "why": "It keeps going whatever the core is doing."
+      },
+      {
+        "text": "Each core's counter runs at a rate that depends on its load",
+        "why": "That was a problem on old processors. Modern ones have an invariant counter with a constant rate."
+      }
+    ],
+    "explanation": "With an invariant TSC, the counter is a clock: divide by its frequency to get time. If it runs at 2.5 GHz, 300 ticks are 120 ns. A core that's boosting to 4 GHz does 480 cycles in that time.\n\nTo count real cycles, use the hardware counters, for example with `perf stat -e cycles`. When you time short code with `rdtsc`, also stop the processor from reordering around it, with `lfence` or `rdtscp`, and subtract the cost of the timing itself."
+  },
+  {
+    "id": "cpu-21",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "A lookup into a big table misses the cache. A colleague puts `__builtin_prefetch(&table[i])` on the line just before `use(table[i])`, and nothing gets faster. Why?",
+    "options": [
+      {
+        "text": "There's no other work to do between the prefetch and the use",
+        "correct": true,
+        "why": "Right. The load still has to wait for the same miss, which began only a moment earlier."
+      },
+      {
+        "text": "Prefetching only works for data that's already in L3",
+        "why": "It can bring data from main memory. That's where it helps most."
+      },
+      {
+        "text": "The compiler always removes prefetches in optimised builds",
+        "why": "It keeps them, and emits a prefetch instruction."
+      },
+      {
+        "text": "A prefetch blocks until the data arrives, so it takes as long as the load",
+        "why": "It doesn't block. That's the point of it."
+      }
+    ],
+    "explanation": "A prefetch starts a miss early. It only helps if the core has something useful to do while the data travels, for about 100 ns.\n\nThe usual way is to work in batches. Hash 16 keys, prefetch all 16 slots, then look each one up. The misses overlap, so the batch takes far less time than 16 misses one after another. This works for lookups that don't depend on each other. In a chain, such as a linked list, you don't know the next address in time."
+  },
+  {
+    "id": "cpu-22",
+    "topic": "cpu",
+    "difficulty": "medium",
+    "question": "Three cores hold the same cache line in the Shared state of MESI. One of them writes to it. What happens to the line in the other two?",
+    "options": [
+      {
+        "text": "It becomes Invalid, and their next read is a miss",
+        "correct": true,
+        "why": "Right. A core needs the only copy before it may write."
+      },
+      {
+        "text": "It's updated in place with the new value",
+        "why": "MESI invalidates copies. It doesn't send new values to them."
+      },
+      {
+        "text": "It stays Shared until the writer runs a memory fence",
+        "why": "Coherence doesn't wait for fences. A fence only orders the core's own memory operations."
+      },
+      {
+        "text": "It becomes Modified in all three",
+        "why": "Only one core can hold a line in Modified at a time."
+      }
+    ],
+    "explanation": "The writer asks for ownership, the others drop their copies and confirm, and the line becomes Modified in the writer. When another core reads it again, the writer supplies the data, and both go to Shared.\n\nThis explains two costs. Many threads writing one counter pass its line around, however \"lock-free\" the code is. And two unrelated variables in one line do the same, which is false sharing. Reading alone is cheap: a line can stay Shared in every core."
   }
 ]

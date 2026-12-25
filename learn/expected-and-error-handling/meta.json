@@ -4,5 +4,5 @@
   "minutes": 9,
   "drills": ["parse-a-quantity", "errors-across-a-c-interface", "chain-the-checks"],
   "problems": ["expected-from-scratch", "price-parser", "itch-parser"],
-  "questions": []
+  "questions": ["language-22", "language-24"]
 }

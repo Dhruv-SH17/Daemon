@@ -11,12 +11,5 @@
     "endian-reader",
     "itch-parser"
   ],
-  "questions": [
-    "undefined-behaviour-01",
-    "undefined-behaviour-02",
-    "undefined-behaviour-03",
-    "undefined-behaviour-04",
-    "undefined-behaviour-05",
-    "undefined-behaviour-08"
-  ]
+  "questions": ["undefined-behaviour-01", "undefined-behaviour-02", "undefined-behaviour-03", "undefined-behaviour-04", "undefined-behaviour-05", "undefined-behaviour-08", "language-17", "undefined-behaviour-09", "undefined-behaviour-11", "undefined-behaviour-12", "undefined-behaviour-13"]
 }

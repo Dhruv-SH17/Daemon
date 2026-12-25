@@ -336,5 +336,317 @@
       }
     ],
     "explanation": "Thread A writes to the object, then drops its reference. Thread B drops the last one and runs the destructor. With relaxed ordering nothing makes A's write happen before B's destructor, so it's a data race. On ARM, A's write could even land after the memory has been freed.\n\nThe usual fix is:\n\n```cpp\nif (refs.fetch_sub(1, std::memory_order_acq_rel) == 1)\n    delete this;\n```\n\nRelease publishes this thread's writes, and acquire lets the final thread see everyone else's. Decrements by several threads still chain together, because read-modify-write operations continue a release sequence. A common refinement is a release decrement with an acquire fence just before the `delete`.\n\nTaking a new reference can be relaxed, as the caller must already hold one. On x86-64 every version uses the same locked instruction, so the mistake is hard to see there. ThreadSanitizer reports it with relaxed, and is silent with `acq_rel`."
+  },
+  {
+    "id": "concurrency-14",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "Two threads call `add` on the same account, and updates are being lost. Why?\n\n```cpp\nstruct Account {\n    std::mutex m;\n    long balance = 0;\n    void add(long x) {\n        std::unique_lock<std::mutex>(m);\n        balance += x;\n    }\n};\n```",
+    "options": [
+      {
+        "text": "The line declares a new, empty lock called `m`, and locks nothing",
+        "correct": true,
+        "why": "Right. The parentheses around a name are just a declaration here."
+      },
+      {
+        "text": "`unique_lock` doesn't lock until you call `lock()` on it",
+        "why": "Given a mutex, it locks at once. `std::defer_lock` is needed to put it off."
+      },
+      {
+        "text": "`balance` also has to be atomic, even when it's guarded by a mutex",
+        "why": "A mutex that's held correctly is enough. Unlocking and locking also make the changes visible."
+      },
+      {
+        "text": "The compiler moves the addition above the lock, as `balance` isn't volatile",
+        "why": "Code can't move out of a critical section that way, and `volatile` has nothing to do with it."
+      }
+    ],
+    "explanation": "C++ reads `T(name);` as a declaration of `name`, with redundant parentheses. So this creates a local `std::unique_lock` called `m` that hides the member, and owns no mutex.\n\nAlways name the lock: `std::unique_lock lock(m);`. Written with braces and no name, `std::unique_lock{m};` does lock the mutex, but the temporary is destroyed at the end of the statement, so it's just as wrong.\n\n`std::lock_guard<std::mutex>(m);` doesn't compile, since `lock_guard` has no default constructor. ThreadSanitizer finds the other two."
+  },
+  {
+    "id": "concurrency-15",
+    "topic": "concurrency",
+    "difficulty": "easy",
+    "question": "What happens at the end of this function?\n\n```cpp\nvoid start() {\n    std::thread t([] { run_feed(); });\n}\n```",
+    "options": [
+      {
+        "text": "The program is terminated",
+        "correct": true,
+        "why": "Right. Destroying a `std::thread` that's still joinable calls `std::terminate`."
+      },
+      {
+        "text": "The function waits for the thread to finish",
+        "why": "`std::jthread` does that in its destructor. `std::thread` doesn't."
+      },
+      {
+        "text": "The thread carries on by itself in the background",
+        "why": "Only if you call `detach()` first, and then you must be sure that everything it uses outlives it."
+      },
+      {
+        "text": "The thread is stopped, and its stack is unwound",
+        "why": "C++ has no way to kill a thread from outside. It has to agree to stop."
+      }
+    ],
+    "explanation": "The designers of `std::thread` thought that both silent choices were bad. Waiting could hang, and detaching could leave the thread using destroyed objects. So the program ends unless you've chosen.\n\nAn exception between creating a thread and joining it has the same effect. C++20's `std::jthread` asks the thread to stop through a `std::stop_token`, then joins it."
+  },
+  {
+    "id": "concurrency-16",
+    "topic": "concurrency",
+    "difficulty": "easy",
+    "question": "`seq` is a `std::atomic<int>`, starting at 0. Two threads each run this once. What can `seq` be afterwards?\n\n```cpp\nseq = seq + 1;\n```",
+    "options": [
+      {
+        "text": "1 or 2",
+        "correct": true,
+        "why": "Right. The load and the store are each atomic, but another thread can get in between them."
+      },
+      {
+        "text": "Always 2",
+        "why": "That needs a single read-modify-write, such as `seq++` or `fetch_add`."
+      },
+      {
+        "text": "0, 1 or 2",
+        "why": "Every store writes at least 1, so 0 isn't possible."
+      },
+      {
+        "text": "Anything, as this is a data race",
+        "why": "Every access is atomic, so there's no data race and no undefined behaviour. It's a race condition, which is a logic bug."
+      }
+    ],
+    "explanation": "`seq = seq + 1` is two atomic operations: a load, then a store. If both threads load 0, both store 1.\n\n`seq++`, `seq += 1` and `seq.fetch_add(1)` are each one indivisible operation, so they always give 2.\n\nThis is the difference between a data race, which is undefined behaviour on non-atomic data, and a race condition, where the result depends on timing. Atomics remove the first, but not the second."
+  },
+  {
+    "id": "concurrency-17",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "What happens when one thread calls `rebalance()`?\n\n```cpp\nclass Book {\n    std::mutex m;\npublic:\n    void cancel(int id) { std::lock_guard g(m); /* ... */ }\n    void rebalance() {\n        std::lock_guard g(m);\n        cancel(7);\n    }\n};\n```",
+    "options": [
+      {
+        "text": "It's undefined behaviour, and in practice the thread usually hangs",
+        "correct": true,
+        "why": "Right. A thread may not lock a `std::mutex` that it already holds."
+      },
+      {
+        "text": "It works, because the thread already owns the mutex",
+        "why": "That's what `std::recursive_mutex` allows. `std::mutex` doesn't."
+      },
+      {
+        "text": "The second lock always throws `std::system_error`",
+        "why": "An implementation may detect it and throw, but it doesn't have to. libstdc++ just waits."
+      },
+      {
+        "text": "The second `lock_guard` sees that the mutex is held and does nothing",
+        "why": "`lock_guard` always calls `lock()`. It keeps no record of who owns what."
+      }
+    ],
+    "explanation": "The thread waits for itself. No other thread is needed for this kind of deadlock.\n\nThe usual fix is to split the work: public functions take the lock, then call private ones, such as `cancel_locked`, that expect it to be held. `std::recursive_mutex` makes the hang go away. But it hides the real question, which is whether the object is in a fit state when `cancel` runs halfway through `rebalance`."
+  },
+  {
+    "id": "concurrency-18",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "A bounded queue has several producers and several consumers. They all wait on one condition variable, each with the right condition in a loop, and each push or pop calls `notify_one`. Now and then, everything stops. Why?",
+    "options": [
+      {
+        "text": "The one wake-up can go to a thread that can't use it, and be wasted",
+        "correct": true,
+        "why": "Right. A consumer's pop may wake another consumer, while the producers go on sleeping."
+      },
+      {
+        "text": "`notify_one` is lost if the caller holds the mutex at the time",
+        "why": "It's safe to notify with or without the mutex held, as long as the state was changed under it."
+      },
+      {
+        "text": "Spurious wake-ups leave the queue's count wrong",
+        "why": "The condition is checked again in a loop, so a spurious wake-up only costs time."
+      },
+      {
+        "text": "A condition variable can only be used by one producer and one consumer",
+        "why": "Any number of threads can wait on one. The trouble is that they wait for different things."
+      }
+    ],
+    "explanation": "Say that the queue has room for one item and is full. Some producers are waiting, and some consumers are also still asleep from earlier. A consumer pops the item and calls `notify_one`. If that wakes another consumer, it finds the queue empty and goes back to sleep, and nobody told a producer. Everyone can end up asleep. With enough threads, it can happen to longer queues too.\n\n`notify_one` is only right when any waiting thread could use the wake-up. Use two condition variables, `not_full` and `not_empty`, and notify the other side. Or call `notify_all`, which is correct but wakes everyone."
+  },
+  {
+    "id": "concurrency-19",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "Sixteen threads read a small table that's almost never written. Each read takes about 20 ns. Replacing `std::mutex` with `std::shared_mutex` barely helps. Why?",
+    "options": [
+      {
+        "text": "Every reader still writes to the lock itself, so its cache line moves between cores",
+        "correct": true,
+        "why": "Right. Taking a shared lock updates a shared count, and that costs more than the read."
+      },
+      {
+        "text": "Readers of a `shared_mutex` still run one at a time",
+        "why": "They can hold it together. The cost is in getting it and giving it back."
+      },
+      {
+        "text": "`shared_mutex` makes a system call each time it's locked",
+        "why": "Without contention between readers and writers it stays in user space, with atomic operations."
+      },
+      {
+        "text": "A `shared_mutex` copies the table for each reader",
+        "why": "A lock knows nothing about the data that it guards."
+      }
+    ],
+    "explanation": "A reader has to announce itself, or a writer couldn't know when to wait. That's an atomic write to one cache line, shared by all 16 cores, on the way in and again on the way out. Each one can cost tens of nanoseconds or more under contention, which dwarfs a 20 ns read.\n\nShared locks pay off when the critical section is long. For short reads of data that rarely changes, look at a seqlock, or publish a new immutable copy through an atomic pointer, so that readers write nothing shared."
+  },
+  {
+    "id": "concurrency-20",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "A config thread runs `current = std::make_shared<Config>(...)` while trading threads run `auto c = current;`. `current` is a global `std::shared_ptr<Config>`. Is this safe?",
+    "options": [
+      {
+        "text": "No. The count is atomic, but the pointer object itself isn't protected",
+        "correct": true,
+        "why": "Right. One thread writes `current` while others read it, which is a data race."
+      },
+      {
+        "text": "Yes. `shared_ptr` is thread-safe, as its reference count is atomic",
+        "why": "This is the common mistake. The atomic count makes it safe to use different `shared_ptr` objects that share an owner."
+      },
+      {
+        "text": "Yes, as long as nobody changes the `Config` after it's published",
+        "why": "That makes reading the `Config` safe, but not reading `current` while it's being replaced."
+      },
+      {
+        "text": "No, because the old `Config` could be deleted while a reader holds it",
+        "why": "A reader that has its own copy keeps the old one alive. The danger is in making that copy."
+      }
+    ],
+    "explanation": "A `shared_ptr` is two pointers: one to the object, and one to the control block. A reader can copy the old one of these and the new one of the other, or increase a count that has just reached zero.\n\nUse `std::atomic<std::shared_ptr<Config>>` (C++20), or a mutex around both the assignment and the copy. If this is on the hot path, remember that copying also bounces the count's cache line between readers. A common alternative is to swap a raw atomic pointer, and free the old object only once no reader can hold it."
+  },
+  {
+    "id": "concurrency-21",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "One thread only ever increases a counter, with `n.fetch_add(1, std::memory_order_relaxed)`. Another reads it twice in a row with relaxed loads. Can the second value be smaller than the first?",
+    "options": [
+      {
+        "text": "No, not on any hardware",
+        "correct": true,
+        "why": "Right. All threads agree on one order of changes to a single atomic, and a thread never goes backwards in it."
+      },
+      {
+        "text": "Yes, on ARM but not on x86-64",
+        "why": "ARM reorders accesses to different variables more freely. It still keeps this rule for one variable, as C++ requires."
+      },
+      {
+        "text": "Yes, as relaxed operations give no ordering at all",
+        "why": "They give no ordering between different variables. For one variable, coherence always holds."
+      },
+      {
+        "text": "Only if the two reads are in the same cache line",
+        "why": "Both reads are of the same object, and cache lines aren't part of the C++ rules."
+      }
+    ],
+    "explanation": "Every atomic object has a single modification order. Once a thread has seen a value, its later reads can't return an older one. This is called read-read coherence, and it applies to relaxed operations too.\n\nWhat relaxed doesn't give you is any promise about other data. Seeing `n == 5` tells you nothing about what the writer stored elsewhere before the fifth increment. For that you need release and acquire."
+  },
+  {
+    "id": "concurrency-22",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "In a queue with one producer and one consumer, the producer owns `tail` and the consumer owns `head`. In the producer's `push`, which access can safely be relaxed?",
+    "options": [
+      {
+        "text": "The load of `tail`",
+        "correct": true,
+        "why": "Right. Only this thread ever writes `tail`, so it always sees its own latest value."
+      },
+      {
+        "text": "The load of `head`",
+        "why": "This has to be acquire. It shows that the consumer has finished reading the slot that's about to be reused."
+      },
+      {
+        "text": "The store of `tail`",
+        "why": "This has to be release. It's what publishes the item to the consumer."
+      },
+      {
+        "text": "None of them, as mixing orders on one variable isn't allowed",
+        "why": "Each operation has its own order, and mixing them on one variable is normal."
+      }
+    ],
+    "explanation": "There are two hand-offs. The producer writes an item, then stores `tail` with release, and the consumer loads it with acquire. The consumer finishes with a slot, then stores `head` with release, and the producer loads it with acquire.\n\nLoading your own index is not a hand-off, since nobody else changes it. On x86-64, all three orders compile to the same plain `mov` instructions, so the difference there is what the compiler may reorder. On ARM they're different instructions as well."
+  },
+  {
+    "id": "concurrency-23",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "A fast single-producer, single-consumer queue keeps a private copy of the other side's index, and only reads the real one when the copy says that the queue is full or empty. What does this save?",
+    "options": [
+      {
+        "text": "Moving the index's cache line between the two cores on every operation",
+        "correct": true,
+        "why": "Right. Most operations then don't touch the other side's index at all."
+      },
+      {
+        "text": "An atomic read-modify-write on every operation",
+        "why": "A queue like this has none in the first place. It only needs loads and stores."
+      },
+      {
+        "text": "The need for release and acquire ordering",
+        "why": "The real index still has to be read with acquire when the copy is refreshed."
+      },
+      {
+        "text": "Memory, as the indices can then be smaller",
+        "why": "It uses slightly more memory, for the copies."
+      }
+    ],
+    "explanation": "The other side changes its index all the time, so each read of it is likely to be a cache miss that fetches the line from another core. That takes tens of nanoseconds, and slows the other side down too, since it has to get the line back to write to it.\n\nA stale copy is safe. The other side only ever makes things better: the consumer frees slots, and the producer adds items. At worst you think the queue is full when it isn't, then check again. Keep each index, with the copy that its owner uses, on a cache line of its own."
+  },
+  {
+    "id": "concurrency-24",
+    "topic": "concurrency",
+    "difficulty": "easy",
+    "question": "A nightly job is 90% parallel work and 10% serial. How much faster can it run on 10 cores than on one, at best?",
+    "options": [
+      {
+        "text": "About 5 times",
+        "correct": true,
+        "why": "Right. The time falls to 0.1 + 0.9 / 10 = 0.19 of what it was."
+      },
+      {
+        "text": "About 9 times",
+        "why": "This speeds up the parallel part and forgets how long the serial part still takes."
+      },
+      {
+        "text": "10 times",
+        "why": "Only if all of the work could be split."
+      },
+      {
+        "text": "About 1.1 times",
+        "why": "That's 1 / 0.9, which is the gain from removing the serial part altogether, not from adding cores."
+      }
+    ],
+    "explanation": "This is Amdahl's law. With a serial fraction `s` and `n` cores, the speed-up is `1 / (s + (1 - s) / n)`. Here that's 1 / 0.19, or about 5.3.\n\nEven with endless cores the limit is 1 / 0.1, or 10 times. So once a job runs on a few cores, shrinking the serial part is often worth more than adding hardware. A shared lock is a serial part too."
+  },
+  {
+    "id": "concurrency-25",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "On Linux, two `SCHED_FIFO` threads are pinned to the same core. The one with the lower priority holds a spinlock. The other wakes up and spins for that lock. What happens?",
+    "options": [
+      {
+        "text": "It spins without end, as the holder can't run to release the lock",
+        "correct": true,
+        "why": "Right. The spinner never gives up the core, and the holder has a lower priority."
+      },
+      {
+        "text": "It gets the lock after one time slice, when the holder runs again",
+        "why": "`SCHED_FIFO` has no time slices. A thread runs until it blocks, yields, or a higher priority needs the core."
+      },
+      {
+        "text": "The kernel raises the holder's priority until it lets go",
+        "why": "That's priority inheritance. It works for kernel-aware locks such as a `PTHREAD_PRIO_INHERIT` mutex, but the kernel can't see a spinlock in user space."
+      },
+      {
+        "text": "The kernel moves the lock to the thread with the higher priority",
+        "why": "The kernel doesn't know that the lock exists. It's just a number in memory."
+      }
+    ],
+    "explanation": "This is priority inversion in its worst form: the important thread waits for the unimportant one, and also stops it from running. If the holder weren't pinned, Linux could move it to another core, where it could finish.\n\nBy default, Linux keeps 5% of each second for ordinary threads (real-time throttling), but that doesn't help another real-time thread.\n\nDon't share a spinlock between threads that can run on the same core. Give each hot thread its own core, or use a mutex with priority inheritance."
   }
 ]

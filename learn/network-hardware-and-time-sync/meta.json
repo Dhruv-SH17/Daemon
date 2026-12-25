@@ -7,7 +7,5 @@
     "microburst-queue"
   ],
   "problems": [],
-  "questions": [
-    "networking-06"
-  ]
+  "questions": ["networking-06", "networking-08", "networking-09", "networking-17"]
 }

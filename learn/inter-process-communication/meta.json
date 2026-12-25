@@ -13,7 +13,5 @@
     "spsc-queue",
     "seqlock"
   ],
-  "questions": [
-    "os-linux-08"
-  ]
+  "questions": ["os-linux-08", "os-linux-20"]
 }

@@ -12,11 +12,5 @@
     "variant",
     "inplace-function"
   ],
-  "questions": [
-    "templates-01",
-    "templates-02",
-    "templates-06",
-    "templates-07",
-    "language-07"
-  ]
+  "questions": ["templates-01", "templates-02", "templates-06", "templates-07", "language-07", "templates-09", "templates-13"]
 }

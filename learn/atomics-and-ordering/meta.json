@@ -4,5 +4,5 @@
   "minutes": 12,
   "drills": ["publish-with-a-flag", "atomic-maximum", "reference-count", "fill-or-cancel"],
   "problems": ["spinlock", "spsc-queue", "seqlock", "shared-ptr"],
-  "questions": ["concurrency-02", "concurrency-05", "concurrency-06", "concurrency-08", "concurrency-13"]
+  "questions": ["concurrency-02", "concurrency-05", "concurrency-06", "concurrency-08", "concurrency-13", "concurrency-16", "concurrency-22"]
 }

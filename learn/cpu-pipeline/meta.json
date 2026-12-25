@@ -4,5 +4,5 @@
   "minutes": 11,
   "drills": ["critical-path", "break-the-chain"],
   "problems": ["soa-filter", "cache-blocking"],
-  "questions": ["cpu-06", "cpu-09"]
+  "questions": ["cpu-06", "cpu-09", "cpu-19"]
 }

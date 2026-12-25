@@ -4,5 +4,5 @@
   "minutes": 14,
   "drills": ["parity-check", "strategy-extremes", "binomial-option"],
   "problems": ["payoff-hierarchy", "monte-carlo"],
-  "questions": []
+  "questions": ["trading-quant-09"]
 }

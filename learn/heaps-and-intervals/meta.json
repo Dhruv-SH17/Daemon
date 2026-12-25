@@ -12,7 +12,5 @@
     "rolling-median",
     "strategy-windows"
   ],
-  "questions": [
-    "data-structures-05"
-  ]
+  "questions": ["data-structures-05", "data-structures-10", "algorithms-06"]
 }

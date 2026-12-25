@@ -11,7 +11,5 @@
   "problems": [
     "epoll-reader"
   ],
-  "questions": [
-    "networking-02"
-  ]
+  "questions": ["networking-02", "networking-10", "networking-14", "networking-18"]
 }

@@ -12,8 +12,5 @@
     "type-list",
     "optional"
   ],
-  "questions": [
-    "templates-08",
-    "language-09"
-  ]
+  "questions": ["templates-08", "language-09", "templates-12"]
 }

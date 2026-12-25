@@ -13,7 +13,5 @@
     "endian-reader",
     "itch-parser"
   ],
-  "questions": [
-    "networking-04"
-  ]
+  "questions": ["networking-04", "networking-15"]
 }

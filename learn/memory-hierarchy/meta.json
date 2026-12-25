@@ -4,5 +4,5 @@
   "minutes": 11,
   "drills": ["loop-interchange", "blocked-transpose", "latency-chain"],
   "problems": ["soa-filter", "cache-blocking"],
-  "questions": ["cpu-01", "cpu-05", "cpu-11", "cpu-12"]
+  "questions": ["cpu-01", "cpu-05", "cpu-11", "cpu-12", "cpu-13", "cpu-21"]
 }

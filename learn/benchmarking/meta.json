@@ -11,10 +11,6 @@
     "running-stats",
     "async-logger"
   ],
-  "questions": [
-    "cpu-10",
-    "cpu-12",
-    "networking-06"
-  ],
+  "questions": ["cpu-10", "cpu-12", "networking-06", "cpu-20"],
   "minutes": 9
 }

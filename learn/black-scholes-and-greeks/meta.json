@@ -4,5 +4,5 @@
   "minutes": 15,
   "drills": ["black-scholes-price", "black-scholes-greeks", "delta-hedge"],
   "problems": ["implied-vol", "monte-carlo"],
-  "questions": []
+  "questions": ["trading-quant-10"]
 }

@@ -362,5 +362,265 @@
       }
     ],
     "explanation": "Brace initialisation with a non-empty list picks a constructor in two rounds. The first round looks only at `std::initializer_list` constructors, with the whole list as one argument. Only if none is viable does the second round look at all the constructors, with the items as separate arguments.\n\n`int` and `double` both convert implicitly to `bool`, so the list constructor is viable and wins. Narrowing is checked after the choice is made, and it's an error. The compiler doesn't go back and try the better match.\n\nIf the list held `std::string` instead of `bool`, no conversion would exist, and `Order(int, double)` would be used. The same rule explains why `std::vector<int>{10, 2}` has two elements, while `std::vector<int>(10, 2)` has ten."
+  },
+  {
+    "id": "language-15",
+    "topic": "language",
+    "difficulty": "easy",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n\nint main() {\n    auto f = [n = 0]() mutable { return ++n; };\n    f();\n    auto g = f;\n    f();\n    std::cout << f() << g();\n}\n```",
+    "options": [
+      {
+        "text": "32",
+        "correct": true,
+        "why": "Right. The copy starts from the state at the time of copying, then the two count separately."
+      },
+      {
+        "text": "34",
+        "why": "That would need `f` and `g` to share one counter. Copying a lambda copies what it captured."
+      },
+      {
+        "text": "31",
+        "why": "`g` isn't a fresh lambda. It was copied after one call, when `n` was already 1."
+      },
+      {
+        "text": "11",
+        "why": "`mutable` lets the lambda change its own `n`, and the change lasts between calls."
+      }
+    ],
+    "explanation": "A lambda is an object of a class that the compiler writes. Its captures are data members, and `mutable` makes its call operator non-const.\n\nAfter one call, `n` is 1, and `g` copies that. Two more calls to `f` return 2 and 3. The first call to `g` returns 2.\n\nIt matters when a lambda is passed by value. `std::for_each`, for example, works on a copy, so your original counter never moves."
+  },
+  {
+    "id": "language-16",
+    "topic": "language",
+    "difficulty": "easy",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n#include <vector>\n\nstruct Order { int qty; };\n\nint main() {\n    std::vector<Order> orders{{10}, {20}};\n    for (auto o : orders) o.qty = 0;\n    int total = 0;\n    for (const auto& o : orders) total += o.qty;\n    std::cout << total;\n}\n```",
+    "options": [
+      {
+        "text": "30",
+        "correct": true,
+        "why": "Right. `auto o` is a copy of each element, so the vector never changes."
+      },
+      {
+        "text": "0",
+        "why": "That needs `auto& o`. Plain `auto` never deduces a reference."
+      },
+      {
+        "text": "10",
+        "why": "No element is treated differently from another. Each pass of the loop gets its own copy."
+      },
+      {
+        "text": "20",
+        "why": "The loop visits both elements, and changes neither of them."
+      }
+    ],
+    "explanation": "`for (auto o : orders)` means `auto o = *it;` on each pass, which copies the element. The assignment changes the copy, which is then destroyed.\n\nUse `auto&` to change elements, and `const auto&` to read them without a copy. With a large element type, plain `auto` is also a hidden cost: a string or a vector inside it is copied on every pass."
+  },
+  {
+    "id": "language-17",
+    "topic": "language",
+    "difficulty": "easy",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n\nint main() {\n    int position = -1;\n    unsigned limit = 1;\n    std::cout << (position < limit ? \"ok\" : \"blocked\");\n}\n```",
+    "options": [
+      {
+        "text": "blocked",
+        "correct": true,
+        "why": "Right. `position` is converted to `unsigned` and becomes a very large number."
+      },
+      {
+        "text": "ok",
+        "why": "That's the answer in arithmetic, but the comparison is done in `unsigned`, not in `int`."
+      },
+      {
+        "text": "Nothing, as comparing signed with unsigned doesn't compile",
+        "why": "It compiles. GCC only warns, with `-Wsign-compare`, which `-Wall` turns on for C++."
+      },
+      {
+        "text": "Either one, because the conversion is undefined",
+        "why": "Converting a negative `int` to `unsigned` is well defined. The value wraps modulo 2 to the power 32."
+      }
+    ],
+    "explanation": "When an `int` meets an `unsigned int`, the `int` is converted to `unsigned int`. So -1 becomes 4294967295, which isn't less than 1.\n\nThis is a real way for a risk check to go wrong. Turn on `-Wall -Wextra`, keep quantities signed, or use `std::cmp_less(position, limit)` from C++20's `<utility>`, which compares the true values."
+  },
+  {
+    "id": "language-18",
+    "topic": "language",
+    "difficulty": "medium",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<bool> halted{true, false};\n    auto first = halted[0];\n    halted[0] = false;\n    std::cout << first;\n}\n```",
+    "options": [
+      {
+        "text": "0",
+        "correct": true,
+        "why": "Right. `first` is a proxy that still refers to the bit in the vector."
+      },
+      {
+        "text": "1",
+        "why": "That's what a `std::vector<int>` would do. Here `auto` doesn't deduce `bool`."
+      },
+      {
+        "text": "true",
+        "why": "`std::cout` prints a `bool` as 1 or 0 unless you set `std::boolalpha`. The value isn't true here either."
+      },
+      {
+        "text": "It doesn't compile, as `halted[0]` can't be assigned to",
+        "why": "It can. The proxy has an assignment operator that writes the bit."
+      }
+    ],
+    "explanation": "`std::vector<bool>` packs eight values in a byte. There's no such thing as a reference to one bit, so `operator[]` returns a small proxy object. `auto` deduces the proxy, and reading it later gives the current value of the bit.\n\nWrite `bool first = halted[0];` to get a copy. Many teams avoid `std::vector<bool>` altogether, and use `std::vector<char>` instead. (`std::bitset` hands out the same kind of proxy.) Two threads can't safely write different elements of a `std::vector<bool>` either, since they may share a byte."
+  },
+  {
+    "id": "language-19",
+    "topic": "language",
+    "difficulty": "easy",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n#include <map>\n#include <string>\n\nint main() {\n    std::map<std::string, int> position;\n    if (position[\"AAPL\"] == 0) std::cout << \"flat \";\n    std::cout << position.size();\n}\n```",
+    "options": [
+      {
+        "text": "flat 1",
+        "correct": true,
+        "why": "Right. `operator[]` adds a missing key, with a zero value, and returns it."
+      },
+      {
+        "text": "flat 0",
+        "why": "Reading with `operator[]` isn't read-only. It has to return a reference to something, so it inserts."
+      },
+      {
+        "text": "0",
+        "why": "The new value is initialised to zero, so the condition is true."
+      },
+      {
+        "text": "It throws `std::out_of_range`",
+        "why": "That's what `at()` does with a missing key."
+      }
+    ],
+    "explanation": "`operator[]` on `std::map` and `std::unordered_map` inserts a value-initialised element when the key is missing. A lookup of unknown symbols quietly grows the map. In a hash map it can even trigger a rehash.\n\nTo only look, use `find`, `contains` (C++20), or `at`, which throws. This is also why `operator[]` can't be called on a `const` map."
+  },
+  {
+    "id": "language-20",
+    "topic": "language",
+    "difficulty": "medium",
+    "question": "Given this code, which line compiles?\n\n```cpp\nstruct Price {\n    explicit Price(double value) : value(value) {}\n    double value;\n};\nvoid send(Price);\n```",
+    "options": [
+      {
+        "text": "`send(Price{1.5});`",
+        "correct": true,
+        "why": "Right. The conversion is written out, which is what `explicit` asks for."
+      },
+      {
+        "text": "`send(1.5);`",
+        "why": "This needs an implicit conversion from `double`, and `explicit` rules that out."
+      },
+      {
+        "text": "`send({1.5});`",
+        "why": "Braces for a parameter are copy-list-initialisation, which may not use an explicit constructor."
+      },
+      {
+        "text": "`Price p = 1.5;`",
+        "why": "The `=` form is copy-initialisation. It only considers constructors that aren't explicit."
+      }
+    ],
+    "explanation": "`explicit` stops a constructor from being used as a silent conversion. Without it, all four lines compile, and somebody will one day pass a quantity where a price belongs.\n\nMake single-argument constructors `explicit` unless the conversion is truly harmless, such as from a string literal to a string. Strong types like `Price` and `Quantity` only protect you if they can't be created by accident."
+  },
+  {
+    "id": "language-21",
+    "topic": "language",
+    "difficulty": "hard",
+    "question": "What is wrong with this function?\n\n```cpp\ndecltype(auto) best_bid(const Book& book) {\n    int px = book.bids.front().px;\n    return (px);\n}\n```",
+    "options": [
+      {
+        "text": "It returns a reference to a local variable",
+        "correct": true,
+        "why": "Right. `decltype((px))` is `int&`, so the caller gets a dangling reference."
+      },
+      {
+        "text": "It returns the price by value, so a large type would be copied",
+        "why": "Plain `auto` would return by value, and that would be fine here. `decltype(auto)` with the parentheses does something else."
+      },
+      {
+        "text": "It doesn't compile, because `decltype(auto)` can't be a return type",
+        "why": "It's allowed since C++14, and is meant for functions that forward another call's result."
+      },
+      {
+        "text": "The parentheses stop the compiler from moving the result",
+        "why": "An `int` gains nothing from a move. The parentheses change the return type."
+      }
+    ],
+    "explanation": "`decltype(px)` is the declared type, `int`. `decltype((px))` treats `px` as an expression, and since that's an lvalue, the type is `int&`. With `decltype(auto)`, the return statement decides which of the two you get. (In C++23 the parentheses give `int&&` here, which dangles just the same.)\n\nGCC warns about it with `-Wreturn-local-addr`, which is on by default. Return `auto` unless you're writing a wrapper that must keep a reference as a reference, and don't put parentheses around the name you return."
+  },
+  {
+    "id": "language-22",
+    "topic": "language",
+    "difficulty": "easy",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n#include <optional>\n\nint main() {\n    std::optional<int> position = 0;\n    if (position) std::cout << \"known\";\n    else std::cout << \"unknown\";\n}\n```",
+    "options": [
+      {
+        "text": "known",
+        "correct": true,
+        "why": "Right. The test asks whether there's a value, not what the value is."
+      },
+      {
+        "text": "unknown",
+        "why": "This mixes up the optional with the number inside it. `*position` is 0, but the optional isn't empty."
+      },
+      {
+        "text": "Nothing, as `0` can't be converted to an optional",
+        "why": "A plain value converts to an optional that holds it."
+      },
+      {
+        "text": "Nothing, as an optional can't be used as a condition",
+        "why": "It has an explicit conversion to `bool`, which an `if` may use."
+      }
+    ],
+    "explanation": "`std::optional<int>` separates \"zero\" from \"don't know\". `if (position)` is the same as `if (position.has_value())`.\n\n`std::optional<bool>` is where this bites hardest: `if (flag)` is true for an optional that holds `false`. Write `has_value()` or compare with `== true` when the contents could be read as a condition."
+  },
+  {
+    "id": "language-23",
+    "topic": "language",
+    "difficulty": "medium",
+    "question": "What happens when this is compiled as C++20?\n\n```cpp\n#include <iostream>\n\nstruct Session {\n    Session() { std::cout << \"open\"; }\n    Session(const Session&) = delete;\n    Session(Session&&) = delete;\n};\n\nSession connect() { return Session{}; }\n\nint main() {\n    Session s = connect();\n}\n```",
+    "options": [
+      {
+        "text": "It compiles and prints `open`",
+        "correct": true,
+        "why": "Right. `s` is constructed directly, so there's nothing to copy or move."
+      },
+      {
+        "text": "It fails, because returning by value needs a move constructor",
+        "why": "That was true before C++17. Now a prvalue such as `Session{}` initialises the final object directly."
+      },
+      {
+        "text": "It fails in debug builds, where copies aren't elided",
+        "why": "Since C++17 this isn't an optimisation that can be turned off. The language says that no copy exists."
+      },
+      {
+        "text": "It compiles and prints `openopen`",
+        "why": "Only one `Session` is ever constructed."
+      }
+    ],
+    "explanation": "Since C++17, a prvalue isn't an object that gets moved around. It's a recipe for initialising one, and here it's used on `s` itself. So a type that can't be copied or moved can still be returned by a factory function.\n\nIt only works for unnamed values. With `Session a; return a;`, the compiler may still elide the move, but the constructor has to exist, so that version doesn't compile here."
+  },
+  {
+    "id": "language-24",
+    "topic": "language",
+    "difficulty": "easy",
+    "question": "A function marked `noexcept` calls another that throws, and nothing inside catches it. What happens?",
+    "options": [
+      {
+        "text": "`std::terminate` is called, and the program ends",
+        "correct": true,
+        "why": "Right. The exception never gets out of the function."
+      },
+      {
+        "text": "The exception carries on to the caller, as `noexcept` is only a hint",
+        "why": "It's a promise that the program enforces when it runs, not a hint."
+      },
+      {
+        "text": "The code doesn't compile, as the compiler checks for this",
+        "why": "The compiler doesn't have to check it, and it may warn at most. The called function might only throw sometimes."
+      },
+      {
+        "text": "The behaviour is undefined, so anything may happen",
+        "why": "It's fully defined: the program calls `std::terminate`."
+      }
+    ],
+    "explanation": "The compiler can leave out some clean-up code around a `noexcept` function, because it knows that nothing gets past it. In return, a broken promise ends the program.\n\nWhether destructors of local objects run before `std::terminate` is up to the implementation, so don't rely on them to flush a log.\n\nMark move constructors, `swap` and destructors `noexcept` (destructors are by default). `std::vector` copies its elements when it grows if their move constructor might throw, unless they can't be copied."
   }
 ]

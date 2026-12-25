@@ -232,5 +232,317 @@
       }
     ],
     "explanation": "All the threads of a process share one set of page tables, but each core caches translations in its own TLB. When a mapping is removed, no core may keep using the old translation. On Intel x86-64, Linux flushes the others by sending an inter-processor interrupt to the cores that are running the process. Large `free` calls lead to `munmap`, and so can cause this. So do `mprotect`, page migration and the merging of pages into huge pages.\n\nCheck the `TLB` line of `/proc/interrupts` for the hot core. Virtual machines may flush in another way, and recent AMD CPUs have an instruction that can do it without the interrupt.\n\nTo avoid it:\n\n- allocate everything at start-up, and don't return memory to the kernel while trading\n- raise glibc's `M_MMAP_THRESHOLD` and `M_TRIM_THRESHOLD`, or use pools\n- put housekeeping work in a separate process, which has its own page tables"
+  },
+  {
+    "id": "os-linux-10",
+    "topic": "os-linux",
+    "difficulty": "easy",
+    "question": "How many lines does this print?\n\n```cpp\n#include <cstdio>\n#include <sys/wait.h>\n#include <unistd.h>\n\nint main() {\n    fork();\n    fork();\n    std::puts(\"hello\");\n    while (wait(nullptr) > 0) {}\n}\n```",
+    "options": [
+      {
+        "text": "4",
+        "correct": true,
+        "why": "Right. The first call makes two processes, and each of them makes one more."
+      },
+      {
+        "text": "3",
+        "why": "This counts one new process for each call. But the first child runs the second `fork` as well."
+      },
+      {
+        "text": "2",
+        "why": "Both the parent and the child carry on after a `fork`, so the second one runs twice."
+      },
+      {
+        "text": "8",
+        "why": "That's three calls to `fork`."
+      }
+    ],
+    "explanation": "`fork` returns twice: once in the parent, with the child's id, and once in the child, with 0. Both go on with the next line. After `n` calls in a row, there are 2 to the power `n` processes.\n\nThe loop at the end waits for each process's own children, so none is left as a zombie. Real code checks the return value. It can also be -1, when the system can't create another process."
+  },
+  {
+    "id": "os-linux-11",
+    "topic": "os-linux",
+    "difficulty": "easy",
+    "question": "`ps` shows hundreds of children of your server in state `Z` (zombie). What does this mean?",
+    "options": [
+      {
+        "text": "They've ended, but the server hasn't called `wait` to collect their results",
+        "correct": true,
+        "why": "Right. The kernel keeps a small record until the parent asks for it."
+      },
+      {
+        "text": "They're stuck in a system call that can't be interrupted",
+        "why": "That's state `D`."
+      },
+      {
+        "text": "They're running without a parent",
+        "why": "Those are orphans. They're adopted by process 1, or by a subreaper."
+      },
+      {
+        "text": "They've used up their memory and are waiting for more",
+        "why": "A zombie has no memory left. Everything but its record has been freed."
+      }
+    ],
+    "explanation": "When a process ends, its exit status has to wait for the parent. Until then it keeps its process id and an entry in the process table. A few do no harm, but enough of them use up the process ids, and `fork` starts to fail.\n\nYou can't kill a zombie, as it has already ended. Fix the parent: call `waitpid`, usually with `WNOHANG` in a loop when `SIGCHLD` arrives. Or set `SIGCHLD` to `SIG_IGN`, which tells Linux not to keep the records at all."
+  },
+  {
+    "id": "os-linux-12",
+    "topic": "os-linux",
+    "difficulty": "medium",
+    "question": "What does this write when its output goes to a file or a pipe?\n\n```cpp\n#include <cstdio>\n#include <sys/wait.h>\n#include <unistd.h>\n\nint main() {\n    std::printf(\"start \");\n    if (fork() == 0) return 0;\n    wait(nullptr);\n}\n```",
+    "options": [
+      {
+        "text": "`start start `",
+        "correct": true,
+        "why": "Right. The text was still in a buffer, and `fork` copied the buffer."
+      },
+      {
+        "text": "`start `",
+        "why": "The call to `printf` ran once, but its text hadn't been written yet when the process was copied."
+      },
+      {
+        "text": "Nothing, as there's no newline to flush the buffer",
+        "why": "Returning from `main` flushes it. A newline only does so when the output is a terminal."
+      },
+      {
+        "text": "`start ` or `start start `, depending on which process ends first",
+        "why": "The order doesn't matter. Each process has its own copy to write."
+      }
+    ],
+    "explanation": "`printf` puts text in a buffer in the process's own memory. `fork` copies all of that memory, so parent and child each hold `start `, and each writes it out on exit.\n\nCall `fflush(stdout)` before `fork`, or end the child with `_exit`, which doesn't flush. The same thing happens with your own logger, if it buffers. `fork` also copies the state of locks but none of the other threads, so a threaded program should do nothing in the child but `exec`."
+  },
+  {
+    "id": "os-linux-13",
+    "topic": "os-linux",
+    "difficulty": "medium",
+    "question": "A `SIGTERM` handler writes a line with `printf`. Very rarely, the process hangs when it's told to stop. Why?",
+    "options": [
+      {
+        "text": "The signal arrived while the same thread was inside `printf` or `malloc`, holding its lock",
+        "correct": true,
+        "why": "Right. The handler then waits for a lock that its own thread holds."
+      },
+      {
+        "text": "`printf` can't be used after a process has been told to stop",
+        "why": "`SIGTERM` only runs the handler. The process is otherwise as it was."
+      },
+      {
+        "text": "The handler runs on a new thread, which races with the main one",
+        "why": "A handler runs on one of the existing threads, in the middle of whatever it was doing."
+      },
+      {
+        "text": "`SIGTERM` can't be caught, so the handler sometimes doesn't run",
+        "why": "It can be caught. `SIGKILL` and `SIGSTOP` can't."
+      }
+    ],
+    "explanation": "A signal can arrive between any two instructions. If the thread is halfway through `malloc`, the heap is locked and inconsistent, and the handler must not use it. Only functions on the short async-signal-safe list may be called. `write` is on it. `printf`, `malloc` and mutexes aren't.\n\nThe usual pattern is for the handler to do almost nothing: set a `volatile std::sig_atomic_t` or a lock-free atomic flag that the main loop checks. On Linux, `signalfd` is neater still, as it turns signals into something that you read from a file descriptor in your event loop."
+  },
+  {
+    "id": "os-linux-14",
+    "topic": "os-linux",
+    "difficulty": "medium",
+    "question": "A program logs each order to a file with `write()`. The call usually takes about a microsecond, but now and then more than a millisecond. Right after one returns, the server loses power. Is that order on disk?",
+    "options": [
+      {
+        "text": "Not necessarily, as `write` only copies the data to the page cache",
+        "correct": true,
+        "why": "Right. The kernel writes it to the disk later."
+      },
+      {
+        "text": "Yes, as `write` returns only when the disk has confirmed",
+        "why": "A microsecond is far too quick for that. Even a fast SSD takes ten or more."
+      },
+      {
+        "text": "Yes, if the file was opened with `O_APPEND`",
+        "why": "`O_APPEND` decides where the data goes, not when it reaches the disk."
+      },
+      {
+        "text": "No, as nothing is written until the file is closed",
+        "why": "The kernel writes changed pages within about 30 seconds, whether the file is closed or not. Closing doesn't force it either."
+      }
+    ],
+    "explanation": "After `write`, the data is safe if your process crashes, because the kernel has it. It isn't safe if the machine does. `fsync` or `fdatasync` waits until the disk has it, which can take from tens of microseconds to many milliseconds.\n\nThe rare slow calls come from the same machinery, for example when there's too much unwritten data. So the hot path shouldn't call `write` itself. Pass the record to another thread, which writes and syncs in batches. If an order must be on record before it's sent, copying it to a second machine is often quicker than `fsync`."
+  },
+  {
+    "id": "os-linux-15",
+    "topic": "os-linux",
+    "difficulty": "easy",
+    "question": "Two running copies of the same program both print `0x55d0c0a812a0` as the address of a variable. One changes the variable. What does the other see?",
+    "options": [
+      {
+        "text": "No change, as the same address refers to different physical memory",
+        "correct": true,
+        "why": "Right. Each process has its own page tables."
+      },
+      {
+        "text": "The new value, as both use the same address",
+        "why": "Addresses are only meaningful inside one process, unless memory is shared on purpose."
+      },
+      {
+        "text": "The new value, but only after a memory fence",
+        "why": "Fences order one program's accesses. They don't connect separate address spaces."
+      },
+      {
+        "text": "A segmentation fault, as the address belongs to the other process",
+        "why": "Both processes have something mapped at this address, so both can use it."
+      }
+    ],
+    "explanation": "A pointer holds a virtual address. The processor translates it to a physical one with the page tables of the running process, so the same number can lead to different places.\n\nProcesses do share physical pages for the program's code, and after `fork` until one of them writes. To share data on purpose, map the same file or `shm_open` object with `MAP_SHARED`. The two may map it at different addresses, so store offsets in shared memory, not pointers."
+  },
+  {
+    "id": "os-linux-16",
+    "topic": "os-linux",
+    "difficulty": "medium",
+    "question": "A Linux server shows a load average of 40, but its 16 cores are 95% idle. What's the most likely reason?",
+    "options": [
+      {
+        "text": "Many threads are waiting for a slow disk or network file system",
+        "correct": true,
+        "why": "Right. Linux also counts threads in uninterruptible sleep, state `D`."
+      },
+      {
+        "text": "The load average is measured in percent, so 40 is moderate",
+        "why": "It's a number of threads. On 16 cores, 40 ready threads would keep the machine busy."
+      },
+      {
+        "text": "Many threads are waiting on mutexes and condition variables",
+        "why": "Those are in interruptible sleep, which isn't counted."
+      },
+      {
+        "text": "The processes are zombies, which count as load",
+        "why": "Zombies use no processor time, and aren't counted."
+      }
+    ],
+    "explanation": "On Linux, the load average counts threads that are running, ready to run, or in uninterruptible sleep. The last kind is usually waiting for I/O. So a dead NFS server can push the load up while the processors do nothing.\n\nFind them with `ps -eLo state,pid,tid,wchan:30,cmd | grep '^D'`, which also shows where in the kernel they wait. For pressure on the processors themselves, look at the run queue in `vmstat 1` (the `r` column), or at `/proc/pressure/cpu`."
+  },
+  {
+    "id": "os-linux-17",
+    "topic": "os-linux",
+    "difficulty": "medium",
+    "question": "Your hot path calls `clock_gettime(CLOCK_MONOTONIC)` twice for each packet. On a typical x86-64 Linux server, about how much does each call cost?",
+    "options": [
+      {
+        "text": "20 to 30 ns, as it normally runs without entering the kernel",
+        "correct": true,
+        "why": "Right. The kernel provides the code in user space, through the vDSO."
+      },
+      {
+        "text": "Several hundred ns, as every system call switches to the kernel",
+        "why": "That's what a real system call can cost. This one usually isn't one."
+      },
+      {
+        "text": "About 1 ns, as it reads a variable that the kernel keeps up to date",
+        "why": "That's roughly how `CLOCK_MONOTONIC_COARSE` works, and it's only accurate to a few milliseconds."
+      },
+      {
+        "text": "Several microseconds, as it reads the clock chip on the motherboard",
+        "why": "Only if the kernel has fallen back to a slow clock source such as HPET."
+      }
+    ],
+    "explanation": "The vDSO is a small library that the kernel maps into each process. Its version of `clock_gettime` reads the processor's timestamp counter and scales it with values that the kernel publishes, so there's no switch to the kernel.\n\nIf it's far slower than this, check `/sys/devices/system/clocksource/clocksource0/current_clocksource`. It should say `tsc`. If the kernel decides that the TSC can't be trusted, it may switch to `hpet` or `acpi_pm`, and every call becomes a true system call. Virtual machines may show a clock of their own, such as `kvm-clock`, which can still be read without entering the kernel."
+  },
+  {
+    "id": "os-linux-18",
+    "topic": "os-linux",
+    "difficulty": "medium",
+    "question": "You run `strace -f` on a live trading process to see why it's slow, and it becomes many times slower. Why?",
+    "options": [
+      {
+        "text": "Every system call now stops the thread twice and switches to `strace`",
+        "correct": true,
+        "why": "Right. The process is halted on the way into the kernel and on the way out."
+      },
+      {
+        "text": "`strace` rebuilds the program without optimisation",
+        "why": "It works on the running program, and changes none of its code."
+      },
+      {
+        "text": "`strace` moves all of the threads onto one core",
+        "why": "It doesn't change where threads run. It does make them wait, one after another."
+      },
+      {
+        "text": "`strace` samples the stack thousands of times a second",
+        "why": "That's how `perf record` works, and it costs far less."
+      }
+    ],
+    "explanation": "`strace` uses `ptrace`. At each stop, the kernel switches to the `strace` process, which reads the registers and memory, writes a line, and lets the thread carry on. That's several microseconds for a call that took a fraction of one.\n\nOn a live system, use tools that count or sample instead, such as `perf stat`, `perf trace` or `bpftrace`. `strace -c` gives a neat summary but has nearly the same cost. Save it for a test machine, or for a process that's already stuck."
+  },
+  {
+    "id": "os-linux-19",
+    "topic": "os-linux",
+    "difficulty": "hard",
+    "question": "A service in a container is limited to 2 CPUs. It has 16 busy threads on a 16-core host. Its average load is fine, but some requests pause for 50 to 90 ms. Why?",
+    "options": [
+      {
+        "text": "The threads use up the container's quota early in each period, then all wait",
+        "correct": true,
+        "why": "Right. The limit is a budget of processor time, not a choice of two cores."
+      },
+      {
+        "text": "The container can only see two cores, so the 16 threads take turns",
+        "why": "A CPU limit doesn't hide cores. All 16 threads can run at once, which is the trouble."
+      },
+      {
+        "text": "The kernel moves the container to another host when it's busy",
+        "why": "The kernel can't do that. A cluster manager might, but it would restart the service."
+      },
+      {
+        "text": "Threads in containers run at the lowest priority",
+        "why": "They have ordinary priority within their group. Without a limit, they'd compete normally."
+      }
+    ],
+    "explanation": "The limit is usually 200 ms of processor time in each 100 ms period. Sixteen threads spend 200 ms in only 12.5 ms. After that, every thread in the group is stopped until the next period, up to 87.5 ms later.\n\nLook at `nr_throttled` in the group's `cpu.stat`. To fix it, run about as many threads as the limit allows, raise the limit, or pin the service to whole cores with a cpuset. Libraries that size their thread pool from the number of cores in the host cause this all the time."
+  },
+  {
+    "id": "os-linux-20",
+    "topic": "os-linux",
+    "difficulty": "hard",
+    "question": "A parent creates a pipe and forks a child, which reads from the pipe until end of file. The parent writes its data, closes its write end, and waits. Both hang for ever. What was forgotten?",
+    "options": [
+      {
+        "text": "The child didn't close its own copy of the write end",
+        "correct": true,
+        "why": "Right. End of file comes only when every copy of the write end is closed."
+      },
+      {
+        "text": "The parent didn't call `fsync` on the pipe",
+        "why": "A pipe has nothing to sync. The data is ready to read at once."
+      },
+      {
+        "text": "The child didn't set the read end to non-blocking",
+        "why": "Then `read` would return `EAGAIN` instead of waiting. It still wouldn't see end of file."
+      },
+      {
+        "text": "The parent didn't write a zero byte to mark the end",
+        "why": "Pipes carry any bytes. End of file is a state, not a character."
+      }
+    ],
+    "explanation": "`fork` copies the file descriptors, so both processes hold both ends. The child waits in `read` because somebody could still write: the child itself. The parent waits for the child.\n\nClose the ends that you don't use straight after `fork`, in both processes. Open descriptors with `O_CLOEXEC` (for example with `pipe2`), so that programs started later don't inherit them. That's another way to get this hang: a completely unrelated child holds a copy."
+  },
+  {
+    "id": "os-linux-21",
+    "topic": "os-linux",
+    "difficulty": "easy",
+    "question": "`top` shows a process with 20 GB under VIRT and 300 MB under RES. The server has 16 GB of memory. Is there a problem?",
+    "options": [
+      {
+        "text": "No. Only 300 MB of physical memory is in use by it now",
+        "correct": true,
+        "why": "Right. VIRT is address space that has been set aside, most of it never touched."
+      },
+      {
+        "text": "Yes. It has used more memory than the server has",
+        "why": "Virtual size isn't memory in use. A page only takes physical memory once it's touched."
+      },
+      {
+        "text": "Yes. The other 19.7 GB must have been swapped out",
+        "why": "`top` can show swap in a column of its own. Untouched memory was never anywhere to begin with."
+      },
+      {
+        "text": "No, but it'll be killed when VIRT passes 32 GB",
+        "why": "There's no such limit. The kernel acts when physical memory runs out."
+      }
+    ],
+    "explanation": "VIRT counts everything that's mapped: code, libraries, files, thread stacks (8 MB each by default) and reserved heap. RES counts the pages that are in physical memory at the moment, including some that are shared with other processes.\n\nFor a fairer figure, look in `/proc/<pid>/smaps_rollup`. `Private_Dirty` counts only changed pages that no other process shares, and `Pss` splits each shared page between its users. A RES that grows steadily all day is worth looking into. A large VIRT by itself isn't."
   }
 ]

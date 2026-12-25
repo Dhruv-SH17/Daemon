@@ -11,11 +11,6 @@
     "small-string",
     "endian-reader"
   ],
-  "questions": [
-    "memory-management-02",
-    "undefined-behaviour-03",
-    "undefined-behaviour-08",
-    "concurrency-10"
-  ],
+  "questions": ["memory-management-02", "undefined-behaviour-03", "undefined-behaviour-08", "concurrency-10", "os-linux-18"],
   "minutes": 9
 }

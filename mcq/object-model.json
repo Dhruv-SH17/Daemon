@@ -258,5 +258,135 @@
       }
     ],
     "explanation": "`Worker`'s constructor starts the thread while the vptr still points to `Worker`'s vtable. `FeedWorker`'s constructor updates it a moment later. If the new thread gets there first, it makes a pure virtual call, which is undefined behaviour and aborts with GCC. Even when the timing is lucky, the unsynchronised read and write of the vptr are a data race.\n\nThe other end has the same flaw. `FeedWorker`'s part is destroyed before `Worker`'s `jthread` member joins, so the thread could still be using derived members, or could call `run` after the vptr has been set back.\n\nFix: don't start threads in a base constructor. Add a `start()` function that's called once the object is complete, and stop and join before the derived part is destroyed. Or pass the work in as a callable, and avoid inheritance altogether."
+  },
+  {
+    "id": "object-model-11",
+    "topic": "object-model",
+    "difficulty": "hard",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n\nstruct Router {\n    virtual ~Router() = default;\n    virtual void send(int qty = 1) { std::cout << \"R\" << qty; }\n};\nstruct Smart : Router {\n    void send(int qty = 5) override { std::cout << \"S\" << qty; }\n};\n\nint main() {\n    Smart s;\n    Router& r = s;\n    r.send();\n}\n```",
+    "options": [
+      {
+        "text": "S1",
+        "correct": true,
+        "why": "Right. The function comes from the object, and the default argument from the reference's type."
+      },
+      {
+        "text": "S5",
+        "why": "Default arguments aren't virtual. The compiler fills them in where the call is written."
+      },
+      {
+        "text": "R1",
+        "why": "`send` is virtual, so the call reaches `Smart::send`."
+      },
+      {
+        "text": "R5",
+        "why": "Both halves are the wrong way round."
+      }
+    ],
+    "explanation": "The compiler sees a call through `Router&` with no argument, and writes in the default that `Router::send` declares, which is 1. Which body runs is decided later, through the vtable, and that's `Smart`'s.\n\nDon't give an overriding function a different default. Better still, don't put defaults on virtual functions. Make a plain public function with the default, and have it call a private virtual one."
+  },
+  {
+    "id": "object-model-12",
+    "topic": "object-model",
+    "difficulty": "medium",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n\nstruct Base {\n    void set(int) { std::cout << \"int\"; }\n};\nstruct Derived : Base {\n    void set(double) { std::cout << \"double\"; }\n};\n\nint main() {\n    Derived d;\n    d.set(1);\n}\n```",
+    "options": [
+      {
+        "text": "double",
+        "correct": true,
+        "why": "Right. The name in `Derived` hides every `set` in `Base`."
+      },
+      {
+        "text": "int",
+        "why": "An exact match exists, but the compiler never looks in `Base` once it has found the name in `Derived`."
+      },
+      {
+        "text": "It doesn't compile, as the call is ambiguous",
+        "why": "Only one function is considered, so there's nothing to choose between."
+      },
+      {
+        "text": "intdouble",
+        "why": "One call runs one function."
+      }
+    ],
+    "explanation": "Name lookup comes before overload resolution. It starts in the class of the object, and stops at the first class that has the name. Only then does the compiler choose among the functions that it found.\n\nAdd `using Base::set;` to `Derived` to bring the base's versions in as overloads, and this prints `int`. The same rule explains why overriding one of several virtual overloads hides the others. GCC can warn about that, with `-Woverloaded-virtual`."
+  },
+  {
+    "id": "object-model-13",
+    "topic": "object-model",
+    "difficulty": "easy",
+    "question": "What does this print on x86-64 Linux?\n\n```cpp\n#include <iostream>\n\nstruct Quote {\n    char side;\n    double px;\n    char venue;\n};\n\nint main() { std::cout << sizeof(Quote); }\n```",
+    "options": [
+      {
+        "text": "24",
+        "correct": true,
+        "why": "Right. There are 7 bytes of padding after each `char`."
+      },
+      {
+        "text": "10",
+        "why": "That's the data alone. The `double` has to start at a multiple of 8."
+      },
+      {
+        "text": "16",
+        "why": "That's possible with the `double` first. In this order, the last `char` starts a third group of 8 bytes."
+      },
+      {
+        "text": "17",
+        "why": "The size is also rounded up to a multiple of the alignment, so that arrays of `Quote` stay aligned."
+      }
+    ],
+    "explanation": "`side` is at 0, `px` at 8, and `venue` at 16. The struct needs an alignment of 8, so its size goes up from 17 to 24.\n\nThe compiler isn't allowed to reorder the members for you. Put them from largest to smallest, and this takes 16 bytes, so four fit in a cache line and not two and a bit. `pahole` prints the holes in every struct of a program, and `static_assert(sizeof(Quote) == 16)` keeps them away."
+  },
+  {
+    "id": "object-model-14",
+    "topic": "object-model",
+    "difficulty": "medium",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n\nstruct Listener {\n    virtual ~Listener() = default;\n    virtual void on_trade(int) const { std::cout << \"default\"; }\n};\nstruct Strategy : Listener {\n    void on_trade(int) { std::cout << \"strategy\"; }\n};\n\nint main() {\n    Strategy s;\n    Listener& l = s;\n    l.on_trade(100);\n}\n```",
+    "options": [
+      {
+        "text": "default",
+        "correct": true,
+        "why": "Right. Without `const`, the function in `Strategy` doesn't override anything."
+      },
+      {
+        "text": "strategy",
+        "why": "That's what the author wanted. But a function overrides only if its parameters and its `const` match."
+      },
+      {
+        "text": "It doesn't compile, as the two functions conflict",
+        "why": "They're different functions in different classes, so it's legal. Some compilers warn, if you ask them to."
+      },
+      {
+        "text": "strategydefault",
+        "why": "A virtual call runs one function. A derived version doesn't call the base's by itself."
+      }
+    ],
+    "explanation": "`Strategy::on_trade(int)` is a new function that hides the base's one. The vtable entry still points to `Listener::on_trade`, so the strategy quietly never hears about trades.\n\nWrite `override` on every function that's meant to override. Then this mistake is a compile error. GCC's `-Woverloaded-virtual` warns about the hidden function here. `-Wsuggest-override` finds functions that do override but don't say so, which means it misses this one."
+  },
+  {
+    "id": "object-model-15",
+    "topic": "object-model",
+    "difficulty": "medium",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n#include <utility>\n\nstruct Buffer {\n    Buffer() = default;\n    Buffer(const Buffer&) { std::cout << \"copy\"; }\n    Buffer(Buffer&&) noexcept { std::cout << \"move\"; }\n};\nstruct Message {\n    Buffer body;\n    ~Message() {}\n};\n\nint main() {\n    Message a;\n    Message b = std::move(a);\n}\n```",
+    "options": [
+      {
+        "text": "copy",
+        "correct": true,
+        "why": "Right. Declaring a destructor stops the compiler from writing a move constructor."
+      },
+      {
+        "text": "move",
+        "why": "It would be without the destructor. `std::move` only makes a move possible, and `Message` has no move constructor."
+      },
+      {
+        "text": "It doesn't compile, as `Message` can't be moved",
+        "why": "The copy constructor accepts an rvalue as well, so it's used instead, without a word."
+      },
+      {
+        "text": "Nothing, as the compiler removes the copy",
+        "why": "`a` is a named object that's still alive, so there has to be a second one."
+      }
+    ],
+    "explanation": "If a class declares a destructor, a copy constructor or a copy assignment, the compiler doesn't write the move operations. The copy ones are still written, which is deprecated but works. So moves turn into copies, and the only sign is that the program is slower.\n\nAn empty `~Message() {}` is enough to cause it, and so is `virtual ~Message() = default;`. Follow the rule of zero: leave out all five. If a base class needs a virtual destructor, declare the other four with `= default` as well."
   }
 ]

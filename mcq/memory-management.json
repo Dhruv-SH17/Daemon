@@ -258,5 +258,161 @@
       }
     ],
     "explanation": "A large allocation usually comes straight from `mmap`, which hands out address space without physical memory behind it. The first access to each page traps into the kernel, which finds a page, zeroes it and maps it. That typically costs from a few hundred nanoseconds to a few microseconds.\n\nFixes, all done before trading starts:\n\n- Touch every page. For example, call `resize(n)` and then `clear()`, which keeps the capacity.\n- Lock memory with `mlockall(MCL_CURRENT | MCL_FUTURE)`, or map it with `MAP_POPULATE`.\n- Use huge pages, which also means fewer TLB misses (the TLB caches address translations).\n\n\"No allocation on the hot path\" isn't enough. The memory must be touched beforehand too."
+  },
+  {
+    "id": "memory-management-11",
+    "topic": "memory-management",
+    "difficulty": "easy",
+    "question": "What is wrong with this line?\n\n```cpp\nstd::unique_ptr<double> prices(new double[1000]);\n```",
+    "options": [
+      {
+        "text": "It'll be freed with `delete` instead of `delete[]`",
+        "correct": true,
+        "why": "Right. That's undefined behaviour, even for a simple type such as `double`."
+      },
+      {
+        "text": "Nothing, as a `double` has no destructor to run",
+        "why": "The mismatch is undefined whatever the type. AddressSanitizer reports it."
+      },
+      {
+        "text": "It only owns the first element, so the other 999 leak",
+        "why": "It's worse than a leak. The behaviour of the whole deletion is undefined."
+      },
+      {
+        "text": "It doesn't compile, as an array can't convert to a pointer",
+        "why": "`new double[1000]` already gives a `double*`, so it compiles. That's what makes it dangerous."
+      }
+    ],
+    "explanation": "Write `std::unique_ptr<double[]>`, or better, `std::make_unique<double[]>(1000)`. The array form calls `delete[]`, and has `operator[]` in place of `*` and `->`.\n\n`make_unique` also sets the elements to zero. If you're about to overwrite them all, `std::make_unique_for_overwrite` (C++20) skips that. In most code a `std::vector` is simpler, since it knows its own size."
+  },
+  {
+    "id": "memory-management-12",
+    "topic": "memory-management",
+    "difficulty": "medium",
+    "question": "What does this print on x86-64 Linux with GCC and libstdc++?\n\n```cpp\n#include <cstdio>\n#include <iostream>\n#include <memory>\n\nint main() {\n    auto close = [](std::FILE* f) { std::fclose(f); };\n    std::unique_ptr<std::FILE, decltype(&std::fclose)> a(nullptr, &std::fclose);\n    std::unique_ptr<std::FILE, decltype(close)> b(nullptr, close);\n    std::cout << sizeof a << ' ' << sizeof b;\n}\n```",
+    "options": [
+      {
+        "text": "16 8",
+        "correct": true,
+        "why": "Right. A function pointer has to be stored, and a lambda without captures takes no space."
+      },
+      {
+        "text": "8 8",
+        "why": "The type of `a` only says \"some function like this\", so each object must remember which one."
+      },
+      {
+        "text": "16 16",
+        "why": "The lambda has no data, and libstdc++ stores an empty deleter in no space at all."
+      },
+      {
+        "text": "24 16",
+        "why": "A `unique_ptr` has no control block or count. It's just the pointer and the deleter."
+      }
+    ],
+    "explanation": "With a function pointer, the deleter is 8 bytes of data, and the call through it is hard to inline. With a lambda or a small struct, the type itself says what to call, so there's nothing to store.\n\nlibstdc++ keeps the deleter in a `std::tuple`, which gives empty types no storage. The usual style is a small struct with an `operator()`, as it has a name that you can use in a header. This also applies to comparators: pass a function object to `std::sort`, not a function pointer."
+  },
+  {
+    "id": "memory-management-13",
+    "topic": "memory-management",
+    "difficulty": "medium",
+    "question": "A `Session` is owned by a `std::shared_ptr`. One of its member functions registers a callback like this. What goes wrong?\n\n```cpp\nvoid Session::start() {\n    timers.add(std::shared_ptr<Session>(this));\n}\n```",
+    "options": [
+      {
+        "text": "The session ends up with two separate counts, and is deleted twice",
+        "correct": true,
+        "why": "Right. Building a `shared_ptr` from a raw pointer always starts a new count."
+      },
+      {
+        "text": "The session is never deleted, as it now owns itself",
+        "why": "It would be a cycle if `timers` were inside the session and shared its count. Here there's no shared count at all."
+      },
+      {
+        "text": "Nothing, as the new pointer finds the existing count",
+        "why": "A raw pointer has no link to the control block."
+      },
+      {
+        "text": "It doesn't compile, as `this` is a prvalue",
+        "why": "The constructor takes a pointer by value, so it compiles."
+      }
+    ],
+    "explanation": "Each count falls to zero separately, and each deletes the object.\n\nDerive from `std::enable_shared_from_this<Session>`, publicly, and call `shared_from_this()`. The base holds a weak pointer that the first `shared_ptr` fills in. It throws `std::bad_weak_ptr` if nobody owns the object yet, so it can't be used in the constructor.\n\nThink about `weak_from_this()` for callbacks. A timer that holds a strong pointer keeps the session alive for as long as the timer exists."
+  },
+  {
+    "id": "memory-management-14",
+    "topic": "memory-management",
+    "difficulty": "easy",
+    "question": "An `Order` is created in a buffer with `new (buffer) Order(...)`. `Order` has a `std::string` member. How should it be destroyed?",
+    "options": [
+      {
+        "text": "Call `order->~Order()`, and don't use `delete`",
+        "correct": true,
+        "why": "Right. The destructor has to run, but the memory wasn't given out by `new`."
+      },
+      {
+        "text": "Call `delete order`",
+        "why": "That also tries to give the buffer back to the heap, which never handed it out."
+      },
+      {
+        "text": "Do nothing, as the buffer cleans up after itself",
+        "why": "The buffer is only bytes. It doesn't know that there's an `Order` in it, so the string's memory leaks."
+      },
+      {
+        "text": "Overwrite the buffer with `memset`",
+        "why": "That destroys the string's pointer without freeing what it points to."
+      }
+    ],
+    "explanation": "Placement `new` splits the two halves of `new`: it runs the constructor, but allocates nothing. So you run the destructor yourself, and whoever owns the buffer deals with the memory.\n\n`std::destroy_at(order)` does the same and reads better in generic code. This is how `std::vector`, `std::optional` and every object pool work. The buffer must also be aligned for `Order`, for example with `alignas(Order) std::byte buffer[sizeof(Order)];`."
+  },
+  {
+    "id": "memory-management-15",
+    "topic": "memory-management",
+    "difficulty": "easy",
+    "question": "What does this signature tell a caller?\n\n```cpp\nvoid submit(std::unique_ptr<Order> order);\n```",
+    "options": [
+      {
+        "text": "`submit` takes ownership, and the caller has to give up its pointer",
+        "correct": true,
+        "why": "Right. The type says it, and the compiler enforces it."
+      },
+      {
+        "text": "`submit` borrows the order, and gives it back when it returns",
+        "why": "To borrow, take `const Order&` or `Order*`. Here the order is destroyed or kept by `submit`."
+      },
+      {
+        "text": "`submit` gets a copy of the order, so the caller's one is unchanged",
+        "why": "A `unique_ptr` can't be copied, and moving it leaves the caller's empty."
+      },
+      {
+        "text": "`submit` might replace the caller's order with another",
+        "why": "That would be `std::unique_ptr<Order>&`."
+      }
+    ],
+    "explanation": "Ownership in the signature saves a comment that nobody reads. `submit(order)` doesn't compile, so the caller has to write `submit(std::move(order))`, and anyone reading it can see the hand-over. A temporary, such as the result of `std::make_unique`, needs no `std::move`.\n\nAs a guide: take `const T&` to look, `T&` to change, `unique_ptr<T>` by value to take over, and `shared_ptr<T>` by value to share. Don't take a smart pointer by reference just to look at the object. It ties your function to how the caller stores it."
+  },
+  {
+    "id": "memory-management-16",
+    "topic": "memory-management",
+    "difficulty": "hard",
+    "question": "A `std::pmr::vector<std::pmr::string>` that lives all day uses a `std::pmr::monotonic_buffer_resource`. For every message, it's filled with long strings and then cleared. What's the risk?",
+    "options": [
+      {
+        "text": "Memory use only goes up, as this resource never reuses what's given back",
+        "correct": true,
+        "why": "Right. Every message's strings take new memory, which is wasted until the resource is released or destroyed."
+      },
+      {
+        "text": "`clear()` gives back the vector's own block, so it has to grow again each time",
+        "why": "`clear()` keeps the capacity. It's the strings that need new memory each time."
+      },
+      {
+        "text": "The resource takes a lock for every allocation",
+        "why": "It isn't thread-safe and takes no locks. That's part of why it's quick."
+      },
+      {
+        "text": "Adding a string throws `std::bad_alloc` as soon as the first buffer is full",
+        "why": "The resource gets a bigger buffer from its upstream, which is the heap by default. It only throws if the upstream does."
+      }
+    ],
+    "explanation": "A monotonic resource hands out memory by moving a pointer along. `deallocate` does nothing at all. That's ideal for work with a clear end: allocate freely for one message, then call `release()` and start again.\n\nIt's a poor match for a container that lives long and keeps allocating. Either build a new vector for each message, and call `release()` once it's destroyed, or use `std::pmr::unsynchronized_pool_resource`, which reuses freed blocks. To be sure that nothing reaches the heap, pass `std::pmr::null_memory_resource()` as the upstream, and it throws instead."
   }
 ]

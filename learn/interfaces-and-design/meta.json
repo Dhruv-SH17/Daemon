@@ -4,5 +4,5 @@
   "minutes": 10,
   "drills": ["adapt-a-venue-feed", "fee-model-registry", "observer-list"],
   "problems": ["testable-session-monitor", "untangle-the-order-router"],
-  "questions": []
+  "questions": ["object-model-12"]
 }

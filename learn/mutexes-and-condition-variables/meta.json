@@ -4,5 +4,5 @@
   "minutes": 13,
   "drills": ["one-slot-mailbox", "countdown-latch", "semaphore-from-scratch", "simple-rw-lock"],
   "problems": ["blocking-queue", "writer-priority-lock", "thread-pool", "async-logger"],
-  "questions": ["concurrency-09", "os-linux-03"]
+  "questions": ["concurrency-09", "os-linux-03", "concurrency-14", "concurrency-18", "concurrency-19"]
 }

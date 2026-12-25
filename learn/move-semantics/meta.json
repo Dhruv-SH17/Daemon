@@ -12,13 +12,5 @@
     "vector-exception-safety",
     "small-vector"
   ],
-  "questions": [
-    "language-01",
-    "language-02",
-    "language-05",
-    "language-06",
-    "language-08",
-    "templates-02",
-    "templates-03"
-  ]
+  "questions": ["language-01", "language-02", "language-05", "language-06", "language-08", "templates-02", "templates-03", "language-21", "language-23", "object-model-15"]
 }

@@ -4,5 +4,5 @@
   "minutes": 13,
   "drills": ["store-buffer-model", "call-once", "petersons-lock"],
   "problems": ["seqlock", "spsc-queue"],
-  "questions": ["concurrency-01", "concurrency-03", "concurrency-04", "concurrency-12", "undefined-behaviour-05"]
+  "questions": ["concurrency-01", "concurrency-03", "concurrency-04", "concurrency-12", "undefined-behaviour-05", "concurrency-21"]
 }

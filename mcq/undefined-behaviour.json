@@ -206,5 +206,161 @@
       }
     ],
     "explanation": "A range-based `for` starts with `auto&& range = snapshot().levels();`. The initialiser is a reference returned by a function, so no lifetime extension applies. The `Book` and its vector are destroyed at the end of that hidden statement, and the loop then reads freed memory. AddressSanitizer reports it.\n\n`for (int px : snapshot().bids)` would be fine, because it names a member of the temporary directly.\n\nC++23 changed the rule (P2718), so temporaries in the header live until the loop ends. Until you can rely on that, name the object first: `for (Book b = snapshot(); int px : b.levels())`, which uses the C++20 loop initialiser.\n\nYou can also stop the mistake at compile time by deleting the overload for temporaries: `const std::vector<int>& levels() const&;` together with `void levels() const&& = delete;`."
+  },
+  {
+    "id": "undefined-behaviour-09",
+    "topic": "undefined-behaviour",
+    "difficulty": "easy",
+    "question": "`int` is 32 bits. For which `n` is `1u << n` well defined?",
+    "options": [
+      {
+        "text": "0 to 31",
+        "correct": true,
+        "why": "Right. The shift must be less than the width of the type."
+      },
+      {
+        "text": "0 to 32, where 32 gives 0",
+        "why": "A shift by the full width is undefined. On x86-64, the instruction uses only the low 5 bits, so it can give 1."
+      },
+      {
+        "text": "Any value that isn't negative, as unsigned types wrap",
+        "why": "Unsigned results wrap, but that rule is about the value, not the size of the shift."
+      },
+      {
+        "text": "0 to 30, as bit 31 is the sign bit",
+        "why": "The operand is unsigned, so it has no sign bit."
+      }
+    ],
+    "explanation": "Shifting by a negative amount, or by the width or more, is undefined for signed and unsigned types alike. The compiler may assume that it never happens. Types smaller than `int` are promoted to `int` first, so for them the width that counts is 32.\n\nIt turns up in bitmap code: `(1u << n) - 1` as a mask for `n` bits fails for `n == 32`. Handle that case separately, or shift a 64-bit value. Watch out for `1 << 40` too. The `1` is an `int`, whatever you assign the result to, so write `std::uint64_t{1} << 40`."
+  },
+  {
+    "id": "undefined-behaviour-10",
+    "topic": "undefined-behaviour",
+    "difficulty": "medium",
+    "question": "What is wrong here?\n\n```cpp\nint limit = 100;\nconst int& cap = std::max(limit, 250);\nsend(cap);\n```",
+    "options": [
+      {
+        "text": "`cap` refers to a temporary that's gone by the time `send` runs",
+        "correct": true,
+        "why": "Right. `std::max` returns a reference to one of its arguments, and `250` lasts only until the end of its line."
+      },
+      {
+        "text": "Nothing, as a const reference keeps a temporary alive",
+        "why": "Only when it's bound directly to the temporary. Here it's bound to a reference that a function returned."
+      },
+      {
+        "text": "Nothing, as `cap` refers to `limit`, which is still alive",
+        "why": "250 is the larger, so `cap` refers to the temporary."
+      },
+      {
+        "text": "It doesn't compile, as the arguments have different types",
+        "why": "Both are `int`. One is a variable and the other a literal, which doesn't matter to the template."
+      }
+    ],
+    "explanation": "`std::max` takes and returns `const T&`. The literal `250` becomes a temporary `int`, which is destroyed at the end of the full expression. `cap` then dangles.\n\nWrite `const int cap = std::max(limit, 250);`, which copies the value in time. The same trap waits in `std::min`, `std::clamp` and any function that returns one of its arguments by reference. It often works by luck, which makes it harder to find. AddressSanitizer catches it as `stack-use-after-scope`."
+  },
+  {
+    "id": "undefined-behaviour-11",
+    "topic": "undefined-behaviour",
+    "difficulty": "medium",
+    "question": "At `-O2`, GCC compiles this so that it always returns 1. Why is it allowed to?\n\n```cpp\nint f(int* i, float* x) {\n    *i = 1;\n    *x = 2.0f;\n    return *i;\n}\n```",
+    "options": [
+      {
+        "text": "It may assume that an `int*` and a `float*` never point to the same object",
+        "correct": true,
+        "why": "Right. This is the strict aliasing rule."
+      },
+      {
+        "text": "`*i` is still in a register, and registers are always newer than memory",
+        "why": "A register can be out of date. The compiler has to prove that nothing changed the memory."
+      },
+      {
+        "text": "Writing 2.0 through `x` can't change more than the low bits",
+        "why": "The compiler doesn't reason about bits here. It reasons about whether the two can overlap at all."
+      },
+      {
+        "text": "The function isn't marked `volatile`, so writes may be ignored",
+        "why": "Ordinary writes can't just be ignored. They're removed only if no valid program could tell."
+      }
+    ],
+    "explanation": "Reading or writing an object through a pointer to an unrelated type is undefined. So the store to `*x` can't have changed an `int`, and there's no need to read `*i` again. Call it with both pointers at the same address, and the answer is \"wrong\".\n\n`char`, `unsigned char` and `std::byte` may alias anything. To look at the bits of another type, use `std::memcpy` or `std::bit_cast`, which compile to a single move. Parsers that cast a packet buffer to a struct pointer often break this rule, and alignment as well."
+  },
+  {
+    "id": "undefined-behaviour-12",
+    "topic": "undefined-behaviour",
+    "difficulty": "medium",
+    "question": "In an optimised build, the null check in this function disappears. Why?\n\n```cpp\nint qty(const Order* o) {\n    int q = o->qty;\n    if (o == nullptr) return 0;\n    return q;\n}\n```",
+    "options": [
+      {
+        "text": "`o` was already used, so the compiler may assume that it isn't null",
+        "correct": true,
+        "why": "Right. If it were null, the first line would already be undefined."
+      },
+      {
+        "text": "The compiler has seen every caller, and none passes null",
+        "why": "It could do that with whole-program information, but it isn't needed here. This function alone is enough."
+      },
+      {
+        "text": "Comparing a pointer to const with `nullptr` is always false",
+        "why": "It's an ordinary comparison, and works as you'd expect."
+      },
+      {
+        "text": "The branch predictor learns that it's never taken",
+        "why": "That happens while the program runs, and it doesn't remove code."
+      }
+    ],
+    "explanation": "The optimiser works backwards from undefined behaviour. Since `o->qty` is only valid for a non-null pointer, everything after it can rely on that. The check is dead code.\n\nA bug like this once turned a harmless null pointer in the Linux kernel into a security hole, and the kernel has been built with `-fno-delete-null-pointer-checks` since then. Do the check first. `-fsanitize=null` reports the bad access when it happens."
+  },
+  {
+    "id": "undefined-behaviour-13",
+    "topic": "undefined-behaviour",
+    "difficulty": "medium",
+    "question": "`position` is an `int`. What can go wrong with `std::abs(position) > limit` as a risk check?",
+    "options": [
+      {
+        "text": "For the most negative `int`, the result doesn't fit, which is undefined",
+        "correct": true,
+        "why": "Right. There's no positive counterpart to -2,147,483,648."
+      },
+      {
+        "text": "`std::abs` returns a `double`, so large positions lose precision",
+        "why": "The version for `int` returns an `int`. A `double` holds every 32-bit integer exactly anyway."
+      },
+      {
+        "text": "`std::abs` returns an unsigned value, so the comparison is unsigned",
+        "why": "It returns the same signed type."
+      },
+      {
+        "text": "Nothing, as `std::abs` is defined for every `int`",
+        "why": "It's defined for all but one of them."
+      }
+    ],
+    "explanation": "A 32-bit `int` goes from -2,147,483,648 to 2,147,483,647. Negating the lowest value overflows. In practice you often get the same negative number back, so the largest possible short position passes the check.\n\nWrite `position > limit || position < -limit`, which is safe for any limit of zero or more. Or do the sum in 64 bits. An `int` that has reached its lowest value is itself a sign that something overflowed earlier, so check additions to positions as well, for example with `__builtin_add_overflow`."
+  },
+  {
+    "id": "undefined-behaviour-14",
+    "topic": "undefined-behaviour",
+    "difficulty": "medium",
+    "question": "Sorting orders with this comparison sometimes crashes. Why?\n\n```cpp\nstd::sort(v.begin(), v.end(),\n          [](const Order& a, const Order& b) { return a.px <= b.px; });\n```",
+    "options": [
+      {
+        "text": "Two orders with equal prices each count as less than the other",
+        "correct": true,
+        "why": "Right. `std::sort` needs a strict order, so equal elements must compare as false."
+      },
+      {
+        "text": "The lambda takes references, which dangle when elements move",
+        "why": "They only have to live for the length of the call, and they do."
+      },
+      {
+        "text": "`std::sort` isn't stable, so equal orders are lost",
+        "why": "Unstable means that equal elements may swap places. None is lost."
+      },
+      {
+        "text": "`px` might be negative, which `<=` can't handle",
+        "why": "Comparison works for negative numbers as well."
+      }
+    ],
+    "explanation": "The comparison must be a strict weak ordering. In particular, `comp(x, x)` has to be false. `std::sort` trusts this so much that its inner loop has no bounds check: it scans until it meets an element that isn't less. With `<=` and many equal prices, it can run off the end of the array.\n\nUse `<`. The same rule applies to the keys of `std::map` and to `std::priority_queue`. NaN breaks it as well, since a NaN isn't ordered against anything. Building with `-D_GLIBCXX_DEBUG` makes libstdc++ check the comparison."
   }
 ]

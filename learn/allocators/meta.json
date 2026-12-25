@@ -13,10 +13,5 @@
     "small-string",
     "small-vector"
   ],
-  "questions": [
-    "memory-management-06",
-    "memory-management-07",
-    "memory-management-09",
-    "memory-management-10"
-  ]
+  "questions": ["memory-management-06", "memory-management-07", "memory-management-09", "memory-management-10", "memory-management-16"]
 }

@@ -10,5 +10,5 @@
     "pipeline-runner",
     "thread-pool"
   ],
-  "questions": []
+  "questions": ["os-linux-10", "os-linux-11", "os-linux-12"]
 }

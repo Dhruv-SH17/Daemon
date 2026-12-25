@@ -4,5 +4,5 @@
   "minutes": 10,
   "drills": ["lines-touched", "hot-cold-layout"],
   "problems": ["struct-layout", "object-pool", "arena-allocator"],
-  "questions": ["object-model-05", "object-model-09"]
+  "questions": ["object-model-05", "object-model-09", "cpu-15", "object-model-13"]
 }

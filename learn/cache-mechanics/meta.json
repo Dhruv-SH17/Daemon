@@ -4,5 +4,5 @@
   "minutes": 11,
   "drills": ["split-an-address", "direct-mapped-cache", "set-associative-cache"],
   "problems": ["cache-blocking", "lru-cache"],
-  "questions": ["cpu-03"]
+  "questions": ["cpu-03", "cpu-14", "cpu-18"]
 }

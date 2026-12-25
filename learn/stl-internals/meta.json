@@ -15,10 +15,5 @@
     "small-vector",
     "intrusive-list"
   ],
-  "questions": [
-    "memory-management-02",
-    "data-structures-01",
-    "data-structures-03",
-    "data-structures-06"
-  ]
+  "questions": ["memory-management-02", "data-structures-01", "data-structures-03", "data-structures-06", "language-16", "language-18", "language-19", "data-structures-08", "data-structures-13", "undefined-behaviour-14"]
 }

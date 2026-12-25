@@ -4,5 +4,5 @@
   "minutes": 13,
   "drills": ["heap-from-scratch", "symbol-trie", "chained-hash-map"],
   "problems": ["ring-buffer", "vector-exception-safety", "lru-cache", "flat-hash-map"],
-  "questions": ["data-structures-05", "data-structures-06"]
+  "questions": ["data-structures-05", "data-structures-06", "data-structures-09"]
 }

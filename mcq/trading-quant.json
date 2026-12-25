@@ -102,5 +102,161 @@
       }
     ],
     "explanation": "Near 1e17, neighbouring `double`s are 16 apart, so adding 1, 2 or 3 rounds back to 1e17. Step by step:\n\n| i | after adding | after subtracting |\n|---|---|---|\n| 0 to 2 | 1e17 | nothing to subtract |\n| 3 | 1e17 | 0 |\n| 4 | 4 | 3 |\n\nThe true sum is 9. The bad tick left the window long ago, but the error is permanent, because each new sum is built on the last. Smaller rounding errors build up in the same way over millions of updates. A rolling variance is worse, as it subtracts two large, similar numbers, and can even turn negative.\n\nWays to deal with it:\n\n- recompute the sum from the window's contents now and then\n- use compensated (Kahan or Neumaier) summation, which tracks the lost part. `-ffast-math` lets the compiler remove the correction, so don't combine them\n- use integers, such as ticks and lots, where the sums are exact\n- filter bad ticks before they reach the statistics"
+  },
+  {
+    "id": "trading-quant-05",
+    "topic": "trading-quant",
+    "difficulty": "easy",
+    "question": "You want to buy 1,000 shares at up to 10.05, and you want all of them now or none. There are 600 for sale at that price or better. Which order type should you use, and what happens?",
+    "options": [
+      {
+        "text": "Fill or kill (FOK), and nothing trades",
+        "correct": true,
+        "why": "Right. It trades in full at once, or is cancelled whole."
+      },
+      {
+        "text": "Immediate or cancel (IOC), and nothing trades",
+        "why": "An IOC takes what it can. It would buy 600 and cancel the other 400."
+      },
+      {
+        "text": "A limit order, and nothing trades until there are 1,000",
+        "why": "A limit order buys the 600 straight away, and leaves 400 in the book."
+      },
+      {
+        "text": "A market order, and it's cancelled as there aren't enough",
+        "why": "A market order carries on through higher prices until it's filled. It has no limit."
+      }
+    ],
+    "explanation": "IOC and FOK both leave nothing in the book. The difference is that IOC accepts a part, and FOK doesn't.\n\nFor an engine, a FOK means checking first. It has to add up the quantity available within the limit before it trades anything, because a trade can't be taken back. That's a common follow-up in a matching engine interview."
+  },
+  {
+    "id": "trading-quant-06",
+    "topic": "trading-quant",
+    "difficulty": "medium",
+    "question": "The best bid is 900 shares at 10.00, and the best offer is 100 shares at 10.02. What does the size-weighted price (the microprice) say?",
+    "options": [
+      {
+        "text": "About 10.018, close to the offer",
+        "correct": true,
+        "why": "Right. Each price is weighted by the size on the other side."
+      },
+      {
+        "text": "10.01, the middle of the two",
+        "why": "That's the mid price. It ignores the sizes, which is what the microprice adds."
+      },
+      {
+        "text": "About 10.002, close to the bid",
+        "why": "This weights each price by its own size, which pulls it the wrong way."
+      },
+      {
+        "text": "10.02, as the next trade will be at the offer",
+        "why": "It leans that way, but the measure is a weighted average, so it stays between the two."
+      }
+    ],
+    "explanation": "The formula is (bid × offer size + offer × bid size) / total size, or (10.00 × 100 + 10.02 × 900) / 1,000 = 10.018.\n\nThe idea is that heavy buying interest and little for sale make a rise more likely. The 100 shares at 10.02 will soon be gone, and then the offer moves up. It's a better guess at the next mid price than the mid itself, but large orders can be cancelled in an instant, so it's a signal and not a promise."
+  },
+  {
+    "id": "trading-quant-07",
+    "topic": "trading-quant",
+    "difficulty": "medium",
+    "question": "You buy 100 shares at 50, then sell 40 at 52. The price is now 51. What are the realised and unrealised profits?",
+    "options": [
+      {
+        "text": "80 realised and 60 unrealised",
+        "correct": true,
+        "why": "Right. That's 40 × 2 on what was sold, and 60 × 1 on what's left."
+      },
+      {
+        "text": "80 realised and 100 unrealised",
+        "why": "Only 60 shares are left to value, not 100."
+      },
+      {
+        "text": "40 realised and 60 unrealised",
+        "why": "The 40 shares were sold 2 above their cost, not 1."
+      },
+      {
+        "text": "140 realised and 0 unrealised",
+        "why": "The total is right, but the 60 shares that are still held haven't been sold."
+      }
+    ],
+    "explanation": "Realised profit comes from closed quantity: 40 × (52 - 50) = 80. Unrealised profit values what's open at the current price: 60 × (51 - 50) = 60.\n\nCheck the total another way, from cash and position. You paid 5,000, received 2,080, and hold shares worth 3,060. That's 140. A position keeper should pass this test after every fill. With several buys at different prices, the split depends on the method, such as average cost or first in, first out, but the total never does."
+  },
+  {
+    "id": "trading-quant-08",
+    "topic": "trading-quant",
+    "difficulty": "medium",
+    "question": "Your market maker quotes both sides. When its bid is filled, the price usually falls just afterwards. What is this called, and what does it do to you?",
+    "options": [
+      {
+        "text": "Adverse selection: you trade most when others know better",
+        "correct": true,
+        "why": "Right. Your fills aren't random. They come when your price is out of date."
+      },
+      {
+        "text": "Slippage: your orders are filled at worse prices than you asked for",
+        "why": "Your bid was filled at exactly your price. The price itself was the mistake."
+      },
+      {
+        "text": "Market impact: your own buying pushes the price down",
+        "why": "Buying would push it up, if anything. And the other side started this trade."
+      },
+      {
+        "text": "Mean reversion: the price will come back, so nothing is lost",
+        "why": "If it came back reliably, these would be your best trades. The pattern says that it carries on falling."
+      }
+    ],
+    "explanation": "Someone who sells to your bid may have seen a price move elsewhere before you did. You earn half of the spread on the trade, then lose more than that as the price moves.\n\nTo measure it, compare each fill with the mid price a moment later, say after 1 and 10 seconds. This is called a markout, and it already includes the half spread that you earned. If your markouts are negative on average, quote wider, quote smaller, or react faster. It's the main reason why latency matters to a market maker."
+  },
+  {
+    "id": "trading-quant-09",
+    "topic": "trading-quant",
+    "difficulty": "easy",
+    "question": "A share trades at 102. A call and a put on it both have a strike of 100 and the same expiry. Interest rates and dividends are zero, and the call costs 7. What should the put cost?",
+    "options": [
+      {
+        "text": "5",
+        "correct": true,
+        "why": "Right. By put-call parity, C - P = S - K, so P = 7 - 2."
+      },
+      {
+        "text": "9",
+        "why": "This adds the 2 where it should be taken away. The put is out of the money, so it's the cheaper one."
+      },
+      {
+        "text": "7",
+        "why": "They'd only cost the same with the share exactly at the strike."
+      },
+      {
+        "text": "0",
+        "why": "A put that's out of the money still has time value. The share could fall below 100."
+      }
+    ],
+    "explanation": "Buy the call and sell the put, and at expiry you own the share for 100, whatever happens. That's worth 102 - 100 = 2 today, so the call must cost 2 more than the put.\n\nIt needs no model, only the absence of free money. If the put traded at 6, you'd sell the put, buy the call and sell the share. You'd receive 6 - 7 + 102 = 101 now, and pay 100 at expiry. With interest, use the present value of the strike. It holds exactly only for European options."
+  },
+  {
+    "id": "trading-quant-10",
+    "topic": "trading-quant",
+    "difficulty": "medium",
+    "question": "You've sold 10 call contracts, each on 100 shares, with a delta of 0.4. How do you hedge the delta, and what must you do if the share then rises sharply?",
+    "options": [
+      {
+        "text": "Buy 400 shares, then buy more",
+        "correct": true,
+        "why": "Right. You're short 400 deltas, and the delta of a call grows as the share rises."
+      },
+      {
+        "text": "Buy 400 shares, then sell some",
+        "why": "That's right for someone who bought the calls. The seller has to buy as it rises."
+      },
+      {
+        "text": "Sell 400 shares, then sell more",
+        "why": "You lose when the share rises. Selling shares would add to that loss."
+      },
+      {
+        "text": "Buy 1,000 shares, then do nothing",
+        "why": "That covers a delta of 1. With 0.4 you'd have far too many, and you'd lose if the share fell."
+      }
+    ],
+    "explanation": "Your position's delta is -10 × 100 × 0.4 = -400, so buying 400 shares brings it to zero. If the share rises and the delta becomes 0.6, you're short 600 and need another 200.\n\nAn option seller has negative gamma, and so buys high and sells low to stay hedged. Those small losses are the price of the premium. The seller comes out ahead if the share moves less than the implied volatility suggested."
   }
 ]

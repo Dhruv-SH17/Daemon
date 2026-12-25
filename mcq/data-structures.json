@@ -154,5 +154,265 @@
       }
     ],
     "explanation": "A `std::deque` normally stores its elements in fixed-size blocks, with an index of the blocks. When it grows, it adds a block and perhaps reallocates the index, but never moves the elements. The standard guarantees that inserting at either end leaves references valid. (It does invalidate *iterators*, so keep pointers rather than iterators.) Inserting or erasing in the middle breaks the guarantee.\n\nThere are drawbacks for low-latency code. It allocates and frees blocks as it goes, and indexing takes an extra step. Block size also varies: libstdc++ uses 512 bytes, so a 256-byte order gives just two per block.\n\nIf you can set an upper limit on the number of orders, a preallocated ring buffer is better still: it's contiguous, never allocates, and never moves an element."
+  },
+  {
+    "id": "data-structures-07",
+    "topic": "data-structures",
+    "difficulty": "easy",
+    "question": "A gateway stores orders in a `std::unordered_map`. Nearly all inserts take well under a microsecond, but a few take milliseconds, and those get slower during the day. What's the likely cause?",
+    "options": [
+      {
+        "text": "The table is growing and rehashing every element",
+        "correct": true,
+        "why": "Right. It happens each time the load factor passes its limit, and there's more to move each time."
+      },
+      {
+        "text": "Two orders have the same hash",
+        "why": "A collision adds a step or two. It doesn't take milliseconds."
+      },
+      {
+        "text": "The map sorts its keys from time to time",
+        "why": "It never sorts. `std::map` keeps its keys in order, but does so on each insert."
+      },
+      {
+        "text": "Old elements are being freed",
+        "why": "Elements are only freed when something erases them."
+      }
+    ],
+    "explanation": "Inserting is O(1) on average, over many inserts. The average hides the rare insert that allocates a bigger bucket array and relinks every node, touching memory all over the heap.\n\nIf you know the size, call `reserve(expected)` at start-up, and it won't rehash until you pass that. Averages are the wrong measure here: look at the maximum, or at the 99.9th percentile."
+  },
+  {
+    "id": "data-structures-08",
+    "topic": "data-structures",
+    "difficulty": "medium",
+    "question": "You hold a pointer to a value in a `std::unordered_map`, and an iterator to the same element. Then an insert causes a rehash. Which are still valid?",
+    "options": [
+      {
+        "text": "The pointer, but not the iterator",
+        "correct": true,
+        "why": "Right. The nodes stay where they are, and only the buckets are rebuilt."
+      },
+      {
+        "text": "The iterator, but not the pointer",
+        "why": "It's the other way round."
+      },
+      {
+        "text": "Both of them",
+        "why": "The standard says that rehashing invalidates iterators, even if they happen to work with your library."
+      },
+      {
+        "text": "Neither of them",
+        "why": "That's true of a `std::vector` that reallocates, and of most flat hash maps."
+      }
+    ],
+    "explanation": "The standard requires references and pointers to elements to survive a rehash. In practice this forces `std::unordered_map` to allocate a node for each element, which is also why it's slow: a lookup follows a pointer to memory that's rarely cached.\n\nFlat hash maps keep elements inside the table. They're faster, but any insert can move everything. If other parts of the system hold pointers to orders, keep the orders in a pool and store only an index or a pointer in the map."
+  },
+  {
+    "id": "data-structures-09",
+    "topic": "data-structures",
+    "difficulty": "medium",
+    "question": "A ring buffer has a capacity of 1,024. Its `std::uint32_t` indices `head` and `tail` only ever increase, and it uses `slot[i & 1023]`. After about 4 billion pushes, `tail` wraps to 0 while `head` is still near the maximum. What does `tail - head` give?",
+    "options": [
+      {
+        "text": "The right number of items",
+        "correct": true,
+        "why": "Right. Unsigned subtraction wraps too, so the difference is still correct."
+      },
+      {
+        "text": "A huge number, so the queue looks full",
+        "why": "You'd get that if you converted both to 64 bits before subtracting. In 32 bits, it comes out right."
+      },
+      {
+        "text": "A negative number, so the queue looks empty",
+        "why": "An unsigned result is never negative."
+      },
+      {
+        "text": "An undefined result, as the index has overflowed",
+        "why": "Only signed overflow is undefined. Unsigned arithmetic wraps by definition."
+      }
+    ],
+    "explanation": "Say `head` is 4,294,967,290 and `tail` has wrapped to 4. The difference modulo 2 to the power 32 is 10, which is the true count.\n\nThis is a good design. Empty is `tail == head`, full is `tail - head == capacity`, and no slot has to be left unused. It needs a capacity that's a power of two. Otherwise the slot number jumps when the index wraps, because 2 to the power 32 isn't a multiple of the capacity."
+  },
+  {
+    "id": "data-structures-10",
+    "topic": "data-structures",
+    "difficulty": "easy",
+    "question": "You have `k` files of trades, each sorted by time, with `n` trades in total. You merge them with a heap that holds the next trade of each file. How long does it take?",
+    "options": [
+      {
+        "text": "O(n log k)",
+        "correct": true,
+        "why": "Right. Each of the `n` trades goes through a heap of size `k` once."
+      },
+      {
+        "text": "O(n log n)",
+        "why": "That's the cost of sorting everything again. It ignores that each file is already sorted."
+      },
+      {
+        "text": "O(n k)",
+        "why": "That's what you'd get by looking at the front of every file for each trade."
+      },
+      {
+        "text": "O(k log n)",
+        "why": "Every trade has to be written out, so it can't be less than O(n)."
+      }
+    ],
+    "explanation": "The heap only ever holds one trade for each file, so a push or a pop takes O(log k). Memory is O(k), which matters when the files are bigger than RAM.\n\nIf two trades have the same time, the heap can return them in either order. Compare by time and then by file number to get the same output on every run, which you'll want for a replay."
+  },
+  {
+    "id": "data-structures-11",
+    "topic": "data-structures",
+    "difficulty": "easy",
+    "question": "An LRU cache uses a hash map from each key to a node in a linked list. Why is the list doubly linked?",
+    "options": [
+      {
+        "text": "To unlink a node from the middle in O(1)",
+        "correct": true,
+        "why": "Right. Its neighbours must be joined, so you need the one before it."
+      },
+      {
+        "text": "To look up a key from either end",
+        "why": "The hash map does the lookups. Nobody searches the list."
+      },
+      {
+        "text": "To keep the keys sorted in both directions",
+        "why": "The list is in order of use, not of key."
+      },
+      {
+        "text": "To let two threads change it at the same time",
+        "why": "Neither kind of list is safe for that without a lock."
+      }
+    ],
+    "explanation": "On each hit, the node moves to the front. The hash map gives you the node, but to take it out you must change the `next` pointer of the node before it. With single links you'd have to walk from the front to find that node, which is O(n).\n\n`std::list::splice` does the move without allocating or invalidating iterators, so the map can store list iterators. That's the neatest answer in an interview."
+  },
+  {
+    "id": "data-structures-12",
+    "topic": "data-structures",
+    "difficulty": "easy",
+    "question": "A Bloom filter holds a set of order ids that have been seen. You ask it about an id. What can you be sure of?",
+    "options": [
+      {
+        "text": "If it says no, the id was never added",
+        "correct": true,
+        "why": "Right. Adding an id sets its bits, and they're never cleared."
+      },
+      {
+        "text": "If it says yes, the id was added",
+        "why": "Other ids may have set the same bits. This is a false positive."
+      },
+      {
+        "text": "Both answers are right, as long as the hash functions are good",
+        "why": "Good hashes make false positives rarer. They can't rule them out."
+      },
+      {
+        "text": "Neither answer, as it only gives probabilities",
+        "why": "\"No\" is certain. Only \"yes\" is a probability."
+      }
+    ],
+    "explanation": "Each id is hashed to several positions in an array of bits, and adding it sets them all. If any of them is still 0, it was never added.\n\nIt's useful as a cheap first test in front of something slow. With about 10 bits an id and 7 hashes, around 1% of unknown ids get a wrong \"yes\" and go on to the full check. You can't delete from a plain one, because a bit may belong to several ids."
+  },
+  {
+    "id": "data-structures-13",
+    "topic": "data-structures",
+    "difficulty": "medium",
+    "question": "A home-made vector grows by 100 elements each time that it's full, instead of doubling. What does it cost to push `n` elements one by one?",
+    "options": [
+      {
+        "text": "O(n²) in total",
+        "correct": true,
+        "why": "Right. There are n / 100 growths, and each one copies everything so far."
+      },
+      {
+        "text": "O(n) in total",
+        "why": "That's what doubling gives. There the copies add up to less than 2n."
+      },
+      {
+        "text": "O(n log n) in total",
+        "why": "That would mean copying each element about log n times. With a fixed step, it's about n / 200 times on average."
+      },
+      {
+        "text": "O(n / 100) in total, as only one push in 100 copies",
+        "why": "Each of those copies gets longer as the vector grows."
+      }
+    ],
+    "explanation": "The copies are 100 + 200 + 300 and so on up to `n`, which is about n² / 200. For a million elements, that's 5 billion copies. Doubling needs about a million.\n\nAny constant factor above 1 gives O(1) a push on average. libstdc++ and libc++ use 2, and MSVC uses 1.5, which makes it possible to reuse freed blocks. If you know the size, call `reserve`.\n\nThe same mistake is easy to make with `reserve(size() + 1)` in a loop."
+  },
+  {
+    "id": "data-structures-14",
+    "topic": "data-structures",
+    "difficulty": "medium",
+    "question": "An order book must cancel an order by its id in O(1), and keep time priority at each price. Which design does that?",
+    "options": [
+      {
+        "text": "A hash map from id to a node in a linked list for each price",
+        "correct": true,
+        "why": "Right. The map finds the order, and the list removes it without disturbing the rest."
+      },
+      {
+        "text": "A `std::vector` for each price, with a binary search by id",
+        "why": "Ids within a price may be sorted, but removing from the middle shifts everything after it."
+      },
+      {
+        "text": "A priority queue for each price, ordered by time",
+        "why": "A heap can only remove its top quickly. Finding an order in the middle takes O(n)."
+      },
+      {
+        "text": "One `std::map` keyed by price and then by time",
+        "why": "A cancel only has the id, so you couldn't find the order. Each step would be O(log n) anyway."
+      }
+    ],
+    "explanation": "Most messages on a busy feed are adds and cancels of orders that never trade, so the cancel has to be quick.\n\nThe node also points to its price level, so that the level's total quantity can be updated, and the level removed when it's empty. In practice, use an intrusive list with nodes from a pool, so that nothing is allocated. Some fast books use an array for each level and mark cancelled orders instead, because lists are hard on the cache."
+  },
+  {
+    "id": "data-structures-15",
+    "topic": "data-structures",
+    "difficulty": "hard",
+    "question": "A flat hash map has 65,536 slots, and uses `id & 65535` as the slot, with linear probing. One exchange sends order ids that are all multiples of 4,096. What happens with 10,000 of its orders?",
+    "options": [
+      {
+        "text": "They start at only 16 different slots, so probing becomes very long",
+        "correct": true,
+        "why": "Right. The low 12 bits are always zero, which leaves 4 useful bits of the 16."
+      },
+      {
+        "text": "Nothing much, as the table is only 15% full",
+        "why": "Load only predicts the length of a probe when the hash spreads keys evenly."
+      },
+      {
+        "text": "They fill the table, as each id takes 4,096 slots",
+        "why": "Each id takes one slot. The trouble is where they start looking."
+      },
+      {
+        "text": "The map drops ids that land in a slot that's taken",
+        "why": "Linear probing moves on to the next free slot. It gets slow, but nothing is lost."
+      }
+    ],
+    "explanation": "65,536 / 4,096 is 16, so 10,000 orders share 16 starting points. Each one becomes a run of about 625 full slots, and a lookup walks along it.\n\n`id & mask` throws away the high bits, which is where these ids differ. Mix the bits first: multiply by a large odd constant and take the high bits (Fibonacci hashing), or use a finaliser such as the one in MurmurHash3. Note that libstdc++'s `std::hash<int>` returns the number unchanged. Its `std::unordered_map` survives that by using a prime number of buckets, but your own table won't."
+  },
+  {
+    "id": "data-structures-16",
+    "topic": "data-structures",
+    "difficulty": "medium",
+    "question": "This removes filled orders from a vector of a million. It's slow when many are filled. What's the best fix?\n\n```cpp\nfor (auto it = orders.begin(); it != orders.end();)\n    if (it->filled) it = orders.erase(it);\n    else ++it;\n```",
+    "options": [
+      {
+        "text": "`std::erase_if(orders, [](const Order& o) { return o.filled; })`",
+        "correct": true,
+        "why": "Right. It moves each kept element at most once, straight to its final place."
+      },
+      {
+        "text": "Go through the vector backwards with the same `erase`",
+        "why": "Each `erase` still shifts every kept element after it, so it's still quadratic."
+      },
+      {
+        "text": "Call `orders.reserve(orders.size())` first",
+        "why": "Erasing never reallocates, so reserving changes nothing."
+      },
+      {
+        "text": "Use a `std::list`, as it erases in O(1)",
+        "why": "That fixes the erase, but makes every other pass over the orders slower, with a cache miss for each node."
+      }
+    ],
+    "explanation": "Each `erase` moves everything after it down by one. With `n` elements and many to remove, that's O(n²).\n\n`std::erase_if` (C++20) does what the older `erase(remove_if(...), end())` does: one pass with a read position and a write position, so it's O(n). It keeps the order of the rest.\n\nIf the order doesn't matter, it's even cheaper to overwrite a removed element with the last one and call `pop_back`."
   }
 ]

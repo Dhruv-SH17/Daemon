@@ -4,5 +4,5 @@
   "minutes": 11,
   "drills": ["mesi-line", "padded-counters"],
   "problems": ["spinlock", "spsc-queue"],
-  "questions": ["cpu-02"]
+  "questions": ["cpu-02", "concurrency-23", "cpu-22"]
 }

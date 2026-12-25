@@ -206,5 +206,135 @@
       }
     ],
     "explanation": "When two templates match equally well, C++20 picks the more constrained one, using a relation called subsumption. The compiler breaks constraints down into atomic pieces. Two pieces are only considered the same if they come from the same expression in the source, which in practice means from the same concept.\n\nHere `std::is_integral_v<T>` is written twice, so the compiler treats the two as unrelated.\n\nWith `std::integral<T>` on the first and `std::signed_integral<T>` on the second, the program prints `signed`. The standard library defines `signed_integral` using `integral`, so it subsumes it. The lesson is to name your concepts and build on them."
+  },
+  {
+    "id": "templates-09",
+    "topic": "templates",
+    "difficulty": "medium",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n\ntemplate <class... T>\nauto sub(T... x) { return (x - ...); }\n\nint main() { std::cout << sub(10, 3, 2); }\n```",
+    "options": [
+      {
+        "text": "9",
+        "correct": true,
+        "why": "Right. This is a right fold: 10 - (3 - 2)."
+      },
+      {
+        "text": "5",
+        "why": "That's a left fold, (10 - 3) - 2, written `(... - x)`."
+      },
+      {
+        "text": "15",
+        "why": "Nothing here adds the values."
+      },
+      {
+        "text": "It doesn't compile, as a fold needs a starting value",
+        "why": "Only an empty pack needs one. With three values it's fine."
+      }
+    ],
+    "explanation": "The place of the dots gives the direction. `(x - ...)` groups from the right, and `(... - x)` from the left. For `+` on integers it makes no difference, so the mistake only shows with operators such as `-`, `/` or `<<`, or when floating-point rounding matters.\n\nFor an empty pack, only `&&`, `||` and the comma have a default result. For others, give a starting value: `(0 + ... + x)`."
+  },
+  {
+    "id": "templates-10",
+    "topic": "templates",
+    "difficulty": "medium",
+    "question": "What does this print?\n\n```cpp\n#include <iostream>\n\ntemplate <class T>\nint next_id() {\n    static int id = 0;\n    return ++id;\n}\n\nint main() {\n    next_id<int>();\n    next_id<int>();\n    std::cout << next_id<int>() << next_id<long>();\n}\n```",
+    "options": [
+      {
+        "text": "31",
+        "correct": true,
+        "why": "Right. Each instantiation is a separate function with a static variable of its own."
+      },
+      {
+        "text": "34",
+        "why": "That needs one variable shared by all types. A plain function, not a template, would do that."
+      },
+      {
+        "text": "11",
+        "why": "A static local keeps its value between calls to the same function."
+      },
+      {
+        "text": "33",
+        "why": "`next_id<long>` has been called only once."
+      }
+    ],
+    "explanation": "`next_id<int>` and `next_id<long>` are as separate as two functions with different names. The same goes for static data members of class templates.\n\nThis is useful: a variable for each type makes a cheap registry or type id, with no RTTI. It's also a trap for a pool or a counter that was meant to be shared, and it's one source of code bloat. If they should share, move the static into a base class or function that isn't a template."
+  },
+  {
+    "id": "templates-11",
+    "topic": "templates",
+    "difficulty": "easy",
+    "question": "A function template is declared in `ring.hpp` and defined in `ring.cpp`. Everything compiles, but the linker reports an undefined reference to `push<int>`. Why?",
+    "options": [
+      {
+        "text": "No file that could see the definition needed `push<int>`, so nobody generated it",
+        "correct": true,
+        "why": "Right. The caller saw only a declaration, and `ring.cpp` had no use for it."
+      },
+      {
+        "text": "Templates are always private to the file that defines them",
+        "why": "Instantiations have external linkage. They're merged by the linker when several files make the same one."
+      },
+      {
+        "text": "`ring.cpp` was compiled before `main.cpp`, which is the wrong order",
+        "why": "Source files are compiled separately, and their order doesn't matter."
+      },
+      {
+        "text": "The linker can't handle names that contain angle brackets",
+        "why": "Names are mangled into plain characters before the linker sees them."
+      }
+    ],
+    "explanation": "A template isn't code. It's a pattern that the compiler uses to write code when it knows the types. In `main.cpp` it knows the type but has no body. In `ring.cpp` it has the body but nobody has asked for `int`.\n\nDefine templates in the header. If you know all of the types in advance, you can keep the body in `ring.cpp` and add an explicit instantiation there, such as `template void push<int>(int);`. That also speeds up builds."
+  },
+  {
+    "id": "templates-12",
+    "topic": "templates",
+    "difficulty": "hard",
+    "question": "What does this print in C++20?\n\n```cpp\n#include <iostream>\n\nstruct Big { char data[100]; };\n\ntemplate <class T>\nconcept Small = requires { sizeof(T) <= 8; };\n\nint main() { std::cout << Small<Big>; }\n```",
+    "options": [
+      {
+        "text": "1",
+        "correct": true,
+        "why": "Right. A simple requirement only checks that the expression compiles, not that it's true."
+      },
+      {
+        "text": "0",
+        "why": "That's what the author meant. It needs `concept Small = sizeof(T) <= 8;`."
+      },
+      {
+        "text": "It doesn't compile, as `sizeof` can't be used in a `requires` expression",
+        "why": "Any valid expression can go there."
+      },
+      {
+        "text": "It doesn't compile, as `Big` doesn't satisfy the concept",
+        "why": "Using a concept as a value gives `true` or `false`. It's only an error where it constrains something."
+      }
+    ],
+    "explanation": "Inside `requires { ... }`, a line such as `sizeof(T) <= 8;` asks \"is this valid code?\". It is, for any complete type, so the concept accepts everything.\n\nTo test a value, leave out the braces: `concept Small = sizeof(T) <= 8;`. Or use a nested requirement inside them: `requires sizeof(T) <= 8;`. Test each concept with a `static_assert` for a type that should pass and one that should fail. The second would have caught this."
+  },
+  {
+    "id": "templates-13",
+    "topic": "templates",
+    "difficulty": "medium",
+    "question": "What does this print, where `int` is 4 bytes and pointers are 8?\n\n```cpp\n#include <cstddef>\n#include <iostream>\n\ntemplate <class T> std::size_t by_value(T x) { return sizeof(x); }\ntemplate <class T> std::size_t by_ref(const T& x) { return sizeof(x); }\n\nint main() {\n    int levels[10] = {};\n    std::cout << by_value(levels) << ' ' << by_ref(levels);\n}\n```",
+    "options": [
+      {
+        "text": "8 40",
+        "correct": true,
+        "why": "Right. Passed by value the array becomes a pointer, and by reference it stays an array."
+      },
+      {
+        "text": "40 40",
+        "why": "C++ has no way to pass a plain array by value. It decays to a pointer to the first element."
+      },
+      {
+        "text": "8 8",
+        "why": "A reference to an array keeps its full type, `const int(&)[10]`, with its size."
+      },
+      {
+        "text": "40 8",
+        "why": "It's the other way round."
+      }
+    ],
+    "explanation": "For `T x`, the array decays, so `T` is `int*`. For `const T& x`, `T` is `int[10]`, and `sizeof` gives the whole array.\n\nThat's how `std::size` and `std::begin` work on plain arrays: `template <class T, std::size_t N> constexpr std::size_t size(const T (&)[N])`. In an interface, take a `std::span<const int>`, which carries the length with the pointer and accepts arrays, vectors and `std::array`."
   }
 ]

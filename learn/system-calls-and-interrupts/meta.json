@@ -9,7 +9,5 @@
   "problems": [
     "async-logger"
   ],
-  "questions": [
-    "os-linux-09"
-  ]
+  "questions": ["os-linux-09", "os-linux-13", "os-linux-14", "os-linux-17"]
 }

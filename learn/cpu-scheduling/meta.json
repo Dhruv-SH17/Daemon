@@ -9,8 +9,5 @@
   "problems": [
     "spinlock"
   ],
-  "questions": [
-    "os-linux-04",
-    "os-linux-05"
-  ]
+  "questions": ["os-linux-04", "os-linux-05", "concurrency-25", "os-linux-16", "os-linux-19"]
 }

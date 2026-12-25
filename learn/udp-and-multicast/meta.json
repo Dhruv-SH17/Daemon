@@ -11,8 +11,5 @@
     "feed-arbitration",
     "nak-receiver"
   ],
-  "questions": [
-    "networking-01",
-    "networking-05"
-  ]
+  "questions": ["networking-01", "networking-05", "networking-11", "networking-12", "networking-13", "networking-16"]
 }

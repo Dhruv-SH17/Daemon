@@ -1,0 +1,158 @@
+[
+ {
+  "id": "algorithms-01",
+  "topic": "algorithms",
+  "difficulty": "easy",
+  "question": "`a` is sorted, and holds a value that's at most `x`. With some inputs this never finishes. Why?\n\n```cpp\nint lo = 0, hi = n - 1;          // find the last a[i] <= x\nwhile (lo < hi) {\n    int mid = lo + (hi - lo) / 2;\n    if (a[mid] <= x) lo = mid;\n    else hi = mid - 1;\n}\n```",
+  "options": [
+   {
+    "text": "When `hi` is `lo + 1`, `mid` equals `lo`, so `lo = mid` changes nothing",
+    "correct": true,
+    "why": "Right. Round `mid` up, and it always moves."
+   },
+   {
+    "text": "`lo + (hi - lo) / 2` can overflow for large arrays",
+    "why": "That form is the safe one. It's `(lo + hi) / 2` that can overflow."
+   },
+   {
+    "text": "The condition should be `lo <= hi`, so that the last element is checked",
+    "why": "That makes it worse. The loop would go on even when `lo` and `hi` are equal."
+   },
+   {
+    "text": "`hi = mid - 1` can skip over the answer",
+    "why": "`a[mid]` is too large there, so `mid` can't be the answer."
+   }
+  ],
+  "explanation": "With two elements left, integer division rounds down to `lo`. If `a[lo] <= x`, the range stays the same for ever.\n\nUse `mid = lo + (hi - lo + 1) / 2` whenever a branch sets `lo = mid`. Or avoid the question with a half-open range: find the first element greater than `x`, as `std::upper_bound` does, and step back one. Always test with ranges of one and two elements. That's where these bugs show."
+ },
+ {
+  "id": "algorithms-02",
+  "topic": "algorithms",
+  "difficulty": "medium",
+  "question": "You need the shortest run of consecutive trades whose P&L adds up to at least `k`. A sliding window moves its left end forward while the sum is large enough. When does this give wrong answers?",
+  "options": [
+   {
+    "text": "When some of the P&Ls are negative",
+    "correct": true,
+    "why": "Right. The window relies on the sum growing as it gets longer."
+   },
+   {
+    "text": "When the P&Ls aren't sorted",
+    "why": "A window needs no sorting, and sorting would destroy the runs."
+   },
+   {
+    "text": "When two runs have the same length",
+    "why": "Either one is a correct answer."
+   },
+   {
+    "text": "When `k` is larger than any single P&L",
+    "why": "That's the normal case. The window grows until the sum is enough."
+   }
+  ],
+  "explanation": "With values of zero or more, adding a trade never lowers the sum, and dropping one never raises it. So once a left end has been passed, it's never needed again. A negative value breaks this: dropping a loss from the left can raise the sum.\n\nWith negatives, use prefix sums and a queue of candidate starts, kept in increasing order of their prefix sum. That's still O(n). Before you use two pointers, say out loud what only moves one way. If you can't, the method probably doesn't fit."
+ },
+ {
+  "id": "algorithms-03",
+  "topic": "algorithms",
+  "difficulty": "medium",
+  "question": "You use Dijkstra's algorithm to look for a chain of currency trades that makes a profit, with `-log(rate)` as the weight of each edge. What's the problem?",
+  "options": [
+   {
+    "text": "Some weights are negative, and Dijkstra's algorithm assumes that none are",
+    "correct": true,
+    "why": "Right. It treats a node as finished too soon."
+   },
+   {
+    "text": "Logarithms are too slow to work out for every edge",
+    "why": "They can be worked out once for each rate. Speed isn't the issue."
+   },
+   {
+    "text": "Dijkstra's algorithm only works on graphs without cycles",
+    "why": "It handles cycles well, as long as no weight is negative."
+   },
+   {
+    "text": "Rates multiply along a path, but weights are added",
+    "why": "That's exactly what the logarithm is for. It turns a product into a sum."
+   }
+  ],
+  "explanation": "A rate above 1 has a negative `-log`. Dijkstra's algorithm takes the closest node and never looks at it again, on the grounds that any other route would only be longer. A negative edge can make a longer route cheaper.\n\nWhat you want is a cycle with a negative total. Bellman-Ford finds one in O(VE): relax every edge V - 1 times, and if any can still be improved, a negative cycle exists. Leave a small margin for rounding and fees, or you'll find profits that aren't there."
+ },
+ {
+  "id": "algorithms-04",
+  "topic": "algorithms",
+  "difficulty": "easy",
+  "question": "This joins `n` short strings of about the same length. How does its running time grow?\n\n```cpp\nstd::string out;\nfor (const auto& s : parts) out = out + s + \",\";\n```",
+  "options": [
+   {
+    "text": "O(n²)",
+    "correct": true,
+    "why": "Right. Every pass copies everything that has been joined so far."
+   },
+   {
+    "text": "O(n)",
+    "why": "That's what `out += s` gives, because it adds to the end in place."
+   },
+   {
+    "text": "O(n log n)",
+    "why": "Nothing here halves the work. Each copy is longer than the last."
+   },
+   {
+    "text": "O(1) for each pass, thanks to move semantics",
+    "why": "The move at the end is cheap, but `out + s` has already copied `out` into a new string."
+   }
+  ],
+  "explanation": "`out + s` makes a new string from a copy of `out`. The copies have lengths 1, 2, 3 and so on up to `n`, which add up to about n² / 2.\n\nWrite `out += s; out += ',';`. The string grows by a constant factor, so that's O(n) in total. Call `reserve` first if you know the length. Look for this pattern whenever a loop builds something by making a new version of it each time. It's just as common with vectors, and in Python with lists."
+ },
+ {
+  "id": "algorithms-05",
+  "topic": "algorithms",
+  "difficulty": "easy",
+  "question": "An interview problem has up to 200,000 prices and a limit of about a second in C++. Which running time should you aim for?",
+  "options": [
+   {
+    "text": "O(n log n)",
+    "correct": true,
+    "why": "Right. That's about 3.5 million steps, which leaves plenty of room."
+   },
+   {
+    "text": "O(n²)",
+    "why": "That's 40 billion steps, or well over ten seconds."
+   },
+   {
+    "text": "O(n² / 64), with a bitset",
+    "why": "About 600 million steps might just fit, but it's a lot of risk when something simpler exists."
+   },
+   {
+    "text": "O(log n)",
+    "why": "You have to read all of the prices, which is already O(n)."
+   }
+  ],
+  "explanation": "A core does very roughly a billion simple steps a second, but only about 10 million if each one has to wait for main memory. So the size of the input tells you what the problem expects.\n\nAs a guide: up to about 20, trying every subset is fine. Up to 500, O(n³). Up to 5,000, O(n²). Up to a million or so, O(n log n) or O(n). Beyond that, O(n) or better. Work this out aloud at the start. It rules out half of the ideas before you write any code."
+ },
+ {
+  "id": "algorithms-06",
+  "topic": "algorithms",
+  "difficulty": "medium",
+  "question": "You need the median of 10 million latencies, once. They're in a `std::vector` that you may reorder. What's the best approach?",
+  "options": [
+   {
+    "text": "`std::nth_element`, in O(n) on average",
+    "correct": true,
+    "why": "Right. It puts the middle element in place, without sorting the rest."
+   },
+   {
+    "text": "`std::sort`, then take the middle, in O(n log n)",
+    "why": "It works, but does far more than you need. It's often 5 to 10 times slower here."
+   },
+   {
+    "text": "Two heaps that each hold half of the values, in O(n log n)",
+    "why": "That's the way to keep a median while values arrive. For one answer it's slower, and uses more memory."
+   },
+   {
+    "text": "A `std::multiset`, stepping to the middle, in O(n)",
+    "why": "Building the set alone is O(n log n), with an allocation for each value."
+   }
+  ],
+  "explanation": "`std::nth_element` splits the range around a pivot as quicksort does, but then only carries on in the half that contains the middle. The work is n + n/2 + n/4 and so on, or about 2n.\n\nNothing before the chosen position is larger than it, and nothing after it is smaller. So for the 99th percentile as well, call it again on the part to the right. For an even count, the median is the mean of two elements: the second is the largest value on the left side, from `std::max_element`."
+ }
+]

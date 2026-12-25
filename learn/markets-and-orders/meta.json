@@ -4,5 +4,5 @@
   "minutes": 14,
   "drills": ["sweep-the-book", "trade-bars", "position-and-pnl"],
   "problems": ["order-book", "matching-engine", "price-parser"],
-  "questions": ["trading-quant-01", "trading-quant-02", "trading-quant-03"]
+  "questions": ["trading-quant-01", "trading-quant-02", "trading-quant-03", "trading-quant-05"]
 }
