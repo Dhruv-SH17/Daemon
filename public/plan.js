@@ -37,14 +37,14 @@ export function planSection(plan) {
 
   function today() {
     const { review, doneMinutes } = plan;
-    const due = review.questions + review.drills;
+    const due = review.questions + review.drills + review.custom;
     if (!plan.days) {
       return [h('p', {}, "It's today. Don't start anything new: ", h('a', { href: '/wrong' }, 'go over your wrong answers'), ' and ', h('a', { href: '/mock/stories' }, 'your stories'), '. Good luck!')];
     }
     return [
       h('h3', {}, 'Today', h('span', { class: 'muted' }, [total(plan.today) + review.minutes > 0 && ` about ${time(Math.round((total(plan.today) + review.minutes) / 5) * 5)} to do`, doneMinutes >= 5 && `${time(doneMinutes)} done`].filter(Boolean).join(', '))),
       h('ul', { class: 'plan-items' }, due > 0 && h('li', {}, h('span', { class: 'label' }, 'Review'),
-        h('a', { href: '/review' }, [review.questions && plural(review.questions, 'question'), review.drills && plural(review.drills, 'drill')].filter(Boolean).join(' and ')), h('span', { class: 'num' }, time(review.minutes))),
+        h('a', { href: '/review' }, new Intl.ListFormat('en-GB').format([review.questions && plural(review.questions, 'question'), review.drills && plural(review.drills, 'drill'), review.custom && plural(review.custom, 'coding problem')].filter(Boolean))), h('span', { class: 'num' }, time(review.minutes))),
       ...list(plan.today).children),
       !plan.today.length && plan.next && h('p', {}, due ? "That's all there's time for today. " : "That's today's time done. ", 'If you want to carry on, the next thing is ', h('a', { href: plan.next.href }, plan.next.title), '.'),
       !plan.today.length && !plan.next && h('p', {}, plan.leftOut.length ? 'There\'s no time for anything new. Go over your wrong answers and your stories.' : "You've done everything in the plan."),

@@ -66,6 +66,26 @@
   --syn-keyword: #ff6654; --syn-type: #fabd2f; --syn-string: #b8bb26; --syn-number: #d3869b; --syn-comment: #a89984; --syn-meta: #8ec07c; --syn-bool: #d3869b; --syn-function: #8ec07c; --syn-operator: #fe8019;
 }
 
+/* For a dark room: close to black, with softer text than the themes above. Ember also keeps blue light low. */
+:root[data-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #000000; --surface: #08090b; --sunken: #14161a; --text: #b4bac4; --muted: #878e9a; --line: #22252b; --control: #626975; --accent: #7f9fd6;
+  --accent-text: #05080f; --brand: #a86a66; --good: #6fae86; --bad: #d3837b; --warn: #bd9c5a; --selection: #22304d; --track: #282c33;
+  --syn-keyword: #b18cc4; --syn-type: #69a9b5; --syn-string: #86ae82; --syn-number: #c39469; --syn-comment: #808793; --syn-meta: #b39c68; --syn-bool: #c39469; --syn-function: #7f9fd6; --syn-operator: #929aa8;
+}
+:root[data-theme="ember"] {
+  color-scheme: dark;
+  --bg: #0a0604; --surface: #100a07; --sunken: #1d130d; --text: #c9ad8c; --muted: #9c8468; --line: #30221a; --control: #776250; --accent: #d98e48;
+  --accent-text: #120a04; --brand: #b0593c; --good: #9ba052; --bad: #dc7560; --warn: #cfa045; --selection: #452a16; --track: #35261c;
+  --syn-keyword: #d98e48; --syn-type: #cfa94f; --syn-string: #9ba052; --syn-number: #cf8068; --syn-comment: #94806a; --syn-meta: #b89668; --syn-bool: #cf8068; --syn-function: #d9b877; --syn-operator: #b8906c;
+}
+:root[data-theme="deep-forest"] {
+  color-scheme: dark;
+  --bg: #040807; --surface: #080e0c; --sunken: #111b18; --text: #a9bdb2; --muted: #7f958a; --line: #1e2c27; --control: #5b6f66; --accent: #62b08c;
+  --accent-text: #04100b; --brand: #8f9f5c; --good: #85b765; --bad: #d5826f; --warn: #c0a258; --selection: #183d30; --track: #22322c;
+  --syn-keyword: #62b08c; --syn-type: #64abb0; --syn-string: #a3b066; --syn-number: #c79a68; --syn-comment: #7b9086; --syn-meta: #c0a258; --syn-bool: #c79a68; --syn-function: #8fb8d0; --syn-operator: #8ca398;
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scrollbar-color: var(--control) transparent; }
@@ -350,6 +370,12 @@ input[type="radio"] { accent-color: var(--accent); width: 1.1rem; }
 .history { list-style: none; padding: 0; }
 
 /* Review */
+.problem-list.custom { margin-bottom: 1rem; }
+.problem-list.custom > li { grid-template-columns: 1fr auto; align-items: center; }
+.problem-list.custom strong { color: var(--text); }
+.plan-form .field.grow input { width: 100%; }
+.timer-dialog .field { margin-bottom: 1rem; }
+.timer-dialog input { font: inherit; width: 6rem; min-height: 2.25rem; padding: .35rem .7rem; color: var(--text); background: var(--surface); border: 1px solid var(--control); border-radius: 5px; }
 .forecast { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 4rem)); gap: .75rem; text-align: center; }
 .forecast li { display: grid; }
 .forecast-space { height: 4rem; display: flex; align-items: flex-end; border-bottom: 1px solid var(--control); }

@@ -149,8 +149,15 @@ A few drills belong to two lessons, so the drills add up to slightly more than 2
 | Checks and questions | 3, 7, 16, 35, then 90 days, moving on each time you're right |
 | Checks and questions you got wrong | 1 day, then from the start |
 | Drills you solved | 7, 21, 60, then 150 days, from the starter code |
+| Coding problems you add | The number of days you choose, from 1 to 365 |
 
 A session has up to 20 questions and 2 drills, with past mistakes first. Answering early doesn't change the date. The dates are worked out from your saved answers, so earlier work counts too.
+
+### Your own timers
+
+To check that you've really learnt a coding problem, choose how many days to wait before you see it again. Press **Review later** on any problem, drill, debugging exercise or project stage, or add it on the Review page. You can also add a problem from somewhere else, such as LeetCode, by typing its name and, if you like, a link.
+
+It stays hidden until that day, apart from a closed list of what's waiting. Then it's under **Your coding problems**, and opens with the starter code. It's finished when your code is accepted, or for a problem from elsewhere, when you press **Solved it**. Until then it stays due, unless you change its timer. A timer on a drill replaces the drill's usual schedule until you've solved it again.
 
 ## Mock interviews
 
@@ -383,12 +390,12 @@ The judge is not a sandbox: your code runs with your own permissions. The server
 Everything is in `data/progress.json`: your code, submissions, answers, mock and real interviews, stories, notes and interview date.
 
 - **Backups** are made for you. Before your first change each day, the site copies the file to `data/backups/`, and deletes copies more than a week old. A copy stays longer if it has finished work that isn't anywhere else. To go back to one, stop the server, copy it over `data/progress.json`, and start again. They're on the same disk, so copy the `data` folder somewhere else now and then.
-- **Reset progress**, at the bottom of the dashboard, keeps your notes, stories, log of real interviews and interview date, and a copy of the rest as `data/progress.backup-<time>.json`. To go back to it, stop the server and rename it to `progress.json`.
+- **Reset progress**, at the bottom of the dashboard, keeps your notes, stories, log of real interviews, interview date and review timers, and a copy of the rest as `data/progress.backup-<time>.json`. To go back to it, stop the server and rename it to `progress.json`.
 - If the file is ever damaged, it's kept as `data/progress.damaged-<time>.json`, the newest backup is put back, and the site tells you.
 
 Hints shown, the timer, the theme, the layout and whether the firm logos show are kept in the browser.
 
-The menu at the top right changes the theme, for the site and for code. The default follows your system's light or dark setting. The others are Dracula, One Dark, Tokyo Night, Catppuccin Mocha and Gruvbox, which has a red accent.
+The menu at the top right changes the theme, for the site and for code. The default follows your system's light or dark setting. The others are Dracula, One Dark, Tokyo Night, Catppuccin Mocha and Gruvbox, which has a red accent, and three near-black ones with softer text for a dark room: Midnight, Ember, which is warm and low in blue, and Deep Forest.
 
 For motivation, logos of trading firms and funds can drift up the left of the Roadmap. They're off to begin with. On a wide screen, **Show firm logos** at the top of that page turns them on. They stay still if your system is set to reduce motion, and pause while the pointer is over them. The logos are trademarks of their owners, who have nothing to do with this project.
 

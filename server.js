@@ -14,7 +14,8 @@ import { interviewPlaces } from './lib/path.js';
 import { createMocks } from './lib/mocks.js';
 import { lessonProgress, own, problemProgress } from './lib/progress.js';
 import { asMap, stageFiles } from './lib/project.js';
-import { daysAfter, drillSchedule, plan, quickSchedule } from './lib/review.js';
+import { createCustomReviews, customEntries, customTimer, drillReview, finishCustom } from './lib/custom-reviews.js';
+import { daysAfter, plan, quickSchedule } from './lib/review.js';
 import { createRealInterviews } from './lib/real-interviews.js';
 import { createStore } from './lib/store.js';
 import { createStories } from './lib/stories.js';
@@ -267,6 +268,8 @@ async function handleJudge(req, res, kind, problem) {
       };
       p.submissions.push(s);
       result.submission = submissionSummary(s);
+      if (s.status === 'accepted') finishCustom(data, kind, slug, s.at);
+      result.timer = customTimer(data, kind, slug);
       if (mock !== undefined) result.counted = mocks.record(data, mock, { type: kind.slice(0, -1), slug, at: sentAt, status: s.status, passed: s.passed, total: s.total });
     }),
   });
@@ -385,6 +388,7 @@ const mocks = createMocks({ content, store, views: { answer: checkAnswer, parseA
 const interviews = createInterviews({ dir: path.join(ROOT, 'interviews'), store, fail });
 const puzzles = createInterviews({ dir: path.join(ROOT, 'puzzles'), store, fail, puzzle: true });
 const stories = createStories({ file: path.join(ROOT, 'behavioural', 'questions.json'), store, fail });
+const customReviews = createCustomReviews({ store, titleOf: async (kind, slug) => (KINDS.includes(kind) ? (await findProblem(kind, slug)).meta.title : fail(400, `kind must be one of ${KINDS.join(', ')}`)), fail });
 const realInterviews = createRealInterviews({ content, store, fail });
 const roadmapInterviews = (learn) => interviewPlaces(learn, { mocks, interviews, puzzles, store });
 
@@ -534,7 +538,7 @@ const routes = {
       lessons: await lessonsFor(kind, slug),
       ...problem.meta, ...problemProgress(p),
       description: await problem.description(), starter: await problem.starter(),
-      draft: p?.draft ?? null,
+      draft: p?.draft ?? null, timer: customTimer(data, kind, slug),
       submissions: (p?.submissions ?? []).map(submissionSummary).reverse(),
     };
   },
@@ -625,17 +629,28 @@ const routes = {
     const data = store.read();
     const attempts = (kind, id) => own(data[kind], id)?.attempts ?? [];
     const view = ({ id, question, options, unit }) => ({ id, question, options: options?.map((o) => o.text) ?? null, unit: unit ?? '', last: null });
-    const { quick, drills: due, ...counts } = plan([
+    const { quick, drills: due, custom, ...counts } = plan([
       ...allLessons(learn).flatMap((l) => l.checks.map((c) => ({ type: 'check', source: c, lesson: { slug: l.slug, title: l.title }, schedule: quickSchedule(attempts('checks', c.id)) }))),
       ...questions.map((q) => ({ type: 'question', source: q, topic: q.topic, schedule: quickSchedule(attempts('mcq', q.id)) })),
-      ...drills.map((d) => ({ type: 'drill', source: d, schedule: drillSchedule(own(data.drills, d.slug)?.submissions ?? []) })),
+      ...drills.map((d) => ({ type: 'drill', source: d, schedule: drillReview(data, d.slug) })),
+      ...customEntries(data),
     ]);
     return {
       ...counts,
       quick: quick.map(({ source, schedule, ...item }) => ({ ...item, ...view(source), missed: schedule.missed })),
       drills: due.map(({ source: d }) => ({ slug: d.slug, title: d.title, summary: d.summary, difficulty: d.difficulty, estimatedMinutes: d.estimatedMinutes })),
+      custom: custom.map((c) => c.item),
+      waiting: (data.customReviews ?? []).filter((r) => !custom.some((c) => c.item === r)).sort((a, b) => a.due - b.due),
     };
   },
+  // Every exercise on the site that can be given a timer.
+  'GET /api/review/choices': async () => {
+    const lists = await Promise.all([content.problems(), content.drills(), content.exercises(), content.stages()]);
+    return { choices: lists.flatMap(({ list }, i) => list.map((m) => ({ kind: KINDS[i], slug: m.slug, title: m.title }))) };
+  },
+  'POST /api/review/custom': (_, body) => customReviews.add(body),
+  'PUT /api/review/custom/:id': ({ id }, body) => customReviews.change(id, body),
+  'DELETE /api/review/custom/:id': ({ id }) => customReviews.remove(id),
   'GET /api/progress': async () => ({ notice: store.read().notice ?? null, dataDir: DATA_DIR }),
   'POST /api/progress/dismiss-notice': async () => {
     store.update((data) => { delete data.notice; });

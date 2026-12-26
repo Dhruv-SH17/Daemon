@@ -13,7 +13,7 @@ function nextUp(problems, questions, lessons, review, stages, interview, planned
   const unanswered = questions.filter((q) => !q.attempts.length).length;
   const started = unanswered < questions.length;
   const stage = stages.some((s) => s.status !== 'new') && stages.find((s) => s.status !== 'solved'); // only once it's begun
-  const due = planned ? 0 : review.quickDue + review.drillsDue;
+  const due = planned ? 0 : review.quickDue + review.drillsDue + review.customDue;
   if (planned) interview = null;
   if (planned && !problem && !unanswered && !stage) return null;
   if (!interview && !lesson && !problem && !unanswered && !due && !stage) {
@@ -25,7 +25,7 @@ function nextUp(problems, questions, lessons, review, stages, interview, planned
     due > 0 && h('div', {},
       h('p', { class: 'label' }, 'Review first'),
       h('a', { class: 'big-link', href: '/review' }, `${due} due today`),
-      h('p', { class: 'muted' }, [review.quickDue && plural(review.quickDue, 'question'), review.drillsDue && plural(review.drillsDue, 'drill')].filter(Boolean).join(' and '))),
+      h('p', { class: 'muted' }, new Intl.ListFormat('en-GB').format([review.quickDue && plural(review.quickDue, 'question'), review.drillsDue && plural(review.drillsDue, 'drill'), review.customDue && plural(review.customDue, 'coding problem')].filter(Boolean)))),
     lesson && h('div', {},
       h('p', { class: 'label' }, lesson.status === 'started' ? 'Continue' : 'Next lesson'),
       h('a', { class: 'big-link', href: `/learn/${lesson.slug}` }, lesson.title),
@@ -61,7 +61,7 @@ export async function dashboard({ navigate }) {
   async function reset() {
     const ok = await confirmDialog({
       title: 'Reset all progress?',
-      text: 'This clears your code, submissions and answers, and starts again from nothing. Your notes, behavioural stories, real interviews and interview date are kept. A backup of the progress file is kept in the data folder.',
+      text: 'This clears your code, submissions and answers, and starts again from nothing. Your notes, behavioural stories, real interviews, interview date and review timers are kept. A backup of the progress file is kept in the data folder.',
       action: 'Reset progress', danger: true,
     });
     if (!ok) return;

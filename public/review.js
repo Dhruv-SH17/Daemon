@@ -1,11 +1,8 @@
 import { check } from './learn.js';
-import { api, capital, h, plural, topicName } from './util.js';
+import { addForm, inDays, timerDialog } from './review-later.js';
+import { api, capital, h, plural, toast, topicName } from './util.js';
 
-const inDays = (due) => {
-  const today = new Date().setHours(0, 0, 0, 0);
-  const n = Math.round((due - today) / 86_400_000);
-  return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`;
-};
+const KIND_NAMES = { problems: 'Problem', drills: 'Drill', debugging: 'Debugging', project: 'Project' };
 
 // Multiple choice questions and lesson checks are answered at different addresses. Both return { last, result, review }.
 async function send(item, answer) {
@@ -28,6 +25,46 @@ export async function reviewPage({ signal }) {
   const el = h('div', { class: 'page practice' });
   let plan;
 
+  async function reload() {
+    try {
+      plan = await api('GET', '/api/review');
+      if (!signal.aborted) home();
+    } catch (e) {
+      toast(e.message);
+    }
+  }
+
+  function customRow(item, due) {
+    const change = async () => {
+      if (await timerDialog({ title: item.title, timer: item, item }) !== undefined) await reload();
+    };
+    const solved = async () => {
+      try {
+        await api('DELETE', `/api/review/custom/${item.id}`, {});
+        toast('Well done. It won\'t come back unless you add it again.');
+        await reload();
+      } catch (e) {
+        toast(e.message);
+      }
+    };
+    // Nothing links to a problem that's still waiting, so that it isn't seen early.
+    const href = due && (item.kind ? `/${item.kind}/${item.slug}?review=1` : item.url);
+    return h('li', {},
+      h('div', { class: 'what' }, href ? h('a', { href, ...(!item.kind && { target: '_blank', rel: 'noopener noreferrer' }) }, item.title) : h('strong', {}, item.title),
+        h('p', {}, `${KIND_NAMES[item.kind] ?? 'From elsewhere'}. ${due ? `Set for ${plural(item.days, 'day')}` : `Comes back ${inDays(item.due)}`}`)),
+      h('div', { class: 'row' },
+        due && !item.kind && h('button', { type: 'button', 'aria-label': `Solved ${item.title}`, onclick: solved }, 'Solved it'),
+        h('button', { type: 'button', class: 'quiet', 'aria-label': `Change the timer for ${item.title}`, onclick: change }, 'Change')));
+  }
+
+  const custom = () => h('section', {}, h('h2', {}, 'Your coding problems'),
+    h('p', {}, 'Pick a problem and how many days to wait. It stays hidden until then, so you find out whether you really learnt it.'),
+    plan.custom.length > 0 && [h('p', { class: 'tally' }, h('strong', {}, plan.customDue), ' due today'),
+      h('ol', { class: 'problem-list custom' }, plan.custom.map((item) => customRow(item, true)))],
+    addForm((added) => { toast(`${added.title} comes back ${inDays(added.due)}.`); reload(); }),
+    plan.waiting.length > 0 && h('details', {}, h('summary', {}, `${plan.waiting.length} waiting`),
+      h('ol', { class: 'problem-list custom' }, plan.waiting.map((item) => customRow(item, false)))));
+
   function home() {
     const quick = plan.quick.length;
     el.replaceChildren(...[
@@ -44,6 +81,7 @@ export async function reviewPage({ signal }) {
               h('div', { class: 'what' }, h('a', { href: `/drills/${d.slug}?review=1` }, d.title), h('p', {}, d.summary)),
               h('span', {}, capital(d.difficulty)), h('span', { class: 'minutes' }, d.estimatedMinutes ? `${d.estimatedMinutes} min` : ''))))]
           : h('p', { class: 'muted' }, 'No drills are due.')),
+      custom(),
       plan.tracked > 0 && h('section', {}, h('h2', {}, 'Next 7 days'), forecast(plan.forecast)),
     ].filter(Boolean));
   }

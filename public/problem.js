@@ -1,6 +1,7 @@
 import { notesTab } from './debugging.js';
 import { createEditor } from './editor.js';
 import { countdown } from './mock.js';
+import { inDays, timerDialog } from './review-later.js';
 import { RESULT_STATUS, resultView } from './results.js';
 import { api, capital, codeBlock, confirmDialog, formatDate, h, markdown, plural, splitter, tabs, toast, topicName } from './util.js';
 
@@ -242,6 +243,19 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
     { id: 'editorial', label: kind === 'drills' ? 'Solution' : 'Editorial', render: editorialTab }]),
   ], { drills: 'Drill', debugging: 'Exercise', project: 'Stage' }[kind] ?? 'Problem');
 
+  // ---------- Reviewing it again after a number of days ----------
+
+  const laterButton = h('button', { type: 'button', class: 'quiet', onclick: reviewLater });
+  function showTimer() { laterButton.textContent = problem.timer ? `Review ${inDays(problem.timer.due)}` : 'Review later'; }
+  showTimer();
+  async function reviewLater() {
+    const timer = await timerDialog({ title: problem.title, timer: problem.timer, item: { kind, slug } });
+    if (timer === undefined) return;
+    problem.timer = timer;
+    showTimer();
+    toast(timer ? `It comes back ${inDays(timer.due)}, under Review.` : 'Timer removed.');
+  }
+
   // ---------- Right: editor and results ----------
 
   const host = h('div', { class: 'editor' });
@@ -274,6 +288,8 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
       const r = await api('POST', `${base}/judge`, { code: editor.text(), mode, ...(mock && { mock: mock.id }), ...(problem.files && load(REFERENCE) && { reference: true }) });
       if (r.submission) {
         problem.submissions.unshift(r.submission);
+        problem.timer = r.timer;
+        showTimer();
         if (!mock) left.setLabel('submissions', submissionsLabel());
         left.refresh('submissions');
       }
@@ -289,6 +305,7 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
         view.querySelector('h2').after(h('p', {}, h('button', { type: 'button', class: 'link', onclick: () => left.open('editorial') }, kind === 'drills' ? 'Compare with the solution' : 'Compare with the editorial'),
           kind === 'drills' && problem.lessons.map((l) => [' or ', h('a', { href: `/learn/${l.slug}` }, 'go back to the lesson')]),
           kind === 'project' && [' or ', h('a', { href: '/project' }, 'go back to the project')]));
+        if (!problem.timer) view.querySelector('h2').after(h('p', {}, h('button', { type: 'button', class: 'link', onclick: reviewLater }, 'Test yourself on this again later')));
       }
     } catch (e) {
       view = h('p', { class: 'message' }, e.message);
@@ -326,7 +343,7 @@ export async function problemPage({ params: [slug], query, signal, navigate, kin
   right.append(
     h('div', { class: 'toolbar' }, mock
       ? h('div', { class: 'stopwatch' }, countdown(mock.deadline, signal, backToMock), h('a', { href: `/mock/${mock.id}` }, 'Back to the interview'))
-      : [stopwatch(id, signal), review && h('a', { href: '/review' }, 'Back to review')], saveLabel,
+      : [stopwatch(id, signal), review && h('a', { href: '/review' }, 'Back to review')], saveLabel, !mock && laterButton,
       h('button', { type: 'button', class: 'quiet', onclick: resetCode }, 'Reset code'), runButton, submitButton),
     banner, host,
     splitter({ container: right, vertical: true, variable: '--editor', key: 'split:results', initial: 62, label: 'Resize the editor and results', min: 25, max: 85 }),
