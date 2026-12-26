@@ -120,7 +120,7 @@ A lesson is done when its checks are right and its drills are solved. The full p
 
 The **Roadmap** puts every lesson in one order for a trading firm interview. The likeliest topics come first, and each lesson comes after the ones it needs. Its six stages are foundations, core interview topics, Linux and performance, trading systems, Python with data and markets, and depth. Each stage says how long it takes, and which drills and problems to do first if time is short.
 
-The mock interviews are on the Roadmap too, each at the point where you've covered most of what it asks. You can start one early, but the site checks that you mean to. A link at the top shows the lessons by topic instead.
+The mock interviews are on the Roadmap too, each at the point where you've covered most of what it asks. You can start one early, but the site checks that you mean to. So are the puzzles, each after the lessons that teach what it needs. A link at the top shows the lessons by topic instead.
 
 | Track | Lessons | Checks | Drills | About |
 |---|---|---|---|---|

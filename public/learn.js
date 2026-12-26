@@ -10,10 +10,10 @@ const CHECK_MINUTES = 2.5; // as in lib/overview.js
 const study = (lessons, drills) => lessons.reduce((sum, l) => sum + (l.minutes ?? 10) + l.checkCount * CHECK_MINUTES, 0) + time(drills);
 
 const interviewRow = (i, navigate) => h('li', { class: 'interview' },
-  h('span', { class: `state state-${i.done ? 'done' : 'new'}` }, i.done ? 'Taken' : 'Interview'),
+  h('span', { class: `state state-${i.done ? 'done' : 'new'}` }, i.done ? readiness(i) : i.type === 'puzzle' ? 'Puzzle' : 'Interview'),
   h('div', { class: 'what' }, h('strong', {}, i.title), h('p', {}, i.summary)),
   h('span', { class: i.done || i.left ? '' : 'good' }, i.done ? '' : readiness(i)),
-  i.type === 'stories' ? h('a', { class: 'button', href: '/mock/stories' }, 'Open')
+  i.type === 'stories' || i.type === 'puzzle' ? h('a', { class: 'button', href: i.type === 'puzzle' ? `/puzzles#${i.id}` : '/mock/stories', 'aria-label': `Open: ${i.title}` }, 'Open')
     : h('button', { type: 'button', onclick: () => startInterview(i, i, navigate), 'aria-label': `Start: ${i.title}` }, 'Start'));
 
 export async function learnHome({ navigate }) {
@@ -37,7 +37,8 @@ export async function learnHome({ navigate }) {
       s.first.problems.length > 0 && h('p', {}, h('strong', {}, 'Problems: '), links('problems', s.first.problems))),
     list(s.lessons, interviews));
   const next = all.find((l) => l.status !== 'done');
-  const ready = interviews.find((i) => !i.left && !i.done);
+  const readyFor = (puzzle) => interviews.find((i) => (i.type === 'puzzle') === puzzle && !i.left && !i.done);
+  const ready = readyFor(false), puzzle = readyFor(true);
   const heading = h('div', { class: 'title-row' }, h('h1', {}, 'Roadmap'));
   const page = h('div', { class: 'page' },
     heading,
@@ -47,9 +48,10 @@ export async function learnHome({ navigate }) {
       : h('p', { class: 'muted' }, 'There are no lessons yet.'),
     next && h('p', {}, h('a', { class: 'button primary', href: `/learn/${next.slug}` }, `${next.status === 'started' ? 'Continue' : 'Start'}: ${next.title}`)),
     ready && h('p', { class: 'good' }, `You're ready for an interview: ${ready.title}.`),
+    puzzle && h('p', { class: 'good' }, "You're ready for a puzzle: ", h('a', { href: `/puzzles#${puzzle.id}` }, puzzle.title), '.'),
     h('p', {}, byTopic
       ? ['Lessons by topic. ', h('a', { href: '/roadmap' }, 'Show them in roadmap order')]
-      : ['In order for a trading firm interview: the likeliest topics first, and each lesson after the ones it needs. Interviews come once you\'ve covered most of what they ask, so expect a few surprises. ', h('a', { href: '/roadmap?order=topic' }, 'Show them by topic')]),
+      : ['In order for a trading firm interview: the likeliest topics first, and each lesson after the ones it needs. Interviews come once you\'ve covered most of what they ask, so expect a few surprises. Puzzles come once you\'ve covered what they need. ', h('a', { href: '/roadmap?order=topic' }, 'Show them by topic')]),
     byTopic ? tracks.map((t) => h('section', { class: 'track', id: t.id }, h('h2', {}, t.title), h('p', {}, t.summary), list(t.lessons))) : stages.map(stage),
     issueList(issues));
   // The router scrolls to the top first, so go to a linked track afterwards.
@@ -156,7 +158,7 @@ export async function lessonPage({ params: [slug], navigate, signal }) {
     lesson.checks.length > 0 && h('section', {}, h('h2', {}, 'Check yourself'), h('ol', { class: 'checks' }, lesson.checks.map((c, i) => check(c, i + 1, { send: (value) => answer(c, value) })))),
     lesson.drills.length > 0 && h('section', {}, h('h2', {}, 'Drills'), itemList('drills', lesson.drills)),
     lesson.problems.length > 0 && h('section', {}, h('h2', {}, 'Full problems that use this'), itemList('problems', lesson.problems)),
-    lesson.interviews.length > 0 && h('section', {}, h('h2', {}, 'Next on the roadmap: an interview'), h('ol', { class: 'problem-list lessons' }, lesson.interviews.map((i) => interviewRow(i, navigate)))),
+    lesson.interviews.length > 0 && h('section', {}, h('h2', {}, `Next on the roadmap: ${new Intl.ListFormat('en-GB').format([...new Set(lesson.interviews.map((i) => (i.type === 'puzzle' ? 'a puzzle' : 'an interview')))])}`), h('ol', { class: 'problem-list lessons' }, lesson.interviews.map((i) => interviewRow(i, navigate)))),
     h('nav', { class: 'lesson-nav', 'aria-label': 'Lessons' },
       lesson.previous && h('a', { href: `/learn/${lesson.previous.slug}` }, `Previous: ${lesson.previous.title}`),
       lesson.next && h('a', { href: `/learn/${lesson.next.slug}` }, `Next: ${lesson.next.title}`)));

@@ -386,7 +386,7 @@ const interviews = createInterviews({ dir: path.join(ROOT, 'interviews'), store,
 const puzzles = createInterviews({ dir: path.join(ROOT, 'puzzles'), store, fail, puzzle: true });
 const stories = createStories({ file: path.join(ROOT, 'behavioural', 'questions.json'), store, fail });
 const realInterviews = createRealInterviews({ content, store, fail });
-const roadmapInterviews = (learn) => interviewPlaces(learn, { mocks, interviews, store });
+const roadmapInterviews = (learn) => interviewPlaces(learn, { mocks, interviews, puzzles, store });
 
 async function planView() {
   const lists = [content.lessons(), content.drills(), content.problems(), content.exercises(), content.stages(), content.questions()];

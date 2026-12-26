@@ -1,6 +1,6 @@
 import { api, h, plural, toast } from './util.js';
 
-const TYPES = { lesson: 'Lesson', again: 'Read again', questions: 'Questions', drill: 'Drill', problem: 'Problem', debugging: 'Debugging', project: 'Project', interview: 'Interview' };
+const TYPES = { lesson: 'Lesson', again: 'Read again', questions: 'Questions', drill: 'Drill', problem: 'Problem', debugging: 'Debugging', project: 'Project', puzzle: 'Puzzle', interview: 'Interview' };
 const day = (at) => new Date(at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 const local = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const time = (minutes) => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`);
