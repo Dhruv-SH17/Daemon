@@ -1,0 +1,29 @@
+{
+  "title": "The slow one",
+  "minutes": 15,
+  "ask": "Which push is the slow one, and why did it have to do so much? What does your new version do instead?",
+  "points": [
+    "An average says nothing about the worst call. With a million elements, one push in the old version moves a million.",
+    "A different growth factor only changes how often it happens. The cause is that all the elements must be in one block.",
+    "Leave the old elements where they are. Get a new block for the new ones only, as large as everything so far, and keep a short list of blocks.",
+    "With blocks of 1, 2, 4, 8 and so on, the block and the place in it come straight from the bits of i + 1, so indexing is still O(1).",
+    "The other good answer is to keep both blocks for a while, and carry a few elements over on each push. You can say why two each time is enough.",
+    "You mention what isn't counted: the time to allocate a big block, and that neighbours by index may no longer be neighbours in memory."
+  ],
+  "hints": [
+    "The user doesn't care about the average. Which single call hurts, and what is it doing for all that time?",
+    "Why do the old elements have to move at all? What would you lose if they stayed where they were?",
+    "Suppose that each new block holds only new elements. If the blocks have 1, 2, 4 and 8 places, which indexes does each one hold?",
+    "Write i + 1 in binary. What does the position of its top bit tell you, and what do the other bits tell you?"
+  ],
+  "lessons": ["containers-from-scratch", "backtracking-and-bits"],
+  "clarify": [
+    { "q": "How long is too long?", "a": "I'll count, not time it. No `push_back` may move more than 8 elements, however many are in the array. Moving the new element into its place counts." },
+    { "q": "Does allocating a big block count?", "a": "No. Only moves of T count. Asking for raw memory doesn't touch the elements, so allocate as much as you like for now. I'd still like to hear what you think it costs." },
+    { "q": "What about copying things that aren't elements, such as pointers?", "a": "I won't count it, but tell me about it if there's a lot." },
+    { "q": "What about indexing?", "a": "Still constant time: the work mustn't grow with the number of elements. A few steps more than before are fine." },
+    { "q": "Do the elements have to be side by side in memory?", "a": "Nobody relies on it. They use `operator[]` and nothing else, and don't keep pointers or references across a `push_back`." },
+    { "q": "Has anything else changed?", "a": "No. T can still only be moved and destroyed, every object is destroyed once, and the elements can't live in a standard container, whether as T or wrapped, as in `std::vector<std::optional<T>>`. A `std::deque` of anything is out too." }
+  ],
+  "forbidden": [{"pattern": "\\bdeque\\b|\\b(vector|list|forward_list|map)\\s*<\\s*([^;<>]*,\\s*)?(std\\s*::\\s*)?(T|optional\\s*<\\s*T\\s*>)\\s*[,>]|\\bunordered_map\\s*<\\s*[^;<>]*,\\s*(std\\s*::\\s*)?(T|optional\\s*<\\s*T\\s*>)\\s*[,>]", "message": "Don't keep the elements in a standard container, wrapped or not. Writing one is the exercise."}]
+}

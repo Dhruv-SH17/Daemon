@@ -1,0 +1,29 @@
+{
+  "title": "Giving it back",
+  "minutes": 20,
+  "ask": "You're given an address and nothing else. What do you need to know to take the block back, and where will that come from? What will the buffer look like after a lot of use?",
+  "points": [
+    "The size has to be written down somewhere, and there's no memory apart from the buffer. The natural place is just before the address you return.",
+    "Once every block starts with its length, you can step from each one to the next, so the buffer is a list of blocks with no pointers in it.",
+    "A free block that's too big is split. Free neighbours are joined, in both directions, or the buffer slowly turns into crumbs.",
+    "Joining can happen on release, which needs a way to find the block before, or during the walk in `allocate`, which doesn't.",
+    "`allocate` costs O(blocks), which is fine for 4,096 bytes. You say what you'd do for a large heap: lists of free blocks by size, and the length stored at both ends."
+  ],
+  "hints": [
+    "`release` gets an address and no size. Who knew the size, and where could they have left a note that `release` can find from the address alone?",
+    "If every block, free or not, starts with its length, how do you get from the first block to the second?",
+    "Release three neighbours in the order first, third, second. When are they one block again? Check that your code gets there from every order.",
+    "While looking for space, you walk past every block anyway. If the one you're on is free and so is the next, make them one before you ask whether it's big enough."
+  ],
+  "lessons": ["allocators", "containers-from-scratch"],
+  "clarify": [
+    { "q": "What can `release` be given?", "a": "An address that came from `allocate` and hasn't been released since, or `nullptr`, which does nothing. Never anything else, so you don't have to detect mistakes." },
+    { "q": "Can blocks be released in any order?", "a": "Yes, any order at all. Blocks that are still held must stay where they are, with their contents untouched." },
+    { "q": "What must still fit after some have been released?", "a": "Once everything has been released, a request for 4,000 bytes works again. And if everything between two held blocks has been released, that gap is one piece of space. If the gap is at least `size + 96` bytes, measured from the last byte asked for in one block to the first byte of the other, then a request for `size` must succeed." },
+    { "q": "Why 96?", "a": "Each block may still cost up to 48 bytes on top of its size. The new block can use 48, and its neighbours may be using some of the gap for theirs." },
+    { "q": "Can I keep a table of sizes?", "a": "Same limits as before. 4,096 bytes for everything, 128 more in the object, no heap and no globals." },
+    { "q": "How fast must it be?", "a": "It's a tiny buffer. Looking at every block on each call is fine." },
+    { "q": "Which free space should a request get, if several are big enough?", "a": "Your choice." },
+    { "q": "Has anything else changed?", "a": "No. Addresses are multiples of 16 wherever the object is, a request that can't be met returns `nullptr` and changes nothing, however large it is, and nobody asks for 0 bytes. While nothing has been released, it holds as much as before." }
+  ]
+}

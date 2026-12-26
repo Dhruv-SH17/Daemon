@@ -1,0 +1,31 @@
+{
+  "title": "Not that much room",
+  "minutes": 25,
+  "ask": "In your design so far, how much of the memory isn't elements at the worst moment, and what is it? What will you change, and how much will be left over then? Work this out before you ask me for the exact limit.",
+  "points": [
+    "Doubling can leave half of the memory empty, whether it's in one block or many. So the last block has to be small compared with n.",
+    "Small blocks mean many blocks, and the list of blocks takes memory too. Blocks of a fixed size waste too much on the list once n is large.",
+    "With blocks of size b, the empty room is up to b and the list has n / b entries. The two balance when b is about √n, and both are then about √n.",
+    "But n keeps changing, so the block size has to grow with it, slowly: 1, 2, 3, 4 and so on. After k blocks there are about k²/2 elements, so both the last block and the list are about √(2n).",
+    "Indexing is still O(1): the block comes from a square root, corrected for rounding, or from bits if the sizes are powers of two.",
+    "The list of pointers still doubles now and then. That copies about √n pointers and no elements. You say so, and what you'd do if it mattered."
+  ],
+  "hints": [
+    "In your current version, when is the most memory empty, and how much is it? Which block is to blame?",
+    "Try blocks that all hold 100. What's wasted with 5 elements? What's wasted with 100 million, if you count the list of blocks?",
+    "If blocks hold b elements, the room you could waste is b, and the list has n / b entries. Which b makes the larger of the two as small as possible? What should happen to b as n grows?",
+    "Let the first block hold 1 element, the next 2, then 3, then 4. How many elements are there before block k? Turn that round to find the block from the index: 1 + 2 + ... + k = k(k + 1) / 2, and solving k² + k = 2i gives k = (√(8i + 1) - 1) / 2. Check it for rounding."
+  ],
+  "lessons": ["containers-from-scratch", "complexity-and-hashing"],
+  "clarify": [
+    { "q": "How much memory may I use?", "a": "With n elements in the array, everything you've allocated may come to at most the size of n + 10√n + 32 elements. For a million elements, that's room for about 10,000 more. The new element counts in n." },
+    { "q": "What counts as allocated?", "a": "Every byte you get from `operator new` and haven't given back, whatever it's for: elements, lists of blocks, anything. It's checked at every moment, so also in the middle of a `push_back`, when you might briefly have two copies of something." },
+    { "q": "And the array object itself?", "a": "Not counted, but keep it under 1,024 bytes." },
+    { "q": "Which ways of getting memory can I use?", "a": "Anything that ends up in `operator new`: `new`, `std::allocator`, `std::make_unique`, or a standard container of something other than T. Not `malloc` or `mmap`, because I couldn't count those." },
+    { "q": "How big is an element?", "a": "For the memory limit, 16 bytes. A pointer is 8. Smaller elements must work, but I won't measure them." },
+    { "q": "Is there anything I can be slower at?", "a": "No. A `push_back` still moves 8 elements at most. Indexing is still constant time, and this time I'll time it, with four million elements. One read must be at least 3 times as fast as a plain loop of about 2,000 steps, so there's plenty of slack." },
+    { "q": "Is it still all right to copy pointers, now and then?", "a": "Yes, I don't count it. Tell me how many it could be, though." },
+    { "q": "Has anything else changed?", "a": "No. T can still only be moved and destroyed, and elements can't live in a standard container, whether as T or wrapped, as in `std::vector<std::optional<T>>`. A `std::deque` of anything is out too. The array never shrinks." }
+  ],
+  "forbidden": [{"pattern": "\\bdeque\\b|\\b(vector|list|forward_list|map)\\s*<\\s*([^;<>]*,\\s*)?(std\\s*::\\s*)?(T|optional\\s*<\\s*T\\s*>)\\s*[,>]|\\bunordered_map\\s*<\\s*[^;<>]*,\\s*(std\\s*::\\s*)?(T|optional\\s*<\\s*T\\s*>)\\s*[,>]", "message": "Don't keep the elements in a standard container, wrapped or not. Writing one is the exercise."}]
+}

@@ -6,6 +6,7 @@ import { interviewPage } from './interview.js';
 import { mockHome, mockPage } from './mock.js';
 import { problemList } from './problems.js';
 import { problemPage } from './problem.js';
+import { puzzleHome, puzzlePage } from './puzzles.js';
 import { projectHome } from './project.js';
 import { reviewPage } from './review.js';
 import { setUpSearch } from './search.js';
@@ -21,6 +22,8 @@ const PAGES = [
   [/^\/drills\/([^/]+)$/, (page) => problemPage({ ...page, kind: 'drills' })],
   [/^\/problems$/, problemList],
   [/^\/problems\/([^/]+)$/, problemPage],
+  [/^\/puzzles$/, puzzleHome],
+  [/^\/puzzles\/(\d+)$/, puzzlePage],
   [/^\/debugging$/, debuggingHome],
   [/^\/debugging\/([^/]+)$/, (page) => problemPage({ ...page, kind: 'debugging' })],
   [/^\/project$/, projectHome],

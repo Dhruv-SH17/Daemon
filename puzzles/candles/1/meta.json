@@ -1,0 +1,24 @@
+{
+  "title": "A small table",
+  "minutes": 10,
+  "ask": "What will you store for each candle, and what does one `tick` cost? Is that good enough here?",
+  "points": [
+    "The simplest thing that works: a `vector` of candles in the order they were lit, each with the seconds it has left.",
+    "`tick` takes one second off each candle and removes those that reach zero. That's O(n), and so is the check for an id that's already burning.",
+    "With a few dozen candles, O(n) is the right choice, and you say so.",
+    "You ask what's unclear before coding: can an id be used twice, and in what order should candles come back if several go out together?"
+  ],
+  "clarify": [
+    { "q": "If several candles go out in the same second, what order do you want them in?", "a": "The order they were lit in." },
+    { "q": "When exactly does a candle go out?", "a": "A candle lit with `seconds` of 3 is returned by the third `tick` after it was lit. By then it no longer counts in `burning()`." },
+    { "q": "What does `light` return, and can I use an id twice?", "a": "If a candle with that id is burning, `light` returns `false` and changes nothing. Otherwise it returns `true`. Once a candle has gone out, its id can be used again, and that counts as a new candle lit just now." },
+    { "q": "Can `seconds` be zero or negative?", "a": "No. It's always 1 or more, and you don't have to check." },
+    { "q": "What if nothing goes out, or nothing is burning?", "a": "Return an empty list. Time passes all the same." }
+  ],
+  "hints": [
+    "What's the least you need to remember about each candle so that you can answer the next `tick`?",
+    "Keep the candles in the order they were lit. Then the order of the answer comes for free, as long as removing one doesn't shuffle the others.",
+    "Take a second off every candle in one loop, and note the id of each one that reaches zero. Then `std::erase_if` can remove those with nothing left."
+  ],
+  "lessons": ["complexity-and-hashing", "interview-technique"]
+}

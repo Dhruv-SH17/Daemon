@@ -1,0 +1,26 @@
+{
+  "title": "The limit tells you nothing",
+  "minutes": 12,
+  "ask": "How many tries do you need for an answer of n? What do you spend them on?",
+  "points": [
+    "Starting in the middle of the range is only sensible if every answer is equally likely. Here, most of the range is nonsense.",
+    "Doubling the load finds the right size in about log2(n) tries. Then the answer is between the last load that was fine and the first that broke.",
+    "Searching that gap takes about log2(n) more, so it's about 2 log2(n) in all, whatever `max_load` is.",
+    "The last step up may have to be cut short at `max_load`, and that load has to be tried before you say that nothing breaks."
+  ],
+  "hints": [
+    "What was your first try in the last part, and what made that number a good guess?",
+    "Before you can halve a range, you need one. How could you find a load that breaks, without going much too far?",
+    "Adding a fixed amount each time is too slow for a big answer. What grows quickly, but never overshoots by much compared with the answer?",
+    "Double until it breaks. The answer is then above the last load that was fine, so use that as well."
+  ],
+  "lessons": ["binary-search", "complexity-and-hashing"],
+  "clarify": [
+    { "q": "How many tries do I get now?", "a": "Twice the number of binary digits in the answer, plus 10. If it breaks at 1,000, that's 30 tries, because 1,000 has 10 binary digits. If it breaks at 1, that's 12." },
+    { "q": "And if it never breaks?", "a": "Return `std::nullopt`, as before. For the number of tries, count as if the answer were `max_load`." },
+    { "q": "May I still not go past `max_load`?", "a": "That's right. Try only loads from 1 to `max_load`. It needn't be a round number, and the system may break only at `max_load` itself." },
+    { "q": "How big can it be?", "a": "It's often 2^62, but any value from 1 to 2^62 is possible." },
+    { "q": "Does the system behave as it did before?", "a": "Yes. It's fine up to some load, breaks from there on, and gives the same answer every time." },
+    { "q": "Is a try at a high load any worse than one at a low load?", "a": "Not for this. Just count the tries." }
+  ]
+}

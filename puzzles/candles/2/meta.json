@@ -1,0 +1,28 @@
+{
+  "title": "A cathedral",
+  "minutes": 15,
+  "ask": "What makes your first answer slow here? What will you store for each candle now, and what do `light` and a quiet `advance` cost?",
+  "points": [
+    "There are two separate problems: stepping one second at a time, and touching every candle on every visit. Subtracting `seconds` in one go fixes only the first.",
+    "The seconds left change all the time, for every candle. The moment when a candle goes out never changes, so store that.",
+    "Keep one clock. Lighting a candle stores `now + seconds`, and `advance` only moves the clock.",
+    "Only the candle that goes out first matters, so keep them in a heap or a sorted container, ordered by that moment.",
+    "Two candles can go out at the same moment, so each needs a number for the order it was lit in.",
+    "`light` is O(log n), and `advance` is O(1) when nothing goes out, or O(k log n) when k candles do."
+  ],
+  "clarify": [
+    { "q": "What order should `advance` return the candles in?", "a": "By when they went out, earliest first. If two went out at the same moment, the one that was lit first comes first." },
+    { "q": "Does a candle that goes out exactly at the end of the time count?", "a": "Yes. A candle lit with 5 seconds is returned by an `advance(5)`, as it would have been by the fifth `tick`." },
+    { "q": "How big do the numbers get?", "a": "One `advance`, or one candle, can be up to a trillion (10^12) seconds. All the time that ever passes, added to the longest candle, stays under 10^18, so everything fits in a `std::int64_t`." },
+    { "q": "Can `seconds` be zero?", "a": "In `advance`, yes: no time passes, and the answer is an empty list. It's never negative. In `light` it's still 1 or more." },
+    { "q": "How quick is quick?", "a": "With 200,000 candles burning, both lighting one candle and a visit where nothing has gone out must be at least 5 times faster than one look at every candle. The time to return the candles that did go out is on top of that." },
+    { "q": "Has anything else changed?", "a": "No. `light` still returns `false` for an id that's burning, and an id can be used again once `advance` has returned it." }
+  ],
+  "hints": [
+    "You keep the seconds left for each candle. How many of those numbers change when one second passes? Does anything about a candle not change?",
+    "You light a candle at noon that burns for an hour. What would you write on a label so that you never had to update it?",
+    "Keep one clock for the whole building, and write on each candle what the clock will say when it goes out.",
+    "On a visit, which candle do you need to look at first? If that one is still burning, what do you know about the rest?"
+  ],
+  "lessons": ["heaps-and-intervals", "complexity-and-hashing"]
+}

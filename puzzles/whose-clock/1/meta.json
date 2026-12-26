@@ -1,0 +1,48 @@
+{
+  "title": "Two machines",
+  "minutes": 10,
+  "ask": "What can this log prove about the two clocks, and what can it never tell you?",
+  "points": [
+    "You can't compare the two timestamps directly. Their difference mixes two unknowns: how far apart the clocks are, and how long the message took.",
+    "The one thing you know is that the message didn't arrive before it was sent. So the receiver's clock is ahead by at most `received - sent`.",
+    "A message the other way gives the opposite limit. Together they make a range, and no amount of data from this log gives more than that.",
+    "The quickest message each way sets the limit, so keep the smallest difference in each direction.",
+    "With nothing in one direction, that side has no limit. If the lowest is above the highest, the log can't be true.",
+    "You ask whether a message can take no time, since that decides between `<` and `<=`."
+  ],
+  "hints": [
+    "A message was sent at 100 and received at 130. Did it take 30? What else could explain those numbers?",
+    "Suppose it took no time at all. How far ahead is the receiver's clock? And if it took longer than that?",
+    "Each message gives a limit on one side: the receiver is ahead by at most `received - sent`. Which message in each direction gives the tightest limit?"
+  ],
+  "lessons": [
+    "network-hardware-and-time-sync",
+    "expected-and-error-handling"
+  ],
+  "clarify": [
+    {
+      "q": "What do we know about the clocks?",
+      "a": "They all run at exactly the same speed. Each is off from the real time by a fixed amount that we don't know. It may be ahead or behind, and it never changes."
+    },
+    {
+      "q": "How long does a message take?",
+      "a": "We don't know, and it differs from message to message. It's never less than zero, but zero is allowed: a message can arrive at the very moment it was sent."
+    },
+    {
+      "q": "What exactly does `gap(a, b)` return?",
+      "a": "How far b's clock is ahead of a's, as the tightest range the log allows. If b's clock shows 150 when a's shows 100, the gap is 50. It's negative if b is behind. Both ends of the range are included. `gap(a, a)` is 0 to 0."
+    },
+    {
+      "q": "What if there aren't enough messages to give a limit?",
+      "a": "Leave that side of the `Range` empty. With no messages at all, both sides are empty."
+    },
+    {
+      "q": "What if the log can't be true, whatever the clocks were?",
+      "a": "Return `std::nullopt` from every call to `gap`, including `gap(a, a)`. That isn't the same as a `Range` with two empty sides, which means \"it could be anything\"."
+    },
+    {
+      "q": "What are the numbers like?",
+      "a": "Nanoseconds since midnight on that machine's clock, from 0 to 86,400,000,000,000. Machines are numbered 0 and 1. Messages are in no particular order, and nobody sends a message to themselves. No need to check for bad input."
+    }
+  ]
+}

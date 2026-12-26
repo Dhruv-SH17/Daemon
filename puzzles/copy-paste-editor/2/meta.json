@@ -1,0 +1,28 @@
+{
+  "title": "Copy, paste, copy, paste",
+  "minutes": 15,
+  "ask": "You can't have the document. What do you have, and what's the least you need to work out to answer one read?",
+  "points": [
+    "The edits are the document. They take little memory, so keep them, and never build the text.",
+    "You only need one character, so ask where that one came from, not what the whole text looks like.",
+    "Go backwards from the last edit. Position `k` after an edit either was put there by that edit, or was somewhere before it, and you can work out where.",
+    "For an edit that put `length` characters at `to`: before `to`, nothing moved. From `to + length` on, subtract `length`. In between, the character is new: for typed text you're done, and for a copy it was at `from + (k - to)` before the edit.",
+    "Reading costs O(edits), and memory is O(edits + text typed). Neither depends on the length of the document.",
+    "A list of pieces isn't enough: copying the document copies the list, so it doubles as well."
+  ],
+  "clarify": [
+    { "q": "How long can the document get?", "a": "Never more than 2 x 10^18 characters, so every position fits in a `std::int64_t`. That's a promise about the edits you'll get, so you don't have to check for it." },
+    { "q": "How many edits are there, and how much text is typed?", "a": "Up to 5,000 edits, with no more than 100,000 typed characters in total." },
+    { "q": "How much memory can I use?", "a": "It can grow with the number of edits and the amount of typed text, but not with the length of the document. The tests stop you at 256 MB in use." },
+    { "q": "How quick does `at` have to be?", "a": "It can take time that grows with the number of edits. The tests call it 2,000 times on a document with 5,000 edits. `size` is called just as often as `at`." },
+    { "q": "Do reads and edits come mixed together?", "a": "Yes, in any order." },
+    { "q": "Have the rules changed?", "a": "No. Everything you were told before still holds: positions are as they were before the edit, a copy is read before it's pasted, edits that don't fit return `false` and change nothing, and `at` returns `std::nullopt` where there's no character." }
+  ],
+  "hints": [
+    "Your code builds a whole document to answer a question about one character. What's the least you need to know to answer it?",
+    "Every character was typed once. Everything since has only moved it or copied it. Suppose you know which position you want after the last edit. Where was that character just before the edit?",
+    "Look at one edit that puts 3 characters at position 10. Where did the characters now at positions 9, 11 and 13 come from?",
+    "Keep the list of edits, and go through it from last to first, changing `k` at each one. Stop when you reach the text that was typed."
+  ],
+  "lessons": ["complexity-and-hashing"]
+}

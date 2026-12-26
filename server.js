@@ -114,7 +114,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
-const PAGES = [/^\/$/, /^\/roadmap$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/debugging$/, /^\/debugging\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/, /^\/mock\/stories$/, /^\/mock\/changing\/\d+$/, /^\/interviews$/];
+const PAGES = [/^\/$/, /^\/roadmap$/, /^\/learn$/, /^\/learn\/[^/]+$/, /^\/drills\/[^/]+$/, /^\/problems$/, /^\/problems\/[^/]+$/, /^\/debugging$/, /^\/debugging\/[^/]+$/, /^\/project$/, /^\/project\/[^/]+$/, /^\/questions$/, /^\/questions\/practise$/, /^\/wrong$/, /^\/review$/, /^\/mock$/, /^\/mock\/\d+$/, /^\/mock\/stories$/, /^\/mock\/changing\/\d+$/, /^\/interviews$/, /^\/puzzles$/, /^\/puzzles\/\d+$/];
 
 function publicFiles() {
   return new Map(fs.readdirSync(PUBLIC, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
@@ -272,8 +272,8 @@ async function handleJudge(req, res, kind, problem) {
   });
 }
 
-// The same for the current round of an interview with follow-ups.
-async function handleInterviewJudge(req, res, id) {
+// The same for the current round of an interview with follow-ups, or of a puzzle.
+async function handleInterviewJudge(req, res, interviews, id) {
   const { code, mode, sentAt } = await readSubmission(req, res);
   const { round, problemDir, tests } = await interviews.judging(id);
   await judgeAndReply(res, {
@@ -282,10 +282,17 @@ async function handleInterviewJudge(req, res, id) {
     save: (result) => {
       if (mode !== 'submit') return;
       const passed = result.tests.filter((t) => t.status === 'pass').length;
-      result.counted = store.update((data) => interviews.record(data, id, round, { at: sentAt, code, status: result.status, passed, total: result.tests.length }));
+      result.counted = store.update((data) => interviews.record(data, id, round, { at: sentAt, code, status: result.status, passed, total: result.tests.length, failing: failingTests(result) }));
     },
   });
 }
+
+// What Claude needs in order to ask about a submission that failed.
+const failingTests = (r) => [
+  ...(r.messages ?? []).map((m) => ({ name: 'Not allowed', message: String(m).slice(0, 500) })),
+  ...(r.compiler && r.status !== 'accepted' ? [{ name: 'The compiler', message: r.compiler.slice(0, 2000) }] : []),
+  ...r.tests.filter((t) => !['pass', 'skipped'].includes(t.status)).slice(0, 10).map((t) => ({ name: t.name, message: `${t.status}: ${t.message ?? ''}`.slice(0, 500) })),
+];
 
 // Runs `job` when the judge is free, passes the result to `save`, which may add to it, and sends it.
 async function judgeAndReply(res, { job, tests, save }) {
@@ -376,6 +383,7 @@ const fail = (status, message) => { throw new HttpError(status, message); };
 const { checkAnswer, parseAnswer, isCorrect } = createAnswers(fail);
 const mocks = createMocks({ content, store, views: { answer: checkAnswer, parseAnswer, isCorrect }, fail });
 const interviews = createInterviews({ dir: path.join(ROOT, 'interviews'), store, fail });
+const puzzles = createInterviews({ dir: path.join(ROOT, 'puzzles'), store, fail, puzzle: true });
 const stories = createStories({ file: path.join(ROOT, 'behavioural', 'questions.json'), store, fail });
 const realInterviews = createRealInterviews({ content, store, fail });
 const roadmapInterviews = (learn) => interviewPlaces(learn, { mocks, interviews, store });
@@ -388,6 +396,20 @@ async function planView() {
   if (!data.plan) return { plan: null };
   const [drills, problems, exercises, stages, questions] = rest.map((x) => x.list);
   return { plan: studyPlan({ learn, places, drills, problems, exercises, stages, questions, data }) };
+}
+
+// What to know before a puzzle, with the user's progress in the lessons that teach it.
+function knowView(know, learn) {
+  const lessons = new Map(allLessons(learn).map((l) => [l.slug, l])), data = store.read();
+  return know.map((k) => ({ ...k, lessons: k.lessons.filter((s) => lessons.has(s)).map((slug) => ({ slug, title: lessons.get(slug).title, status: lessonProgress(lessons.get(slug), data).status })) }));
+}
+
+// One attempt at an interview that changes, or at a puzzle, with the titles of the lessons it mentions.
+async function interviewView(from, id) {
+  const [view, learn] = await Promise.all([from.get(id), content.lessons()]);
+  const titles = new Map(allLessons(learn).map((l) => [l.slug, l.title]));
+  for (const r of view.rounds) if (r.lessons) r.lessons = r.lessons.filter((slug) => titles.has(slug)).map((slug) => ({ slug, title: titles.get(slug) }));
+  return { ...view, ...(view.know && { know: knowView(view.know, learn) }) };
 }
 
 // Keys are "METHOD /path", where ":x" matches one path segment.
@@ -461,7 +483,7 @@ const routes = {
     const [learn, ...rest] = await Promise.all([content.lessons(), content.drills(), content.problems(), content.exercises(), content.stages()]);
     const [drills, problems, exercises, stages] = rest.map((x) => x.list);
     const data = store.read();
-    return { results: search(q, { lessons: allLessons(learn), drills, problems, exercises, stages, interviews: await roadmapInterviews(learn), notes: data.notes, realInterviews: data.realInterviews }) };
+    return { results: search(q, { lessons: allLessons(learn), drills, problems, exercises, stages, interviews: await roadmapInterviews(learn), puzzles: (await puzzles.list()).interviews, notes: data.notes, realInterviews: data.realInterviews }) };
   },
   'POST /api/checks/:id/answer': async ({ id }, { answer }) => {
     const lesson = allLessons(await content.lessons()).find((l) => l.checks.some((x) => x.id === id));
@@ -547,16 +569,25 @@ const routes = {
   'POST /api/mocks/:id/finish': ({ id }) => mocks.finish(id),
   'GET /api/interviews': () => interviews.list(),
   'POST /api/interviews': (_, { slug }) => interviews.start(slug),
-  'GET /api/interviews/:id': async ({ id }) => {
-    const [view, { tracks }] = await Promise.all([interviews.get(id), content.lessons()]);
-    const titles = new Map(allLessons({ tracks }).map((l) => [l.slug, l.title]));
-    for (const r of view.rounds) if (r.lessons) r.lessons = r.lessons.filter((slug) => titles.has(slug)).map((slug) => ({ slug, title: titles.get(slug) }));
-    return view;
-  },
+  'GET /api/interviews/:id': ({ id }) => interviewView(interviews, id),
   'POST /api/interviews/:id/answer': ({ id }, body) => interviews.answer(id, body),
   'POST /api/interviews/:id/hint': ({ id }) => interviews.hint(id),
   'POST /api/interviews/:id/next': ({ id }, body) => interviews.next(id, body),
   'POST /api/interviews/:id/finish': ({ id }) => interviews.finish(id),
+  'GET /api/puzzles': async () => {
+    const [view, learn] = await Promise.all([puzzles.list(), content.lessons()]);
+    return { ...view, interviews: view.interviews.map((p) => ({ ...p, know: knowView(p.know, learn) })) };
+  },
+  'POST /api/puzzles': (_, { slug, timed, claude }) => puzzles.start(slug, { timed, claude }),
+  'GET /api/puzzles/:id': ({ id }) => interviewView(puzzles, id),
+  'POST /api/puzzles/:id/answer': ({ id }, body) => puzzles.answer(id, body),
+  'POST /api/puzzles/:id/hint': ({ id }) => puzzles.hint(id),
+  'POST /api/puzzles/:id/clarify': ({ id }) => puzzles.clarify(id),
+  'POST /api/puzzles/:id/prompt': ({ id }, body) => puzzles.prompt(id, body),
+  'PUT /api/puzzles/:id/draft': ({ id }, { round, code }) => puzzles.draft(id, { round, code: checkCode(code) }),
+  'POST /api/puzzles/:id/results': ({ id }, body) => puzzles.results(id, body),
+  'POST /api/puzzles/:id/next': ({ id }, body) => puzzles.next(id, body),
+  'POST /api/puzzles/:id/finish': ({ id }) => puzzles.finish(id),
   'GET /api/stories': () => stories.list(),
   'POST /api/stories': (_, body) => stories.create(body),
   'POST /api/stories/practice': (_, body) => stories.practise(body),
@@ -643,11 +674,13 @@ async function handle(req, res) {
   if (judge && req.method === 'POST') return handleJudge(req, res, judge.kind, await findProblem(judge.kind, judge.slug));
 
   const interview = matchRoute(['', 'api', 'interviews', ':id', 'judge'], url);
-  if (interview && req.method === 'POST') return handleInterviewJudge(req, res, interview.id);
+  if (interview && req.method === 'POST') return handleInterviewJudge(req, res, interviews, interview.id);
+  const puzzle = matchRoute(['', 'api', 'puzzles', ':id', 'judge'], url);
+  if (puzzle && req.method === 'POST') return handleInterviewJudge(req, res, puzzles, puzzle.id);
 
   const matches = compiled.map((r) => ({ ...r, params: matchRoute(r.parts, url) })).filter((r) => r.params);
   const route = matches.find((r) => r.method === req.method);
-  if (!route) throw new HttpError(matches.length || judge || interview ? 405 : 404, matches.length || judge || interview ? 'Method not allowed' : 'Not found');
+  if (!route) throw new HttpError(matches.length || judge || interview || puzzle ? 405 : 404, matches.length || judge || interview || puzzle ? 'Method not allowed' : 'Not found');
   const body = req.method === 'GET' ? {} : await readJson(req, res);
   sendJson(res, 200, await route.handler(route.params, body));
 }

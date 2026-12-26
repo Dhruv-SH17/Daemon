@@ -1,0 +1,45 @@
+{
+  "title": "As it happens",
+  "minutes": 20,
+  "ask": "When one new message arrives, what can it change, and what can't it? How will you tell that it contradicts the rest?",
+  "points": [
+    "Working everything out again is O(n^3) per message, though a message adds only one limit.",
+    "The table already has the best routes without the new message. A best route that uses it does so once, so it is: the old best from a to the sender, the message, then the old best from the receiver to b.",
+    "That's one check for each pair, so O(n^2). A message that's no tighter than what's already known changes nothing, and costs O(1).",
+    "A contradiction is a loop below zero, and a new one must go through the new message. So compare the message with the old best route from the receiver back to the sender, before changing anything.",
+    "Updating in place is safe: with no negative loop, the numbers being read can't change during the update.",
+    "Which messages are refused depends on the order they arrive. The first wrong message is accepted if nothing contradicts it yet."
+  ],
+  "hints": [
+    "Your table was right a moment ago. Does one more message really put all of it in doubt?",
+    "Take two machines whose limit has just become tighter. What must their new best route go through? How many times?",
+    "Split that route at the new message. You already know the best way to get to its start, and the best way on from its end.",
+    "If the message closes a loop, what's the best route for the rest of the loop? You have that number before you change anything."
+  ],
+  "lessons": [
+    "graphs",
+    "complexity-and-hashing"
+  ],
+  "clarify": [
+    {
+      "q": "What does \"contradicts\" mean here?",
+      "a": "With this message and all those accepted so far, there would be no possible set of clocks. Then `add` returns `false`, and every answer from `gap` stays exactly as it was. Later messages are judged without it."
+    },
+    {
+      "q": "What if a message tells us nothing new?",
+      "a": "It's fine, so return `true`. The ranges don't change."
+    },
+    {
+      "q": "Can the messages given to the constructor contradict each other?",
+      "a": "Not any more. We check those first, and the list may be empty. So `gap` never has to return `std::nullopt` in this part."
+    },
+    {
+      "q": "How fast must it be?",
+      "a": "With 200 machines, one `add` and one `gap` together must take less than a sixth of the time of working out the whole table again from the direct limits, as the last part did with three nested loops. Each message is followed by a question about one pair, which can be any pair. Many of the messages do tell us something new."
+    },
+    {
+      "q": "Is anything else different?",
+      "a": "No. There's one thread, and the same limits on machines and timestamps. The order that messages arrive in needn't match their timestamps."
+    }
+  ]
+}

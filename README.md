@@ -15,10 +15,11 @@ Daemon is a local website with:
 - **Mock interviews** of five kinds, against the clock. Hints and solutions are hidden, and your answers are marked at the end.
 - **Behavioural interviews**: write your stories down, then practise 27 common questions aloud against a timer.
 - **4 interviews that change as you go**: you solve a problem, then the interviewer asks for more, such as thread safety or 10 times the volume.
+- **10 puzzles** that start vague and don't follow a known pattern. You ask for what's missing, solve it, and then a new restriction breaks your answer. Each says at the top what to know first.
 
 Your code, submissions and answers are saved on your computer. After installation, it works offline. It's built for one person, not for hosting publicly.
 
-**Contents:** [Quick start](#quick-start) · [Using it](#using-it) · [Lessons](#lessons) · [Review](#review) · [Mock interviews](#mock-interviews) · [Problems](#problems) · [The project](#the-project) · [Debugging](#debugging) · [Multiple choice](#multiple-choice) · [How the judge works](#how-the-judge-works) · [Progress](#progress) · [Settings](#settings) · [Project layout](#project-layout) · [Adding content](#adding-content) · [Troubleshooting](#troubleshooting)
+**Contents:** [Quick start](#quick-start) · [Using it](#using-it) · [Lessons](#lessons) · [Review](#review) · [Mock interviews](#mock-interviews) · [Problems](#problems) · [The project](#the-project) · [Puzzles](#puzzles) · [Debugging](#debugging) · [Multiple choice](#multiple-choice) · [How the judge works](#how-the-judge-works) · [Progress](#progress) · [Settings](#settings) · [Project layout](#project-layout) · [Adding content](#adding-content) · [Troubleshooting](#troubleshooting)
 
 ## Quick start
 
@@ -292,6 +293,38 @@ npm run export-project -- ../trading-system
 
 This writes a new folder with CMake, the tests for every stage, and a program that trades and then measures latency. Its README says which parts are your code and which are reference code.
 
+## Puzzles
+
+Trading firms often start with a vague problem, then add a restriction that breaks your answer. Each puzzle works that way. The top says what to know first, with links to the lessons. The prompt leaves details out on purpose, so decide what you'd ask, then hear the interviewer's answers. What changes next stays hidden until you get there. You can take a puzzle with or without a clock. They're original, in the style that firms and candidates describe.
+
+| Puzzle | What you do first | Minutes |
+|---|---|---|
+| Candles | Say which candles go out each second | 45 |
+| Whose clock is wrong? | Compare the logs of two machines whose clocks disagree | 50 |
+| The copy and paste editor | Say which character is at one position after some edits | 45 |
+| When does it break? | Find the load at which a system fails, in few tries | 47 |
+| The ticket machine | Hand out every ticket once, in an order that looks random | 53 |
+| How busy are we? | Count the events in the last few seconds | 57 |
+| A fair split | Share a filled order between clients | 45 |
+| Four kilobytes | Hand out memory from one small buffer | 50 |
+| An array that grows | Write a growing array | 52 |
+| Two servers disagree | Find out whether two servers hold the same trades | 55 |
+
+The later parts aren't listed, because finding out is the point.
+
+### Interview with Claude
+
+Claude can give you a puzzle as a spoken interview:
+
+1. Run `npm run connect-claude` once, if you haven't, and restart the Claude desktop app. See [Asking Claude about your progress](#asking-claude-about-your-progress).
+2. On the Puzzles page, press **Interview with Claude**, then **Copy the prompt**. Paste it into a new chat in Claude, and send it.
+3. When Claude says it's ready, turn on voice mode. Talk to it as you would to an interviewer, and write your code on the site. Claude can read it as you type.
+4. At the end, press **End puzzle**, and paste the results that Claude writes into the page that opens.
+
+Claude gives scores from 1 to 4 and its notes, but the site decides. A pass needs the site's tests to accept your code for parts 1 and 2, an average of at least 3, and no score of 1.
+
+If voice mode can't use the connection, or you're on your phone, copy the full prompt instead. It has the script and the solutions in it, so don't read it, and paste your code into the chat when Claude asks.
+
 ## Debugging
 
 Reading unfamiliar code is part of the job, and of many interviews. In each exercise, a report says what's going wrong. The code compiles, and most of it is right.
@@ -371,7 +404,7 @@ Then quit Claude fully (right-click its icon next to the clock, then Quit) and o
 
 - Claude can only read. It can't change your progress, code or answers.
 - It can see your progress, weak topics, what's due and what's next, lessons, exercises, your latest submissions, wrong answers, finished interviews, behavioural stories, log of real interviews, notes, interview date and the plan for each day.
-- It isn't given the answers to checks you haven't answered, or the solutions to code you haven't solved. While a timed interview is running, it can't open lessons, exercises or the interview.
+- It isn't given the answers to checks you haven't answered, or the solutions to code you haven't solved. While a timed interview is running, it can't open lessons, exercises or the interview. The exception is a puzzle that it's giving you as an interview: then it can read the script and your code.
 - What it reads goes to Anthropic, like anything else in a chat with Claude.
 
 If you move this folder, run the command again. To disconnect it, run `npm run connect-claude -- --remove`. Both keep a copy of the app's old settings.
@@ -420,6 +453,7 @@ Set these as environment variables before `npm start`. In PowerShell, for exampl
 | `problems/` | One folder per coding problem |
 | `debugging/` | One folder per debugging exercise |
 | `interviews/` | One folder per interview that changes as you go, with a folder for each part |
+| `puzzles/` | One folder per puzzle, in the same format, with what to know first and what the interviewer says when asked |
 | `mcq/` | Multiple choice questions, one JSON file per topic |
 | `behavioural/` | The questions for behavioural practice |
 | `scripts/validate.js` | Checks every lesson, drill, problem, debugging exercise, project stage and question |
@@ -440,7 +474,7 @@ npm run validate -- smart-pointers  # one lesson, with its drills
 npm run validate -- cpp             # one track
 npm test                            # the review schedule, mock interviews, project files, overview, notes and stories
 npm run validate -- cpu.json        # one question file
-npm run validate -- price-alerts    # one interview, or one part of it with price-alerts/2
+npm run validate -- price-alerts    # one interview, or one part of it with price-alerts/2. Puzzles are the same
 ```
 
 For each problem, drill, exercise and stage, this checks that the reference solution passes, and that the starter code and several deliberately wrong solutions fail.

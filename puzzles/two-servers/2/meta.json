@@ -1,0 +1,49 @@
+{
+  "title": "Which one is missing?",
+  "minutes": 13,
+  "ask": "Can what you keep now tell you which id is missing? If not, what will you keep, and how will you know when you can't tell?",
+  "points": [
+    "A hash tells you that sets differ, but isn't meant to be turned back into an id.",
+    "XOR of the raw ids does give it back: everything that both servers hold cancels, and what's left is the missing id.",
+    "The XOR doesn't say which side it's missing from, so keep a count too. The difference in counts is +1 or -1.",
+    "A difference of one in the counts doesn't prove that there's one difference: 2 missing here and 1 missing there gives the same. So check that the scrambled totals differ by exactly the scrambled value of the id you found.",
+    "The missing id can be 0, so an XOR of 0 doesn't mean that the sets match.",
+    "So the raw XOR, which was a bad check, is a good way to recover an id, and the scrambled one is the check. Each does what the other can't."
+  ],
+  "hints": [
+    "Part 1 threw away what the ids were. Did it have to?",
+    "Both summaries include millions of ids that are the same. What makes those cancel, and leaves the odd one out?",
+    "You have a number that may be the missing id. How do you know which side it came from?",
+    "If two are missing on one side and one on the other, what does your method say? You already have something that could catch it."
+  ],
+  "lessons": [
+    "backtracking-and-bits",
+    "expected-and-error-handling"
+  ],
+  "clarify": [
+    {
+      "q": "What if there's no difference?",
+      "a": "Return a `Differences` with both lists empty. That isn't the same as `std::nullopt`."
+    },
+    {
+      "q": "What if there's more than one difference?",
+      "a": "Return `std::nullopt`, meaning \"I can't tell\". It mustn't guess. This includes one missing on each side, and several on both sides."
+    },
+    {
+      "q": "Which side is which?",
+      "a": "In `a.differences(b)`, `only_here` has the ids that are in `a` but not in `b`, and `only_there` has those in `b` but not in `a`."
+    },
+    {
+      "q": "Is the size limit the same?",
+      "a": "Yes: at most 64 bytes, trivially copyable, with everything inside. `add`, `remove` and `same` mustn't allocate, but `differences` can."
+    },
+    {
+      "q": "May it be wrong by bad luck?",
+      "a": "Exactly one difference must always be found, and so must no difference. With two or more, there may be a negligible chance of a wrong answer, one in a billion at most, for any sets chosen without seeing your code."
+    },
+    {
+      "q": "Has anything else changed?",
+      "a": "No. An id can still be any 64-bit number, including 0, and `same` works as before."
+    }
+  ]
+}

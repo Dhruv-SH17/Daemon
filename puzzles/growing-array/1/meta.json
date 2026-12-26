@@ -1,0 +1,28 @@
+{
+  "title": "An array that grows",
+  "minutes": 12,
+  "ask": "What happens when the array is full, and how much does that cost on average?",
+  "points": [
+    "Elements sit side by side in one block with spare room. When it's full, get a block twice the size, move everything over, and free the old one.",
+    "Growing by a factor makes the average cost constant: with doubling, n pushes move fewer than 2n old elements in total. Growing by a fixed amount makes it O(n²).",
+    "Spare room is memory with no objects in it, since T may have no default constructor. So elements are built in place, not assigned.",
+    "Every element is destroyed exactly once, including the moved-from ones left behind in the old block.",
+    "You ask what T can do. Here it can be moved without throwing, and not much else, which settles what happens if a move fails half way."
+  ],
+  "hints": [
+    "You don't know how many elements will come. What do you do when the block is full, and how big should the next one be?",
+    "If each new block has 100 more places than the last, how many moves do a million pushes take? What if each one is twice as big?",
+    "The free places aren't objects yet. Build an element there with `std::construct_at`, and destroy the old one after moving out of it."
+  ],
+  "lessons": ["containers-from-scratch", "move-semantics", "object-lifetime"],
+  "clarify": [
+    { "q": "What can I assume about T?", "a": "It can be moved, by construction and by assignment, and its moves never throw. It can be destroyed. It may not be copyable, and it may have no default constructor. Its alignment is 16 or less." },
+    { "q": "How fast should adding be?", "a": "Constant on average. I'll count moves: over a long run, no more than 10 for each `push_back`, including any inside `push_back` itself." },
+    { "q": "Can I use a standard container?", "a": "Not for the elements. No `std::vector<T>`, `std::list<T>`, `std::deque`, or map with T in it, because writing one is the exercise. Wrapping T first, as in `std::vector<std::optional<T>>`, doesn't get round that. `std::allocator` and `std::construct_at` are fine, and so is a standard container of something else, if you need one for bookkeeping." },
+    { "q": "What if the index is out of range?", "a": "It won't be. It's always less than `size()`." },
+    { "q": "Do callers keep pointers or references to elements?", "a": "Not across a `push_back`. They use indexes, so elements may change their address." },
+    { "q": "What happens at the end?", "a": "When the array is destroyed, so is every element, exactly once, and all the memory goes back. Any object that you made on the way must be destroyed too." },
+    { "q": "Do I have to handle copying the array, removing elements, running out of memory, or threads?", "a": "No to all four. Nobody copies or moves the array itself." }
+  ],
+  "forbidden": [{"pattern": "\\bdeque\\b|\\b(vector|list|forward_list|map)\\s*<\\s*([^;<>]*,\\s*)?(std\\s*::\\s*)?(T|optional\\s*<\\s*T\\s*>)\\s*[,>]|\\bunordered_map\\s*<\\s*[^;<>]*,\\s*(std\\s*::\\s*)?(T|optional\\s*<\\s*T\\s*>)\\s*[,>]", "message": "Don't keep the elements in a standard container, wrapped or not. Writing one is the exercise."}]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "How busy are we?",
+  "order": 6,
+  "topics": ["data-structures", "algorithms", "testing"],
+  "summary": "Count how many events happened in the last few seconds, or the last few hours, as the events keep coming.",
+  "know": [
+    { "what": "**A queue** is a list where new items join at the back and old ones leave at the front. `std::deque` is one that also lets you read any item by its position. Know what it does, and that all three of those take constant time.", "lessons": ["stl-internals"] },
+    { "what": "**Binary search** finds a position in a sorted list by halving what's left each time, so a million items take about 20 steps. Know how to use `std::upper_bound`, which finds the first item greater than a value.", "lessons": ["binary-search"] },
+    { "what": "**`sizeof` and fixed arrays.** `sizeof(T)` is the number of bytes in an object itself. It includes an array member such as `std::int64_t a[10]` (80 bytes), but not what a `vector` or `deque` keeps elsewhere on the heap. Be able to work it out for a class that holds arrays.", "lessons": ["alignment-and-padding", "stl-internals"] },
+    { "what": "**A ring buffer** is a fixed array used in a circle: item number `n` goes in slot `n % size`, so each new item overwrites the oldest one. With 3 slots, item 3 overwrites item 0, and item 4 overwrites item 1. Be able to write one.", "lessons": [] },
+    { "what": "**Powers of two and shifts.** `n >> i` divides `n` by 2 to the power `i`, and drops the remainder: `13 >> 2` is 3. Doubling grows very fast: 40 doublings of 1 is about a million million. Be able to use both.", "lessons": ["backtracking-and-bits", "complexity-and-hashing"] },
+    { "what": "**Percentage error** compares a mistake with the true value: answering 95 when the truth is 100 is an error of 5%. Errors on top of errors multiply: a price that's 10% too high, then raised by 10% again, is 21% too high. Be able to argue about the worst case, not just the average.", "lessons": [] },
+    { "what": "**Sorting small structs, and `std::span`.** Know how to sort a `vector` of structs by one field with `std::sort`. A `std::span<const T>` is a view of some items that sit next to each other in memory: loop over it as you would a `vector`.", "lessons": ["ranges-and-views"] }
+  ]
+}

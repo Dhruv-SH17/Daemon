@@ -1,0 +1,49 @@
+{
+  "title": "Are they the same?",
+  "minutes": 12,
+  "ask": "What will each server keep, what does it cost, and how sure can you be of the answer?",
+  "points": [
+    "Sending or sorting the ids is out: the summary has a fixed size, however many ids there are.",
+    "Ids arrive in different orders, so combine them with something where order doesn't matter, such as XOR or addition. Both can also undo an id that's removed.",
+    "Raw ids have patterns. `{1, 6}` and `{3, 4}` have the same count and sum, and `{1, 2, 3}` has an XOR of 0, like the empty set. More sums don't fix it, because there are patterns that match those too.",
+    "Scramble each id with a hash function first, then combine. Two different sets then match by luck only, about once in 2^64 for 64 bits.",
+    "No fixed-size summary can be perfect: there are far more sets than summaries. You say so, and give the chance.",
+    "The scrambled value of id 0 mustn't be 0, or adding it changes nothing."
+  ],
+  "hints": [
+    "Both servers can see their own ids, but not the other's. Do you need to know what the ids are to know that two sets differ?",
+    "What can you keep that comes out the same in any order, and can be undone when an id is removed?",
+    "Try your answer on `{1, 2, 3}` and the empty set, then on `{1, 6}` and `{3, 4}`. What do those ids have that random numbers wouldn't?",
+    "If the ids were random numbers, a simple combination would be enough. How can you make them look random?"
+  ],
+  "lessons": [
+    "complexity-and-hashing",
+    "backtracking-and-bits"
+  ],
+  "clarify": [
+    {
+      "q": "How many ids are there, and what do they look like?",
+      "a": "Millions on each server. An id can be any 64-bit unsigned number, including 0. They often come in runs or at even steps, so don't count on them being random."
+    },
+    {
+      "q": "How small is \"small\"?",
+      "a": "`sizeof(Summary)` is at most 64 bytes, however many ids it has seen. Its bytes are what gets sent, so everything must be inside it: no pointers, no allocation and no global data. It must be trivially copyable."
+    },
+    {
+      "q": "Must it be right every time?",
+      "a": "If the sets are the same, `same` must always return `true`. If they differ, it may be wrong by bad luck, but the chance must be negligible: one in a billion is the most we'd accept. That has to hold for any two sets that somebody could choose without having seen your code, not only for typical ones."
+    },
+    {
+      "q": "Can the same id be added twice?",
+      "a": "No. An id is added only if that server doesn't hold it, and removed only if it does. It can be added again after it's removed. You don't need to check."
+    },
+    {
+      "q": "What does \"the same\" depend on?",
+      "a": "Only on which ids the two servers hold now. The order doesn't matter, and neither does anything that was added and later removed."
+    },
+    {
+      "q": "Do both servers run the same code?",
+      "a": "Yes, the same program on the same kind of machine. But they're separate processes, so don't use anything that's chosen at random when the program starts."
+    }
+  ]
+}

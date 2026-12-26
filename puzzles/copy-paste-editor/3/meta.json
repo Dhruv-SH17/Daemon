@@ -1,0 +1,30 @@
+{
+  "title": "Every version, for ever",
+  "minutes": 20,
+  "ask": "What did your last answer rely on that's no longer true? What does going back cost in your design?",
+  "points": [
+    "A walk back through one list relied on each edit being built on the one before it in the list. The history isn't a line any more: the edit before this one in the list may belong to a version that this one never saw.",
+    "Each version stores one edit and the number of the version that it was made from. Going back is then only a change of which version is current, which is O(1).",
+    "Copying the history for each branch would work, but costs O(history) each time.",
+    "Reading follows links, not the order of the list. In the part that was pasted, the next step is the version that it was copied from. Everywhere else, it's the version before the edit.",
+    "Only one link is followed at each step, so there's no branching, even though each version points at two others.",
+    "It always ends, because both links point at versions with lower numbers.",
+    "Each version needs its own size, both for `at` and to check the range of a `copy_from`."
+  ],
+  "clarify": [
+    { "q": "What number does the next edit get after a `go_back`?", "a": "The next one that has never been used. With versions 0 to 5, going back to 2 makes `version()` 2, and the next edit makes version 6. `go_back` doesn't make a version itself." },
+    { "q": "Can I only go back?", "a": "You can move to any version that exists, older or newer than the one you're on, or the same one. If there's no such version, `go_back` returns `false` and nothing changes." },
+    { "q": "Does every edit make a version?", "a": "Every edit that returns `true` does, even if it adds nothing, such as empty text. An edit that returns `false` doesn't, and you stay on the version you were on." },
+    { "q": "How does `copy_from` work exactly?", "a": "`from` and `length` are a range in the version you name, and `to` is a position in the version you're on. The result is a new version that's based on the one you're on. If the version doesn't exist, or the numbers don't fit, it returns `false`. `copy_from(version(), ...)` does the same as `copy(...)`." },
+    { "q": "What do the calls without a version do?", "a": "`size()`, `at(k)`, `insert` and `copy` all mean the version you're on." },
+    { "q": "What if I ask about a version that doesn't exist?", "a": "`size(version)` returns -1, and `at(version, k)` returns `std::nullopt`." },
+    { "q": "How many versions are there, and how quick does it have to be?", "a": "Up to 100,000 versions. No document is longer than 2 x 10^18 characters, no more than 100,000 characters are typed in total, and memory is limited to 256 MB as before. `go_back` and the edits mustn't get slower as the history grows. `at` can take time that grows with the number of versions, and on a history of 100,000 it's called up to 100 times." }
+  ],
+  "hints": [
+    "You went backwards through the list, and trusted that the edit before this one is the one that it was built on. When is that no longer true?",
+    "Draw versions 0 to 4 of the example as circles, with an arrow from each to the version that it was made from. What shape is it?",
+    "Don't copy the history when someone goes back. What's the one number that each version could store so that you can find the version before it?",
+    "When `k` lands in a part that came from another version, you don't care about the version you were on any more. Carry on from the other one."
+  ],
+  "lessons": ["linked-lists-and-trees", "graphs"]
+}

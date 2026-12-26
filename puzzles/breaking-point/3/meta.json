@@ -1,0 +1,28 @@
+{
+  "title": "The rig gets it wrong",
+  "minutes": 25,
+  "ask": "Why is your answer certain, and how many tries could you need at worst?",
+  "points": [
+    "Repeating every try until it's certain pays for the worst case at each of up to 63 steps, though only a few results can be wrong in the whole run.",
+    "A wrong result doesn't need to be prevented. It needs to be noticed soon, and to be cheap to undo.",
+    "Every step rests on two claims: the lower end is fine and the upper end breaks. Trying the ends again tests everything that you believe.",
+    "You can bound the cost: a step with correct results brings you one closer, and a step with a wrong one takes you at most one further away. So each wrong result costs about two steps.",
+    "You know when to stop: an answer is certain once believing it false would need more wrong results than there can be."
+  ],
+  "hints": [
+    "Your search never looks back. If the very first result is wrong, what do all the later, correct results look like?",
+    "With 10 wrong results at most and about 63 steps, most steps have only correct results. Why pay for protection at every one?",
+    "What two facts does your current range depend on? What would it cost to check them, and what would you do if one turned out false?",
+    "Keep the ranges that you came through in a list. At each step, try both ends again. If one disagrees, drop back to the range before. If both agree, go on halving. At a single load, keep on confirming until the doubt is used up."
+  ],
+  "lessons": ["binary-search", "stacks-and-monotonic-structures"],
+  "clarify": [
+    { "q": "What does `wrong` promise?", "a": "In one call of `breaking_point`, at most `wrong` results are false. All the others are true. It can be anything from 0 to 20, and there may be fewer wrong results than that, or none." },
+    { "q": "Are they wrong at random?", "a": "Don't count on it. They can come at the worst possible moments, on any loads, all together or spread out. The same load can give different results on different tries." },
+    { "q": "Can I be wrong occasionally?", "a": "No. If the results that you've seen could also fit another answer, with no more than `wrong` of them false, then you haven't finished." },
+    { "q": "How many tries do I get?", "a": "4 times the number of binary digits in `max_load`, plus 16 for each possible wrong result, plus 16. For 2^62 and 10 wrong results, that's 4 x 63 + 160 + 16 = 428. Trying the same load again counts again." },
+    { "q": "Does a small answer still have to be quick?", "a": "No. We now book the rig in advance, so only the worst case matters. The number of tries depends on `max_load`, not on the answer." },
+    { "q": "Has anything else changed?", "a": "No. The real system still breaks at one load and everything above it, or never, which is `std::nullopt`. Loads go from 1 to `max_load`, which is at most 2^62." },
+    { "q": "Does my own computing time matter?", "a": "Not much. A try takes an hour, so a few milliseconds of thinking is nothing. The whole call should take well under a tenth of a second." }
+  ]
+}

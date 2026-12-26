@@ -1,0 +1,16 @@
+{
+  "title": "The ticket machine",
+  "order": 5,
+  "topics": ["algorithms", "data-structures", "numerics"],
+  "summary": "Hand out every ticket on a roll once, in an order that nobody can guess at a glance.",
+  "know": [
+    { "what": "**`std::vector` and swapping**: reading any position is instant, and so is removing the last item. Removing from the middle is slow, because everything after it moves along.", "lessons": ["stl-internals", "complexity-and-hashing"] },
+    { "what": "**Hash map (`std::unordered_map`)**: stores a value for each key. Looking up, adding and removing each take about the same short time, however much it holds. You should be able to use `find`, `[]` and `erase`.", "lessons": ["complexity-and-hashing"] },
+    { "what": "**Random numbers from a seed**: a generator is a formula that turns a starting number, the **seed**, into a long list of random-looking numbers. The same seed gives the same list. In C++: `std::mt19937_64 rng(seed);`, then `std::uniform_int_distribution<std::uint64_t> pick(0, 5);`, and `pick(rng)` gives a number from 0 to 5.", "lessons": [] },
+    { "what": "**Scrambling a number (a hash)**: a short formula that turns a number into a random-looking one. The same input always gives the same output, and nearby inputs give unrelated ones. For a `std::uint64_t x`, do these two steps twice: `x ^= x >> 32;` and `x *= 0x9e3779b97f4a7c15;`. Then finish with `x ^= x >> 32;`. Overflow is fine, because unsigned numbers wrap round. It's far quicker than creating a `std::mt19937_64` for each number. `std::hash` won't do: for whole numbers, g++ returns the number unchanged.", "lessons": [] },
+    { "what": "**`std::optional`**: a value that may be missing. `return 7;` gives a value, and `return std::nullopt;` says that there isn't one.", "lessons": ["expected-and-error-handling"] },
+    { "what": "**Bits of a number**: `x >> 4` drops the lowest 4 bits, `x << 4` adds four zeros at the bottom, and `x & 15` keeps only the lowest 4 bits. So `x >> 4` and `x & 15` cut a number in two, and `(high << 4) | low` joins it again.", "lessons": ["backtracking-and-bits"] },
+    { "what": "**Exclusive or, XOR (`^`)**: compares two numbers bit by bit, and gives 1 where they differ. Doing it twice undoes it: `(x ^ k) ^ k` is `x`, whatever `k` is.", "lessons": ["backtracking-and-bits"] },
+    { "what": "**One-to-one functions**: a function is one-to-one if two different inputs never give the same output. Adding 5 is, and you can undo it. Dividing by 2 and dropping the rest isn't: 6 and 7 both give 3.", "lessons": [] }
+  ]
+}

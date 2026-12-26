@@ -1,0 +1,31 @@
+{
+  "title": "Room, but in pieces",
+  "minutes": 20,
+  "ask": "Why couldn't the old interface meet that request? What can you do with the new one that you couldn't before, and what does it cost the callers?",
+  "points": [
+    "With addresses, a held block can never move, because you don't know who has a copy of its address. So the gaps between held blocks are stuck where they are.",
+    "A handle is looked up on every use, so only you know the real address. You can slide every block down to the start and correct one entry for each.",
+    "Blocks must be moved in order of address, lowest first, with `memmove`, because a block's old and new places can overlap.",
+    "Slots in the table get used again, so a handle also needs something that's never repeated: a generation number for each slot, or one 64-bit count of all allocations. Otherwise an old handle reads or releases somebody else's block.",
+    "You can say what the caller pays: one more step for each access, and an address that's only good until the next change. The contents must also survive being copied as bytes.",
+    "Moving everything takes up to 4 KB of copying, so you do it only when a request wouldn't fit otherwise."
+  ],
+  "hints": [
+    "There are 1,500 bytes free and nobody can have 500 of them. What would you have to do to the blocks in between, and who would that upset?",
+    "Callers no longer know where their block is until they ask. So what are you now free to change between two calls?",
+    "Keep a table from handle to position. Slide the blocks down to the start, one at a time. Which one has to go first, so that nothing gets overwritten?",
+    "When a place in the table is used for the second time, how will you tell its first owner from its second? Give each place a counter, and put its value in the handle."
+  ],
+  "lessons": ["allocators", "cache-friendly-structures"],
+  "clarify": [
+    { "q": "When must a request succeed now?", "a": "Whenever there's room in total. Count every block that's held, and the new one, at its size plus 48 bytes. If that comes to 4,096 or less, the request must succeed, whatever happened before. So you'll never need to hold more than 83 blocks, and you can return 0 if someone wants more than the rule allows." },
+    { "q": "How long is an address from `get` good for?", "a": "Until the next call to `allocate` or `release`, even one that fails. Callers know to call `get` again after that. Two calls to `get` with neither in between give the same address." },
+    { "q": "What happens to the contents?", "a": "A block keeps its size and its bytes for as long as its handle is held. Its address is a multiple of 16 every time, wherever the `Memory` object itself is." },
+    { "q": "What do callers keep in there?", "a": "Only plain data, which still means the same after its bytes are copied somewhere else: numbers, and structs made of them. Nothing like a `std::string`." },
+    { "q": "What about a handle that has been released?", "a": "It's dead for good, even if its space, or anything else about it, is used again for a new block. `get` returns `nullptr` for it, and `release` returns `false` and changes nothing. The same goes for the handle 0. Nobody makes up handles that they were never given." },
+    { "q": "How many allocations will there ever be?", "a": "Up to four billion in one run. Handles must still not be confused." },
+    { "q": "What does `allocate` return if it fails?", "a": "0, which is never a real handle. Every other handle still works, with its contents unchanged. As before, any size can be asked for, except 0." },
+    { "q": "Where do I keep track of the handles?", "a": "I'll give you 2,048 bytes more in the object for that, so `sizeof(Memory)` is at most 6,272. The callers' bytes still have to be in the object, and there's still no heap and no globals." },
+    { "q": "How fast must it be?", "a": "`get` is called far more than the others, so I'd like it to be quick, and I'd like to hear why it is. The others may look at everything. None of this is timed." }
+  ]
+}

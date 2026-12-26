@@ -1,0 +1,31 @@
+{
+  "title": "The doors open",
+  "minutes": 20,
+  "ask": "What does a draught do to the numbers that you've stored? What will you change, and what does each call cost?",
+  "points": [
+    "The moment when a candle goes out was fixed only because every second burned the same amount. One draught makes every stored moment wrong.",
+    "Working them all out again is O(n) for each draught, and rounding them to whole seconds adds an error of up to a second each time.",
+    "All candles burn at the same rate, so in any stretch of time they all lose the same amount of wax. The amount that has to burn before a candle goes out doesn't change.",
+    "So keep a clock that counts wax burned, not seconds. `advance` adds `seconds * rate` to it, and `draught` only changes the rate. The heap doesn't change.",
+    "The order in the heap is still right after any draught, because the candle with the least wax left always goes out first.",
+    "`next_out` turns wax back into seconds, and has to round up. With a rate of zero, there's no answer.",
+    "`draught` and `next_out` are O(1). `light` is still O(log n), and `advance` is O(1) when nothing goes out, or O(k log n) when k candles do.",
+    "Everything stays in whole numbers, so nothing drifts."
+  ],
+  "clarify": [
+    { "q": "What does `rate` mean exactly?", "a": "How many seconds' worth of candle burns in one second. It's a whole number from 0 to 1000. Normal air is 1, which is what you start with. A new rate replaces the old one, so `draught(2)` and then `draught(3)` means 3, not 6." },
+    { "q": "Which candles does it affect?", "a": "All of them: those already burning, from now on, and any lit later. What has already burned stays burned." },
+    { "q": "At a rate of 3, a candle with 10 seconds in it goes out partway through the fourth second. When do I report it?", "a": "Time still passes in whole seconds. It's out by the end of the fourth, so `advance(4)` returns it and `advance(3)` doesn't." },
+    { "q": "What order do they come back in?", "a": "By the exact moment that they went out, even if that's partway through a second. At a rate of 3, a candle with 10 seconds in it goes out before one with 11, although both go out during the fourth second. If two go out at exactly the same moment, the one that was lit first comes first." },
+    { "q": "What does `next_out` return when there's nothing to wait for?", "a": "`std::nullopt`, if nothing is burning or if the rate is 0. Otherwise it's the smallest whole number of seconds that `advance` would need to return at least one candle." },
+    { "q": "How quick does it have to be?", "a": "As before, and the same goes for the new calls. With 200,000 candles burning, a `draught`, a `next_out` and a quiet `advance`, all three together, must be at least 5 times faster than one look at every candle." },
+    { "q": "How big do the numbers get now?", "a": "The limits on `advance` and `light` are the same. Add up seconds times rate for all the time that ever passes, then add the longest candle, and it's still under 10^18." }
+  ],
+  "hints": [
+    "You wrote on each candle what the clock will say when it goes out. Why was that number safe to write down? Is it still?",
+    "Two candles are burning, with 10 and 25 seconds left. The doors open and close a few times, and the first one goes out. How much has the second lost?",
+    "They all lose the same amount, whatever the air does. So what could a clock count, other than seconds, so that your labels stay right?",
+    "Let the clock run at the speed of the draught. Then only `next_out` ever needs to turn its units back into seconds."
+  ],
+  "lessons": ["heaps-and-intervals", "expected-and-error-handling"]
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Find the load",
+  "minutes": 10,
+  "ask": "How many tries does yours need at worst, and why can't you be sure with far fewer?",
+  "points": [
+    "The answers are \"fine\" up to some load and \"breaks\" from there on, so one try in the middle rules out half of what's left.",
+    "There are `max_load + 1` possible results, because \"it never breaks\" is one of them. Halving that takes about log2 of it.",
+    "You say what your two ends mean, for example \"everything below `low` is fine, and `high` breaks or is past the end\", and the loop keeps that true.",
+    "Each try has two outcomes, so k tries can tell apart at most 2^k results. No method can do much better."
+  ],
+  "hints": [
+    "If it copes with 500, which loads do you still need to try? And if it breaks at 500?",
+    "How many different results are possible? Don't forget the one where nothing breaks.",
+    "Give \"never breaks\" a place at the end of the row, as if load `max_load + 1` always broke. Then look for the first load that breaks."
+  ],
+  "lessons": ["binary-search"],
+  "clarify": [
+    { "q": "What can you tell me about how it fails?", "a": "There's one load where it starts to break. It copes with everything below that, and breaks at that load and everything above. It's the same every time you try." },
+    { "q": "What should I return if it copes with everything?", "a": "`std::nullopt`. Trying `max_load` itself is allowed, and it may break only there." },
+    { "q": "Which loads can I try?", "a": "Whole numbers from 1 to `max_load`, both included. Anything else would damage the rig. The system may break at 1 already." },
+    { "q": "How big can `max_load` be?", "a": "From 1 up to 2^62, so adding two loads together never overflows." },
+    { "q": "How many tries do I get?", "a": "The number of binary digits in `max_load`, plus 2. For 1,000 that's 12, because 1,000 has 10 binary digits. The same load tried twice counts twice." }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Count the recent ones",
+  "minutes": 10,
+  "ask": "What do you keep, when can you forget it, and what does each call cost?",
+  "points": [
+    "You ask what \"the last W seconds\" means at its edge, and whether W can change between calls.",
+    "Events arrive in time order, so the list of times is already sorted. New ones go on the back.",
+    "An event can be forgotten only when it's older than the **longest** window, not the one being asked about now.",
+    "A count is a binary search for the first time inside the window, so it's O(log n). Recording is O(1) on average, because each event is added once and removed once.",
+    "Memory grows with the number of events in the longest window. You say so before being asked."
+  ],
+  "hints": [
+    "The events arrive in time order. What does that tell you about the list you're building?",
+    "To count the events in a window, you don't have to look at each one. You need the position of the first that's inside.",
+    "Keep the times in a `std::deque`. Drop from the front whatever is older than the longest window, and use `std::upper_bound` to count."
+  ],
+  "lessons": ["stl-internals", "binary-search"],
+  "clarify": [
+    { "q": "What are the units, and how big can times get?", "a": "Nanoseconds since the program started, from 0 to about 10^18. They fit easily in a signed 64-bit integer." },
+    { "q": "Exactly which events are in the window?", "a": "Those with a time greater than `now - window`, and no greater than `now`. So with a window of 10, an event at time 5 is counted at 14 but not at 15." },
+    { "q": "Can time go backwards?", "a": "No. Across `record` and `count` together, `now` never decreases. Several events can have the same time, and each one counts." },
+    { "q": "Is it always the same window?", "a": "No, each call to `count` picks its own. It's always at least 1 and never more than `longest`, which is fixed when the counter is made." },
+    { "q": "How many events should I expect?", "a": "Moderate traffic: up to a few hundred thousand inside the longest window. Counts must be exact, and shouldn't need to look at every event. One thread." },
+    { "q": "How much memory can I use?", "a": "It should depend on how many events are in the longest window, not on how long the program has been running. It runs for months, and may record all day without anyone asking for a count. After a million events with never more than 100 in the longest window, I'd expect well under 1 MB." },
+    { "q": "What if nothing has happened?", "a": "Then the count is 0." }
+  ]
+}

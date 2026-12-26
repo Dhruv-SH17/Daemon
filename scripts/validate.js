@@ -1,4 +1,4 @@
-// Checks content. Usage: node scripts/validate.js [problem, drill, debugging exercise, project stage, interview or lesson slug | track id | mcq-file.json]...
+// Checks content. Usage: node scripts/validate.js [problem, drill, debugging exercise, project stage, interview, puzzle or lesson slug | track id | mcq-file.json]...
 // A lesson slug also checks its drills, and a track id checks all its lessons. With no arguments, checks everything.
 // For each problem: the reference solution must be accepted without warnings, the starter must compile
 // but not pass, and every file in wrong/ must compile (or be rejected) and not pass.
@@ -17,6 +17,7 @@ const DRILLS = path.join(ROOT, 'drills');
 const DEBUGGING = path.join(ROOT, 'debugging');
 const PROJECT = path.join(ROOT, 'project');
 const INTERVIEWS = path.join(ROOT, 'interviews');
+const PUZZLES = path.join(ROOT, 'puzzles');
 const LEARN = path.join(ROOT, 'learn');
 const MCQ = path.join(ROOT, 'mcq');
 const args = process.argv.slice(2);
@@ -30,9 +31,10 @@ const drillSlugs = args.length ? [...new Set([...names.filter((a) => folders(DRI
 const slugs = args.length ? names.filter((a) => folders(PROBLEMS).includes(a)) : folders(PROBLEMS);
 const stageSlugs = args.length ? names.filter((a) => folders(PROJECT).includes(a)) : folders(PROJECT);
 const exerciseSlugs = args.length ? names.filter((a) => folders(DEBUGGING).includes(a)) : folders(DEBUGGING);
-// One round of an interview can be checked by itself, as slug/2.
-const interviewNames = args.length ? names.filter((a) => folders(INTERVIEWS).includes(a.replace(/\/\d+$/, ''))) : folders(INTERVIEWS);
-const unknown = names.filter((a) => ![LEARN, DRILLS, PROBLEMS, DEBUGGING, PROJECT].some((d) => folders(d).includes(a)) && !interviewNames.includes(a));
+// One round of an interview or a puzzle can be checked by itself, as slug/2.
+const namesIn = (dir) => (args.length ? names.filter((a) => folders(dir).includes(a.replace(/\/\d+$/, ''))) : folders(dir));
+const interviewNames = namesIn(INTERVIEWS), puzzleNames = namesIn(PUZZLES);
+const unknown = names.filter((a) => ![LEARN, DRILLS, PROBLEMS, DEBUGGING, PROJECT].some((d) => folders(d).includes(a)) && !interviewNames.includes(a) && !puzzleNames.includes(a));
 const mcqFiles = args.length
   ? args.filter((a) => a.endsWith('.json')).map((a) => path.basename(a))
   : fs.readdirSync(MCQ).filter((f) => f.endsWith('.json'));
@@ -102,7 +104,7 @@ const report = (ok, what, detail) => reportLine(ok, what, detail);
 const failures = (r) => r.compiler || r.messages?.join('\n')
   || r.tests.filter((t) => !['pass', 'skipped'].includes(t.status)).map((t) => `[${t.kind}] ${t.name}: ${t.status} ${t.message}`).join('\n');
 
-for (const a of unknown) report(false, `${a}: no such lesson, drill, problem, debugging exercise, project stage or interview`);
+for (const a of unknown) report(false, `${a}: no such lesson, drill, problem, debugging exercise, project stage, interview or puzzle`);
 
 // Speed tests are left until the rest pass, since only they need the computer to themselves.
 function judgeCode(request, timed) {
@@ -166,11 +168,13 @@ await Promise.all([...drillSlugs.map((slug) => ({ slug, drill: true })), ...slug
 
 // Each round starts from the code before it: the starter, then the last round's solution. That must not pass already,
 // but from round 2 it may fail to compile, since a new requirement can add to the interface.
-async function checkInterview(name) {
+async function checkInterview(name, puzzle = false) {
   const [slug, only] = name.split('/');
   try {
-    const { rounds } = await loadInterview(path.join(INTERVIEWS, slug));
+    const { rounds, know = [] } = await loadInterview(path.join(puzzle ? PUZZLES : INTERVIEWS, slug), { puzzle });
     const allLessons = tracks.flatMap((t) => t.lessons);
+    const badKnow = know.flatMap((k) => k.lessons).filter((l) => !allLessons.includes(l));
+    if (badKnow.length) throw new Error(`"know" has unknown lessons: ${badKnow.join(', ')}`);
     if (only && !rounds[only - 1]) throw new Error(`has no round ${only}`);
     await Promise.all(rounds.map(async (round, i) => {
       if (only && Number(only) !== i + 1) return;
@@ -191,14 +195,14 @@ async function checkInterview(name) {
       report(wrong.length >= 1, `${at} has ${wrong.length} wrong solutions (want 1 or more)`);
       wrong.forEach((w, n) => report(['failed', 'rejected'].includes(rest[n].status), `${at} wrong/${w}: ${rest[n].status} (want failed or rejected)`, failures(rest[n])));
       const unknownLessons = round.lessons.filter((l) => !allLessons.includes(l));
-      report(!unknownLessons.length && !`${round.prompt}${round.ask}${round.points}${file('editorial.md')}`.includes('—'), `${at} text`, unknownLessons.length ? `unknown lessons: ${unknownLessons.join(', ')}` : '');
+      report(!unknownLessons.length && !`${round.prompt}${round.ask}${round.points}${JSON.stringify([round.clarify ?? '', round.hints, know])}${file('editorial.md')}`.includes('—'), `${at} text`, unknownLessons.length ? `unknown lessons: ${unknownLessons.join(', ')}` : '');
       console.log(lines.join('\n'));
     }));
   } catch (e) {
-    report(false, `interviews/${slug}`, e.message);
+    report(false, `${puzzle ? 'puzzles' : 'interviews'}/${slug}`, e.message);
   }
 }
-await Promise.all(interviewNames.map(checkInterview));
+await Promise.all([...interviewNames.map((n) => checkInterview(n)), ...puzzleNames.map((n) => checkInterview(n, true))]);
 
 const mcqIds = new Set(fs.readdirSync(MCQ).filter((f) => f.endsWith('.json')).flatMap((f) => json(MCQ, f).map((q) => q.id)));
 const checkIds = new Set();

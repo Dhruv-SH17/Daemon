@@ -1,0 +1,27 @@
+{
+  "title": "A million million shares",
+  "minutes": 15,
+  "ask": "How long would your last answer take here? What will you do instead, and how do you know that it's still fair?",
+  "points": [
+    "One share at a time is far too slow: 10^12 shares would take hours.",
+    "Give out as many shares as the total weight, and everyone's ideal grows by exactly their weight, a whole number. So handing each client their weight leaves everybody exactly as far ahead or behind as they were.",
+    "So whole rounds are done with one multiplication each, and only the remainder, which is less than the total weight, is dealt share by share.",
+    "The remainder has to start from the state that earlier fills left. Splitting it from scratch brings back the unfairness of the first version.",
+    "`shares so far x weight` can reach 10^19, which doesn't fit in 64 bits. Keep only the totals within the current round, or use `__int128`.",
+    "A fill now costs at most the total weight times the number of clients, whatever its size."
+  ],
+  "hints": [
+    "With weights 5, 3 and 2, deal ten shares by hand. Then deal ten more. What do you notice?",
+    "After as many shares as the total weight, how much has each client's ideal grown?",
+    "Split the fill into whole rounds of the total weight, and a remainder. Which of those needs any thought?",
+    "Give everyone `rounds x weight` at once. Nobody is any further ahead or behind than before, so deal the remainder as you already do."
+  ],
+  "lessons": ["complexity-and-hashing", "undefined-behaviour"],
+  "clarify": [
+    { "q": "How big can the numbers get?", "a": "One fill can be up to 10^12 shares, and all the fills for one `FairSplit` can come to 10^15. There are still plenty of small fills in between." },
+    { "q": "Are the weights bigger too?", "a": "No. There are still 1 to 100 clients, each weight is at least 1, and they add up to 10,000 at most. They don't change during the day." },
+    { "q": "How fast is fast enough?", "a": "The time for a fill mustn't grow with its size. Up to about a million simple steps for a fill is fine. The tests make up to a thousand large ones with four clients, or a hundred with a hundred clients, and allow a few seconds for each test." },
+    { "q": "Can it be less fair, now that the numbers are so big?", "a": "No. After every call, each client's total is still less than three shares from their ideal, which is `all the shares so far x weight / total weight`." },
+    { "q": "Is anything else different?", "a": "No. Each fill adds up exactly, nothing is negative, no shares are held or taken back, and a fill can be 0. Ties can still go either way." }
+  ]
+}

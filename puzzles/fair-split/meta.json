@@ -1,0 +1,15 @@
+{
+  "title": "A fair split",
+  "order": 7,
+  "topics": ["algorithms", "numerics", "trading"],
+  "summary": "Several clients share one order. Each time some of it fills, decide who gets which shares.",
+  "know": [
+    { "what": "**A fill.** An order to buy 1,000 shares may be completed in pieces, as sellers turn up. Each piece is called a fill. Shares are whole: nobody can get half of one. That's all the finance you need.", "lessons": ["markets-and-orders"] },
+    { "what": "**Weights.** With weights 5, 3 and 2, the total weight is 10, so the clients should get 5/10, 3/10 and 2/10 of the shares. Be able to work out `shares x weight / total weight`.", "lessons": [] },
+    { "what": "**Integer division and remainder.** In C++, `17 / 5` is 3, because the fraction is dropped, and `17 % 5` is 2, what's left over. So 17 = 3 x 5 + 2. Be able to split any whole number this way.", "lessons": [] },
+    { "what": "**Comparing fractions without dividing.** For positive numbers, `a/b < c/d` exactly when `a x d < c x b`. For example 2/3 < 3/4, because 8 < 9. This avoids `double`, which rounds.", "lessons": [] },
+    { "what": "**The limits of a 64-bit integer.** `std::int64_t` holds up to about 9.2 x 10^18, and going past that is undefined behaviour. Know how to check whether a product can get that big. GCC also has `__int128`, a whole number type with twice as many bits.", "lessons": ["undefined-behaviour"] },
+    { "what": "**Sorting with your own rule.** `std::sort` takes a function that says which of two items goes first, such as the one with the higher price. Be able to sort a list of positions this way.", "lessons": ["stl-internals"] },
+    { "what": "**Counting steps.** Know how to estimate the work a loop does. A computer manages very roughly 10^9 simple steps a second, so 10^6 steps are instant and 10^12 take many minutes. O(n) means that the steps grow in proportion to n, and sorting n items takes O(n log n).", "lessons": ["complexity-and-hashing"] }
+  ]
+}

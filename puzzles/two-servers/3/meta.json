@@ -1,0 +1,55 @@
+{
+  "title": "A bad day",
+  "minutes": 30,
+  "ask": "How will you get the whole list back? How big will the summary be, and how often will it fail?",
+  "points": [
+    "Adding more totals over the whole set doesn't help, since all the differences are mixed together. Split the ids into groups instead, and keep the part 2 summary, a cell, for each group.",
+    "A hash of the id chooses the cell, so both servers put an id in the same place. Subtracting the cells leaves only the differences.",
+    "With one cell for each id, two differences often share a cell: 50 differences in 256 cells give about 5 such pairs, and those ids are lost.",
+    "Put each id in several cells. One of them probably has it alone, so it can be read there. Then take it out of its other cells, which may leave another id alone. Repeat.",
+    "It worked only if every cell is empty at the end. If not, return `std::nullopt`, not a partial list.",
+    "You estimate the failure rate and choose the size from it. With 4 rows of 64, two given ids share all 4 cells once in 64^4, about 17 million. With 1,225 pairs, that's under one failure in 10,000.",
+    "The size depends on the number of differences, and not at all on the number of trades."
+  ],
+  "hints": [
+    "You need one summary for one difference. Does the whole set have to share one summary?",
+    "Split the ids into groups, with a small summary for each. How do both servers agree on the groups? What goes wrong when two differences land in the same group?",
+    "What if each id went into several groups? Once you've found an id in one group, what do you know about its others?",
+    "Take a found id out of all its groups. A group that held two now holds one. Go on until nothing changes, and look at what's left."
+  ],
+  "lessons": [
+    "counting",
+    "complexity-and-hashing",
+    "alignment-and-padding"
+  ],
+  "clarify": [
+    {
+      "q": "How many differences should it handle?",
+      "a": "Up to 50 in total, counting both sides, split between them in any way."
+    },
+    {
+      "q": "How big can the summary be now?",
+      "a": "At most 8,192 bytes, however many trades there are. It's still trivially copyable with everything inside, and `add`, `remove` and `same` still mustn't allocate."
+    },
+    {
+      "q": "May it fail with 50 or fewer?",
+      "a": "It may return `std::nullopt` now and then: no more than about 1 time in 100 on average. The ids that differ may be a run, evenly spaced or unrelated. We'd sooner it was much rarer than that, so tell me what yours should be. No difference, or only one, must always be found."
+    },
+    {
+      "q": "What about more than 50?",
+      "a": "Either the full, correct list or `std::nullopt`. Both are fine."
+    },
+    {
+      "q": "May it return some of the differences?",
+      "a": "No. A list must be complete and correct. As before, a negligible chance of a wrong list is allowed, one in a billion at most."
+    },
+    {
+      "q": "What order should the ids be in?",
+      "a": "Any order. Each id appears once, in the right list."
+    },
+    {
+      "q": "How fast must it be?",
+      "a": "The cost of `add` and `remove` mustn't depend on how many trades there are. `differences` can take a few milliseconds."
+    }
+  ]
+}

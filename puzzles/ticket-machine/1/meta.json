@@ -1,0 +1,23 @@
+{
+  "title": "Shuffle the roll",
+  "minutes": 8,
+  "ask": "Why is every order equally likely, or nearly so? What do you store?",
+  "points": [
+    "Write out all the tickets, then draw from the ones that are left. Taking a random one and filling its place with the last one makes each draw O(1).",
+    "The tempting alternative, picking any number and trying again if it's gone, gets slower and slower as the roll runs out.",
+    "It stores 8 bytes for each ticket, about 8 MB for a million. That's fine for this size.",
+    "Each draw picks evenly from exactly the tickets that are left, so each order is as likely as any other, as far as the generator allows."
+  ],
+  "hints": [
+    "Do you really need to pick a random ticket out of all of them at every draw, or only out of the ones that are left?",
+    "If the tickets left are in a `vector`, which one can you remove cheaply? How could you make the one that you picked be in that place?"
+  ],
+  "lessons": ["complexity-and-hashing"],
+  "clarify": [
+    { "q": "What are the tickets, exactly?", "a": "The numbers from 0 to n - 1. Each comes out exactly once." },
+    { "q": "What happens when they've all gone?", "a": "`next` returns `std::nullopt`, and goes on doing so. A roll with n = 0 is empty from the start." },
+    { "q": "What's the seed for?", "a": "It decides the order. Two machines with the same `n` and `seed` must hand out the same order, and a different seed must give an unrelated order. Any value is allowed, including 0." },
+    { "q": "How random does it need to look?", "a": "Somebody who watches a few tickets come out shouldn't be able to work out the next one with simple arithmetic. So going up in fixed steps isn't good enough, even if the steps are large and wrap round. A different seed mustn't just move the same order along either. It doesn't have to stop a determined attacker. We only look at this for rolls of 10,000 or more." },
+    { "q": "How big is a roll, and how fast must it be?", "a": "Up to a million tickets, and handing out the whole roll should take about a second at most. The last ticket should be as quick as the first." }
+  ]
+}

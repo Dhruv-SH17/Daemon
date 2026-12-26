@@ -1,0 +1,15 @@
+{
+  "title": "Four kilobytes",
+  "order": 8,
+  "topics": ["memory-management", "language", "data-structures"],
+  "summary": "A small device gives you one buffer and nothing else. Hand out pieces of it to whoever asks, for as long as it runs.",
+  "know": [
+    { "what": "**Classes, arrays and pointers in C++.** A pointer holds an address, and adding 1 to an `unsigned char*` moves it one byte along. You need to be able to write a small class with an array inside it, and turn an address back into a position with `p - start`.", "lessons": ["object-lifetime"] },
+    { "what": "**Alignment.** Every type wants its address to be a multiple of some power of two: 4 for an `int`, 8 for a `double`, and never more than 16 for an ordinary type on this machine. Reading one from any other address is an error. You need to be able to round a number up to a multiple of 16: `(n + 15) / 16 * 16` turns 20 into 32, and leaves 32 alone. `alignas(16)` in front of a member makes it start on a multiple of 16. A plain byte array has no such promise.", "lessons": ["alignment-and-padding", "allocators"] },
+    { "what": "**Raw bytes and `memcpy`.** `std::memcpy(to, from, n)` copies n bytes. It's the safe way to store a number or a small plain struct in a byte array and read it back: `std::memcpy(bytes + 8, &x, sizeof x)` writes `x` at byte 8, and swapping the two addresses reads it. `std::memmove` does the same, and also works when the two ranges overlap. Know what both do, and how to call them.", "lessons": ["undefined-behaviour"] },
+    { "what": "**Unsigned overflow.** `std::size_t` can't be negative, and wraps round to 0 past its largest value. So `a + b` can come out smaller than `a`. Know that it happens, and how to compare two sizes without adding first.", "lessons": ["undefined-behaviour"] },
+    { "what": "**The cost of a loop.** Looking at each of n items once is O(n). You need to be able to say what a call costs in terms of how many blocks there are.", "lessons": ["complexity-and-hashing"] },
+    { "what": "**Fixed arrays, sorting and indexes.** `std::array<X, 100>` holds exactly 100 items inside the object, with no allocation. `std::sort(first, last, less)` sorts a range by a rule you give it, usually a lambda. Be able to use both, and to refer to an item by its position in an array instead of its address.", "lessons": ["cache-friendly-structures"] },
+    { "what": "**Bits of an integer.** A `std::uint64_t` has 64 bits, so it has room for two 32-bit numbers: `std::uint64_t{a} << 32 | b` joins them, and `x >> 32` and `static_cast<std::uint32_t>(x)` take them apart.", "lessons": [] }
+  ]
+}

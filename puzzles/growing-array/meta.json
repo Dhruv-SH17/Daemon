@@ -1,0 +1,15 @@
+{
+  "title": "An array that grows",
+  "order": 9,
+  "topics": ["data-structures", "memory-management", "templates"],
+  "summary": "Write an array that grows as you add to it. Then keep it working as the demands on it change.",
+  "know": [
+    { "what": "**How `std::vector` grows.** It keeps its elements side by side in one block of memory, usually with some room to spare. When the room runs out it gets a bigger block and moves everything across. You need to know this well enough to describe it step by step.", "lessons": ["stl-internals", "containers-from-scratch"] },
+    { "what": "**Big-O and amortised cost.** O(1) means that the work doesn't grow with the number of elements, n, and O(n) that it grows in step with it. **Amortised** O(1) means that the average over many calls is constant, even if a few calls cost far more. Be able to work out both for a simple loop.", "lessons": ["complexity-and-hashing", "containers-from-scratch"] },
+    { "what": "**Class templates.** `template <class T> class Array` is a class that works for any element type T. You need to be able to write a small one.", "lessons": ["templates"] },
+    { "what": "**Moving objects.** `T b = std::move(a);` builds `b` by taking over what `a` holds, without a copy. `a` still exists afterwards, and still has to be destroyed. Some types can be moved but not copied, such as `std::unique_ptr`. Be able to use `std::move` on an element.", "lessons": ["move-semantics"] },
+    { "what": "**Memory without objects in it.** `std::allocator<T>{}.allocate(n)` gives room for n objects of type T, but creates none, and `.deallocate(p, n)` gives the room back. `std::construct_at(p, value)` builds an object at address `p`, and `std::destroy_at(p)` ends it without freeing anything. All are in `<memory>`. You need to be able to use the four of them, in the right order. Assigning to a place where no object has been built yet is an error.", "lessons": ["object-lifetime"] },
+    { "what": "**Powers of two and bits.** `1 << k` is 2 to the power k. `std::bit_width(x)`, from `<bit>`, is the number of binary digits in an unsigned x, so `std::bit_width(x) - 1` is the largest k with 2^k no more than x. For example, 13 is 1101 in binary, so its width is 4, and 2^3 = 8 is the largest power of two that fits. Know what these do.", "lessons": ["backtracking-and-bits"] },
+    { "what": "**Sums and square roots.** Be able to add up a simple series, such as 1 + 2 + 4 + 8 or 1 + 2 + 3 + 4, and to solve a quadratic equation if you're given the formula. `std::sqrt` from `<cmath>` works on a `double`, so its answer can be off by a tiny amount.", "lessons": [] }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "title": "Add them all up",
+  "minutes": 25,
+  "ask": "How will you combine them, and how far out can the answer be? Explain how you know.",
+  "points": [
+    "Keeping every machine's summary inside the result would be right, but it breaks the budget.",
+    "Putting the matching levels side by side and keeping the newest few is wrong. Each time then stands for a group on **one** machine, and there's a group in doubt for every machine. With a hundred machines, that's a hundred errors against one count.",
+    "A summary is a rough record of the events themselves. So turn each one back into a list of groups, put all the groups in time order, and record them into a fresh counter.",
+    "The order matters: the class relies on time never going backwards, so one machine can't be replayed after another.",
+    "Recording a group of a million events must not take a million steps. Work out which of them would leave a time at each level.",
+    "You add up the errors: each input is within 10%, so their total is too, and the new counter adds 10% of that. 1.1 x 1.1 is 1.21, so it's within 25%."
+  ],
+  "hints": [
+    "Your counter's guarantee depends on there being plenty of events after the one group in doubt. With a hundred counters, how many groups are in doubt?",
+    "You already have a class that turns a long history into 8 KB. What would you have to give it?",
+    "Each summary can be read as a list: about this many events, between these two times. For a list like that, where should you place the events, so that no question is too far out?",
+    "Turn every summary into (time, number of events) pairs, half of each group at each of its ends. Sort all the pairs by time, and record them into an empty counter, a whole pair at once."
+  ],
+  "lessons": ["heaps-and-intervals", "complexity-and-hashing"],
+  "clarify": [
+    { "q": "How accurate does the merged counter have to be?", "a": "Within 25% of the true count over all the machines, every time. So below 4 it has to be exact. A counter that comes straight from one machine must still be within 10%." },
+    { "q": "Does the memory limit still apply?", "a": "To every counter, including the merged one: at most 8,192 bytes, with nothing on the heap. `merge` itself can allocate while it works, as long as it has given it all back by the time it returns." },
+    { "q": "How many machines, and how many events?", "a": "From 1 to 100 counters, all made with the same `longest`, and up to 10^12 events between them. Some may be empty, and some may have had a million times the traffic of others, or gone quiet hours ago." },
+    { "q": "Are their clocks the same?", "a": "Assume that they agree perfectly. Each counter's own events are in time order, but the machines overlap." },
+    { "q": "What will happen to the merged counter?", "a": "It's only asked for counts, with any window up to `longest`, and any `now` that's no earlier than the latest event on any machine. Nobody records into it, or merges it again. The counters that went in mustn't change." },
+    { "q": "Can I go back to the machines for more detail?", "a": "No. The counters are all you get." },
+    { "q": "How fast does merging have to be?", "a": "Up to about a tenth of a second is fine, but the time mustn't grow with the number of events that were counted." }
+  ]
+}

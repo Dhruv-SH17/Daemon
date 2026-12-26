@@ -1,0 +1,29 @@
+{
+  "title": "Eight kilobytes",
+  "minutes": 22,
+  "ask": "What do you throw away, and how do you know that the answer is still within 10%, whatever the events do?",
+  "points": [
+    "You can't be exact in fixed memory, so the question becomes which details matter for an answer that can be 10% out.",
+    "The allowance is a share of the **count**. A window with 10 events needs them nearly one by one, and one with a million can be thousands out. So detail is needed for the most recent events, and less and less for older ones.",
+    "Equal slices of time fail twice: a window shorter than a slice can't be measured, and a burst inside the slice at the window's edge is either all in or all out.",
+    "Making the slices wider with age isn't enough if they're measured in time. A burst fits in one slice however narrow it is. The groups have to hold a set **number of events**.",
+    "Group sizes double, with about twenty of each size kept. That's around 40 sizes for a million million events, so memory grows with the logarithm of the count.",
+    "You check that the largest group size reaches far enough: 21 x 2^39 is over 10^12.",
+    "You give the argument: only the group at the edge of the window is in doubt, and there are at least twenty groups half its size that are newer and fully inside."
+  ],
+  "hints": [
+    "You're keeping every event so that you can answer any question about them. How much would the answer change if one event in a million went missing?",
+    "Divide the past into groups, and keep only a little about each. The one group you can't be sure of is the one that the edge of the window cuts through. How big can it be, if the answer is to stay within 10%?",
+    "The bigger the count, the bigger the group you can afford at the edge. So what should happen to the size of the groups as you go back? And should you measure that size in seconds, or in events?",
+    "Keep the times of the last 21 events, of the last 21 even-numbered events, of the last 21 whose number divides by 4, and so on. Use the finest list that reaches back past the start of the window."
+  ],
+  "lessons": ["complexity-and-hashing", "backtracking-and-bits", "alignment-and-padding"],
+  "clarify": [
+    { "q": "What exactly is the memory limit?", "a": "`sizeof(EventCounter)` is at most 8,192 bytes, and the class never allocates: not when it's made, not in `record`, and not in `count`. No globals or statics that hold data either, because there will be many counters." },
+    { "q": "How far out can an answer be?", "a": "At most 10% of the true count, in either direction: if the truth is 200, anything from 180 to 220 will do. So when the truth is below 10, the answer has to be exact, and when it's 0, the answer is 0." },
+    { "q": "Is that on average, or most of the time?", "a": "Every single answer, whatever the pattern of events. Don't assume that they're spread evenly. We get long silences, and then a hundred thousand events in the same nanosecond." },
+    { "q": "How many events, and how long is the longest window?", "a": "Up to 10^12 events over the counter's life. `longest` can be a whole day or more, and someone may ask about the last microsecond straight after asking about the last day." },
+    { "q": "What stays the same?", "a": "Times never go backwards, can be equal, and go from 0 to about 10^18 nanoseconds. The window is from 1 to `longest`, it's chosen on each call, and it includes events with a time greater than `now - window`." },
+    { "q": "How fast does it need to be?", "a": "The tests record a few million events and ask thousands of questions, with a few seconds for each test. A few hundred simple steps for a question is fine." }
+  ]
+}

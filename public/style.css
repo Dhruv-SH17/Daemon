@@ -452,3 +452,16 @@ dialog.search { width: min(42rem, 94vw); max-width: none; margin-top: 10vh; padd
 .went-partly { color: var(--warn); }
 .went-badly { color: var(--bad); }
 @media (max-width: 560px) { .log-top { grid-template-columns: 1fr; } }
+
+/* Puzzles */
+.puzzles { list-style: none; padding: 0; margin: 2rem 0 0; }
+.puzzles > li { padding: 1.25rem 0 1.75rem; border-top: 1px solid var(--line); }
+.puzzles h2 { margin-top: 0; }
+.know { padding-left: 1.4rem; }
+.know li { margin-bottom: .6rem; }
+.know p { margin: 0; }
+.clarify dt { font-weight: 600; }
+.clarify dd { margin: 0 0 .75rem; }
+.clarify p { margin: 0 0 .25rem; }
+.claude { margin-bottom: 1rem; }
+.claude li { margin-bottom: .75rem; }

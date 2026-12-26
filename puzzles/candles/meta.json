@@ -1,0 +1,16 @@
+{
+  "title": "Candles",
+  "order": 1,
+  "topics": ["data-structures", "algorithms"],
+  "summary": "A room full of candles, each with its own time left to burn. Say which ones go out, and when.",
+  "know": [
+    { "what": "**Writing a small class** with a few member functions and private data, and a `struct` to hold the facts about one thing. You need to be able to write one without help.", "lessons": [] },
+    { "what": "**`std::vector`**: a list that grows. You should be able to add to it, loop over it, and remove some of its items while keeping the rest in order. `std::erase_if(v, test)` does that last part: it removes every item for which `test` returns `true`.", "lessons": ["stl-internals"] },
+    { "what": "**A lambda**: a small function written where you need it, such as `[](const Candle& c) { return c.left == 0; }`. The `[&]` form can also use the variables around it.", "lessons": [] },
+    { "what": "**Big-O**, a way to say how work grows. O(n) means that twice the items take twice the time. O(log n) barely grows: about 18 steps for 200,000 items. You need to be able to say which of the two a piece of code is.", "lessons": ["complexity-and-hashing"] },
+    { "what": "**A hash set**, `std::unordered_set`: a bag of values that can tell you, in about the same short time however full it is, whether a value is in it. Know how to insert, erase and look up.", "lessons": ["complexity-and-hashing"] },
+    { "what": "**Containers that keep things in order.** A heap (`std::priority_queue`) gives you its largest item at once, or its smallest if you reverse the comparison, and adds or removes one in O(log n). `std::set` and `std::map` keep everything sorted, also at O(log n). Know what each operation costs, and how to give one of them your own rule for which item comes first.", "lessons": ["heaps-and-intervals", "stl-internals"] },
+    { "what": "**`std::optional<T>`**: either a `T` or nothing. Return `std::nullopt` for nothing.", "lessons": ["expected-and-error-handling"] },
+    { "what": "**Whole-number division.** In C++, `7 / 2` is `3`, because the fraction is dropped. To round up instead, for `a` of 0 or more and `b` above 0, use `(a + b - 1) / b`: here `(7 + 1) / 2` is `4`. Also, `std::int64_t` holds whole numbers up to about 9 x 10^18, which is a 9 followed by 18 zeros.", "lessons": [] }
+  ]
+}

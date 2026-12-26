@@ -1,0 +1,53 @@
+{
+  "title": "Two servers disagree",
+  "order": 10,
+  "topics": [
+    "algorithms",
+    "data-structures",
+    "networking"
+  ],
+  "summary": "Two servers should hold the same trades. Find out if they do, and what's missing, while sending almost nothing.",
+  "know": [
+    {
+      "what": "**Classes, structs and `std::vector` in C++.** You should be able to write a small class with a few members, and to return a struct that holds two vectors.",
+      "lessons": []
+    },
+    {
+      "what": "**`std::optional`.** It holds a value or nothing. You should be able to return one (`return std::nullopt;` for nothing). An empty optional isn't the same as one that holds an empty list.",
+      "lessons": [
+        "expected-and-error-handling"
+      ]
+    },
+    {
+      "what": "**Exclusive or (XOR, `^`).** It compares two numbers bit by bit, and gives 1 where they differ. Know these three facts: `x ^ x` is 0, `x ^ 0` is `x`, and the order doesn't matter. So `5 ^ 9 ^ 5` is 9.",
+      "lessons": [
+        "backtracking-and-bits"
+      ]
+    },
+    {
+      "what": "**Unsigned 64-bit arithmetic.** `std::uint64_t` holds 0 to 2^64 - 1, and wraps round instead of overflowing: `0 - 1` gives the largest value, and adding 1 brings you back to 0. So adding and then subtracting the same number always gets you back to where you were.",
+      "lessons": [
+        "undefined-behaviour"
+      ]
+    },
+    {
+      "what": "**Hash functions.** A hash function turns a value into a number that looks random, but is always the same for the same value. Know what one is for, and that two values can collide (get the same result). `std::hash` for integers usually returns the number unchanged, so it doesn't look random at all. You don't need to know a good one by heart. You can copy this one:\n\n```cpp\n// Turns a number into one that looks random. Any change to x changes about half of the bits of the result.\nconstexpr std::uint64_t mix(std::uint64_t x) {\n    x += 0x9e3779b97f4a7c15;\n    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9;\n    x = (x ^ (x >> 27)) * 0x94d049bb133111eb;\n    return x ^ (x >> 31);\n}\n```",
+      "lessons": [
+        "complexity-and-hashing",
+        "stl-internals"
+      ]
+    },
+    {
+      "what": "**Fixed-size objects, `sizeof` and trivially copyable types.** `sizeof(T)` is the size of an object in bytes, not counting anything it points to. `std::array<T, N>` keeps its N elements inside the object, while a `std::vector` keeps them elsewhere. A type is **trivially copyable** if copying its bytes copies the object. Integers are, and so are arrays and simple structs of them. A `std::vector` isn't, because its bytes are only a pointer to the data.",
+      "lessons": [
+        "alignment-and-padding"
+      ]
+    },
+    {
+      "what": "**Simple probability.** If n things each go into one of m boxes at random, there are n(n - 1)/2 pairs of things, and each pair shares a box with a chance of 1/m. For 30 things and 500 boxes, that's 435 pairs, so about 0.9 shared boxes on average. Independent chances multiply. You need this to choose sizes sensibly, not to prove anything.",
+      "lessons": [
+        "counting"
+      ]
+    }
+  ]
+}

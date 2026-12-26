@@ -1,0 +1,45 @@
+{
+  "title": "The whole network",
+  "minutes": 20,
+  "ask": "What, if anything, does the log say about two machines that never spoke? How will you work out the answers, and what will that cost?",
+  "points": [
+    "Each message still gives one limit: the receiver is ahead of the sender by at most `received - sent`.",
+    "Limits along a chain add up. If b is at most 5 ahead of a, and c at most 7 ahead of b, then c is at most 12 ahead of a.",
+    "So machines are nodes, each limit is a directed edge with a cost, and the tightest limit between two machines is the shortest path. The lowest end comes from the path back, with its sign turned round.",
+    "Costs can be negative, so Dijkstra doesn't work as it stands. All pairs are wanted for up to 200 machines, so Floyd-Warshall at O(n^3) fits.",
+    "A loop whose limits add up to less than zero says that a clock is behind itself. That's a contradiction, even if every pair in it looks fine.",
+    "You treat \"no limit\" as a special case and never add to it, and stop at the first contradiction, since the numbers in a negative loop can grow until they overflow."
+  ],
+  "hints": [
+    "Must two machines have spoken for the log to say something about their clocks?",
+    "If B is at most 5 ahead of A, and C is at most 7 ahead of B, what do you know about C and A? What if there are two such routes?",
+    "Draw an arrow for each limit, from sender to receiver, with the limit as its cost. What are you looking for between two machines? Can a cost be negative?",
+    "The tightest limit is the shortest path. What would it mean if you could go round a loop and end up with less than zero?"
+  ],
+  "lessons": [
+    "graphs",
+    "undefined-behaviour"
+  ],
+  "clarify": [
+    {
+      "q": "How many machines, messages and questions?",
+      "a": "Up to 200 machines, numbered from 0, and up to 100,000 messages. Any pair may be asked about, and usually all of them are, many times. So do the hard work once, not in each `gap`. A second in the constructor is fine."
+    },
+    {
+      "q": "What should `gap` use?",
+      "a": "Everything that the whole log proves about those two machines, whether or not they ever spoke. The range must be the tightest possible. If the log says nothing about one side, that side is empty, as before."
+    },
+    {
+      "q": "What if only some of the machines contradict each other?",
+      "a": "Then we don't trust any of the log. Return `std::nullopt` for every pair, including machines that had nothing to do with it."
+    },
+    {
+      "q": "Can a machine have no messages at all?",
+      "a": "Yes. There's no limit between it and any other machine. Its gap to itself is still 0 to 0."
+    },
+    {
+      "q": "Do the earlier rules still hold?",
+      "a": "Yes: the same clocks, the same limits on timestamps (0 to 86,400,000,000,000), and a message can take no time. A log that can't be true keeps to the same limits, but it may be badly wrong, with every machine contradicting every other. That must still give the right answer, without overflow."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Hand it out",
+  "minutes": 10,
+  "ask": "What could go wrong with the address you return, or with the size you're given? What does a call cost?",
+  "points": [
+    "Keep one number: how much of the buffer has been handed out. Each request takes the next piece and moves the number along, so a call is O(1).",
+    "You ask what will be stored there. Any ordinary type means every address must be a multiple of 16, so sizes are rounded up and the buffer itself starts on a multiple of 16.",
+    "You ask what to do when there isn't enough left, and check it without a sum that can wrap round.",
+    "You say what this design can't do: nothing remembers where one piece ends, so nothing can be given back."
+  ],
+  "hints": [
+    "If you give someone 5 bytes and the next caller stores a `double`, what's its address?",
+    "One number is enough to describe the whole buffer. What does it count?",
+    "Compare the size with the space that's left before you add anything to it."
+  ],
+  "lessons": ["allocators", "alignment-and-padding"],
+  "clarify": [
+    { "q": "What will people store in it? Does the address matter?", "a": "Anything ordinary: numbers, structs, pointers. So every address must be a multiple of 16, whatever the size asked for, and wherever the `Memory` object itself is. It could be a member of something else." },
+    { "q": "What if there isn't enough left?", "a": "Return `nullptr`, and change nothing. A smaller request afterwards can still work. That goes for any size, however absurd, up to the largest `std::size_t`." },
+    { "q": "What about a request for 0 bytes?", "a": "Nobody will make one." },
+    { "q": "Where does the memory live? Can I use `new`, or keep notes elsewhere?", "a": "The 4,096 bytes are inside the object, and there's no heap and no global memory. The object can have up to 128 bytes besides the buffer, for whatever you need to remember. So `sizeof(Memory)` is at most 4,224." },
+    { "q": "How much can I waste?", "a": "Up to 48 bytes for each request, on top of its size, for rounding and anything else you want to store. If every request so far and the new one fit in 4,096 bytes at that rate, the new one must succeed." },
+    { "q": "Is there more than one thread? Will the object be copied?", "a": "One thread, and nobody copies or moves it." }
+  ]
+}

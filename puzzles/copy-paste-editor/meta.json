@@ -1,0 +1,15 @@
+{
+  "title": "The copy and paste editor",
+  "order": 3,
+  "topics": ["data-structures", "algorithms"],
+  "summary": "Build a small text editor that can say which character is at one position.",
+  "know": [
+    { "what": "**Writing a small class** with private data, and a `struct` that holds the facts about one thing. You need to be able to write one without help.", "lessons": [] },
+    { "what": "**`std::string` and `std::string_view`**. You should be able to insert into a string with `s.insert(position, text)`, take a piece out with `s.substr(from, length)`, and read one character with `s[i]`. Positions count from 0. A `string_view` only looks at text that belongs to someone else, so if you want to keep the text, copy it into a `std::string`.", "lessons": ["undefined-behaviour", "stl-internals"] },
+    { "what": "**`std::vector`**: a list that grows. You should be able to add to the end, get an item by its number, and loop over it in either direction.", "lessons": ["stl-internals"] },
+    { "what": "**`std::optional<T>`**: either a `T` or nothing. Return `std::nullopt` for nothing.", "lessons": ["expected-and-error-handling"] },
+    { "what": "**Big-O**, a way to say how work or memory grows. O(n) means that twice the input costs twice as much. You need to be able to say what your code's cost depends on: the number of edits, the length of the document, or both.", "lessons": ["complexity-and-hashing"] },
+    { "what": "**Big whole numbers.** A `std::int64_t` holds up to about 9 x 10^18, which is a 9 followed by 18 zeros. Going past the limit of a signed number is undefined behaviour, so check first, without doing the sum that could go too far. To check that `a + b <= limit`, first check that `b` is from 0 to `limit`, then write `a <= limit - b`.", "lessons": ["undefined-behaviour"] },
+    { "what": "**Nodes that point at other nodes**, as in a linked list or a tree. Know that a node can refer to another by a pointer or by its number in a `vector`, and be able to write a loop that follows those links from one node to the next.", "lessons": ["linked-lists-and-trees"] }
+  ]
+}

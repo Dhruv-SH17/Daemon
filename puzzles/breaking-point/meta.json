@@ -1,0 +1,15 @@
+{
+  "title": "When does it break?",
+  "order": 4,
+  "topics": ["algorithms", "testing"],
+  "summary": "Find the load at which a system starts to fail, when every try is expensive.",
+  "know": [
+    { "what": "**Binary search**: finding a value by halving the range it could be in. You should be able to write one that finds the first \"yes\" in a row of answers that are all \"no\" and then all \"yes\", without being off by one.", "lessons": ["binary-search"] },
+    { "what": "**Logarithms, as counting**: how many times you can halve a number before you reach 1. A thousand takes about 10 halvings, a million about 20, and 2^62 takes 62. It's also about how many binary digits the number has. In C++, `std::bit_width(x)` from `<bit>` gives the exact number of binary digits: `std::bit_width(5u)` is 3, because 5 is `101`.", "lessons": ["complexity-and-hashing"] },
+    { "what": "**Worst-case thinking**: working out the most steps that your code could ever take, not the usual number. You should be able to argue \"each step does at least this much good, so there can't be more than that many\".", "lessons": ["complexity-and-hashing"] },
+    { "what": "**`std::function`**: a variable that holds something you can call. `std::function<bool(std::uint64_t)>` takes a number and answers true or false. You only need to call it, like any function: `if (probe(100)) ...`.", "lessons": [] },
+    { "what": "**`std::optional`**: a value that may be missing. A function that returns `std::optional<std::uint64_t>` can `return 42;` or `return std::nullopt;`, which means \"there isn't one\".", "lessons": ["expected-and-error-handling"] },
+    { "what": "**`std::uint64_t`**: a whole number from 0 to 2^64 - 1. Going past either end wraps round to the other, so `0 - 1` is a huge number. Know when your arithmetic could do that.", "lessons": ["undefined-behaviour"] },
+    { "what": "**`std::vector`**: a list that can change size. You should know how to add, read and remove its last item with `push_back`, `back` and `pop_back`.", "lessons": [] }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "title": "A roll that's far too long",
+  "minutes": 15,
+  "ask": "What does your machine store now, and how does that grow?",
+  "points": [
+    "Before the first draw, place i holds ticket i. You don't need to store something that you can work out.",
+    "Only the places that a draw has changed need storing. Each draw changes one, so memory follows the draws.",
+    "The place that you fill gets whatever the last place holds now. That may itself have been changed earlier.",
+    "Remembering the tickets that went out also keeps memory small, but the draws get slower as the roll runs out."
+  ],
+  "hints": [
+    "Your list has a million million places. After three draws, how many of them hold something surprising?",
+    "If you never touched place 700, what ticket is in it?",
+    "Keep the same method as before, but pretend that the list exists. Store only the places whose ticket isn't the one you'd expect."
+  ],
+  "lessons": ["complexity-and-hashing"],
+  "clarify": [
+    { "q": "How big can the roll be now?", "a": "Up to 10^12 tickets. Small rolls still have to work, and people may draw those to the end." },
+    { "q": "How many tickets will be drawn from a huge roll?", "a": "Some thousands. For a roll of up to a million, perhaps all of them." },
+    { "q": "How much memory may I use?", "a": "At most 200 bytes for each ticket drawn so far, plus 100 KB. Creating the machine has to be quick, whatever `n` is." },
+    { "q": "May it slow down as the roll runs out?", "a": "No. On a roll of a million, the last thousand tickets should be about as quick as the first thousand. We allow for a map that has grown large, but not for hundreds of times slower." },
+    { "q": "What stays the same?", "a": "Everything else. Tickets are 0 to n - 1, each comes out once, and then `next` returns `std::nullopt`. The same `n` and `seed` give the same order, and another seed an unrelated one. For rolls of 10,000 or more, the order mustn't follow simple arithmetic such as fixed steps." },
+    { "q": "Must a seed give the same order as my first version did?", "a": "No. It only has to agree with other machines that run this version." }
+  ]
+}

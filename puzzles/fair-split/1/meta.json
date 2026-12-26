@@ -1,0 +1,27 @@
+{
+  "title": "One fill",
+  "minutes": 10,
+  "ask": "What does fair mean when the shares don't divide exactly, and how do you make sure that none go missing?",
+  "points": [
+    "You ask what fair means before writing code. In proportion is easy to say, but whole shares can't always do it.",
+    "Rounding each client's part separately can hand out too many shares or too few.",
+    "Rounding everyone **down** never hands out too many, and leaves fewer shares over than there are clients.",
+    "One extra share each, for as many clients as there are left over, keeps everyone within one share. The largest remainders are the natural choice.",
+    "You use integers throughout, and check that `shares x weight` fits."
+  ],
+  "hints": [
+    "Work out each client's exact part of a fill, with the fraction. If you round each one to the nearest share, what's the total?",
+    "Round everyone down first. How many shares can be left over, at most?",
+    "There are fewer left over than there are clients. Give one each to those who lost the most by rounding down."
+  ],
+  "lessons": ["interview-technique", "complexity-and-hashing"],
+  "clarify": [
+    { "q": "What do you mean by fair?", "a": "A client's ideal is `shares x weight / total weight`, with its fraction. What they get must be **less than one share** away from that, above or below. So if the ideal is a whole number, they get exactly that." },
+    { "q": "Do all the shares have to go to someone?", "a": "Yes. The numbers you return must add up to `shares` exactly, and none can be negative." },
+    { "q": "If two clients have an equal claim to a share, who gets it?", "a": "I don't mind. Any split that keeps to the rules is fine." },
+    { "q": "What are the weights, and how large can they be?", "a": "Whole numbers from 1 up, for 1 to 100 clients, and they add up to 10,000 at most. They're only proportions, so they don't limit how many shares a client can have. They never change." },
+    { "q": "How big is a fill?", "a": "From 0 to 1,000,000 shares. A fill of 0 gives everyone 0." },
+    { "q": "How is the result laid out?", "a": "One number for each client, in the order of the weights." },
+    { "q": "Will split be called more than once?", "a": "For now, treat it as one fill for each `FairSplit`." }
+  ]
+}

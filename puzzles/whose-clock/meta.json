@@ -1,0 +1,44 @@
+{
+  "title": "Whose clock is wrong?",
+  "order": 2,
+  "topics": [
+    "algorithms",
+    "networking",
+    "numerics"
+  ],
+  "summary": "Two machines log the same messages, and their clocks disagree. Work out what the logs can tell you.",
+  "know": [
+    {
+      "what": "**Structs, classes and `std::vector` in C++.** A vector is an array that can grow. You should be able to write a small class with a constructor, and to store a square table in one vector: row `r`, column `c` of a table `n` wide is at `r * n + c`.",
+      "lessons": []
+    },
+    {
+      "what": "**`std::optional`.** It holds a value or nothing. You should be able to return one (`return std::nullopt;` for nothing), test it with `if (x)`, and read it with `*x`. `std::optional<int> x;` starts empty, which isn't the same as holding 0.",
+      "lessons": [
+        "expected-and-error-handling"
+      ]
+    },
+    {
+      "what": "**Rearranging and adding inequalities.** School algebra is enough. From `x + 3 <= y` you get `x - y <= -3`. If `p <= 4` and `q <= 5`, then `p + q <= 9`. Multiplying by -1 turns the sign round: `p <= 4` means `-p >= -4`.",
+      "lessons": []
+    },
+    {
+      "what": "**The limits of 64-bit integers.** An `std::int64_t` holds up to about 9.2 x 10^18. Going past that by adding signed numbers is undefined behaviour, not a wrapped result, so check that your largest sum fits. This matters most if you use a huge number to mean \"none\", and then add to it.",
+      "lessons": [
+        "undefined-behaviour"
+      ]
+    },
+    {
+      "what": "**Big-O costs.** Know what O(n), O(n^2) and O(n^3) mean, and roughly how many steps each is for n = 200 (200, 40 thousand and 8 million).",
+      "lessons": [
+        "complexity-and-hashing"
+      ]
+    },
+    {
+      "what": "**Graphs, and the standard algorithms on them.** A graph is a set of nodes joined by edges, and an edge can have a direction and a cost. Know what each of these answers, what it costs, and whether it allows negative costs: breadth-first search, Dijkstra, Bellman-Ford, Floyd-Warshall, topological sort and union-find. Be able to write any one of them with its description in front of you. The lesson has code for breadth-first search, Dijkstra and union-find, and describes Bellman-Ford and topological sort in words. Floyd-Warshall, which it only names, finds the cheapest route between every two nodes: for each node `k` in turn, go over every pair `(i, j)`, and if going from `i` to `k` and then `k` to `j` is cheaper than the best known, keep that.",
+      "lessons": [
+        "graphs"
+      ]
+    }
+  ]
+}

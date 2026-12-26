@@ -2,9 +2,12 @@ import { readiness, startInterview } from './roadmap.js';
 import { createEditor } from './editor.js';
 import { countdown } from './mock.js';
 import { RESULT_STATUS, resultView } from './results.js';
+import { claudePanel, claudeResults } from './claude-interview.js';
 import { api, codeBlock, confirmDialog, formatDate, h, issueList, markdown, plural, splitter, toast, topicName } from './util.js';
 
-const KEY = 'interview:'; // code is kept in this browser until it's submitted
+// Code is kept in this browser until it's submitted. Puzzles use the same pages, with the parts that `puzzle` adds.
+const INTERVIEW = { noun: 'interview', key: 'interview:', api: '/api/interviews', page: '/mock/changing', home: ['/mock', 'All mock interviews'] };
+const PUZZLE = { noun: 'puzzle', key: 'puzzle:', api: '/api/puzzles', page: '/puzzles', home: ['/puzzles', 'All puzzles'], puzzle: true };
 
 // The section of the mock interviews page about interviews whose requirements change.
 export async function interviewList({ navigate, placed }) {
@@ -26,20 +29,30 @@ export async function interviewList({ navigate, placed }) {
     issueList(issues));
 }
 
-export async function interviewPage(page) {
-  const interview = await api('GET', `/api/interviews/${page.params[0]}`);
-  return interview.finishedAt ? report(interview) : live(interview, page);
-}
+const open = async (kind, page) => {
+  const interview = await api('GET', `${kind.api}/${page.params[0]}`);
+  return interview.finishedAt ? report(interview, kind, page) : live(interview, page, kind);
+};
+export const interviewPage = (page) => open(INTERVIEW, page);
+export const puzzlePage = (page) => open(PUZZLE, page);
+
+// What to know before a puzzle, with links to the lessons that teach it.
+export const knowList = (know) => h('ul', { class: 'know' }, know.map((k) => h('li', {}, markdown(k.what),
+  k.lessons.length > 0 && h('p', { class: 'muted' }, 'Learn it in ', k.lessons.map((l, i) => [i > 0 && ', ', h('a', { href: `/learn/${l.slug}` }, l.title), l.status === 'done' && ' (done)'])))));
+
+// What the interviewer said about the parts of a puzzle that the prompt leaves open.
+const clarified = (list) => h('dl', { class: 'clarify' }, list.map((c) => [h('dt', {}, markdown(c.q)), h('dd', {}, markdown(c.a))]));
 
 const quote = (text) => (text ? h('blockquote', { class: 'answer' }, text) : h('p', { class: 'muted' }, "You didn't write an answer."));
 
-function live(interview, { signal, navigate }) {
-  const base = `/api/interviews/${interview.id}`;
-  const here = `/mock/changing/${interview.id}`;
+function live(interview, { signal, navigate, query }, kind) {
+  const base = `${kind.api}/${interview.id}`;
+  const here = `${kind.page}/${interview.id}`;
   const index = interview.rounds.length - 1;
   const round = interview.rounds[index];
-  const key = `${KEY}${interview.id}:${index}`;
-  const reload = () => { if (!signal.aborted) navigate(here); };
+  const key = `${kind.key}${interview.id}:${index}`;
+  const withClaude = query.has('claude');
+  const reload = () => { if (!signal.aborted) navigate(withClaude ? `${here}?claude` : here); };
   let { solved } = round;
   let judging = false;
 
@@ -82,10 +95,24 @@ function live(interview, { signal, navigate }) {
     }
   } }, 'Ask for a hint');
 
+  // A puzzle's prompt leaves things out on purpose. The answers appear only when the user asks.
+  let { asked } = round;
+  const askBox = h('div', { 'aria-live': 'polite' }, asked && clarified(round.clarify));
+  const askButton = kind.puzzle && h('button', { type: 'button', hidden: asked, onclick: async () => {
+    try {
+      const r = await api('POST', `${base}/clarify`, {});
+      asked = true;
+      askBox.replaceChildren(clarified(r.clarify));
+      askButton.hidden = true;
+    } catch (e) {
+      toast(e.message);
+    }
+  } }, "Hear the interviewer's answers");
+
   async function next() {
     if (!solved && !(await confirmDialog({
       title: 'Move on without solving this part?',
-      text: interview.last ? 'This is the last part, so the interview will end.' : "You'll carry on from a working version instead of your own code.", action: 'Move on',
+      text: interview.last ? `This is the last part, so the ${kind.noun} will end.` : "You'll carry on from a working version instead of your own code.", action: 'Move on',
     }))) return;
     try {
       await saveAnswer();
@@ -96,11 +123,11 @@ function live(interview, { signal, navigate }) {
       if (e.status === 409) reload();
     }
   }
-  const nextText = () => (!solved ? 'Move on without solving it' : interview.last ? 'Finish the interview' : 'Hear what changes next');
+  const nextText = () => (!solved ? 'Move on without solving it' : interview.last ? `Finish the ${kind.noun}` : 'Hear what changes next');
   const nextButton = h('button', { type: 'button', class: solved ? 'primary' : '', onclick: next }, nextText());
 
   async function finish(ask) {
-    if (ask && !(await confirmDialog({ title: 'End the interview now?', text: "You'll see the solutions, and can no longer change your answers.", action: 'End it' }))) return;
+    if (ask && !(await confirmDialog({ title: `End the ${kind.noun} now?`, text: "You'll see the solutions, and can no longer change your answers.", action: 'End it' }))) return;
     try {
       await saveAnswer();
       await api('POST', `${base}/finish`, {});
@@ -112,11 +139,15 @@ function live(interview, { signal, navigate }) {
 
   const left = h('div', { class: 'pane' }, h('div', { class: 'tab-panel', tabindex: 0, role: 'region', 'aria-label': 'Interviewer' }, h('div', {},
     h('h1', {}, interview.title),
-    interview.rounds.slice(0, -1).map((r, i) => h('details', {}, h('summary', {}, `Part ${i + 1}: ${r.title}`), markdown(r.prompt), h('p', {}, h('strong', {}, r.ask)), quote(r.answer))),
+    kind.puzzle && claudePanel(interview.id, withClaude && index === 0),
+    kind.puzzle && h('details', { open: index === 0 }, h('summary', {}, 'What to know first'), knowList(interview.know)),
+    interview.rounds.slice(0, -1).map((r, i) => h('details', {}, h('summary', {}, `Part ${i + 1}: ${r.title}`), markdown(r.prompt), r.clarify && clarified(r.clarify), h('p', {}, h('strong', {}, r.ask)), quote(r.answer))),
     h('h2', {}, `Part ${index + 1}: ${round.title}`),
     h('p', { class: 'muted' }, `Aim for ${round.minutes} minutes.`),
     round.given && h('p', {}, "You didn't solve the last part, so the editor has a working version of it. Read it before you change it."),
     markdown(round.prompt),
+    kind.puzzle && [h('h3', {}, 'What would you ask?'),
+      h('p', {}, "Some details are missing on purpose. Decide what you need to know, and note it below. Then hear the interviewer's answers: the tests depend on them."), askBox, h('div', { class: 'row' }, askButton)],
     h('h3', {}, 'Before you write any code'),
     h('label', { class: 'answer-box' }, markdown(round.ask), answer), note,
     h('p', { class: 'muted' }, 'Say it aloud first, then note the main points. You\'ll compare them with a good answer at the end.'),
@@ -127,10 +158,14 @@ function live(interview, { signal, navigate }) {
   const host = h('div', { class: 'editor' });
   const results = h('section', { class: 'results', 'aria-label': 'Results', tabindex: 0 },
     h('p', { class: 'muted' }, 'Run checks the sample tests (Ctrl+Enter). Submit checks them all, including what earlier parts asked for (Ctrl+Shift+Enter).'));
+  // Claude reads this copy when it gives the interview. The browser's own copy is the one that comes back after a reload.
+  let draftTimer;
+  const saveDraft = () => { clearTimeout(draftTimer); return api('PUT', `${base}/draft`, { round: index, code: editor.text() }).catch(() => {}); };
   const editor = createEditor({ parent: host, text: localStorage.getItem(key) ?? interview.code, onChange: () => {
     try { localStorage.setItem(key, editor.text()); } catch { /* storage is full or off */ }
+    if (kind.puzzle) { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 1000); }
   } });
-  signal.addEventListener('abort', () => editor.destroy());
+  signal.addEventListener('abort', () => { clearTimeout(draftTimer); editor.destroy(); });
   const runButton = h('button', { type: 'button', title: 'Ctrl+Enter', onclick: () => judge('run') }, 'Run');
   const submitButton = h('button', { type: 'button', class: 'primary', title: 'Ctrl+Shift+Enter', onclick: () => judge('submit') }, 'Submit');
 
@@ -143,6 +178,7 @@ function live(interview, { signal, navigate }) {
     try {
       const r = await api('POST', `${base}/judge`, { code: editor.text(), mode });
       view = resultView(r, { mode, jump: editor.jumpTo });
+      if (kind.puzzle && !asked && r.status !== 'accepted') view.prepend(h('p', {}, "You haven't heard the interviewer's answers yet. The tests depend on them."));
       if (r.counted === false) view.prepend(h('p', { class: 'bad' }, "This part ended before the code was sent, so it doesn't count."));
       else if (mode === 'submit' && r.status === 'accepted' && !r.saveError) {
         solved = true;
@@ -176,7 +212,7 @@ function live(interview, { signal, navigate }) {
 
   const right = h('div', { class: 'pane work' });
   right.append(
-    h('div', { class: 'toolbar' }, h('div', { class: 'stopwatch' }, countdown(interview.deadline, signal, () => finish(false)), h('button', { type: 'button', class: 'quiet', onclick: () => finish(true) }, 'End interview')),
+    h('div', { class: 'toolbar' }, h('div', { class: 'stopwatch' }, interview.deadline ? countdown(interview.deadline, signal, () => finish(false)) : h('span', { class: 'muted' }, 'No clock'), h('button', { type: 'button', class: 'quiet', onclick: () => finish(true) }, `End ${kind.noun}`)),
       h('button', { type: 'button', class: 'quiet', onclick: resetCode }, 'Reset code'), runButton, submitButton),
     host,
     splitter({ container: right, vertical: true, variable: '--editor', key: 'split:results', initial: 62, label: 'Resize the editor and results', min: 25, max: 85 }),
@@ -188,8 +224,8 @@ function live(interview, { signal, navigate }) {
 
 // ---------- Afterwards ----------
 
-function report(interview) {
-  for (const k of Object.keys(localStorage)) if (k.startsWith(`${KEY}${interview.id}:`)) localStorage.removeItem(k); // the server has what was submitted
+function report(interview, kind, { navigate }) {
+  for (const k of Object.keys(localStorage)) if (k.startsWith(`${kind.key}${interview.id}:`)) localStorage.removeItem(k); // the server has what was submitted
   const lessons = new Map(interview.rounds.filter((r) => !r.solved).flatMap((r) => r.lessons).map((l) => [l.slug, l.title]));
 
   const part = (r, i) => {
@@ -201,7 +237,7 @@ function report(interview) {
         h('span', {}, `${plural(minutes, 'minute')}, aiming for ${r.minutes}`), h('span', {}, plural(r.submissions.length, 'submission')),
         r.hints.length > 0 && h('span', {}, plural(r.hints.length, 'hint')),
         !r.solved && last && h('span', {}, last.total ? `${last.passed} of ${plural(last.total, 'test')} passed` : RESULT_STATUS[last.status])),
-      h('details', {}, h('summary', {}, 'What was asked'), markdown(r.prompt)),
+      h('details', {}, h('summary', {}, 'What was asked'), markdown(r.prompt), r.clarify && clarified(r.clarify)),
       markdown(`**${r.ask}**`),
       h('div', { class: 'columns' },
         h('div', {}, h('h3', {}, 'You said'), quote(r.answer)),
@@ -212,11 +248,12 @@ function report(interview) {
   const el = h('div', { class: 'page lesson' },
     h('h1', {}, interview.title),
     h('p', { class: 'tally' }, h('strong', {}, `${interview.solved} of ${plural(interview.reached, 'part')} solved`)),
-    h('p', { class: 'muted' }, `${formatDate(interview.startedAt)}. Finished in ${Math.max(1, Math.round((interview.finishedAt - interview.startedAt) / 60000))} of ${interview.minutes} minutes.`),
+    h('p', { class: 'muted' }, `${formatDate(interview.startedAt)}. ${interview.minutes ? `Finished in ${Math.max(1, Math.round((interview.finishedAt - interview.startedAt) / 60000))} of ${interview.minutes} minutes.` : 'Taken without a clock.'}`),
     interview.unreached > 0 && h('p', {}, `The interviewer had ${plural(interview.unreached, 'more change', 'more changes')} in mind. Try again to find out what.`),
     lessons.size > 0 && h('section', {}, h('h2', {}, 'Lessons to go over'),
       h('ul', {}, [...lessons].map(([slug, title]) => h('li', {}, h('a', { href: `/learn/${slug}` }, title))))),
+    kind.puzzle && claudeResults(interview, () => navigate(`${kind.page}/${interview.id}`)),
     interview.rounds.map(part),
-    h('p', {}, h('a', { href: '/mock' }, 'All mock interviews')));
+    h('p', {}, h('a', { href: kind.home[0] }, kind.home[1])));
   return { title: interview.title, el };
 }

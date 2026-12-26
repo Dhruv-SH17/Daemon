@@ -1,0 +1,16 @@
+#pragma once
+#include <cstdint>
+#include <functional>
+#include <optional>
+
+using Probe = std::function<bool(std::uint64_t load)>;
+
+inline std::optional<std::uint64_t> breaking_point(const Probe& probe, std::uint64_t max_load) {
+    std::uint64_t low = 1, high = max_load;  // "never breaks" isn't in the range
+    while (low < high) {
+        const std::uint64_t mid = low + (high - low) / 2;
+        if (probe(mid)) high = mid;
+        else low = mid + 1;
+    }
+    return low;
+}

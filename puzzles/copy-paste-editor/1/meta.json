@@ -1,0 +1,26 @@
+{
+  "title": "Two kinds of edit",
+  "minutes": 10,
+  "ask": "What's the simplest thing that works, and what do its time and memory depend on? What did you need to ask?",
+  "points": [
+    "Keep the document in a `std::string` and do each edit as it arrives. Reading a character is then O(1).",
+    "An edit costs O(n), because everything after the position has to move. For a few thousand characters that's nothing.",
+    "You ask what happens with positions that don't fit, and when the pasted part overlaps the place it's pasted to.",
+    "You check the range without adding numbers that could overflow: `length <= size - from`, not `from + length <= size`.",
+    "You notice that time and memory depend on the length of the document, not on the number of edits, and say so."
+  ],
+  "clarify": [
+    { "q": "What do the positions mean?", "a": "They count from 0. Text that goes in at `to` pushes what was there to the right, so its first character ends up at position `to`. `to` can be 0, for the start, up to `size()`, for the end." },
+    { "q": "In a copy, is `to` a position before or after the paste?", "a": "Before. Both `from` and `to` are positions in the document as it is when the edit arrives. The `length` characters starting at `from` are read first, and then pasted at `to`." },
+    { "q": "Can I paste into the middle of the part that's being copied?", "a": "Yes. With \"abcd\", `copy(0, 4, 2)` gives \"ababcdcd\"." },
+    { "q": "What if the numbers don't fit?", "a": "The edit returns `false` and changes nothing. That's if `to` isn't from 0 to `size()`, if `from` or `length` is negative, or if `from` or `from + length` is more than `size()`. Any value can arrive, even the largest or smallest `std::int64_t`. Otherwise the edit returns `true`." },
+    { "q": "What about empty text, or a length of 0?", "a": "That's fine as long as the positions fit. It returns `true`, and the document stays the same." },
+    { "q": "And if I ask for a character that isn't there?", "a": "`at` returns `std::nullopt` if `k` is negative, or is `size()` or more. A new document is empty." }
+  ],
+  "hints": [
+    "How long can the document get? Is there any reason not to simply have it?",
+    "`std::string` can already insert at a position. For a copy, take the piece out first with `substr`, then insert it.",
+    "To check a range safely, compare `length` with the room that's left after `from`."
+  ],
+  "lessons": ["complexity-and-hashing", "interview-technique"]
+}

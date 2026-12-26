@@ -1,0 +1,29 @@
+{
+  "title": "Many machines, no memory",
+  "minutes": 30,
+  "ask": "How can you be sure that no ticket comes out twice, when nothing remembers what went out?",
+  "points": [
+    "The question changes from \"what's left?\" to \"which order is this?\". An order is a one-to-one function from draw numbers to tickets, so compute it.",
+    "You build it from steps that can each be undone. Since the whole can be undone, two draws can't give the same ticket.",
+    "Split the bits in two halves, and XOR one half with a scrambled copy of the other. The scramble itself doesn't have to be reversible.",
+    "The steps work on a power of two, not on `n`. If a result is off the end of the roll, put it through again. A remainder would send two draws to one ticket.",
+    "It looks random, but it isn't secure. For that you'd use a proven cipher and a secret key."
+  ],
+  "hints": [
+    "Your machine remembers what it handed out so that it never repeats. If `ticket(i)` were a fixed formula, what would the formula need so that two draws could never give the same ticket? A one-to-one function from 0 to n - 1 onto the same numbers only puts them in another order.",
+    "If every step of a calculation can be undone, the whole calculation can be undone, so it's one-to-one. Which simple operations on bits can be undone, and which of them also scramble?",
+    "`(x ^ k) ^ k` is `x`, whatever `k` is. So `k` needn't be a fixed number. It could depend on part of `x` itself, as long as you can still work out `k` when you go backwards. Which part of `x` would you have to leave alone?",
+    "Cut the number in two halves, L and R. Replace L with `L ^ scramble(R)`, where `scramble` can be anything. R is still there, so you can work out `scramble(R)` again and undo it. Then swap the halves, and repeat with another scramble.",
+    "This shuffles 0 to 2^k - 1, not 0 to n - 1. If a result is n or more, put the result through again until it's on the roll. Why does that never give a repeat, and why must it end?"
+  ],
+  "lessons": ["backtracking-and-bits", "allocators"],
+  "clarify": [
+    { "q": "What are `ticket` and `draw_of` exactly?", "a": "`ticket(i)` is the ticket that comes out at draw `i`, counting from 0. `draw_of(t)` is the draw at which ticket `t` comes out. So `draw_of(ticket(i))` is `i`, and `ticket(draw_of(t))` is `t`." },
+    { "q": "What if someone asks for a draw or a ticket that isn't there?", "a": "They won't. Both are always from 0 to n - 1. A roll with n = 0 can be created, but nothing is asked of it." },
+    { "q": "How little memory?", "a": "The whole object is at most 256 bytes. Neither creating it nor calling it may allocate memory, with `new` or through a container. Don't keep anything on the side either, such as in a global." },
+    { "q": "How do the machines agree?", "a": "They're all created with the same `n` and `seed`, and that's the only thing that they share. Calls can come in any order, and asking again gives the same answer." },
+    { "q": "How big is a roll now?", "a": "Any size from 0 to 2^62. Small rolls, such as 1, 2 or 7 tickets, have to be right too." },
+    { "q": "How fast?", "a": "There's no strict limit, but it has to be a short calculation at any size. Millions of calls should take a second or so. Going through all the earlier draws isn't possible." },
+    { "q": "How random must it look?", "a": "The same as before, for rolls of 10,000 or more. `ticket(i) = (i * a + b) % n` isn't good enough: tickets that come out one after another are always the same distance apart, so anyone who sees two of them knows the rest. Another seed must give an unrelated order, not the same one moved along. It doesn't have to stop a real attacker." }
+  ]
+}
